@@ -36,9 +36,11 @@ import { formatRuntimeContext, formatTimestamp } from '@/lib/runtime-context';
  * A ceiling, not a target: it exists so a future paragraph is a decision instead
  * of an accident. The capability index bought its ~1400 characters by removing
  * duplicated `mcp` syntax and the eight-line `node` advert, and it should not
- * quietly grow back.
+ * quietly grow back. The page-tool preference rule is the one deliberate
+ * addition; the dynamic inventory is unbounded by design because a silently
+ * truncated server list is worse than a longer one.
  */
-const PROGRAMMATIC_PROMPT_BUDGET = 3200;
+const PROGRAMMATIC_PROMPT_BUDGET = 3400;
 
 function state(
   overrides: Partial<McpServerState> & { id: string },
@@ -102,18 +104,46 @@ describe('capability index', () => {
     expect(text).toContain('flaky — ping [error]');
   });
 
-  it('bounds the tail so a large server cannot take over the prompt', () => {
+  it('lists every server and every tool name without truncation', () => {
     const tools = Array.from({ length: 80 }, (_, index) => ({
       name: `tool_${String(index).padStart(2, '0')}`,
     }));
     const text = formatCapabilityIndex([state({ id: 'huge', tools: tools as never })]);
 
-    expect(text).toContain('(+68 more)');
-    expect(text).not.toContain('tool_79');
-    expect(text.length).toBeLessThan(CAPABILITY_INDEX_SKELETON.length + 1200 + 200);
+    // Names are cheap; schemas are not. A silent cap is what made a page with
+    // tools look empty to the model.
+    expect(text).toContain('tool_79');
+    expect(text).not.toContain('more');
   });
 
-  it('skips disabled and empty servers', () => {
+  it('lists a page-scoped built-in with its page identity and tools', () => {
+    const text = formatCapabilityIndex([
+      state({
+        id: 'webmcp:tab7',
+        info: {
+          id: 'webmcp:tab7',
+          name: 'WebMCP',
+          description: 'WebMCP tools for tab 7',
+          transport: 'webmcp',
+          builtin: true,
+          enabled: true,
+          page: {
+            tabId: 7,
+            url: 'https://example.test/video',
+            title: 'Video page',
+          },
+        },
+        tools: [{ name: 'video_info' }] as never,
+      }),
+    ]);
+
+    expect(text).toContain('webmcp:tab7');
+    expect(text).toContain('Video page');
+    expect(text).toContain('https://example.test/video');
+    expect(text).toContain('video_info');
+  });
+
+  it('keeps disabled and empty servers visible instead of dropping them', () => {
     const text = formatCapabilityIndex([
       state({
         id: 'off',
@@ -129,7 +159,9 @@ describe('capability index', () => {
       }),
       state({ id: 'empty' }),
     ]);
-    expect(text).toBe(CAPABILITY_INDEX_SKELETON);
+
+    expect(text).toContain('off — off — hidden_tool [disabled]');
+    expect(text).toContain('empty — empty — (no tools)');
   });
 });
 

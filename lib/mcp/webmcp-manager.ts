@@ -229,6 +229,17 @@ function setupTabLifecycleListeners(): void {
       tabStates.delete(tabId);
       persistTabStates();
     }
+
+    /*
+     * Ask a freshly loaded document to report once. The MAIN-world monitor also
+     * reports on `toolchange`, but pages that register tools a moment after
+     * load (and SPAs that only register after client-side navigation) would
+     * otherwise leave the tab showing the empty state committed by `loading`.
+     * A missing bridge simply rejects the message and is ignored.
+     */
+    if (changeInfo.status === 'complete' && webmcpActive) {
+      void requestToolsFromTab(tabId);
+    }
   });
 }
 

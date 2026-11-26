@@ -129,7 +129,10 @@ export default defineUnlistedScript(() => {
       const { executionId, toolName, args, timeoutMs } = message as {
         executionId: string;
         toolName: string;
-        args: string;
+        // Structured-cloned object; a JSON string is still relayed so a caller
+        // from an older build degrades into the page layer's validation error
+        // instead of losing the call here.
+        args: Record<string, unknown> | string;
         timeoutMs?: number;
       };
 

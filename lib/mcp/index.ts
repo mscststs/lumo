@@ -6,7 +6,7 @@ export { NetworkMonitorMcpServer } from './network-monitor-server';
 export { DevToolsAdvancedMcpServer } from './devtools-advanced-server';
 export { FileMcpServer } from './file-server';
 export { ExternalMcpServer } from './external-server';
-export { WebMcpServer } from './webmcp-server';
+export { WebMcpPageServer, WebMcpServerManager } from './webmcp-server';
 export { ExtensionMcpServer } from './extension-server';
 export { refreshExtensionProvider, retryExtensionProviders } from './extension-registry';
 export { MCP_PORT_NAME, PROBE_CHANNEL, PROBE_VERSION } from './extension-protocol';
@@ -51,7 +51,7 @@ import { NetworkMonitorMcpServer } from './network-monitor-server';
 import { DevToolsAdvancedMcpServer } from './devtools-advanced-server';
 import { FileMcpServer } from './file-server';
 import { ExternalMcpServer } from './external-server';
-import { WebMcpServer } from './webmcp-server';
+import { WebMcpServerManager } from './webmcp-server';
 import { storage } from '@/store/storage';
 import { fileStorage } from './file-storage';
 import { initExtensionProviders, syncExtensionProviders } from './extension-registry';
@@ -80,6 +80,9 @@ const BUILTIN_SERVERS: ReadonlyArray<readonly [string, () => IMcpServer]> = [
 let registration: Promise<void> | undefined;
 /** `chrome.storage.onChanged` listeners are installed exactly once. */
 let storageSyncInstalled = false;
+
+/** Owns the per-page WebMCP servers for this context. */
+const webMcpServers = new WebMcpServerManager();
 
 /**
  * Register every server this context knows about, without connecting anything.
@@ -120,11 +123,10 @@ async function registerAll(): Promise<void> {
   }
 
   if (settings) {
-    // Register WebMCP server (reads tab states from session storage)
-    // It's always registered but only provides tools when webmcpEnabled is on
-    if (settings.webmcpEnabled && !mcpRegistry.getServer('webmcp')) {
-      mcpRegistry.register(new WebMcpServer(() => mcpRegistry.notifyChange()));
-    }
+    // One page-scoped server per tab that reports tools. The manager reads
+    // session storage, so WebMCP's tool surface is always attributable to a
+    // page rather than aggregated into a single opaque server.
+    await syncWebMcpServers(settings.webmcpEnabled);
 
     // Load and register external MCP servers from storage
     initExternalMcpServers(settings);
@@ -248,7 +250,7 @@ function setupMcpStorageSync(): void {
 
     const settings = normalizeMcpSettings(newSettings);
     syncExternalServers(settings.servers);
-    syncWebMcpServer(settings.webmcpEnabled);
+    void syncWebMcpServers(settings.webmcpEnabled);
     syncExtensionProviders(settings);
   });
 
@@ -351,20 +353,22 @@ async function syncExternalServers(
 }
 
 /**
- * Synchronize the WebMCP server registration based on the webmcpEnabled setting.
+ * Synchronize the page-scoped WebMCP servers with the feature setting.
+ *
+ * Enabling starts the manager (which reads session storage and registers one
+ * server per tab with tools); disabling removes every page server it created.
+ * Idempotent: the manager ignores repeated starts.
  */
-function syncWebMcpServer(enabled: boolean): void {
-  const existing = mcpRegistry.getServer('webmcp');
-
-  if (enabled && !existing) {
-    // WebMCP was just enabled - register and connect the server
-    const webmcpServer = new WebMcpServer(() => mcpRegistry.notifyChange());
-    mcpRegistry.register(webmcpServer);
-    webmcpServer.connect();
-    mcpRegistry.notifyChange();
-  } else if (!enabled && existing) {
-    // WebMCP was just disabled - unregister the server
-    mcpRegistry.unregister('webmcp');
-    mcpRegistry.notifyChange();
+async function syncWebMcpServers(enabled: boolean): Promise<void> {
+  try {
+    if (enabled) {
+      await webMcpServers.start();
+    } else {
+      await webMcpServers.stop();
+    }
+  } catch (error) {
+    // WebMCP discovery is additive. A storage listener failure must not take
+    // the rest of the registry (and therefore every other tool) down with it.
+    console.error('[Lumo MCP] WebMCP page-server sync failed:', error);
   }
 }

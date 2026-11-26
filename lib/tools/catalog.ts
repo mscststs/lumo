@@ -16,6 +16,7 @@
 
 import type { ToolSet } from 'ai';
 import { mcpRegistry, mcpToModelOutput } from '@/lib/mcp/registry';
+import type { AnyTool } from '@/lib/mcp/types';
 import { SHELL_TOOL_NAME, shellToolDescriptor } from '@/lib/shell/descriptor';
 
 export interface ToolDescriptor {
@@ -39,9 +40,9 @@ export function buildToolCatalog(): Map<string, ToolDescriptor> {
   for (const state of mcpRegistry.getAllStates()) {
     // A server that fails to build its definitions must not break history
     // conversion for every other tool; fall back to the shared mapping.
-    let aiTools: Record<string, { toModelOutput?: ModelOutputFn }> = {};
+    let aiTools: Record<string, AnyTool> = {};
     try {
-      aiTools = (mcpRegistry.getServer(state.info.id)?.getAITools() ?? {}) as typeof aiTools;
+      aiTools = mcpRegistry.getServer(state.info.id)?.getAITools() ?? {};
     } catch {
       aiTools = {};
     }
@@ -54,6 +55,23 @@ export function buildToolCatalog(): Map<string, ToolDescriptor> {
         // External tools may ship their own mapping; built-ins fall back to the
         // shared CallToolResult conversion.
         toModelOutput: aiTools[definition.name]?.toModelOutput ?? mcpToModelOutput,
+      });
+    }
+
+    /*
+     * Page-scoped servers expose short names in `getTools()` but flat, globally
+     * unique names in `getAITools()`. Replayed history was written with the flat
+     * name, so the catalogue has to know both. Registering the extra keys here
+     * keeps that rule in one place for every server with a naming layer.
+     */
+    for (const [flatName, aiTool] of Object.entries(aiTools)) {
+      if (catalog.has(flatName)) continue;
+      catalog.set(flatName, {
+        name: flatName,
+        description:
+          typeof aiTool.description === 'string' ? aiTool.description : '',
+        inputSchema: aiTool.inputSchema,
+        toModelOutput: aiTool.toModelOutput ?? mcpToModelOutput,
       });
     }
   }

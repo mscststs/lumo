@@ -38,6 +38,7 @@ import { MAX_RETRIES, retryDelay } from '@/lib/retry-policy';
 import { decideStreamFailure } from '@/lib/stream-failure';
 import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/system-prompt';
 import { buildTurnSystemPrompt } from '@/lib/turn-prompt';
+import { initMcpRegistry } from '@/lib/mcp';
 import { compactTurn, type SummarizeMessages } from '@/lib/turn-compaction';
 import { notifyTurnComplete } from '@/lib/turn-notifier';
 import { TurnPersistence } from '@/store/turn/persistence';
@@ -249,6 +250,13 @@ export class TurnRunner {
     this.programmaticTools = settings.programmaticTools === true;
     this.turnNotification = settings.turnNotification;
     this.ocrAvailable = await isOcrAvailable();
+
+    // Registration is local work (constructors plus one settings read and one
+    // session read for WebMCP). Awaiting it here closes the first-message race:
+    // the capability index would otherwise be built before page-scoped servers
+    // exist, which is exactly how a page with tools looked empty on turn one.
+    // Connections stay in the background (`connectAllInBackground`).
+    await initMcpRegistry();
 
     // Everything derived — capabilities, programmatic rules, skills, runtime
     // context — is rebuilt here every turn; only `base` is snapshotted into the

@@ -78,7 +78,7 @@ describe('webmcp bridge execution budget', () => {
         type: 'webmcp:execute-tool',
         executionId: 'exec-1',
         toolName: 'export',
-        args: '{}',
+        args: {},
         timeoutMs: 120_000,
       },
       {},
@@ -102,7 +102,7 @@ describe('webmcp bridge execution budget', () => {
     const responses: unknown[] = [];
     const listener = chromeStub.listeners[0]!;
     listener(
-      { type: 'webmcp:execute-tool', executionId: 'exec-2', toolName: 'export', args: '{}' },
+      { type: 'webmcp:execute-tool', executionId: 'exec-2', toolName: 'export', args: {} },
       {},
       (response) => responses.push(response),
     );

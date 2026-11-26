@@ -14,8 +14,9 @@
  *    skeleton also keeps the prompt prefix identical across turns, which is
  *    what a provider's prefix cache keys on.
  *  - A dynamic tail for servers this build does not know about: user-configured
- *    MCP endpoints, WebMCP pages, approved extension providers. Bounded so an
- *    endpoint exposing hundreds of tools cannot take over the context window.
+ *    MCP endpoints, page-scoped WebMCP servers, approved extension providers.
+ *    It lists every server and every tool name; only schemas are deferred. A
+ *    silent cap here is what made a page with tools look empty to the model.
  *
  * Schemas stay out: `mcp describe <server>.<tool>` prints one on demand. The
  * index costs ~400 tokens where all 31 built-in schemas cost more than ten
@@ -26,14 +27,11 @@
 import { mcpRegistry } from './registry';
 import type { McpServerState } from './types';
 
-/** Tool names listed for a server the skeleton does not cover. */
-const MAX_TOOLS_PER_SERVER = 12;
-
-/** Unknown servers listed before the tail stops growing. */
-const MAX_SERVERS = 12;
-
-/** Character ceiling for the dynamic tail. */
-const MAX_DYNAMIC_CHARS = 1200;
+/** One-line, length-bounded page title for a prompt row. */
+function oneLine(value: string, max = 80): string {
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
 
 interface BuiltinToolSpec {
   name: string;
@@ -153,41 +151,38 @@ export const BUILTIN_SKELETON_TOOLS: Readonly<Record<string, readonly string[]>>
     BUILTIN_SERVERS.map((server) => [server.id, server.tools.map((tool) => tool.name)]),
   );
 
-function formatServerRow(state: McpServerState, budget: number): string | undefined {
-  const names = state.tools.slice(0, MAX_TOOLS_PER_SERVER).map((tool) => tool.name);
-  const rest = state.tools.length - names.length;
-  const suffix = rest > 0 ? ` (+${rest} more)` : '';
+function formatServerRow(state: McpServerState): string {
+  const names = state.tools.map((tool) => tool.name).join(', ') || '(no tools)';
+  const page = state.info.page
+    ? [
+        state.info.page.title ? `"${oneLine(state.info.page.title)}"` : '',
+        state.info.page.url,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : '';
   // A server that failed or is still connecting is worth saying out loud: the
   // model should not spend a call discovering it.
   const status = state.status === 'connected' ? '' : ` [${state.status}]`;
-  const row = `${state.info.id} — ${names.join(', ')}${suffix}${status}`;
-  return row.length > budget ? undefined : row;
+  const disabled = state.info.enabled ? '' : ' [disabled]';
+  return `${state.info.id} — ${state.info.name}${page ? ` · ${page}` : ''} — ${names}${status}${disabled}`;
 }
 
 /**
  * Servers the skeleton does not describe.
  *
- * Built-ins are skipped because the skeleton already names them: repeating them
- * would double the cost of the one part of the prompt that never changes.
+ * Built-ins covered by the skeleton are skipped because it already names them;
+ * repeating them would double the cost of the one part of the prompt that never
+ * changes. Everything else is listed in full — names are cheap, schemas are
+ * not, and silent truncation is what made the model believe a page had no
+ * tools. `mcp tools <server>` remains the only way to get a schema.
  */
 function formatServerTail(states: McpServerState[]): string {
   const rows: string[] = [];
-  let budget = MAX_DYNAMIC_CHARS;
 
   for (const state of states) {
-    if (state.info.builtin) continue;
-    if (!state.info.enabled || state.tools.length === 0) continue;
-    if (rows.length >= MAX_SERVERS) {
-      rows.push('  …');
-      break;
-    }
-    const row = formatServerRow(state, budget);
-    if (!row) {
-      rows.push('  …');
-      break;
-    }
-    budget -= row.length;
-    rows.push(`  ${row}`);
+    if (state.info.builtin && BUILTIN_SKELETON_TOOLS[state.info.id]) continue;
+    rows.push(`  ${formatServerRow(state)}`);
   }
 
   if (rows.length === 0) return '';

@@ -129,7 +129,8 @@ export class BrowserMcpServer implements IMcpServer {
           'Manage browser tabs. Actions: list (all open tabs, optionally filtered by windowId), ' +
           'create (open a new tab with URL), close (close a tab by ID), update (change URL, pin, mute, activate), ' +
           'move (reposition a tab), duplicate, reload (with optional cache bypass), ' +
-          'group (group tabs together with title/color), ungroup (remove tabs from group).',
+          'group (group tabs together with title/color), ungroup (remove tabs from group). ' +
+          'list also reports each tab\'s WebMCP page tools; prefer those over page_read/page_evaluate.',
         inputSchema: z.object({
           action: z.enum(['list', 'create', 'close', 'update', 'move', 'duplicate', 'reload', 'group', 'ungroup']).describe('The action to perform'),
           windowId: z.number().optional().describe('[list, move] Filter by window ID / Target window ID'),

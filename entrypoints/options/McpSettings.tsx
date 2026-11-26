@@ -43,7 +43,9 @@ export function McpSettings() {
   const [copied, setCopied] = useState(false);
   const [expandedServers, setExpandedServers] = useState<Set<string>>(new Set());
 
-  const builtinStates = states.filter((s) => s.info.builtin && s.info.id !== 'webmcp');
+  const builtinStates = states.filter(
+    (s) => s.info.builtin && s.info.transport !== 'webmcp',
+  );
   const externalStates = states.filter(
     (s) => !s.info.builtin && s.info.transport !== 'extension',
   );
@@ -125,7 +127,7 @@ export function McpSettings() {
   };
 
   const webmcpTabCount = webmcp.tabStates.filter((tab) => tab.tools.length > 0).length;
-  const countedStates = states.filter((s) => s.info.id !== 'webmcp');
+  const countedStates = states.filter((s) => s.info.transport !== 'webmcp');
   const totalServers = countedStates.length + webmcpTabCount;
 
   return (

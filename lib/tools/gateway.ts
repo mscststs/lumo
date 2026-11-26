@@ -19,7 +19,7 @@
  */
 
 import { mcpRegistry, normalizeToCallToolResult } from '@/lib/mcp/registry';
-import type { McpServerState } from '@/lib/mcp/types';
+import type { McpPageContext, McpServerState } from '@/lib/mcp/types';
 
 export interface ToolServerSummary {
   id: string;
@@ -28,6 +28,8 @@ export interface ToolServerSummary {
   enabled: boolean;
   builtin: boolean;
   toolCount: number;
+  /** Present when the server represents one browser page (WebMCP). */
+  page?: McpPageContext;
   error?: string;
 }
 
@@ -147,6 +149,7 @@ function summarize(state: McpServerState): ToolServerSummary {
     enabled: state.info.enabled,
     builtin: state.info.builtin,
     toolCount: state.tools.length,
+    ...(state.info.page ? { page: state.info.page } : {}),
     ...(state.error ? { error: state.error } : {}),
   };
 }

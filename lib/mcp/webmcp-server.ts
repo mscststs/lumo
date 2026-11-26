@@ -1,28 +1,72 @@
 /**
- * WebMCP Server implementation for the MCP registry.
+ * WebMCP page-scoped MCP servers.
  *
- * This server aggregates all WebMCP tools discovered across browser tabs.
- * It reads tab states from session storage and executes tools by messaging
- * the appropriate content script through the background service worker.
+ * A WebMCP surface belongs to one tab/document, not to the browser as a whole.
+ * Modelling every page as its own MCP server is what keeps `mcp list`, the
+ * capability index and the runtime context honest: a tool is always attributable
+ * to a page, a URL and a tab id, and two pages may expose the same tool name
+ * without colliding in the flat AI tool namespace.
  *
- * The server is associated with tab IDs - tools from different tabs are
- * namespaced to avoid conflicts (e.g. "tab-123:tool-name").
+ * Two names per tool, deliberately:
+ *
+ * - `getTools()` returns the page's short name (`video_info`). This is what
+ *   `mcp tools`, `mcp call webmcp:tab123.video_info` and the prompt use.
+ * - `getAITools()` returns the globally unique flat name
+ *   (`webmcp_tab123_video_info`). Flat tool mode and stored tool calls depend on
+ *   that name, so it must stay stable across this refactor.
+ *
+ * `getTool()` bridges the two for `McpRegistry.getTool`; the conversion catalogue
+ * registers the flat names as aliases so replayed history still resolves.
  */
 
 import { jsonSchema } from 'ai';
 import type {
+  AnyTool,
   IMcpServer,
   McpServerInfo,
   McpServerStatus,
   McpToolDefinition,
-  AnyTool,
   WebMcpTabState,
 } from './types';
+import { mcpRegistry } from './registry';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
 import {
   WEBMCP_TIMEOUT_FIELD,
   resolveWebMcpTimeoutMs,
 } from './webmcp-timeout';
+
+/** Stable server id for one page. Must not contain `.` (`mcp call` splits there). */
+export function webMcpServerId(tabId: number): string {
+  return `webmcp:tab${tabId}`;
+}
+
+/** Flat, globally unique AI tool name. Kept for history and flat tool mode. */
+export function webMcpFlatToolName(tabId: number, toolName: string): string {
+  return `webmcp_tab${tabId}_${toolName}`;
+}
+
+/** A single-line, length-bounded page title for prompts and CLI rows. */
+function oneLine(value: string, max = 80): string {
+  const text = value.replace(/\s+/g, ' ').trim();
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+}
+
+/** Native `getTools()` returns schemas as JSON strings; the polyfill as objects. */
+function normalizeSchema(value: unknown): Record<string, unknown> {
+  if (typeof value === 'string') {
+    try {
+      const parsed: unknown = JSON.parse(value);
+      return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+        ? (parsed as Record<string, unknown>)
+        : { type: 'object', properties: {} };
+    } catch {
+      return { type: 'object', properties: {} };
+    }
+  }
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : { type: 'object', properties: {} };
+}
 
 /**
  * Add our budget field to a page tool's schema.
@@ -31,8 +75,11 @@ import {
  * value is consumed by the bridge and stripped from the forwarded arguments, so
  * the page tool never receives a parameter its schema does not define.
  */
-function withTimeoutField(schema: Record<string, unknown>): Record<string, unknown> {
-  const properties = (schema.properties as Record<string, unknown> | undefined) ?? {};
+function withTimeoutField(
+  schema: Record<string, unknown>,
+): Record<string, unknown> {
+  const properties =
+    (schema.properties as Record<string, unknown> | undefined) ?? {};
   return {
     ...schema,
     type: schema.type ?? 'object',
@@ -50,68 +97,69 @@ function withTimeoutField(schema: Record<string, unknown>): Record<string, unkno
 
 /** Whether the page tool already declares a budget of its own. */
 function declaresTimeout(schema: Record<string, unknown>): boolean {
-  const properties = (schema.properties as Record<string, unknown> | undefined) ?? {};
+  const properties =
+    (schema.properties as Record<string, unknown> | undefined) ?? {};
   return WEBMCP_TIMEOUT_FIELD in properties || 'timeout' in properties;
 }
 
-export class WebMcpServer implements IMcpServer {
-  private status: McpServerStatus = 'disconnected';
-  private tabStates: WebMcpTabState[] = [];
-  private storageListener: ((
-    changes: { [key: string]: chrome.storage.StorageChange },
-    areaName: string,
-  ) => void) | null = null;
-  private onStateChange?: () => void;
+/** The registry surface the manager needs; a fake keeps lifecycle tests local. */
+export interface WebMcpServerRegistry {
+  register(server: IMcpServer): void;
+  unregister(id: string): void;
+  notifyChange(): void;
+}
 
-  constructor(onStateChange?: () => void) {
-    this.onStateChange = onStateChange;
+/** Read the authoritative per-tab tool state from session storage. */
+export async function readWebMcpTabStates(): Promise<WebMcpTabState[]> {
+  try {
+    const result = await chrome.storage.session.get(WEBMCP_SESSION_KEY);
+    const states = result[WEBMCP_SESSION_KEY];
+    return Array.isArray(states) ? (states as WebMcpTabState[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * One MCP server backed by one page's WebMCP tools.
+ */
+export class WebMcpPageServer implements IMcpServer {
+  private status: McpServerStatus = 'connected';
+
+  constructor(private state: WebMcpTabState) {}
+
+  /** Replace the page snapshot; the manager notifies the registry. */
+  update(state: WebMcpTabState): void {
+    this.state = state;
   }
 
   getInfo(): McpServerInfo {
+    const title = oneLine(this.state.title);
+    const url = this.state.url;
     return {
-      id: 'webmcp',
+      id: webMcpServerId(this.state.tabId),
       name: 'WebMCP',
-      description: 'Tools discovered from web pages via WebMCP protocol',
+      description:
+        `WebMCP tools for tab ${this.state.tabId}` +
+        (title ? ` — ${title}` : '') +
+        (url ? ` — ${url}` : ''),
       transport: 'webmcp',
       builtin: true,
       enabled: true,
       icon: 'Globe2',
+      page: {
+        tabId: this.state.tabId,
+        url,
+        title: this.state.title,
+      },
     };
   }
 
   async connect(): Promise<void> {
-    this.status = 'connecting';
-
-    try {
-      // Load initial state from session storage
-      await this.refreshTabStates();
-
-      // Listen for changes to the session storage key
-      this.storageListener = (changes, areaName) => {
-        if (areaName !== 'session') return;
-        if (!(WEBMCP_SESSION_KEY in changes)) return;
-
-        const newValue = changes[WEBMCP_SESSION_KEY].newValue as
-          | WebMcpTabState[]
-          | undefined;
-        this.tabStates = newValue || [];
-        this.onStateChange?.();
-      };
-
-      chrome.storage.onChanged.addListener(this.storageListener);
-      this.status = 'connected';
-    } catch (err) {
-      this.status = 'error';
-      console.error('[WebMcpServer] Failed to connect:', err);
-    }
+    this.status = 'connected';
   }
 
   async disconnect(): Promise<void> {
-    if (this.storageListener) {
-      chrome.storage.onChanged.removeListener(this.storageListener);
-      this.storageListener = null;
-    }
-    this.tabStates = [];
     this.status = 'disconnected';
   }
 
@@ -119,97 +167,64 @@ export class WebMcpServer implements IMcpServer {
     return this.status;
   }
 
+  /** Short names: `mcp call webmcp:tab123.video_info`. */
   getTools(): McpToolDefinition[] {
-    const tools: McpToolDefinition[] = [];
-
-    for (const tabState of this.tabStates) {
-      for (const t of tabState.tools) {
-        tools.push({
-          name: `webmcp_tab${tabState.tabId}_${t.name}`,
-          description: `[Tab ${tabState.tabId}: ${tabState.title}] ${t.description}`,
-          inputSchema: t.inputSchema,
-        });
-      }
-    }
-
-    return tools;
+    return this.state.tools.map((tool) => ({
+      name: tool.name,
+      description: tool.description,
+      inputSchema: normalizeSchema(tool.inputSchema),
+    }));
   }
 
+  /** Globally unique names: `webmcp_tab123_video_info`. */
   getAITools(): Record<string, AnyTool> {
     const aiTools: Record<string, AnyTool> = {};
+    const pageTitle = oneLine(this.state.title);
+    const pageLabel = pageTitle ? `"${pageTitle}"` : `tab ${this.state.tabId}`;
+    const pageUrl = this.state.url ? ` (${this.state.url})` : '';
 
-    for (const tabState of this.tabStates) {
-      for (const t of tabState.tools) {
-        const toolId = `webmcp_tab${tabState.tabId}_${t.name}`;
-        const tabId = tabState.tabId;
-        const toolName = t.name;
+    for (const tool of this.state.tools) {
+      const toolId = webMcpFlatToolName(this.state.tabId, tool.name);
+      const pageSchema = normalizeSchema(tool.inputSchema);
+      const pageDeclaresTimeout = declaresTimeout(pageSchema);
+      const inputSchemaObj = pageDeclaresTimeout
+        ? pageSchema
+        : withTimeoutField(pageSchema);
 
-        // Pass the original JSON Schema from the page's tool registration
-        // so the AI model knows exactly what parameters are expected. When the
-        // page declares no timeout of its own, ours is added so the model can
-        // grant a long task more time; it is stripped before forwarding.
-        const pageSchema = (typeof t.inputSchema === 'string'
-          ? (() => { try { return JSON.parse(t.inputSchema as unknown as string); } catch { return { type: 'object', properties: {} }; } })()
-          : t.inputSchema) || { type: 'object', properties: {} };
-        const pageDeclaresTimeout = declaresTimeout(pageSchema);
-        const inputSchemaObj = pageDeclaresTimeout ? pageSchema : withTimeoutField(pageSchema);
-
-        const aiTool: AnyTool = {
-          description: `[WebMCP - Tab "${tabState.title}"] ${t.description}`,
-          inputSchema: jsonSchema(inputSchemaObj),
-          execute: async (args: any) => {
-            return this.executeTool(tabId, toolName, args as Record<string, unknown>, {
-              stripTimeout: !pageDeclaresTimeout,
-            });
-          },
-        };
-        aiTools[toolId] = aiTool;
-      }
+      aiTools[toolId] = {
+        description:
+          `WebMCP page tool for ${pageLabel}${pageUrl}. ` +
+          `Prefer this over page_read/page_evaluate when it fits. ` +
+          tool.description,
+        inputSchema: jsonSchema(inputSchemaObj),
+        execute: async (args: Record<string, unknown>) =>
+          this.executeTool(tool.name, args, {
+            stripTimeout: !pageDeclaresTimeout,
+          }),
+      };
     }
 
     return aiTools;
   }
 
+  /** Resolve either the short CLI name or the flat AI tool name. */
+  getTool(toolName: string): AnyTool | undefined {
+    const flatName = toolName.startsWith('webmcp_tab')
+      ? toolName
+      : webMcpFlatToolName(this.state.tabId, toolName);
+    return this.getAITools()[flatName];
+  }
+
   getError(): string | undefined {
-    return this.status === 'error'
-      ? 'Failed to connect to WebMCP session storage'
-      : undefined;
+    return undefined;
   }
-
-  // ===========================================================================
-  // Public helpers
-  // ===========================================================================
-
-  /**
-   * Get all current tab states (for UI display).
-   */
-  getTabStates(): WebMcpTabState[] {
-    return this.tabStates;
-  }
-
-  /**
-   * Refresh tab states from session storage.
-   */
-  async refreshTabStates(): Promise<void> {
-    try {
-      const result = await chrome.storage.session.get(WEBMCP_SESSION_KEY);
-      this.tabStates =
-        (result[WEBMCP_SESSION_KEY] as WebMcpTabState[] | undefined) || [];
-    } catch {
-      this.tabStates = [];
-    }
-  }
-
-  // ===========================================================================
-  // Private
-  // ===========================================================================
 
   private async executeTool(
-    tabId: number,
     toolName: string,
     args: Record<string, unknown>,
     { stripTimeout }: { stripTimeout: boolean },
   ): Promise<unknown> {
+    const tabId = this.state.tabId;
     const executionId = `exec-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const timeoutMs = resolveWebMcpTimeoutMs(args);
     // Our injected field is not part of the page tool's schema; forwarding it
@@ -217,7 +232,9 @@ export class WebMcpServer implements IMcpServer {
     const forwarded =
       stripTimeout && args && typeof args === 'object'
         ? Object.fromEntries(
-            Object.entries(args).filter(([key]) => key !== WEBMCP_TIMEOUT_FIELD),
+            Object.entries(args).filter(
+              ([key]) => key !== WEBMCP_TIMEOUT_FIELD,
+            ),
           )
         : args;
 
@@ -226,7 +243,10 @@ export class WebMcpServer implements IMcpServer {
         type: 'webmcp:execute-tool',
         executionId,
         toolName,
-        args: JSON.stringify(forwarded),
+        // Structured clone, deliberately not `JSON.stringify`: the native page
+        // API takes an object, and a string in transport is exactly what made
+        // `executeTool` fail with "parameter 2 is not of type 'object'".
+        args: forwarded,
         timeoutMs,
       });
 
@@ -234,17 +254,17 @@ export class WebMcpServer implements IMcpServer {
         const raw = response.result;
         if (!raw) return { success: true };
 
-        // The polyfill's executeTool returns a JSON-stringified CallToolResult.
-        // Parse and return as-is — the registry's wrapToolExecute will detect
-        // it as a valid CallToolResult and pass it through unchanged.
+        // The page returns a JSON-stringified CallToolResult. Parse and return
+        // as-is — the registry's wrapToolExecute passes a valid CallToolResult
+        // through unchanged.
         try {
           return JSON.parse(raw);
         } catch {
           return raw;
         }
-      } else {
-        return { error: response?.error || 'Unknown error' };
       }
+
+      return { error: response?.error || 'Unknown error' };
     } catch (err) {
       return {
         error: `Failed to communicate with tab ${tabId}: ${
@@ -252,5 +272,103 @@ export class WebMcpServer implements IMcpServer {
         }`,
       };
     }
+  }
+}
+
+/**
+ * Keep one {@link WebMcpPageServer} registered per tab that reports tools.
+ *
+ * Session storage is the single source of truth. The manager only translates
+ * that state into registry entries, so a page cannot get stuck as "connected":
+ * when its state disappears (navigation, close, tools unregistered) the server
+ * is unregistered with it.
+ */
+export class WebMcpServerManager {
+  private readonly servers = new Map<number, WebMcpPageServer>();
+  private started = false;
+  /** Invalidates a session-storage read that a newer change superseded. */
+  private sequence = 0;
+  private listener:
+    | ((
+        changes: { [key: string]: chrome.storage.StorageChange },
+        areaName: string,
+      ) => void)
+    | null = null;
+
+  constructor(private readonly registry: WebMcpServerRegistry = mcpRegistry) {}
+
+  /** Start syncing. Safe to call repeatedly; the first call wins. */
+  async start(): Promise<void> {
+    if (this.started) return;
+    this.started = true;
+
+    this.listener ??= (changes, areaName) => {
+      if (areaName !== 'session') return;
+      if (!(WEBMCP_SESSION_KEY in changes)) return;
+      this.sequence += 1;
+      this.apply(changes[WEBMCP_SESSION_KEY]?.newValue as WebMcpTabState[] | undefined);
+    };
+    chrome.storage.onChanged.addListener(this.listener);
+
+    await this.refresh();
+  }
+
+  /** Stop syncing and remove every page server this manager registered. */
+  async stop(): Promise<void> {
+    if (!this.started) return;
+    this.started = false;
+    this.sequence += 1;
+
+    if (this.listener) {
+      chrome.storage.onChanged.removeListener(this.listener);
+      this.listener = null;
+    }
+
+    for (const server of this.servers.values()) {
+      this.registry.unregister(server.getInfo().id);
+    }
+    this.servers.clear();
+    this.registry.notifyChange();
+  }
+
+  /** Re-read session storage; used at startup and by tests. */
+  async refresh(): Promise<void> {
+    const seq = ++this.sequence;
+    const states = await readWebMcpTabStates();
+    if (!this.started || seq !== this.sequence) return;
+    this.apply(states);
+  }
+
+  private apply(states: WebMcpTabState[] | undefined): void {
+    if (!this.started) return;
+
+    const next = new Map<number, WebMcpTabState>();
+    for (const state of states ?? []) {
+      // A tab with zero tools is not a usable server; it becomes one as soon
+      // as the page reports a tool, and disappears again if the list empties.
+      if (state?.tools?.length) next.set(state.tabId, state);
+    }
+
+    let changed = false;
+    for (const [tabId, server] of this.servers) {
+      if (next.has(tabId)) continue;
+      this.registry.unregister(server.getInfo().id);
+      this.servers.delete(tabId);
+      changed = true;
+    }
+
+    for (const state of next.values()) {
+      const existing = this.servers.get(state.tabId);
+      if (existing) {
+        existing.update(state);
+      } else {
+        const server = new WebMcpPageServer(state);
+        this.servers.set(state.tabId, server);
+        this.registry.register(server);
+      }
+      changed = true;
+    }
+
+    if (changed) this.registry.notifyChange();
   }
 }

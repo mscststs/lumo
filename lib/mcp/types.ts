@@ -44,6 +44,20 @@ export interface McpToolDefinition {
 }
 
 /**
+ * Page identity for a page-scoped MCP server.
+ *
+ * WebMCP is not one browser-wide server: every tab/document is its own tool
+ * surface. A server that represents one page carries this so the CLI, the
+ * capability index and the runtime section can all name the page instead of
+ * repeating its title and URL in every tool description.
+ */
+export interface McpPageContext {
+  tabId: number;
+  url: string;
+  title: string;
+}
+
+/**
  * MCP Server metadata for display and management
  */
 export interface McpServerInfo {
@@ -61,6 +75,13 @@ export interface McpServerInfo {
   enabled: boolean;
   /** Server icon (lucide icon name or URL) */
   icon?: string;
+  /**
+   * Present when this server represents one browser page (WebMCP).
+   *
+   * Page-scoped servers are registered and removed as tabs report or lose
+   * tools; the identity is the tab, not a single aggregate "webmcp" server.
+   */
+  page?: McpPageContext;
   /**
    * MCP protocol revision the client and server agreed on, once connected.
    *
@@ -229,6 +250,20 @@ export interface IMcpServer {
    * @param context Optional execution context (e.g. conversationId) captured in closures.
    */
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool>;
+
+  /**
+   * Resolve a tool by the name exposed through {@link getTools}.
+   *
+   * Page-scoped servers keep the globally unique flat names in
+   * {@link getAITools} (history and flat tool mode depend on them) while
+   * exposing short names to the CLI and the capability index. The registry
+   * consults this first so `mcp call webmcp:tab123.video_info` resolves even
+   * though the AI tool key is `webmcp_tab123_video_info`.
+   */
+  getTool?(
+    toolName: string,
+    context?: McpToolExecutionContext,
+  ): AnyTool | undefined;
 
   /** Get error message if status is 'error' */
   getError(): string | undefined;

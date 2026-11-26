@@ -82,6 +82,13 @@ export interface WebMcpRequestToolsMessage {
 /**
  * Request the content script to execute a specific tool.
  *
+ * `args` is the parsed argument object, not a JSON string: it survives
+ * `chrome.tabs.sendMessage` and `window.postMessage` through structured clone,
+ * and the native `document.modelContext.executeTool(tool, input)` boundary only
+ * accepts an object. Serialising it in transport is what produced the
+ * "parameter 2 is not of type 'object'" failure — the page layer now normalises
+ * objects and still accepts a string from an older caller.
+ *
  * `timeoutMs` is the budget the extension computed for this call (see
  * `webmcp-timeout.ts`); the bridge uses it instead of a fixed timeout so a
  * long-running page tool can be granted the time its caller asked for.
@@ -89,7 +96,7 @@ export interface WebMcpRequestToolsMessage {
 export interface WebMcpExecuteToolMessage {
   type: 'webmcp:execute-tool';
   toolName: string;
-  args: string; // JSON stringified arguments
+  args: Record<string, unknown>;
   executionId: string;
   timeoutMs?: number;
 }

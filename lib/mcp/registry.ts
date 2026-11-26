@@ -267,7 +267,10 @@ class McpRegistry {
     const server = this.servers.get(serverId);
     if (!server) return undefined;
     if (server.getStatus() !== 'connected' || !server.getInfo().enabled) return undefined;
-    return server.getAITools(context)[toolName];
+    return (
+      server.getTool?.(toolName, context) ??
+      server.getAITools(context)[toolName]
+    );
   }
 
   /**
