@@ -333,7 +333,7 @@ store already holds.
 npm run zip
 node scripts/release/edge-publish.mjs --mode check
 EDGE_API_KEY=… EDGE_CLIENT_ID=… EDGE_PRODUCT_ID=… \
-  node scripts/release/edge-publish.mjs --mode upload --expected-version v1.0.29
+  node scripts/release/edge-publish.mjs --mode upload --expected-version v1.0.30
 EDGE_API_KEY=… EDGE_CLIENT_ID=… EDGE_PRODUCT_ID=… \
   node scripts/release/edge-publish.mjs --mode publish --skip-upload  # recovery only
 ```
