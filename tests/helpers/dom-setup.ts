@@ -16,6 +16,21 @@ globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObse
  * than from the code under test. Stubbing here rather than per test keeps that
  * failure from reappearing every time a component test grows a pointer gesture.
  */
+/**
+ * jsdom ships `scrollTo` as a stub that logs `Not implemented: Window's
+ * scrollTo() method` to the virtual console instead of scrolling. Components
+ * (and Radix internals) call it on mount/focus, so every component test used to
+ * drown its own output in that line. Replacing it with a real no-op keeps the
+ * behaviour identical — jsdom never scrolled anyway — without the noise, and
+ * still allows `vi.spyOn(window, 'scrollTo')` in tests that care.
+ */
+if (typeof window !== 'undefined') {
+  window.scrollTo = (() => {}) as typeof window.scrollTo;
+}
+if (typeof Element !== 'undefined') {
+  Element.prototype.scrollTo = (() => {}) as typeof Element.prototype.scrollTo;
+}
+
 if (typeof Element !== 'undefined') {
   Element.prototype.hasPointerCapture ??= function hasPointerCapture() {
     return false;
