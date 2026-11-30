@@ -1,0 +1,457 @@
+{
+  "navLabel": "Manual",
+  "title": "Manual",
+  "description": "Guies de funcions, contractes d'integració i els límits que hi ha darrere.",
+  "indexLabel": "Continguts",
+  "backLabel": "Manual",
+  "relatedLabel": "Relacionat",
+  "capabilitiesLabel": "Capacitats",
+  "installLabel": "Instal·la",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Codi font",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Servei d'extensió",
+      "summary": "Permet que Lumo cridi les capacitats que exposen altres extensions del navegador, amb l'aprovació i l'accés d'escriptura sempre a l'extensió que les posseeix.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Què és",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Un servei d'extensió és una extensió del navegador instal·lada que exposa eines a Lumo mitjançant el Model Context Protocol (MCP). S'executa en local: sense clau d'API, sense servidor i sense compte. Lumo obre un canal privat amb aquesta extensió i llista què ofereix."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo sempre és el client. L'extensió que posseeix les eines pren totes les decisions d'accés: si el punt final està activat, si Lumo està aprovat i si Lumo pot escriure."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Els serveis d'extensió no són servidors MCP remots. Aquests es connecten per HTTP i es configuren a Servidors externs; un servei d'extensió és una altra extensió del mateix navegador."
+            }
+          ]
+        },
+        {
+          "heading": "Com s'estableix una connexió",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Afegeix l'extensió",
+                  "detail": "Els proveïdors coneguts que ja estan instal·lats apareixen al diàleg d'addició com una fila d'un sol clic. Qualsevol altre s'afegeix amb el seu ID d'extensió de 32 caràcters."
+                },
+                {
+                  "title": "Aprova-hi Lumo",
+                  "detail": "Fes clic a Autoritza a la targeta del proveïdor; s'obre la seva pròpia interfície d'aprovació. En aprovar-lo, Lumo s'afegeix a la llista d'autoritzats del proveïdor."
+                },
+                {
+                  "title": "Utilitza les eines",
+                  "detail": "Les eines apareixen a la conversa sota l'espai de noms del proveïdor, per exemple `userscripts_list`. Cada crida torna a comprovar la política actual del proveïdor."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Proveïdors disponibles",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "El catàleg següent és el conjunt d'extensions que Lumo pot anomenar i sondar. És una comoditat, no una barrera: qualsevol extensió que implementi el protocol es pot afegir per ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Llista scripts per nom, etiqueta, estat d'activació o URL coincident",
+                "Llegeix un script sencer: codi font, metadades, recursos i estat en execució",
+                "Crea i actualitza scripts, inclosa la instal·lació des d'una URL",
+                "Activa o desactiva scripts, amb una revisió obligatòria per al codi no revisat",
+                "Mou scripts a la paperera i els restaura",
+                "Informa de diagnòstics d'execució: registres, revisions pendents i scripts amb errors"
+              ],
+              "note": "Les eines de lectura sempre estan disponibles. Les eines d'escriptura desapareixen quan l'interruptor Permet escriptures del proveïdor està desactivat, i les escriptures que creen o activen codi esperen aprovació quan l'interruptor Revisa les escriptures està activat.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Llegir la targeta",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Estat",
+                "Significat"
+              ],
+              "rows": [
+                [
+                  "Connectat",
+                  "La sonda ha passat i la sessió MCP està oberta; les seves eines apareixen llistades."
+                ],
+                [
+                  "Cal aprovació",
+                  "Lumo no és a la llista d'autoritzats del proveïdor. Autoritza demana al proveïdor que mostri la seva interfície d'aprovació."
+                ],
+                [
+                  "No està a punt",
+                  "L'extensió està instal·lada, però la seva capacitat no està disponible; és ella qui indica el motiu."
+                ],
+                [
+                  "No accessible",
+                  "No està instal·lada o s'ha compilat sense `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Un proveïdor desactivat encara respon a la sonda. És deliberat: aprovar Lumo sol ser la mateixa acció que activa el punt final, així que una extensió desactivada és un estat normal de primera execució i no un error."
+            }
+          ]
+        },
+        {
+          "heading": "Accés i límits",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Les lectures i les escriptures són independents. Un proveïdor pot exposar el llistat i els diagnòstics i, tot i així, rebutjar les edicions; l'interruptor d'escriptura és a la seva configuració, no a Lumo.",
+                "L'aprovació és per extensió i es torna a comprovar a cada crida d'eina, així que revocar l'accés té efecte immediat, sense tornar a connectar.",
+                "Els noms de les eines inclouen un espai de noms (`userscripts_*`), de manera que dos proveïdors no es poden sobreescriure en silenci. Si hi ha un conflicte de noms, guanya el primer.",
+                "Lumo no audita les crides dels proveïdors. Ho fa el proveïdor; el seu registre és la font autoritzada."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Un servei d'extensió pot actuar amb el mateix accés al navegador que el seu proveïdor. Instal·la només proveïdors de confiança i mantén els seus interruptors d'escriptura desactivats tret que la tasca els necessiti."
+            }
+          ]
+        },
+        {
+          "heading": "Crear un proveïdor",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "El protocol són dos missatges de lectura i acció més MCP estàndard sobre un Port de runtime. [Servei d'extensió · desenvolupament](#docs/extension-service-dev) documenta el contracte i el proveïdor funcional més petit."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Servei d'extensió · desenvolupament",
+      "summary": "El contracte de comunicació que hi ha darrere dels serveis d'extensió: dos missatges de lectura i acció a L0, MCP estàndard sobre un Port de runtime a L1 i les regles que un proveïdor ha de complir.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Per què dues capes",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo no sondeja les capacitats amb `initialize` d'MCP. Un intercanvi inicial fallit no pot dir si el proveïdor no està instal·lat, està desactivat, no està aprovat o no està a punt, i l'usuari necessita aquesta resposta per saber què fer després."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Per això la integració està dividida. L0 és un parell fix de missatges: `lumo:probe` és de només lectura i respon qui hi ha i si acceptaria Lumo; `lumo:authorize` és l'única crida amb efectes secundaris i l'única que pot obrir la interfície del proveïdor. L1 és MCP estàndard, i només s'obre quan la resposta és `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo espera 2000 ms la resposta d'una sonda; només un worker MV3 en fred s'hi acosta. El seu propi ID d'extensió es mostra a Extensions → Aquesta extensió, a punt per copiar-lo a la llista d'autoritzats d'un proveïdor."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Constant",
+                "Valor",
+                "Propòsit"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Sonda d'estat de només lectura"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Sol·licitud d'aprovació; pot obrir la configuració del proveïdor"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Sessió MCP sobre un Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versió compartida pels dos missatges de L0"
+                ],
+                [
+                  "ID de l'extensió",
+                  "`/^[a-p]{32}$/`",
+                  "L'únic format d'identitat vàlid"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: petició i resposta",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Els dos missatges responen amb aquesta única forma, de manera que l'amfitrió només necessita un sol analitzador i un sol mapatge d'estats."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Camp",
+                "Regla"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Només indica èxit del protocol. Els refusos de negoci són `ok: true` amb un `status`; només una versió incorrecta o una fallada interna és `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "L'interruptor principal del proveïdor. Ha de respondre igualment mentre està desactivat: aprovar és el que l'activa."
+                ],
+                [
+                  "`authorized`",
+                  "El sol·licitant és a la llista d'autoritzats. Decideix-ho només a partir de `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "La capacitat que hi ha darrere de les eines està disponible; quan és fals, es mostra `reason.message` a l'usuari."
+                ],
+                [
+                  "`service.namespace`",
+                  "Prefix curt per als noms d'eines, per exemple `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Els camps de `client` són indicacions de visualització. No facis servir mai `client.id` per autoritzar: és una dada que declara el propi client. `sender.id` és l'única identitat que Chrome verifica."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` no ha de tenir efectes secundaris. Lumo l'envia en arrencar, després de cada escriptura de configuració, en recuperar el focus i mentre explora extensions que l'usuari no ha afegit. Enregistrar una aprovació o obrir una pàgina dins d'una sonda fa que la resposta depengui de l'historial i trenca l'intercanvi inicial."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP sobre un Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Després de l'aprovació, Lumo crida `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Cada trama d'aquest Port és un missatge JSON-RPC despullat: sense embolcall, sense base64. El proveïdor embolcalla el Port en un `Transport` d'MCP, crea un `McpServer` per connexió i registra les seves eines."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Torna a decidir l'autorització quan s'obre el Port i a cada `tools/call`: una sessió pot sobreviure al fet que l'usuari desactivi l'interruptor.",
+                "Emmagatzema les trames entrants fins que arrenqui el transport. El client MCP registra el seu oient abans de començar a enviar.",
+                "Un service worker d'MV3 es pot desallotjar en qualsevol moment. Un Port tancat vol dir que la sessió s'ha acabat, no que el proveïdor s'hagi desinstal·lat; Lumo conserva la llista d'eines a la memòria cau i es torna a connectar només quan cal, amb un `initialize` nou.",
+                "Mantén les eines com a `<namespace>_<tool>`, com a màxim 1024. Els espais de noms es limiten a 16 caràcters i els noms d'eines a 40, de manera que el nom combinat queda per sota del límit de 64 caràcters per a noms de funció de les API de models.",
+                "Els prefixos reservats (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) es rebutgen; un proveïdor que en demana un rep `ext_<8 chars>` en el seu lloc."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "El proveïdor funcional més petit",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Tres afegits converteixen una extensió en proveïdor: declarar la connectivitat externa, respondre els dos missatges de L0 i executar MCP al Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` és obligatori: un amfitrió sense empaquetar rep un ID diferent a cada compilació, així que una llista d'autoritzats fixa fallaria a la primera execució."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: un sol oient per als dos missatges",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // No facis servir await: enregistra la sol·licitud i obre la teva pròpia interfície.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "No esperis la cadena d'aprovació. Enregistrar una sol·licitud o obrir una pàgina pot ser lent, mentre l'amfitrió espera aquesta resposta; el resultat de l'aprovació apareix a la sonda següent."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: un Port és el transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Llista els elements que gestiona aquesta extensió.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Els transports de l'SDK d'MCP es basen en missatges: un adaptador de Port només reenvia `postMessage` i els esdeveniments `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` i la gestió d'errors són feina dels SDK a totes dues bandes."
+            }
+          ]
+        },
+        {
+          "heading": "Llista de comprovació de la revisió",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "La sonda respon mentre el proveïdor està desactivat o no aprovat; només les fallades de protocol fan servir `ok: false`.",
+                "L'autorització llegeix `sender.id`; `client.name` només serveix per mostrar-lo.",
+                "Si l'extensió no ha de participar en la descoberta de l'amfitrió, respon `ok: false` amb un codi d'error estable i l'amfitrió la tractarà com a no disponible.",
+                "Les escriptures queden darrere del seu propi interruptor i es tornen a comprovar a cada crida.",
+                "Les descripcions de les eines són l'únic canal cap al model; fes-les autoexplicatives.",
+                "Els registres i les auditories no desen mai el codi font ni els arguments complets."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Implementació de referència",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts és el primer proveïdor construït sobre aquest contracte: sonda, transport de Port amb memòria intermèdia, superfície d'eines guiada per polítiques, cua d'aprovacions, auditoria i limitació del ritme d'escriptura. [Mostra el codi font](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Eines programàtiques",
+      "summary": "Un sol shell en lloc de desenes de declaracions d'eines: encadena crides MCP, desa els resultats intermedis en fitxers i automatitza amb scripts les parts repetitives.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Què canvia l'interruptor",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Àrea",
+                "Desactivat (per defecte)",
+                "Activat"
+              ],
+              "rows": [
+                [
+                  "Llista d'eines del model",
+                  "Totes les eines MCP, una per capacitat (`browser_tabs`, `page_snapshot`, …)",
+                  "Quatre eines: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Servidors MCP",
+                  "El model els crida directament",
+                  "Disponibles com a ordres del shell (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Composició",
+                  "Una crida cada vegada, i cada resultat torna al model",
+                  "Les canonades, els bucles i els scripts s'executen en local; només torna el resultat"
+                ],
+                [
+                  "Historial",
+                  "Es pot llegir",
+                  "Es pot llegir de les dues maneres; els torns antics es reprodueixen sense canvis"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Desactivar el mode restaura exactament la llista plana. El mode forma part de l'empremta de la conversa, de manera que un torn mai no es reprèn amb una superfície d'eines amb què no es va escriure."
+            }
+          ]
+        },
+        {
+          "heading": "Què millora",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Un sol torn pot encadenar desenes de crides sense gastar una anada i tornada al model per cadascuna.",
+                "El filtratge passa al shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` i `wc` mantenen les càrregues grans fora del context.",
+                "Els resultats persisteixen. `mcp call … --output tmp/out.json` escriu a la mateixa biblioteca de fitxers que fan servir les eines de fitxers, així que l'ordre següent o el torn següent el pot llegir.",
+                "Els bucles, els reintents i la concurrència s'escriuen amb `node -e`, no es demanen crida a crida.",
+                "Les indicacions porten un índex de capacitats en lloc de desenes d'esquemes d'eines, cosa que deixa més espai per a la conversa."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Exemples",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Descobreix una eina i després llegeix només el seu esquema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Encadena dos servidors i queda't només amb els títols\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Executa crides independents en paral·lel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Les captures van a un fitxer; el model veu la imatge a la lectura següent\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Com funciona",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "El shell és just-bash. `node -e` executa JavaScript a QuickJS compilat a WebAssembly. Tots dos s'executen dins del plafó lateral, no en un entorn aïllat remot; no s'envia res enlloc."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "El sistema de fitxers és la biblioteca de fitxers de la mateixa extensió (IndexedDB). `/notes.md` al shell i `notes.md` a `file_read` són el mateix fitxer.",
+                "L'accés a la xarxa fa servir el permís d'amfitrió de l'extensió: el mateix abast que un servidor MCP. Els scripts no poden tocar `chrome.*`.",
+                "L'intèrpret és un fragment separat que es carrega a la primera crida a `sh`; deixar el mode desactivat no costa res en arrencar.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, els arxius comprimits i les eines de text habituals estan disponibles. `TZ` segueix la zona horària del navegador."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Límits",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Abans d'activar-lo",
+              "text": "Els scripts s'executen al plafó lateral. Un bucle sense pauses bloqueja la interfície, i el senyal d'avortament del torn no el pot interrompre."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Sense sockets (`http`/`net`/`dns`), sense Python, sense SQLite i sense enllaços simbòlics. Fes servir `curl` o `fetch` per a HTTP.",
+                "La sortida visible per al model es limita a 2000 línies / 50 KB; el text més llarg s'escriu a `tmp/` i s'informa de la ruta.",
+                "`tmp/` és temporal: queda ocult a Fitxers, a les mencions, a la vista prèvia i a les còpies de seguretat, i les entrades de més de set dies es purguen en arrencar.",
+                "No hi ha cap pressupost estructural: tret de la memòria del navegador, l'únic límit dur és el `timeoutMs` que passis.",
+                "Els scripts estan aïllats de `chrome.*`, però l'accés a la xarxa no té restriccions per disseny. Tracta un script com una crida d'eina i revisa què fa."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

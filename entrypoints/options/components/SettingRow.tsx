@@ -1,5 +1,7 @@
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { DocLink } from './DocLink';
+import type { DocId } from '../docs/types';
 
 /**
  * One label/description → control row, the shape every settings page uses.
@@ -11,10 +13,13 @@ import { cn } from '@/lib/utils';
 export function SettingRow({
   label,
   description,
+  doc,
   children,
 }: {
   label: string;
   description?: string;
+  /** Article in the manual that explains this setting in depth. */
+  doc?: DocId;
   children: React.ReactNode;
 }) {
   return (
@@ -25,7 +30,10 @@ export function SettingRow({
       )}
     >
       <div className="flex flex-col gap-0.5 min-w-0">
-        <Label className="text-sm">{label}</Label>
+        <div className="flex min-w-0 items-center gap-1">
+          <Label className="text-sm">{label}</Label>
+          {doc && <DocLink docId={doc} />}
+        </div>
         {description && (
           <span className="text-xs text-muted-foreground break-words">{description}</span>
         )}

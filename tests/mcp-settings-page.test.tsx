@@ -102,6 +102,12 @@ function unauthorizedProvider(id: string): McpServerState {
 }
 
 describe('McpSettings composition', () => {
+  it('links the extension section to the manual', async () => {
+    render(<McpSettings />);
+    const link = await screen.findByRole('link', { name: 'Extension service' });
+    expect(link.getAttribute('href')).toBe('#docs/extension-service');
+  });
+
   it('keeps the list in place and opens a dialog for the new server', async () => {
     render(<McpSettings />);
 

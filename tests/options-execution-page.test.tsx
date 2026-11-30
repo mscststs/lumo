@@ -92,6 +92,12 @@ describe('execution settings page', () => {
     }
   });
 
+  it('links the experimental switch to the manual', async () => {
+    render(<ExecutionSettingsPage />);
+    const link = await screen.findByRole('link', { name: 'Programmatic tools' });
+    expect(link.getAttribute('href')).toBe('#docs/programmatic-tools');
+  });
+
   it('reads the tool step limit through the shared preset list', async () => {
     render(<ExecutionSettingsPage />);
     // `maxSteps` defaults to 0, which the field renders as "never pause".

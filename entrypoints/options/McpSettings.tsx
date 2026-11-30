@@ -4,6 +4,7 @@ import { Check, Copy, Plus, Server, Wifi, Wrench } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { mcpRegistry, refreshExtensionProvider } from '@/lib/mcp';
 import type { McpExtensionProviderConfig, McpHttpServerConfig } from '@/lib/mcp/types';
+import { DocLink } from './components/DocLink';
 import { SettingsHeader } from './components/SettingsHeader';
 import { ExtensionDialog } from './mcp/ExtensionDialog';
 import { ExtensionProviderCard } from './mcp/ExtensionProviderCard';
@@ -220,9 +221,12 @@ export function McpSettings() {
 
       <section className="mb-8">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-medium text-muted-foreground">
-            {t('options.mcp.extensions.title')}
-          </h3>
+          <div className="flex min-w-0 items-center gap-1">
+            <h3 className="text-sm font-medium text-muted-foreground">
+              {t('options.mcp.extensions.title')}
+            </h3>
+            <DocLink docId="extension-service" />
+          </div>
           <Button variant="outline" size="sm" onClick={() => setExtensionDraft({ id: '' })}>
             <Plus className="h-3.5 w-3.5 me-1" />
             {t('options.mcp.extensions.add')}

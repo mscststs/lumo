@@ -1,0 +1,457 @@
+{
+  "navLabel": "Vadovas",
+  "title": "Vadovas",
+  "description": "Funkcijų vadovai, integracijų sutartys ir jų ribos.",
+  "indexLabel": "Turinys",
+  "backLabel": "Vadovas",
+  "relatedLabel": "Susiję",
+  "capabilitiesLabel": "Galimybės",
+  "installLabel": "Įdiegti",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Šaltinis",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Plėtinio paslauga",
+      "summary": "Leiskite Lumo iškviesti kitų naršyklės plėtinių teikiamas galimybes, kai patvirtinimas ir rašymo prieiga lieka pačiame plėtinyje, kuriam jos priklauso.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Kas tai yra",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Plėtinio paslauga – tai įdiegtas naršyklės plėtinys, kuris Lumo atskleidžia įrankius per Model Context Protocol (MCP). Ji veikia vietoje: jokio API rakto, jokio serverio, jokios paskyros. Lumo atidaro privatų kanalą į tą plėtinį ir išvardija, ką jis siūlo."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo visada yra klientas. Plėtinys, kuriam priklauso įrankiai, priima visus prieigos sprendimus – ar galinis taškas įjungtas, ar Lumo patvirtintas ir ar Lumo gali rašyti."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Plėtinio paslaugos nėra nuotoliniai MCP serveriai. Tie jungiasi per HTTP ir konfigūruojami skiltyje „Išoriniai serveriai“; plėtinio paslauga yra kitas plėtinys toje pačioje naršyklėje."
+            }
+          ]
+        },
+        {
+          "heading": "Kaip užmezgamas ryšys",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Pridėkite plėtinį",
+                  "detail": "Jau įdiegti žinomi teikėjai pridėjimo dialoge rodomi kaip vieno paspaudimo eilutė. Visi kiti pridedami pagal savo 32 simbolių plėtinio ID."
+                },
+                {
+                  "title": "Patvirtinkite Lumo pas teikėją",
+                  "detail": "Įgalinkite teikėjo kortelėje; ji atidaro savo patvirtinimo sąsają. Patvirtinus Lumo įtraukiamas į jo leistiną sąrašą."
+                },
+                {
+                  "title": "Naudokite įrankius",
+                  "detail": "Įrankiai pokalbyje rodomi teikėjo vardų srityje, pavyzdžiui, `userscripts_list`. Kiekvienas iškvietimas iš naujo patikrina dabartinę teikėjo politiką."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Prieinami teikėjai",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Toliau pateiktas katalogas – tai plėtiniai, kuriuos Lumo gali įvardyti ir patikrinti. Tai patogumo priemonė, o ne vartai: bet kurį protokolą įgyvendinantį plėtinį galima pridėti pagal ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Išvardyti scenarijus pagal pavadinimą, žymą, įjungimo būseną ar atitinkantį URL",
+                "Perskaityti visą scenarijų: šaltinį, metaduomenis, išteklius ir vykdymo būseną",
+                "Kurti ir atnaujinti scenarijus, įskaitant diegimą iš URL",
+                "Įjungti arba išjungti scenarijus, neperžiūrėtą kodą pirmiausia leidžiant peržiūrėti",
+                "Perkelti scenarijus į šiukšlinę ir juos atkurti",
+                "Pateikti vykdymo diagnostiką: registracijas, laukiančią peržiūrą ir scenarijus su klaidomis"
+              ],
+              "note": "Skaitymo įrankiai prieinami visada. Rašymo įrankiai išnyksta, kai teikėjo jungiklis „Leisti rašymą“ išjungtas, o rašymai, kurie kuria ar įjungia kodą, laukia patvirtinimo, kai įjungta parinktis „Peržiūrėti rašymus“.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kaip skaityti kortelę",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Būsena",
+                "Reikšmė"
+              ],
+              "rows": [
+                [
+                  "Prisijungta",
+                  "Patikra pavyko ir MCP sesija atidaryta; jo įrankiai išvardyti."
+                ],
+                [
+                  "Reikia patvirtinimo",
+                  "Lumo nėra teikėjo leistiname sąraše. Mygtukas „Leisti“ paprašo teikėją parodyti savo patvirtinimo sąsają."
+                ],
+                [
+                  "Neparengta",
+                  "Plėtinys įdiegtas, bet jo paties galimybė nepasiekiama; priežastį nurodo jis pats."
+                ],
+                [
+                  "Nepasiekiama",
+                  "Neįdiegtas arba sukurtas be `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Išjungtas teikėjas vis tiek atsako į patikrą. Tai sąmoninga: Lumo patvirtinimas dažnai yra tas pats veiksmas, kuris įjungia galinį tašką, todėl išjungtas plėtinys yra įprasta pirmojo paleidimo būsena, o ne klaida."
+            }
+          ]
+        },
+        {
+          "heading": "Prieiga ir ribos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Skaitymas ir rašymas atskirti. Teikėjas gali atskleisti sąrašą ir diagnostiką, bet atmesti redagavimą; rašymo jungiklis yra jo nustatymuose, o ne Lumo.",
+                "Patvirtinimas taikomas kiekvienam plėtiniui ir tikrinamas iš naujo prie kiekvieno įrankio iškvietimo, todėl prieigos atšaukimas įsigalioja iš karto, be pakartotinio prisijungimo.",
+                "Įrankių pavadinimai turi vardų sritį (`userscripts_*`), todėl du teikėjai negali tyliai vienas kito perrašyti. Konfliktuojantys pavadinimai sprendžiami pirmam laimint.",
+                "Lumo neaudituoja teikėjo iškvietimų. Tai daro teikėjas; jo žurnalas yra patikimas įrašas."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Plėtinio paslauga gali veikti su tokia pačia naršyklės prieiga kaip jos teikėjas. Diekite patikimus teikėjus ir laikykite jų rašymo jungiklius išjungtus, jei užduočiai jų nereikia."
+            }
+          ]
+        },
+        {
+          "heading": "Teikėjo kūrimas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokolas – du skaitymo ir veiksmo pranešimai bei standartinis MCP per vykdymo aplinkos Port. [Plėtinio paslauga · kūrimas](#docs/extension-service-dev) aprašo sutartį ir mažiausią veikiantį teikėją."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Plėtinio paslauga · kūrimas",
+      "summary": "Ryšio sutartis, kuria grindžiamos plėtinio paslaugos: du skaitymo ir veiksmo pranešimai L0 lygmenyje, standartinis MCP per vykdymo aplinkos Port L1 lygmenyje ir taisyklės, kurių teikėjas privalo laikytis.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Kodėl du lygmenys",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo netikrina galimybių per MCP `initialize`. Nepavykęs susijungimas negali pasakyti, ar teikėjas neįdiegtas, išjungtas, nepatvirtintas ar neparengtas – o vartotojui šio atsakymo reikia, kad žinotų, ką daryti toliau."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Todėl integracija padalyta. L0 yra fiksuota pranešimų pora: `lumo:probe` yra tik skaitomas ir atsako, koks plėtinys yra ir ar jis priimtų Lumo; `lumo:authorize` yra vienintelis iškvietimas su šalutiniu poveikiu ir vienintelis, kuriam leidžiama atidaryti teikėjo sąsają. L1 yra paprasčiausias MCP, atidaromas tik gavus atsakymą `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo patikros atsakymo laukia 2000 ms – tik šaltas MV3 aptarnavimo darbuotojas priartėja prie šios ribos. Jo paties plėtinio ID rodomas skiltyje Plėtiniai → Šis plėtinys, paruoštas nukopijuoti į teikėjo leistiną sąrašą."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstanta",
+                "Reikšmė",
+                "Paskirtis"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Tik skaitoma būsenos patikra"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Patvirtinimo užklausa; gali atidaryti teikėjo nustatymus"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP sesija per Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versija, bendra abiem L0 pranešimams"
+                ],
+                [
+                  "Plėtinio ID",
+                  "`/^[a-p]{32}$/`",
+                  "Vienintelis galiojantis tapatybės formatas"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: užklausa ir atsakymas",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Abu pranešimai atsako šia viena forma, todėl šeimininkui pakanka vieno analizatoriaus ir vieno būsenų susiejimo."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Laukas",
+                "Taisyklė"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Tik protokolo sėkmė. Verslo atsisakymai yra `ok: true` su `status`; tik netinkama versija ar vidinė klaida yra `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Pagrindinis teikėjo jungiklis. Jis turi atsakyti ir būdamas išjungtas – būtent patvirtinimas jį įjungia."
+                ],
+                [
+                  "`authorized`",
+                  "Iškvietėjas yra leistiname sąraše. Spręskite tik pagal `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Už įrankių esanti galimybė yra prieinama; kai false, vartotojui rodomas `reason.message`."
+                ],
+                [
+                  "`service.namespace`",
+                  "Trumpas įrankių pavadinimų priešdėlis, pavyzdžiui, `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` laukai yra tik rodymo užuominos. Autorizacijai niekada nenaudokite `client.id`: jis pateikiamas savarankiškai. `sender.id` yra vienintelė tapatybė, kurią Chrome patvirtina."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` neturi turėti šalutinio poveikio. Lumo siunčia jį paleidimo metu, po kiekvieno nustatymų įrašymo, atkūrus fokusą ir nuskaitant vartotojo nepridėtus plėtinius. Patvirtinimo įrašymas ar puslapio atidarymas patikros metu padaro atsakymą priklausomą nuo istorijos ir sugriauna susijungimą."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP per Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Po patvirtinimo Lumo iškviečia `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Kiekvienas to Port kadras yra grynas JSON-RPC pranešimas – jokio apvalkalo, jokio base64. Teikėjas įvelkia Port į MCP `Transport`, kiekvienam prisijungimui sukuria po vieną `McpServer` ir registruoja savo įrankius."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Nuspręskite dėl autorizacijos dar kartą atsidarius Port ir prie kiekvieno `tools/call`: sesija gali išlikti ilgiau nei vartotojo jungiklio išjungimas.",
+                "Sulaikykite gaunamus kadrus, kol transportas pradės veikti. MCP klientas prikabina klausytoją anksčiau, nei pradeda siųsti.",
+                "MV3 aptarnavimo darbuotojas gali būti iškeldintas bet kuriuo metu. Uždarytas Port reiškia, kad sesija baigėsi, o ne kad teikėjas pašalino save; Lumo išsaugo podėlyje esantį įrankių sąrašą ir vėl jungiasi tingiai, su nauju `initialize`.",
+                "Laikykite įrankius formatu `<namespace>_<tool>`, jų gali būti daugiausiai 1024. Vardų sritys ribojamos iki 16 simbolių, o įrankių pavadinimai – iki 40, todėl bendras pavadinimas lieka žemiau 64 simbolių funkcijos pavadinimo ribos, kurią taiko modelių API.",
+                "Rezervuoti priešdėliai (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) atmetami; teikėjas, paprašęs vieno iš jų, vietoj jo gauna `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mažiausias veikiantis teikėjas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Trys papildymai paverčia plėtinį teikėju: deklaruoti išorinį junglumą, atsakyti į du L0 pranešimus ir vykdyti MCP per Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` yra būtinas: nesupakuotas šeimininkas kiekvieno kūrimo metu gauna skirtingą ID, todėl fiksuotas leistinas sąrašas sugestų per pirmą paleidimą."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: vienas klausytojas abiem pranešimams",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Nelaukite: įrašykite užklausą ir atidarykite savo sąsają.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Nelaukite patvirtinimo grandinės. Užklausos įrašymas ar puslapio atidarymas gali užtrukti, o šeimininkas laukia šio atsakymo; patvirtinimo rezultatas pasirodo kitoje patikroje."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port yra transportas",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Išvardykite elementus, kuriuos valdo šis plėtinys.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK transportai valdomi pranešimų: Port adapteris tik perduoda `postMessage` ir `onMessage` / `onDisconnect` įvykius. `initialize`, `tools/list`, `tools/call` ir klaidų apdorojimas abiejose pusėse yra SDK darbas."
+            }
+          ]
+        },
+        {
+          "heading": "Peržiūros kontrolinis sąrašas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Patikra atsako, kai teikėjas išjungtas arba nepatvirtintas; tik protokolo klaidos naudoja `ok: false`.",
+                "Autorizacija skaito `sender.id`; `client.name` skirtas tik rodymui.",
+                "Jei plėtinys neturėtų dalyvauti šeimininko paieškoje, atsakykite `ok: false` su stabiliu klaidos kodu, ir šeimininkas jį laikys neprieinamu.",
+                "Rašymai yra už atskiro jungiklio ir tikrinami iš naujo prie kiekvieno iškvietimo.",
+                "Įrankių aprašymai yra vienintelis kanalas į modelį; padarykite juos savaime suprantamus.",
+                "Žurnalai ir audito įrašai niekada nesaugo šaltinio ar pilnų argumentų."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Etaloninė implementacija",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts yra pirmasis teikėjas, sukurtas pagal šią sutartį: patikra, buferiuotas Port transportas, politika grindžiamas įrankių paviršius, patvirtinimų eilė, auditas ir rašymo dažnio ribojimas. [Peržiūrėti šaltinį](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programiniai įrankiai",
+      "summary": "Viena shell aplinka vietoj dešimčių įrankių deklaracijų: sujunkite MCP iškvietimus, laikykite tarpinius rezultatus failuose ir pasikartojančias dalis atlikite skriptais.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Ką keičia jungiklis",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Sritis",
+                "Išjungta (numatytoji)",
+                "Įjungta"
+              ],
+              "rows": [
+                [
+                  "Modelio įrankių sąrašas",
+                  "Kiekvienas MCP įrankis, po vieną kiekvienai galimybei (`browser_tabs`, `page_snapshot`, …)",
+                  "Keturi įrankiai: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP serveriai",
+                  "Modelio iškviečiami tiesiogiai",
+                  "Pasiekiami kaip shell komandos (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Komponavimas",
+                  "Vienas iškvietimas vienu metu, kiekvienas rezultatas grįžta modeliui",
+                  "Grandinės, ciklai ir skriptai vykdomi vietoje; grįžta tik rezultatas"
+                ],
+                [
+                  "Istorija",
+                  "Skaitoma",
+                  "Skaitoma abiem kryptimis; seni ėjimai atkuriami nepakitę"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Išjungus režimą, plokščias sąrašas atkuriamas tiksliai. Režimas yra pokalbio atspaudo dalis, todėl ėjimas niekada neatnaujinamas su įrankių paviršiumi, kuriam jis nebuvo parašytas."
+            }
+          ]
+        },
+        {
+          "heading": "Kas pagerėja",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vienas ėjimas gali sujungti dešimtis iškvietimų, neišleisdamas modelio ciklo kiekvienam iš jų.",
+                "Filtravimas vyksta shell aplinkoje: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ir `wc` neleidžia dideliems duomenų kiekiams patekti į kontekstą.",
+                "Rezultatai išlieka. `mcp call … --output tmp/out.json` rašo į tą pačią failų biblioteką, kurią naudoja failų įrankiai, todėl kitą komanda arba kitas ėjimas gali jį perskaityti.",
+                "Ciklai, pakartotiniai bandymai ir lygiagretumas rašomi `node -e`, o ne prašomi po vieną iškvietimą.",
+                "Užklausa neša galimybių indeksą, o ne dešimtis įrankių schemų, todėl pokalbiui lieka daugiau vietos."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pavyzdžiai",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Raskite įrankį, tada perskaitykite tik jo schemą\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Sujunkite du serverius ir palikite tik pavadinimus\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Vykdykite nepriklausomus iškvietimus lygiagrečiai\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrano kopijos įrašomos į failą; modelis pamato vaizdą per kitą skaitymą\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Kaip tai veikia",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shell yra just-bash. `node -e` vykdo JavaScript QuickJS, sukompiliuotame į WebAssembly. Abu veikia šoniniame skydelyje, o ne nuotolinėje smėliadėžėje; niekas niekur neįkeliama."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Failų sistema yra paties plėtinio failų biblioteka (IndexedDB). `/notes.md` shell aplinkoje ir `notes.md` įrankyje `file_read` yra tas pats failas.",
+                "Tinklo prieiga naudoja plėtinio šeimininko leidimą – tokį pat pasiekiamumą kaip MCP serverio. Skriptai negali liesti `chrome.*`.",
+                "Interpretatorius yra atskiras fragmentas, įkeliamas per pirmą `sh` iškvietimą; išjungtas režimas paleidimo metu nieko nekainuoja.",
+                "Galimi `curl`, `fetch`, `node`, `yq`, `iconv`, archyvai ir įprasti teksto įrankiai. `TZ` atitinka naršyklės laiko juostą."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ribos",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Prieš įjungdami",
+              "text": "Skriptai vykdomi šoniniame skydelyje. Įtemptas ciklas blokuoja sąsają, o ėjimo nutraukimo signalas negali jo pertraukti."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Jokių lizdų (`http`/`net`/`dns`), jokio Python, jokio SQLite, jokių simbolinių nuorodų. HTTP naudokite `curl` arba `fetch`.",
+                "Modeliui matoma išvestis ribojama iki 2000 eilučių / 50 KB; ilgesnis tekstas įrašomas į `tmp/` ir nurodomas kelias.",
+                "`tmp/` yra laikina vieta: paslėpta nuo Failų, paminėjimų, peržiūros ir atsarginių kopijų, o įrašai, senesni nei septynios dienos, pašalinami paleidimo metu.",
+                "Struktūrinės kvotos nėra: be naršyklės atminties, vienintelė kieta riba yra jūsų perduodamas `timeoutMs`.",
+                "Skriptai izoliuoti nuo `chrome.*`, bet tinklo prieiga sąmoningai neribojama. Traktuokite skriptą kaip įrankio iškvietimą ir peržiūrėkite, ką jis daro."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

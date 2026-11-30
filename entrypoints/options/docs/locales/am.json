@@ -1,0 +1,457 @@
+{
+  "navLabel": "መመሪያ",
+  "title": "መመሪያ",
+  "description": "የባህሪ መመሪያዎች፣ የውህደት ስምምነቶች እና ከእነሱ ጀርባ ያሉት ገደቦች።",
+  "indexLabel": "ይዘቶች",
+  "backLabel": "መመሪያ",
+  "relatedLabel": "ተዛማጅ",
+  "capabilitiesLabel": "ችሎታዎች",
+  "installLabel": "ጫን",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "ምንጭ",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "የቅጥያ አገልግሎት",
+      "summary": "Lumo ሌሎች የአሳሽ ቅጥያዎች የሚያጋልጡትን ችሎታዎች እንዲጠራ ያድርግ፤ ፈቃድና የመጻፍ መብት ግን ባለቤት በሆነው ቅጥያ ውስጥ ይቆያል።",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "ምን እንደሆነ",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "የቅጥያ አገልግሎት ማለት በአሳሹ ላይ የተጫነ ቅጥያ ሲሆን፣ መሣሪያዎችን በModel Context Protocol (MCP) በኩል ለLumo ያጋልጣል። በአካባቢው ይሠራል፦ የAPI ቁልፍ የለም፣ አገልጋይ የለም፣ መለያ የለም። Lumo ከዚያ ቅጥያ ጋር የግል መስመር ይከፍታል እና የሚያቀርበውን ይዘረዝራል።"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo ሁልጊዜ ደንበኛ ነው። መሣሪያዎቹን የሚያስተዳድረው ቅጥያ ሁሉንም የመዳረሻ ውሳኔ ይሰጣል — መጨረሻ ነጥቡ መንቃቱ አለመንቃቱ፣ Lumo መፈቀዱ አለመፈቀዱ እና Lumo መጻፍ ይችል አለመችሉ።"
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "የቅጥያ አገልግሎቶች ርቀት ላይ የሚገኙ የMCP አገልጋዮች አይደሉም። እነዚያ በHTTP ይገናኛሉ እና በ«ውጫዊ አገልጋዮች» ስር ይቀናበራሉ፤ የቅጥያ አገልግሎት ግን በዚያው አሳሽ ውስጥ ያለ ሌላ ቅጥያ ነው።"
+            }
+          ]
+        },
+        {
+          "heading": "ግንኙነት እንዴት ይፈጠራል",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "ቅጥያውን ጨምር",
+                  "detail": "ቀድመው የተጫኑ የታወቁ አቅራቢዎች በመጨመሪያ መስኮቱ ውስጥ በአንድ ጠቅታ ረድፍ ይታያሉ። ሌላ ማንኛውም ቅጥያ በ32 ቁምፊ የቅጥያ መለያው ይጨመራል።"
+                },
+                {
+                  "title": "Lumoን እዚያ አጽድቅ",
+                  "detail": "በአቅራቢው ካርድ ላይ ፈቅድ፤ የራሱን የማጽደቂያ በይነገጽ ይከፍታል። ማጽደቅ Lumoን ወደ ተፈቃድ ዝርዝሩ ይጨምራል።"
+                },
+                {
+                  "title": "መሣሪያዎቹን ተጠቀም",
+                  "detail": "መሣሪያዎች በውይይቱ ውስጥ በአቅራቢው የስም ክልል ስር ይታያሉ፣ ለምሳሌ `userscripts_list`። እያንዳንዱ ጥሪ የአቅራቢውን የአሁኑን ፖሊሲ እንደገና ያረጋግጣል።"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "ያሉ አቅራቢዎች",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "ከዚህ በታች ያለው ዝርዝር Lumo ስም ሊጠራባቸውና ሊመረምራቸው የሚችላቸው ቅጥያዎች ስብስብ ነው። ምቾት እንጂ በር አይደለም፦ ፕሮቶኮሉን የሚተገብር ማንኛውም ቅጥያ በመለያ ሊጨመር ይችላል።"
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "ስክሪፕቶችን በስም፣ በመለያ፣ በማንቃት ሁኔታ ወይም በሚዛመድ URL ዘርዝር",
+                "ስክሪፕትን ሙሉ በሙሉ አንብብ፦ ምንጭ፣ ሜታዳታ፣ ሀብቶች እና የሥራ ጊዜ ሁኔታ",
+                "ስክሪፕቶችን ፍጠርና አዘምን፣ ከURL መጫንን ጨምሮ",
+                "ስክሪፕቶችን አንቃ ወይም አሰናክል፤ ያልተገመገመ ኮድ ካለ የግምገማ በር ይኖራል",
+                "ስክሪፕቶችን ወደ ቆሻሻ መጣያ አንቀሳቅስ እና መልስ",
+                "የሥራ ጊዜ ምርመራ ሪፖርት አድርግ፦ ምዝገባዎች፣ በመጠባበቅ ላይ ያለ ግምገማ እና ስህተት ያለባቸው ስክሪፕቶች"
+              ],
+              "note": "የማንበብ መሣሪያዎች ሁልጊዜ ይገኛሉ። የአቅራቢው «መጻፍ ፍቀድ» ማብሪያ ሲጠፋ የመጻፍ መሣሪያዎች ይጠፋሉ፤ «ጽሕፈትን ገምግም» ሲበራ ደግሞ ኮድ የሚፈጥሩ ወይም የሚያነቁ ጽሕፈቶች ፈቃድ ይጠብቃሉ።",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "ካርዱን ማንበብ",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "ሁኔታ",
+                "ትርጉም"
+              ],
+              "rows": [
+                [
+                  "ተገናኝቷል",
+                  "ምርመራው አልፏል እና የMCP ክፍለ ጊዜው ክፍት ነው፤ መሣሪያዎቹ ተዘርዝረዋል።"
+                ],
+                [
+                  "ማጽደቅ ያስፈልጋል",
+                  "Lumo በአቅራቢው የተፈቃድ ዝርዝር ውስጥ የለም። «ፍቀድ» አቅራቢው የማጽደቂያ በይነገጹን እንዲያሳይ ይጠይቃል።"
+                ],
+                [
+                  "ዝግጁ አይደለም",
+                  "ቅጥያው ተጭኗል ግን የራሱ ችሎታ አይገኝም፤ ምክንያቱን ራሱ ያቀርባል።"
+                ],
+                [
+                  "ሊደረስበት አይችልም",
+                  "አልተጫነም፣ ወይም `externally_connectable` ሳይኖረው ተገንብቷል።"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "የተሰናከለ አቅራቢ እንኳን ለምርመራው ይመልሳል። ይህ ሆን ተብሎ ነው፦ Lumoን ማጽደቅ ብዙ ጊዜ መጨረሻ ነጥቡን ከሚያበራው ተግባር ጋር አንድ ነው፣ ስለዚህ የተሰናከለ ቅጥያ ከስህተት ይልቅ የተለመደ የመጀመሪያ ሩጫ ሁኔታ ነው።"
+            }
+          ]
+        },
+        {
+          "heading": "መዳረሻና ገደቦች",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "ማንበብና መጻፍ የተለያዩ ናቸው። አቅራቢ ዝርዝርና ምርመራ ማቅረብ ሲችል ማሻሻያዎችን ሊከለክል ይችላል፤ የመጻፍ ማብሪያው በLumo ውስጥ ሳይሆን በአቅራቢው ቅንብሮች ውስጥ ነው።",
+                "ማጽደቅ ለየቅጥያው ነው እና በእያንዳንዱ የመሣሪያ ጥሪ እንደገና ይመረመራል፣ ስለዚህ መዳረሻን መሻር እንደገና ሳይገናኙ ወዲያውኑ ይሠራል።",
+                "የመሣሪያ ስሞች በስም ክልል ተከፋፍለዋል (`userscripts_*`)፣ ስለዚህ ሁለት አቅራቢዎች ያለማሳወቅ እርስ በርስ ሊተካከሉ አይችሉም። የሚጋጭ ስም ሲኖር ቀዳሚው ያሸንፋል።",
+                "Lumo የአቅራቢውን ጥሪዎች አይመረምርም። አቅራቢው ነው የሚመረምረው፤ የእሱ መዝገብ ስልጣን ያለው ማስረጃ ነው።"
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "የቅጥያ አገልግሎት ከአቅራቢው ጋር ተመሳሳይ የአሳሽ መዳረሻ ተጠቅሞ ሊሠራ ይችላል። የሚያምኑትን አቅራቢዎች ብቻ ጫን፤ ሥራው ካልፈለገው በስተቀር የመጻፍ ማብሪያዎቻቸውን ጠፍተው አቆይ።"
+            }
+          ]
+        },
+        {
+          "heading": "አቅራቢ መገንባት",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "ፕሮቶኮሉ ሁለት የማንበብና የመሥራት መልእክቶች እና በruntime Port በኩል የሚሄድ መደበኛ MCP ነው። [የቅጥያ አገልግሎት · ልማት](#docs/extension-service-dev) ስምምነቱንና ትንሹን የሚሠራ አቅራቢ ያብራራል።"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "የቅጥያ አገልግሎት · ልማት",
+      "summary": "በቅጥያ አገልግሎቶች ጀርባ ያለው የመረጃ ልውውጥ ስምምነት፦ በL0 ላይ ሁለት የማንበብና የመሥራት መልእክቶች፣ በL1 ላይ በruntime Port በኩል የሚሄድ መደበኛ MCP፣ እና አቅራቢ መጠበቅ ያለባቸው ደንቦች።",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "ለምን ሁለት እርከኖች",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo ችሎታዎችን በMCP `initialize` አይመረምርም። ያልተሳካ የእጅ መጨበጫ አቅራቢው አለመጫኑን፣ መጥፋቱን፣ አለመፈቀዱን ወይም ዝግጁ አለመሆኑን ሊናገር አይችልም — ተጠቃሚውም ቀጥሎ ምን ማድረግ እንዳለበት ለማወቅ ያንን መልስ ይፈልጋል።"
+            },
+            {
+              "kind": "paragraph",
+              "text": "ስለዚህ ውህደቱ ተከፋፍሏል። L0 ቋሚ የሆነ ጥንድ መልእክት ነው፦ `lumo:probe` ማንበብ ብቻ ነው እና ማን እንደሚገኝና Lumoን ሊቀበል እንደሆነ ይመልሳል፤ `lumo:authorize` ተጓዳኝ ውጤት ያለው ብቸኛው ጥሪ ነው፣ የአቅራቢውንም በይነገጽ ለመክፈት የተፈቀደው እሱ ብቻ ነው። L1 ተራ MCP ነው፤ የሚከፈተው መልሱ `enabled && authorized` ከሆነ በኋላ ብቻ ነው።"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo ለምርመራ መልስ 2000 ms ይጠብቃል — ያንን የሚቀርበው ቀዝቃዛ የMV3 ሠራተኛ ብቻ ነው። የራሱ የቅጥያ መለያ በ«ቅጥያዎች → ይህ ቅጥያ» ስር ይታያል፤ ወደ አቅራቢ ተፈቃድ ዝርዝር ለመቅዳት ዝግጁ ነው።"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "ቋሚ",
+                "እሴት",
+                "ዓላማ"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "ማንበብ ብቻ የሚያስችል የሁኔታ ምርመራ"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "የማጽደቅ ጥያቄ፤ የአቅራቢውን ቅንብሮች ሊከፍት ይችላል"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "በPort በኩል የMCP ክፍለ ጊዜ"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "በሁለቱም የL0 መልእክቶች የሚጋራ ስሪት"
+                ],
+                [
+                  "የቅጥያ መለያ",
+                  "`/^[a-p]{32}$/`",
+                  "ብቸኛው ትክክለኛ የማንነት ቅርጸት"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0፦ ጥያቄና መልስ",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "ሁለቱም መልእክቶች በዚሁ አንድ ቅርጽ ይመልሳሉ፣ ስለዚህ አስተናጋጁ አንድ ተንታኝና አንድ የሁኔታ ካርታ ብቻ ይፈልጋል።"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "መስክ",
+                "ደንብ"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "የፕሮቶኮል ስኬት ብቻ። የፖሊሲ እምቢተኝነቶች `ok: true` ከ`status` ጋር ናቸው፤ `ok: false` የሚሆነው የተሳሳተ ስሪት ወይም የውስጥ ብልሽት ሲኖር ብቻ ነው።"
+                ],
+                [
+                  "`enabled`",
+                  "የአቅራቢው ዋና ማብሪያ። ሲጠፋም መልስ መስጠት አለበት — ማጽደቁ ነው የሚያበራው።"
+                ],
+                [
+                  "`authorized`",
+                  "ጠሪው በተፈቃድ ዝርዝሩ ውስጥ ነው። ውሳኔው ከ`sender.id` ብቻ ይሰጥ።"
+                ],
+                [
+                  "`ready`",
+                  "ከመሣሪያዎቹ ጀርባ ያለው ችሎታ ይገኛል፤ ሐሰት ሲሆን `reason.message` ለተጠቃሚው ይታያል።"
+                ],
+                [
+                  "`service.namespace`",
+                  "የመሣሪያ ስሞች አጭር ቅድመ ቅጥያ፣ ለምሳሌ `userscripts`።"
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "የ`client` መስኮች የማሳያ ፍንጮች ናቸው። `client.id`ን ለፈቃድ ፈጽሞ አትጠቀምበት፦ ራሱ የሚናገረው ነው። Chrome የሚያረጋግጠው ማንነት `sender.id` ብቻ ነው።"
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` ምንም ተጓዳኝ ውጤት ሊኖረው አይገባም። Lumo የሚልከው ሲነሳ፣ ከእያንዳንዱ የቅንብር ጽሕፈት በኋላ፣ ትኩረት ሲመለስ እና ተጠቃሚው ያልጨመራቸውን ቅጥያዎች ሲቃኝ ነው። በምርመራ ውስጥ ማጽደቅን መመዝገብ ወይም ገጽ መክፈት መልሱ በታሪክ ላይ እንዲመሰረት ያደርገዋል እና የእጅ መጨበጫውን ይሰብራል።"
+            }
+          ]
+        },
+        {
+          "heading": "L1፦ በPort በኩል MCP",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "ከማጽደቅ በኋላ Lumo `chrome.runtime.connect(id, { name: 'lumo:mcp' })` ይጠራል። በዚያ Port ላይ ያለው እያንዳንዱ ፍሬም ጥሬ የJSON-RPC መልእክት ነው — መጠቅለያ የለም፣ base64 የለም። አቅራቢው Portን በMCP `Transport` ውስጥ ያሽግባል፣ ለእያንዳንዱ ግንኙነት አንድ `McpServer` ይፈጥራል እና መሣሪያዎቹን ይመዘግባል።"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Port ሲከፈት እና በእያንዳንዱ `tools/call` ላይ ፈቃዱን እንደገና ወስን፦ አንድ ክፍለ ጊዜ ተጠቃሚው ማብሪያውን ከማጥፋቱ በላይ ሊቆይ ይችላል።",
+                "መጓጓዣው እስኪጀምር ድረስ የሚመጡ ፍሬሞችን አስቀምጥ። የMCP ደንበኛ መላክ ከመጀመሩ በፊት አድማጩን ያያይዛል።",
+                "የMV3 አገልግሎት ሠራተኛ በማንኛውም ጊዜ ሊባረር ይችላል። የተዘጋ Port ማለት ክፍለ ጊዜው አብቅቷል ማለት ነው፣ አቅራቢው ራሱን አራግፏል ማለት አይደለም፤ Lumo የተሸጎጠውን የመሣሪያ ዝርዝር ይዞ አዲስ `initialize` በመላክ በኋላ ላይ እንደገና ይገናኛል።",
+                "መሣሪያዎችን በ`<namespace>_<tool>` መልክ አቆይ፤ ቢበዛ 1024። የስም ክልሎች በ16 ቁምፊዎች እና የመሣሪያ ስሞች በ40 ቁምፊዎች የተገደቡ ናቸው፣ ስለዚህ የተዋሃደው ስም ከ64 ቁምፊ የተግባር ስም ገደብ በታች ይቆያል።",
+                "የተያዙ ቅድመ ቅጥያዎች (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) አይቀበሉም፤ አንዱን የሚጠይቅ አቅራቢ በምትኩ `ext_<8 chars>` ያገኛል።"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "ትንሹ የሚሠራ አቅራቢ",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "ሦስት ተጨማሪዎች ቅጥያን አቅራቢ ያደርጉታል፦ ውጫዊ ግንኙነት መግለጽ፣ ለሁለቱ የL0 መልእክቶች መመለስ እና በPort ላይ MCP ማስኬድ።"
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` ያስፈልጋል፦ ያልተጠመደ አስተናጋጅ ለእያንዳንዱ ግንባታ የተለየ መለያ ይቀበላል፣ ስለዚህ ቋሚ የተፈቃድ ዝርዝር በመጀመሪያ ሩጫ ላይ ይወድቃል።"
+            },
+            {
+              "kind": "code",
+              "caption": "L0፦ ለሁለቱም መልእክቶች አንድ አድማጭ",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // አትጠብቅ፦ ጥያቄውን መዝግብና የራስህን በይነገጽ ክፈት።\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "የማጽደቅ ሰንሰለቱን አትጠብቅ። ጥያቄ መመዝገብ ወይም ገጽ መክፈት ቀርፋፋ ሊሆን ይችላል፣ አስተናጋጁ ግን ይህን መልስ እየጠበቀ ነው፤ የማጽደቁ ውጤት በሚቀጥለው ምርመራ ይታያል።"
+            },
+            {
+              "kind": "code",
+              "caption": "L1፦ Port ራሱ መጓጓዣ ነው",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'ይህ ቅጥያ የሚያስተዳድራቸውን ንጥሎች ዘርዝር።',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "የMCP SDK መጓጓዣዎች በመልእክት ይነዳሉ፦ የPort አስማሚ የሚያስተላልፈው `postMessage` እና የ`onMessage` / `onDisconnect` ክስተቶችን ብቻ ነው። `initialize`፣ `tools/list`፣ `tools/call` እና የስህተት አያያዝ በሁለቱም ወገን የSDKዎቹ ሥራ ነው።"
+            }
+          ]
+        },
+        {
+          "heading": "የግምገማ ዝርዝር",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "አቅራቢው ሲጠፋ ወይም ሳይፈቀድ ምርመራው ይመልሳል፤ `ok: false` የሚጠቀመው የፕሮቶኮል ውድቀት ብቻ ነው።",
+                "ፈቃዱ `sender.id`ን ያነባል፤ `client.name` ለማሳያ ብቻ ነው።",
+                "ቅጥያው በአስተናጋጅ ፍለጋ ውስጥ መሳተፍ የሌለበት ከሆነ በተረጋጋ የስህተት ኮድ `ok: false` መልስ፤ አስተናጋጁም እንደማይገኝ ይቆጥረዋል።",
+                "ጽሕፈቶች በራሳቸው ማብሪያ ጀርባ ናቸው እና በእያንዳንዱ ጥሪ እንደገና ይመረመራሉ።",
+                "የመሣሪያ መግለጫዎች ወደ ሞዴሉ የሚወስደው ብቸኛው መንገድ ናቸው፤ ራሳቸውን የሚያብራሩ አድርጋቸው።",
+                "መዝገቦችና የኦዲት መዝገቦች ምንጩን ወይም ሙሉ ክርክሮችን ፈጽሞ አያስቀምጡም።"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "የማጣቀሻ ትግበራ",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts በዚህ ስምምነት ላይ የተገነባ የመጀመሪያው አቅራቢ ነው፦ ምርመራ፣ በመጋዘን የሚያስቀምጥ የPort መጓጓዣ፣ በፖሊሲ የሚመራ የመሣሪያ ገጽታ፣ የማጽደቅ ወረፋ፣ ኦዲት እና የጽሕፈት ፍጥነት ገደብ። [ምንጩን ይመልከቱ](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "ፕሮግራማዊ መሣሪያዎች",
+      "summary": "ከደርዘን በላይ የመሣሪያ ማወቂያዎች ይልቅ አንድ ሼል፦ የMCP ጥሪዎችን በሰንሰለት አገናኝ፣ መካከለኛ ውጤቶችን በፋይሎች አቆይ፣ የሚደጋገሙትንም ክፍሎች በስክሪፕት አድርግ።",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "ማብሪያው ምን ይለውጣል",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "አካባቢ",
+                "ጠፍቷል (ነባሪ)",
+                "በርቷል"
+              ],
+              "rows": [
+                [
+                  "የሞዴሉ የመሣሪያ ዝርዝር",
+                  "እያንዳንዱ የMCP መሣሪያ፣ ለእያንዳንዱ ችሎታ አንድ (`browser_tabs`, `page_snapshot`, …)",
+                  "አራት መሣሪያዎች፦ `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "የMCP አገልጋዮች",
+                  "በሞዴሉ በቀጥታ ይጠራሉ",
+                  "እንደ ሼል ትዕዛዞች ይደረስባቸዋል (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "ማጣመር",
+                  "በአንድ ጊዜ አንድ ጥሪ፤ እያንዳንዱ ውጤት ወደ ሞዴሉ ይመለሳል",
+                  "ቧንቧዎች፣ ዑደቶችና ስክሪፕቶች በአካባቢው ይሠራሉ፤ የሚመለሰው ውጤቱ ብቻ ነው"
+                ],
+                [
+                  "ታሪክ",
+                  "ሊነበብ ይችላል",
+                  "በሁለቱም መንገድ ይነበባል፤ የቆዩ ዙሮች ሳይለወጡ ይታያሉ"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "ሁነታውን ማጥፋት ጠፍጣፋውን ዝርዝር በትክክል ይመልሳል። ሁነታው የውይይቱ አሻራ አካል ነው፣ ስለዚህ አንድ ዙር ያልተጻፈበት የመሣሪያ ገጽታ ሥር በድጋሚ አይቀጥልም።"
+            }
+          ]
+        },
+        {
+          "heading": "ምን ይሻሻላል",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "አንድ ዙር ለእያንዳንዱ ጥሪ የሞዴል ክብ ጉዞ ሳያወጣ በደርዘን የሚቆጠሩ ጥሪዎችን በሰንሰለት ማገናኘት ይችላል።",
+                "ማጣራት በሼሉ ውስጥ ይከናወናል፦ `jq`፣ `grep`፣ `sed`፣ `awk`፣ `sort`፣ `uniq`፣ `head` እና `wc` ትላልቅ ጭነቶችን ከአውዱ ውጭ ያቆያሉ።",
+                "ውጤቶች ይቆያሉ። `mcp call … --output tmp/out.json` የፋይል መሣሪያዎቹ ወደሚጠቀሙበት ተመሳሳይ የፋይል ቤተ-መጻሕፍት ይጽፋል፣ ስለዚህ ቀጣዩ ትዕዛዝ ወይም ቀጣዩ ዙር ሊያነበው ይችላል።",
+                "ዑደቶች፣ ድጋሚ ሙከራዎችና ትይዩ ሥራዎች በ`node -e` ይጻፋሉ፤ በአንድ ጊዜ አንድ ጥሪ አይጠየቁም።",
+                "ጥያቄው ከደርዘን በላይ የመሣሪያ ንድፎች ይልቅ የችሎታ መረጃ ጠቋሚ ይዞ ይመጣል፣ ይህም ለውይይቱ ተጨማሪ ቦታ ይተዋል።"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "ምሳሌዎች",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# መሣሪያ ፈልግ፣ ከዚያ ንድፉን ብቻ አንብብ\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# ሁለት አገልጋዮችን አገናኝ እና አርእስቶቹን ብቻ አቆይ\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# ራሳቸውን የቻሉ ጥሪዎችን በትይዩ አስኪድ\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# ምስሎች ወደ ፋይል ይሄዳሉ፤ ሞዴሉ ምስሉን በሚቀጥለው ንባብ ያያል\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "እንዴት ይሠራል",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "ሼሉ just-bash ነው። `node -e` ጃቫስክሪፕትን ወደ WebAssembly በተቀየረ QuickJS ውስጥ ያስኬዳል። ሁለቱም በጎን ፓነል ውስጥ ይሠራሉ፣ በርቀት ሳንድቦክስ ውስጥ አይደለም፤ ምንም ወደ የትም አይሰቀልም።"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "የፋይል ሥርዓቱ የቅጥያው የራሱ የፋይል ቤተ-መጻሕፍት (IndexedDB) ነው። በሼሉ ውስጥ `/notes.md` እና በ`file_read` ውስጥ `notes.md` አንድ ፋይል ናቸው።",
+                "የኔትወርክ መዳረሻ የቅጥያውን የአስተናጋጅ ፈቃድ ይጠቀማል — ልክ እንደ MCP አገልጋይ ተመሳሳይ ድርሻ። ስክሪፕቶች `chrome.*`ን መንካት አይችሉም።",
+                "ተርጓሚው የተለየ ቁራጭ ነው፤ በመጀመሪያው `sh` ጥሪ ላይ ይጫናል፤ ሁነታውን ጠፍቶ መተው በሚነሳበት ጊዜ ምንም ወጪ የለውም።",
+                "`curl`፣ `fetch`፣ `node`፣ `yq`፣ `iconv`፣ የታሸጉ ፋይሎች እና የተለመዱ የጽሑፍ መሣሪያዎች ይገኛሉ። `TZ` የአሳሹን የሰዓት ክልል ይከተላል።"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "ገደቦች",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "ከማብራት በፊት",
+              "text": "ስክሪፕቶች በጎን ፓነሉ ውስጥ ይሠራሉ። ጥብቅ ዑደት በይነገጹን ያግዳል፣ የዙሩ የማቋረጫ ምልክትም ሊያቋርጠው አይችልም።"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "ሶኬቶች የሉም (`http`/`net`/`dns`)፣ Python የለም፣ SQLite የለም፣ ሲምሊንኮች የሉም። ለHTTP `curl` ወይም `fetch` ተጠቀም።",
+                "ለሞዴል የሚታየው ውጤት በ2000 መስመሮች / 50 KB የተገደበ ነው፤ ረዘም ያለ ጽሑፍ ወደ `tmp/` ይጻፋል እና መንገዱ ይነገራል።",
+                "`tmp/` ጊዜያዊ ነው፦ ከ«ፋይሎች»፣ ከማጣቀሻዎች፣ ከቅድመ እይታ እና ከምትኬዎች ተደብቋል፤ ከሰባት ቀናት በላይ የቆዩ ግቤቶችም ሲነሳ ይወገዳሉ።",
+                "የመዋቅር በጀት የለም፦ ከአሳሽ ማህደረ ትውስታ በስተቀር ብቸኛው ጥብቅ ገደብ የሚያስተላልፈው `timeoutMs` ነው።",
+                "ስክሪፕቶች ከ`chrome.*` ተነጥለዋል፣ የኔትወርክ መዳረሻ ግን በንድፍ ያልተገደበ ነው። ስክሪፕትን እንደ መሣሪያ ጥሪ አድርገህ ተመልከት፣ ምን እንደሚሠራም ገምግም።"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "navLabel": "Rokasgrāmata",
+  "title": "Rokasgrāmata",
+  "description": "Funkciju ceļveži, integrācijas līgumi un aiz tiem esošie ierobežojumi.",
+  "indexLabel": "Saturs",
+  "backLabel": "Rokasgrāmata",
+  "relatedLabel": "Saistītais",
+  "capabilitiesLabel": "Iespējas",
+  "installLabel": "Instalēt",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Avots",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Paplašinājuma pakalpojums",
+      "summary": "Ļauj Lumo izmantot citu pārlūka paplašinājumu nodrošinātās iespējas, kamēr apstiprinājums un rakstīšanas tiesības paliek paplašinājumā, kuram tās pieder.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Kas tas ir",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Paplašinājuma pakalpojums ir instalēts pārlūka paplašinājums, kas nodrošina Lumo rīkus, izmantojot Model Context Protocol (MCP). Tas darbojas lokāli: nav API atslēgas, nav servera, nav konta. Lumo atver privātu kanālu uz šo paplašinājumu un uzskaita, ko tas piedāvā."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo vienmēr ir klients. Katru piekļuves lēmumu pieņem paplašinājums, kuram pieder rīki — vai galapunkts ir ieslēgts, vai Lumo ir apstiprināts un vai Lumo drīkst rakstīt."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Paplašinājuma pakalpojumi nav attālināti MCP serveri. Tie savienojas pa HTTP un tiek konfigurēti sadaļā Ārējie serveri; paplašinājuma pakalpojums ir cits paplašinājums tajā pašā pārlūkā."
+            }
+          ]
+        },
+        {
+          "heading": "Kā tiek izveidots savienojums",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Pievienojiet paplašinājumu",
+                  "detail": "Jau instalēti zināmie nodrošinātāji pievienošanas dialogā parādās kā rinda ar vienu klikšķi. Visu pārējo pievieno pēc tā 32 rakstzīmju paplašinājuma ID."
+                },
+                {
+                  "title": "Apstipriniet Lumo tur",
+                  "detail": "Autorizējiet nodrošinātāja kartītē; tā atver savu apstiprināšanas saskarni. Pēc apstiprināšanas Lumo tiek pievienots tā atļauto sarakstam."
+                },
+                {
+                  "title": "Izmantojiet rīkus",
+                  "detail": "Rīki sarunā parādās ar nodrošinātāja vārdtelpas prefiksu, piemēram, `userscripts_list`. Katrs izsaukums pārbauda nodrošinātāja pašreizējo politiku."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pieejamie nodrošinātāji",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Zemāk esošais katalogs ir to paplašinājumu kopa, kurus Lumo prot nosaukt un zondēt. Tā ir ērtība, nevis barjera: jebkuru paplašinājumu, kas ievieš protokolu, var pievienot pēc ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Uzskaitīt skriptus pēc nosaukuma, birkas, ieslēgtā stāvokļa vai atbilstoša URL",
+                "Nolasīt skriptu pilnībā: avotu, metadatus, resursus un izpildlaika stāvokli",
+                "Izveidot un atjaunināt skriptus, tostarp instalēt no URL",
+                "Ieslēgt un izslēgt skriptus, ar pārskatīšanas barjeru nepārskatītam kodam",
+                "Pārvietot skriptus uz atkritni un atjaunot tos",
+                "Ziņot izpildlaika diagnostiku: reģistrācijas, gaidošo pārskatīšanu un skriptus ar kļūdām"
+              ],
+              "note": "Lasīšanas rīki ir pieejami vienmēr. Rakstīšanas rīki pazūd, kad nodrošinātāja slēdzis Atļaut rakstīšanu ir izslēgts, un rakstīšana, kas izveido vai iespējo kodu, gaida apstiprinājumu, kad ir ieslēgts Pārskatīt rakstīšanu.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kartītes lasīšana",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Statuss",
+                "Nozīme"
+              ],
+              "rows": [
+                [
+                  "Savienots",
+                  "Zondējums bija sekmīgs un MCP sesija ir atvērta; tās rīki ir uzskaitīti."
+                ],
+                [
+                  "Nepieciešams apstiprinājums",
+                  "Lumo nav nodrošinātāja atļautajā sarakstā. Poga Autorizēt lūdz nodrošinātāju parādīt tā apstiprināšanas saskarni."
+                ],
+                [
+                  "Nav gatavs",
+                  "Paplašinājums ir instalēts, bet tā iespēja nav pieejama; iemeslu norāda tas pats."
+                ],
+                [
+                  "Nav sasniedzams",
+                  "Nav instalēts vai būvēts bez `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Izslēgts nodrošinātājs joprojām atbild uz zondējumu. Tas ir apzināti: Lumo apstiprināšana bieži ir tā pati darbība, kas ieslēdz galapunktu, tāpēc izslēgts paplašinājums ir ierasts pirmās palaišanas stāvoklis, nevis kļūda."
+            }
+          ]
+        },
+        {
+          "heading": "Piekļuve un ierobežojumi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lasīšana un rakstīšana ir atdalītas. Nodrošinātājs var piedāvāt uzskaitīšanu un diagnostiku, atteikdams labojumus; rakstīšanas slēdzis atrodas tā iestatījumos, nevis Lumo.",
+                "Apstiprinājums ir katram paplašinājumam atsevišķi un tiek pārbaudīts vēlreiz pie katra rīka izsaukuma, tāpēc piekļuves atsaukšana stājas spēkā nekavējoties, bez atkārtotas savienošanas.",
+                "Rīku nosaukumiem ir vārdtelpas prefikss (`userscripts_*`), tāpēc divi nodrošinātāji nevar klusi pārrakstīt viens otru. Pretrunīgs nosaukums tiek atrisināts par labu pirmajam.",
+                "Lumo neveic nodrošinātāja izsaukumu auditu. To dara nodrošinātājs; tā žurnāls ir autoritatīvais ieraksts."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Paplašinājuma pakalpojums var darboties ar tādu pašu pārlūka piekļuvi kā tā nodrošinātājs. Instalējiet nodrošinātājus, kuriem uzticaties, un turiet to rakstīšanas slēdžus izslēgtus, ja vien uzdevumam tie nav vajadzīgi."
+            }
+          ]
+        },
+        {
+          "heading": "Nodrošinātāja izveide",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokols ir divi lasīšanas un darbības ziņojumi plus standarta MCP pār izpildlaika Portu. [Paplašinājuma pakalpojums · izstrāde](#docs/extension-service-dev) apraksta līgumu un mazāko strādājošo nodrošinātāju."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Paplašinājuma pakalpojums · izstrāde",
+      "summary": "Paplašinājuma pakalpojumu pamatā esošais pārvades līgums: divi lasīšanas un darbības ziņojumi L0 līmenī, standarta MCP pār izpildlaika Portu L1 līmenī un noteikumi, kas nodrošinātājam jāievēro.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Kāpēc divi slāņi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo nezondē iespējas ar MCP `initialize`. Neizdevies rokasspiediens nepasaka, vai nodrošinātājs nav instalēts, ir izslēgts, nav apstiprināts vai nav gatavs — un lietotājam šī atbilde ir vajadzīga, lai zinātu, ko darīt tālāk."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tāpēc integrācija ir sadalīta. L0 ir fiksēts ziņojumu pāris: `lumo:probe` ir tikai lasāms un atbild, kas tur ir un vai tas pieņemtu Lumo; `lumo:authorize` ir vienīgais izsaukums ar blakusefektiem un vienīgais, kam atļauts atvērt nodrošinātāja saskarni. L1 ir vienkāršs MCP, kas tiek atvērts tikai pēc atbildes `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo gaida zondējuma atbildi 2000 ms — tam tuvu ir vienīgi auksts MV3 darbinieks. Paša paplašinājuma ID tiek rādīts sadaļā Paplašinājumi → Šis paplašinājums, gatavs kopēšanai uz nodrošinātāja atļauto sarakstu."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstante",
+                "Vērtība",
+                "Nolūks"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Tikai lasāms statusa zondējums"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Apstiprinājuma pieprasījums; var atvērt nodrošinātāja iestatījumus"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP sesija pār Portu"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versija, ko izmanto abi L0 ziņojumi"
+                ],
+                [
+                  "Paplašinājuma ID",
+                  "`/^[a-p]{32}$/`",
+                  "Vienīgais derīgais identitātes formāts"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: pieprasījums un atbilde",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Abi ziņojumi atbild ar šo vienu formu, tāpēc hostam ir vajadzīgs viens parsētājs un viens statusa kartējums."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Lauks",
+                "Noteikums"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Tikai protokola sekmība. Lietišķi atteikumi ir `ok: true` ar `status`; tikai nepareiza versija vai iekšēja kļūda ir `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Nodrošinātāja galvenais slēdzis. Tam jāatbild arī esot izslēgtam — apstiprināšana ir tas, kas to ieslēdz."
+                ],
+                [
+                  "`authorized`",
+                  "Zvanītājs ir atļautajā sarakstā. Lēmumu pieņemiet tikai pēc `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Rīku pamatā esošā iespēja ir pieejama; kad tā nav, lietotājam tiek rādīts `reason.message`."
+                ],
+                [
+                  "`service.namespace`",
+                  "Īss rīku nosaukumu prefikss, piemēram, `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` lauki ir tikai attēlošanas norādes. Autorizācijai nekad neizmantojiet `client.id`: to norāda pats klients. `sender.id` ir vienīgā identitāte, ko Chrome pārbauda."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` nedrīkst radīt blakusefektus. Lumo to sūta palaišanas laikā, pēc katras iestatījumu saglabāšanas, atjaunojot fokusu un skenējot lietotāja nepievienotos paplašinājumus. Ja zondējuma laikā tiek reģistrēts apstiprinājums vai atvērta lapa, atbilde kļūst atkarīga no vēstures un rokasspiediens tiek salauzts."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP pār Portu",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Pēc apstiprināšanas Lumo izsauc `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Katrs kadrs šajā Portā ir tīrs JSON-RPC ziņojums — bez aploksnes, bez base64. Nodrošinātājs iesaiņo Portu MCP `Transport`, izveido vienu `McpServer` katram savienojumam un reģistrē savus rīkus."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Pieņemiet autorizācijas lēmumu vēlreiz, kad Ports tiek atvērts, un pie katra `tools/call`: sesija var turpināties arī pēc tam, kad lietotājs izslēdz slēdzi.",
+                "Buferējiet ienākošos kadrus, līdz transports tiek palaists. MCP klients pievieno savu klausītāju pirms sūtīšanas sākšanas.",
+                "MV3 servisa darbinieks var tikt izstumts jebkurā brīdī. Aizvērts Ports nozīmē, ka sesija beidzās, nevis ka nodrošinātājs sevi atinstalēja; Lumo saglabā kešoto rīku sarakstu un atkārtoti savienojas tikai tad, kad tas nepieciešams, ar jaunu `initialize`.",
+                "Turiet rīkus formātā `<namespace>_<tool>`, un to skaits nedrīkst pārsniegt 1024. Vārdtelpas ir ierobežotas līdz 16 rakstzīmēm, bet rīku nosaukumi — līdz 40, tāpēc apvienotais nosaukums paliek zem modeļa API 64 rakstzīmju funkcijas nosaukuma ierobežojuma.",
+                "Rezervētie prefiksi (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) tiek noraidīti; nodrošinātājs, kas pieprasa kādu no tiem, tā vietā saņem `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mazākais strādājošais nodrošinātājs",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Trīs papildinājumi padara paplašinājumu par nodrošinātāju: deklarēt ārēju savienojamību, atbildēt uz diviem L0 ziņojumiem un darbināt MCP uz Porta."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` ir obligāts: neiepakots hosts katrā būvējumā saņem citu ID, tāpēc fiksēts atļauto saraksts pirmajā palaišanā neizdotos."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: viens klausītājs abiem ziņojumiem",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Neizmantojiet await: reģistrējiet pieprasījumu un atveriet savu saskarni.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Negaidiet apstiprināšanas ķēdi. Pieprasījuma reģistrēšana vai lapas atvēršana var būt lēna, kamēr hosts gaida šo atbildi; apstiprinājuma rezultāts parādīsies nākamajā zondējumā."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Ports ir transports",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Uzskaita vienumus, ko pārvalda šis paplašinājums.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK pārvades ir ziņojumos balstītas: Porta adapteris tikai pārsūta `postMessage` un notikumus `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` un kļūdu apstrāde abās pusēs ir SDK ziņā."
+            }
+          ]
+        },
+        {
+          "heading": "Pārskatīšanas kontrolsaraksts",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Zondējums atbild arī tad, ja nodrošinātājs ir izslēgts vai nav apstiprināts; tikai protokola kļūdas izmanto `ok: false`.",
+                "Autorizācija lasa `sender.id`; `client.name` ir tikai attēlošanai.",
+                "Ja paplašinājumam nav jāpiedalās hostu atklāšanā, atbildiet ar `ok: false` un stabilu kļūdas kodu, un hosts to uzskatīs par nepieejamu.",
+                "Rakstīšana ir aiz sava slēdža un tiek pārbaudīta vēlreiz pie katra izsaukuma.",
+                "Rīku apraksti ir vienīgais kanāls uz modeli; veidojiet tos pašizskaidrojošus.",
+                "Žurnāli un audita ieraksti nekad neglabā avotu vai pilnus argumentus."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Atsauces ieviešana",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts ir pirmais nodrošinātājs, kas veidots uz šī līguma: zondējums, buferēta Porta pārvade, politikas noteikta rīku kopa, apstiprinājumu rinda, audits un rakstīšanas ātruma ierobežošana. [Skatīt avotu](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programmatiskie rīki",
+      "summary": "Viena čaula desmitiem rīku deklarāciju vietā: savienojiet MCP izsaukumus caurulēs, glabājiet starprezultātus failos un skriptējiet atkārtotos posmus.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Ko maina slēdzis",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Joma",
+                "Izslēgts (noklusējums)",
+                "Ieslēgts"
+              ],
+              "rows": [
+                [
+                  "Modeļa rīku saraksts",
+                  "Katrs MCP rīks, pa vienam katrai iespējai (`browser_tabs`, `page_snapshot`, …)",
+                  "Četri rīki: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP serveri",
+                  "Modelis tos izsauc tieši",
+                  "Pieejami kā čaulas komandas (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Kompozīcija",
+                  "Pa vienam izsaukumam, katrs rezultāts atgriežas pie modeļa",
+                  "Caurules, cikli un skripti izpildās lokāli; atgriežas tikai rezultāts"
+                ],
+                [
+                  "Vēsture",
+                  "Lasāma",
+                  "Lasāma abos virzienos; vecie gājieni atkārtojas nemainīti"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Izslēdzot režīmu, plakanais saraksts tiek atjaunots precīzi. Režīms ir daļa no sarunas nospieduma, tāpēc gājiens nekad netiek atsākts ar rīku kopu, ar kādu tas nav rakstīts."
+            }
+          ]
+        },
+        {
+          "heading": "Kas uzlabojas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Viens gājiens var saslēgt ķēdē desmitiem izsaukumu, netērējot modeļa apli katram no tiem.",
+                "Filtrēšana notiek čaulā: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` un `wc` neļauj lieliem datu apjomiem nonākt kontekstā.",
+                "Rezultāti saglabājas. `mcp call … --output tmp/out.json` raksta tajā pašā failu bibliotēkā, ko izmanto failu rīki, tāpēc nākamā komanda vai nākamais gājiens to var nolasīt.",
+                "Cikli, atkārtoti mēģinājumi un paralēlisms tiek rakstīti `node -e`, nevis pieprasīti pa vienam izsaukumam.",
+                "Uzvednē ir iekļauts iespēju katalogs desmitiem rīku shēmu vietā, tāpēc sarunai paliek vairāk vietas."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Piemēri",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Atrodiet rīku un pēc tam nolasiet tikai tā shēmu\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Saslēdziet divus serverus ķēdē un paturiet tikai nosaukumus\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Palaidiet neatkarīgus izsaukumus paralēli\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrānuzņēmumi nonāk failā; modelis attēlu ierauga nākamajā nolasīšanas reizē\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Kā tas darbojas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Čaula ir just-bash. `node -e` izpilda JavaScript QuickJS, kas kompilēts uz WebAssembly. Abi darbojas sānu panelī, nevis attālinātā smilškastē; nekas netiek nekur augšupielādēts."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Failu sistēma ir paplašinājuma paša failu bibliotēka (IndexedDB). `/notes.md` čaulā un `notes.md` rīkā `file_read` ir viens un tas pats fails.",
+                "Tīkla piekļuve izmanto paplašinājuma hosta atļauju — tādu pašu sasniedzamību kā MCP serverim. Skripti nevar piekļūt `chrome.*`.",
+                "Interpretētājs ir atsevišķs fragments, kas tiek ielādēts pirmajā `sh` izsaukumā; ja režīms ir izslēgts, palaišana neko neizmaksā.",
+                "Pieejami `curl`, `fetch`, `node`, `yq`, `iconv`, arhīvi un ierastie teksta rīki. `TZ` seko pārlūka laika joslai."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ierobežojumi",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Pirms iespējojat",
+              "text": "Skripti darbojas sānu panelī. Blīvs cikls bloķē saskarni, un gājiena pārtraukšanas signāls to nevar pārtraukt."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Nav ligzdu (`http`/`net`/`dns`), nav Python, nav SQLite, nav simbolisko saišu. HTTP izmantojiet `curl` vai `fetch`.",
+                "Modelim redzamā izvade ir ierobežota līdz 2000 rindām / 50 KB; garāks teksts tiek ierakstīts `tmp/` un tiek norādīts ceļš.",
+                "`tmp/` ir pagaidu vieta: tā ir paslēpta no sadaļas Faili, pieminējumiem, priekšskatījuma un dublējumiem, un ieraksti, kas vecāki par septiņām dienām, palaišanas laikā tiek iztīrīti.",
+                "Nav strukturāla budžeta: neskaitot pārlūka atmiņu, vienīgais stingrais ierobežojums ir jūsu norādītais `timeoutMs`.",
+                "Skripti ir izolēti no `chrome.*`, taču tīkla piekļuve pēc projekta ir neierobežota. Izskatiet skriptu tāpat kā rīka izsaukumu un pārbaudiet, ko tas dara."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

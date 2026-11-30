@@ -1,0 +1,457 @@
+{
+  "navLabel": "Manual",
+  "title": "Manual",
+  "description": "Feature guides, integration contracts and the limits behind them.",
+  "indexLabel": "Contents",
+  "backLabel": "Manual",
+  "relatedLabel": "Related",
+  "capabilitiesLabel": "Capabilities",
+  "installLabel": "Install",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Source",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Extension service",
+      "summary": "Let Lumo call capabilities exposed by other browser extensions, with approval and write access staying in the extension that owns them.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "What it is",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "An extension service is an installed browser extension that exposes tools to Lumo over the Model Context Protocol (MCP). It runs locally: no API key, no server, no account. Lumo opens a private channel to that extension and lists what it offers."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo is always the client. The extension that owns the tools makes every access decision — whether the endpoint is on, whether Lumo is approved, and whether Lumo may write."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Extension services are not remote MCP servers. Those connect over HTTP and are configured under External servers; an extension service is another extension in the same browser."
+            }
+          ]
+        },
+        {
+          "heading": "How a connection is made",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Add the extension",
+                  "detail": "Already-installed known providers appear in the add dialog as a one-click row. Anything else is added by its 32-character extension ID."
+                },
+                {
+                  "title": "Approve Lumo there",
+                  "detail": "Authorize on the provider's card; it opens its own approval UI. Approving adds Lumo to its allowlist."
+                },
+                {
+                  "title": "Use the tools",
+                  "detail": "Tools appear in the conversation under the provider's namespace, for example `userscripts_list`. Every call rechecks the provider's current policy."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Available providers",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The catalog below is the set of extensions Lumo can name and probe. It is a convenience, not a gate: any extension that implements the protocol can be added by ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "List scripts by name, tag, enabled state or matching URL",
+                "Read a script in full: source, metadata, resources and runtime state",
+                "Create and update scripts, including install from a URL",
+                "Enable or disable scripts, with a review gate for unreviewed code",
+                "Move scripts to the trash and restore them",
+                "Report runtime diagnostics: registrations, pending review and scripts with errors"
+              ],
+              "note": "Read tools are always available. Write tools disappear when the provider's Allow writes switch is off, and writes that create or enable code wait for approval when Review writes is on.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Reading the card",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Status",
+                "Meaning"
+              ],
+              "rows": [
+                [
+                  "Connected",
+                  "The probe passed and the MCP session is open; its tools are listed."
+                ],
+                [
+                  "Approval needed",
+                  "Lumo is not on the provider's allowlist. Authorize asks the provider to show its approval UI."
+                ],
+                [
+                  "Not ready",
+                  "The extension is installed but its own capability is unavailable; it supplies the reason."
+                ],
+                [
+                  "Not reachable",
+                  "Not installed, or built without `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "A provider that is switched off still answers the probe. That is deliberate: approving Lumo is often the same action that switches the endpoint on, so a switched-off extension is a normal first-run state rather than an error."
+            }
+          ]
+        },
+        {
+          "heading": "Access and limits",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Reads and writes are separate. A provider can expose listing and diagnostics while refusing edits; the write switch lives in its settings, not in Lumo.",
+                "Approval is per extension and checked again on every tool call, so revoking access takes effect immediately, without reconnecting.",
+                "Tool names are namespaced (`userscripts_*`), so two providers cannot silently overwrite each other. A conflicting name is resolved first-wins.",
+                "Lumo does not audit provider calls. The provider does; its log is the authoritative record."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "An extension service can act with the same browser access as its provider. Install providers you trust and keep their write switches off unless the task needs them."
+            }
+          ]
+        },
+        {
+          "heading": "Building a provider",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The protocol is two read-and-act messages plus standard MCP over a runtime Port. [Extension service · development](#docs/extension-service-dev) documents the contract and the smallest working provider."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Extension service · development",
+      "summary": "The wire contract behind extension services: two read/act messages on L0, standard MCP over a runtime Port on L1, and the rules a provider must keep.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Why two layers",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo does not probe capabilities with MCP `initialize`. A failed handshake cannot say whether the provider is not installed, switched off, not approved or not ready — and the user needs that answer to know what to do next."
+            },
+            {
+              "kind": "paragraph",
+              "text": "So the integration is split. L0 is a fixed pair of messages: `lumo:probe` is read-only and answers who is there and whether it would accept Lumo; `lumo:authorize` is the only call with side effects and the only one allowed to open the provider UI. L1 is plain MCP, opened only after the answer is `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo waits 2000 ms for a probe reply — only a cold MV3 worker comes close to that. Its own extension ID is shown under Extensions → This extension, ready to copy into a provider's allowlist."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Constant",
+                "Value",
+                "Purpose"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Read-only status probe"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Approval request; may open the provider's settings"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP session over a Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Version shared by both L0 messages"
+                ],
+                [
+                  "Extension ID",
+                  "`/^[a-p]{32}$/`",
+                  "The only valid identity format"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: request and response",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Both messages reply with this one shape, so the host needs a single parser and a single status mapping."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Field",
+                "Rule"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Protocol success only. Business refusals are `ok: true` with a `status`; only a bad version or an internal failure is `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "The provider master switch. It must still answer while off — approving is what turns it on."
+                ],
+                [
+                  "`authorized`",
+                  "The caller is on the allowlist. Decide from `sender.id` only."
+                ],
+                [
+                  "`ready`",
+                  "The capability behind the tools is available; when false, `reason.message` is shown to the user."
+                ],
+                [
+                  "`service.namespace`",
+                  "Short prefix for tool names, for example `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` fields are display hints. Never use `client.id` for authorization: it is self-reported. `sender.id` is the only identity Chrome verifies."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` must have no side effects. Lumo sends it at startup, after every settings write, on focus recovery and while scanning extensions the user has not added. Recording an approval or opening a page inside a probe makes the answer depend on history and breaks the handshake."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP over a Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "After approval, Lumo calls `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Every frame on that Port is a bare JSON-RPC message — no envelope, no base64. The provider wraps the Port in an MCP `Transport`, creates one `McpServer` per connection and registers its tools."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Decide authorization again when the Port opens, and on every `tools/call`: a session can outlive the user turning the switch off.",
+                "Buffer inbound frames until the transport starts. The MCP client attaches its listener before it starts sending.",
+                "An MV3 service worker can be evicted at any time. A closed Port means the session ended, not that the provider uninstalled itself; Lumo keeps the cached tool list and reconnects lazily, with a fresh `initialize`.",
+                "Keep tools at `<namespace>_<tool>`, at most 1024 of them. Namespaces are limited to 16 characters and tool names to 40, so the combined name stays under the 64-character function-name limit of the model APIs.",
+                "Reserved prefixes (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) are rejected; a provider that asks for one gets `ext_<8 chars>` instead."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Smallest working provider",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Three additions make an extension a provider: declare external connectivity, answer the two L0 messages, and run MCP on the Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` is required: an unpacked host receives a different ID for every build, so a fixed allowlist would fail on first run."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: one listener for both messages",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Do not await: record the request and open your own UI.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Do not wait for the approval chain. Recording a request or opening a page can be slow, while the host is waiting for this reply; the approval result shows up in the next probe."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: a Port is the transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'List the items this extension manages.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "The MCP SDK transports are message-driven: a Port adapter only forwards `postMessage` and the `onMessage` / `onDisconnect` events. `initialize`, `tools/list`, `tools/call` and error handling are the SDKs’ job on both sides."
+            }
+          ]
+        },
+        {
+          "heading": "Review checklist",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "The probe answers while the provider is off or unapproved; only protocol failures use `ok: false`.",
+                "Authorization reads `sender.id`; `client.name` is display only.",
+                "If the extension should not take part in host discovery, answer `ok: false` with a stable error code and the host will treat it as unavailable.",
+                "Writes sit behind their own switch and are rechecked on every call.",
+                "Tool descriptions are the only channel to the model; make them self-explanatory.",
+                "Logs and audit records never store source or full arguments."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Reference implementation",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts is the first provider built on this contract: probe, buffered Port transport, policy-driven tool surface, approval queue, audit and write rate limiting. [View the source](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programmatic tools",
+      "summary": "One shell instead of dozens of tool declarations: pipe MCP calls together, keep intermediate results in files, and script the repetitive parts.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "What the switch changes",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Area",
+                "Off (default)",
+                "On"
+              ],
+              "rows": [
+                [
+                  "Model tool list",
+                  "Every MCP tool, one per capability (`browser_tabs`, `page_snapshot`, …)",
+                  "Four tools: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP servers",
+                  "Called directly by the model",
+                  "Reachable as shell commands (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Composition",
+                  "One call at a time, each result returns to the model",
+                  "Pipes, loops and scripts run locally; only the result returns"
+                ],
+                [
+                  "History",
+                  "Readable",
+                  "Readable both ways; old turns replay unchanged"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Turning the mode off restores the flat list exactly. The mode is part of the conversation fingerprint, so a turn is never resumed under a tool surface it was not written with."
+            }
+          ]
+        },
+        {
+          "heading": "What improves",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "One turn can chain dozens of calls without spending a model round trip on each.",
+                "Filtering happens in the shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` and `wc` keep large payloads out of the context.",
+                "Results persist. `mcp call … --output tmp/out.json` writes to the same file library the file tools use, so the next command or the next turn can read it.",
+                "Loops, retries and concurrency are written in `node -e`, not requested one call at a time.",
+                "The prompt carries a capability index instead of dozens of tool schemas, leaving more room for the conversation."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Examples",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Discover a tool, then read only its schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Chain two servers and keep only the titles\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Run independent calls in parallel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Screenshots go to a file; the model sees the image on the next read\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "How it runs",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "The shell is just-bash. `node -e` runs JavaScript in QuickJS compiled to WebAssembly. Both run inside the side panel, not in a remote sandbox; nothing is uploaded anywhere."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "The filesystem is the extension's own file library (IndexedDB). `/notes.md` in the shell and `notes.md` in `file_read` are the same file.",
+                "Network access uses the extension's host permission — the same reach as an MCP server. Scripts cannot touch `chrome.*`.",
+                "The interpreter is a separate chunk, loaded on the first `sh` call; leaving the mode off costs nothing at startup.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, archives and the usual text tools are available. `TZ` follows the browser's time zone."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Limits",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Before you enable it",
+              "text": "Scripts run in the side panel. A tight loop blocks the UI, and the turn's abort signal cannot interrupt it."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "No sockets (`http`/`net`/`dns`), no Python, no SQLite, no symlinks. Use `curl` or `fetch` for HTTP.",
+                "Model-visible output is capped at 2000 lines / 50 KB; longer text is written to `tmp/` and the path is reported.",
+                "`tmp/` is scratch: hidden from Files, mentions, preview and backups, and entries older than seven days are pruned at startup.",
+                "There is no structural budget: apart from browser memory, the only hard limit is the `timeoutMs` you pass.",
+                "Scripts are isolated from `chrome.*`, but network access is unrestricted by design. Treat a script like a tool call and review what it does."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "navLabel": "Kılavuz",
+  "title": "Kılavuz",
+  "description": "Özellik kılavuzları, entegrasyon sözleşmeleri ve bunların arkasındaki sınırlar.",
+  "indexLabel": "İçindekiler",
+  "backLabel": "Kılavuz",
+  "relatedLabel": "İlgili",
+  "capabilitiesLabel": "Yetenekler",
+  "installLabel": "Yükle",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Kaynak",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Uzantı hizmeti",
+      "summary": "Lumo'nun diğer tarayıcı uzantılarının sunduğu yetenekleri çağırmasını sağlar; onay ve yazma erişimi, bu yeteneklere sahip uzantıda kalır.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Nedir",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Uzantı hizmeti, Lumo'ya Model Context Protocol (MCP) üzerinden araçlar sunan, kurulu bir tarayıcı uzantısıdır. Yerel olarak çalışır: API anahtarı, sunucu ve hesap gerekmez. Lumo o uzantıya özel bir kanal açar ve sunduklarını listeler."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo her zaman istemcidir. Erişimle ilgili her kararı araçların sahibi olan uzantı verir — uç noktanın açık olup olmadığı, Lumo'nun onaylı olup olmadığı ve Lumo'nun yazma izni olup olmadığı."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Uzantı hizmetleri uzak MCP sunucuları değildir. Onlar HTTP üzerinden bağlanır ve Harici sunucular altında yapılandırılır; uzantı hizmeti ise aynı tarayıcıdaki başka bir uzantıdır."
+            }
+          ]
+        },
+        {
+          "heading": "Bağlantı nasıl kurulur",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Uzantıyı ekleyin",
+                  "detail": "Zaten kurulu olan bilinen sağlayıcılar, ekleme penceresinde tek tıkla eklenebilen bir satır olarak görünür. Diğer her şey 32 karakterlik uzantı kimliğiyle eklenir."
+                },
+                {
+                  "title": "Lumo'yu orada onaylayın",
+                  "detail": "Sağlayıcının kartından yetkilendirin; kart kendi onay arayüzünü açar. Onaylamak Lumo'yu sağlayıcının izin listesine ekler."
+                },
+                {
+                  "title": "Araçları kullanın",
+                  "detail": "Araçlar sohbette sağlayıcının ad alanı altında görünür, örneğin `userscripts_list`. Her çağrı sağlayıcının güncel ilkesini yeniden denetler."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kullanılabilir sağlayıcılar",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Aşağıdaki katalog, Lumo'nun adlandırabildiği ve yoklayabildiği uzantılar kümesidir. Bu bir kolaylıktır, bir kapı bekçisi değildir: protokolü uygulayan her uzantı kimliğiyle eklenebilir."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Betikleri ada, etikete, etkinlik durumuna veya eşleşen URL'ye göre listeleme",
+                "Bir betiği tümüyle okuma: kaynak, üst veri, kaynaklar ve çalışma zamanı durumu",
+                "URL'den yükleme dahil betik oluşturma ve güncelleme",
+                "Betikleri etkinleştirme veya devre dışı bırakma, incelenmemiş kod için inceleme kapısıyla",
+                "Betikleri çöp kutusuna taşıma ve geri yükleme",
+                "Çalışma zamanı tanılaması bildirme: kayıtlar, bekleyen inceleme ve hata veren betikler"
+              ],
+              "note": "Okuma araçları her zaman kullanılabilir. Sağlayıcının Yazmaya izin ver anahtarı kapalıyken yazma araçları kaybolur; Yazmaları incele açıkken kod oluşturan veya etkinleştiren yazmalar onay bekler.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kartı okuma",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Durum",
+                "Anlamı"
+              ],
+              "rows": [
+                [
+                  "Bağlı",
+                  "Yoklama geçti ve MCP oturumu açık; araçları listelenir."
+                ],
+                [
+                  "Onay gerekli",
+                  "Lumo sağlayıcının izin listesinde değil. Yetkilendir, sağlayıcıdan onay arayüzünü göstermesini ister."
+                ],
+                [
+                  "Hazır değil",
+                  "Uzantı kurulu ancak kendi yeteneği kullanılamıyor; nedeni uzantı bildirir."
+                ],
+                [
+                  "Erişilemiyor",
+                  "Kurulu değil ya da `externally_connectable` olmadan derlenmiş."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kapalı olan sağlayıcı yoklamayı yine de yanıtlar. Bu bilinçli bir tercihtir: Lumo'yu onaylamak çoğu zaman uç noktayı açan eylemle aynıdır, bu yüzden kapalı bir uzantı hata değil, olağan bir ilk çalıştırma durumudur."
+            }
+          ]
+        },
+        {
+          "heading": "Erişim ve sınırlar",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Okuma ve yazma ayrıdır. Bir sağlayıcı listeleme ve tanılama sunarken düzenlemeleri reddedebilir; yazma anahtarı Lumo'da değil, sağlayıcının ayarlarındadır.",
+                "Onay uzantı bazında verilir ve her araç çağrısında yeniden denetlenir; böylece erişimi geri almak yeniden bağlanmaya gerek kalmadan hemen etkili olur.",
+                "Araç adları ad alanlarına göre ayrılır (`userscripts_*`), böylece iki sağlayıcı birbirinin üzerine sessizce yazamaz. Çakışan adda ilk gelen kazanır.",
+                "Lumo sağlayıcı çağrılarını denetlemez. Bunu sağlayıcı yapar; onun günlüğü yetkili kayıttır."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Bir uzantı hizmeti, sağlayıcısıyla aynı tarayıcı erişimiyle işlem yapabilir. Güvendiğiniz sağlayıcıları kurun ve görev gerektirmedikçe yazma anahtarlarını kapalı tutun."
+            }
+          ]
+        },
+        {
+          "heading": "Sağlayıcı geliştirme",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokol, iki oku-ve-uygula iletisi ve bir çalışma zamanı Port'u üzerinden standart MCP'den oluşur. [Uzantı hizmeti · geliştirme](#docs/extension-service-dev) sözleşmeyi ve çalışan en küçük sağlayıcıyı belgeler."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Uzantı hizmeti · geliştirme",
+      "summary": "Uzantı hizmetlerinin arkasındaki kablo sözleşmesi: L0 üzerinde iki oku/uygula iletisi, L1 üzerinde çalışma zamanı Port'u üzerinden standart MCP ve sağlayıcının uyması gereken kurallar.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Neden iki katman",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo yetenekleri MCP `initialize` ile yoklamaz. Başarısız bir el sıkışma, sağlayıcının kurulu olmadığını mı, kapalı olduğunu mu, onaylanmadığını mı yoksa hazır olmadığını mı gösterdiğini söyleyemez — oysa kullanıcı sırada ne yapacağını bilmek için bu yanıta ihtiyaç duyar."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Bu yüzden entegrasyon ikiye ayrılır. L0, sabit iki iletiden oluşur: `lumo:probe` salt okunurdur ve kimin orada olduğunu, Lumo'yu kabul edip etmeyeceğini yanıtlar; `lumo:authorize` yan etki yaratan tek çağrıdır ve sağlayıcının arayüzünü açmasına izin verilen tek çağrıdır. L1 düz MCP'dir ve yalnızca yanıt `enabled && authorized` olduktan sonra açılır."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo yoklama yanıtı için 2000 ms bekler — buna yalnızca soğuk bir MV3 çalışanı yaklaşabilir. Lumo'nun kendi uzantı kimliği, bir sağlayıcının izin listesine kopyalanmaya hazır biçimde Uzantılar → Bu uzantı altında gösterilir."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Sabit",
+                "Değer",
+                "Amaç"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Salt okunur durum yoklaması"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Onay isteği; sağlayıcının ayarlarını açabilir"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Port üzerinden MCP oturumu"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Her iki L0 iletisinin paylaştığı sürüm"
+                ],
+                [
+                  "Uzantı kimliği",
+                  "`/^[a-p]{32}$/`",
+                  "Tek geçerli kimlik biçimi"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: istek ve yanıt",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Her iki ileti de bu tek biçimle yanıt verir, böylece ana uygulamanın tek bir ayrıştırıcıya ve tek bir durum eşlemesine ihtiyacı olur."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Alan",
+                "Kural"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Yalnızca protokol başarısı. İş düzeyindeki retler `status` içeren `ok: true` olur; yalnızca hatalı sürüm veya iç hata `ok: false` döndürür."
+                ],
+                [
+                  "`enabled`",
+                  "Sağlayıcının ana şalteri. Kapalıyken de yanıt vermelidir — onu açan şey onaylamaktır."
+                ],
+                [
+                  "`authorized`",
+                  "Çağıran, izin listesindedir. Kararı yalnızca `sender.id` üzerinden verin."
+                ],
+                [
+                  "`ready`",
+                  "Araçların arkasındaki yetenek kullanılabilir; değer false olduğunda kullanıcıya `reason.message` gösterilir."
+                ],
+                [
+                  "`service.namespace`",
+                  "Araç adları için kısa önek, örneğin `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` alanları görüntüleme ipuçlarıdır. Yetkilendirme için asla `client.id` kullanmayın: değeri çağıranın kendi beyanıdır. Chrome'un doğruladığı tek kimlik `sender.id`'dir."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` yan etki yaratmamalıdır. Lumo bunu açılışta, her ayar yazımından sonra, odak geri kazanıldığında ve kullanıcının eklemediği uzantıları tararken gönderir. Yoklama içinde bir onayı kaydetmek veya sayfa açmak, yanıtı geçmişe bağımlı kılar ve el sıkışmayı bozar."
+            }
+          ]
+        },
+        {
+          "heading": "L1: Port üzerinden MCP",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Onaydan sonra Lumo `chrome.runtime.connect(id, { name: 'lumo:mcp' })` çağrısını yapar. Bu Port üzerindeki her çerçeve düz bir JSON-RPC iletisidir — zarf yok, base64 yok. Sağlayıcı Port'u bir MCP `Transport` içine sarar, her bağlantı için bir `McpServer` oluşturur ve araçlarını kaydeder."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Port açıldığında ve her `tools/call` sırasında yetkilendirmeye yeniden karar verin: bir oturum, kullanıcının anahtarı kapatmasından daha uzun yaşayabilir.",
+                "Taşıma başlayana kadar gelen çerçeveleri tamponlayın. MCP istemcisi, göndermeye başlamadan önce dinleyicisini bağlar.",
+                "Bir MV3 hizmet çalışanı her an bellekten çıkarılabilir. Kapanan Port, sağlayıcının kendini kaldırdığı anlamına değil, oturumun bittiği anlamına gelir; Lumo önbelleğe alınmış araç listesini korur ve yeni bir `initialize` ile tembelce yeniden bağlanır.",
+                "Araçları `<namespace>_<tool>` biçiminde tutun ve en fazla 1024 araçla sınırlayın. Ad alanları 16, araç adları 40 karakterle sınırlıdır; böylece birleşik ad, model API'lerinin 64 karakterlik işlev adı sınırının altında kalır.",
+                "Ayrılmış önekler (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) reddedilir; bunlardan birini isteyen sağlayıcıya onun yerine `ext_<8 chars>` verilir."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Çalışan en küçük sağlayıcı",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Bir uzantıyı sağlayıcı yapan üç ekleme vardır: harici bağlantıyı bildirmek, iki L0 iletisini yanıtlamak ve Port üzerinde MCP çalıştırmak."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` zorunludur: paketlenmemiş bir ana uygulama her derlemede farklı bir kimlik alır, bu yüzden sabit bir izin listesi ilk çalıştırmada başarısız olur."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: iki ileti için tek dinleyici",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Beklemeyin: isteği kaydedin ve kendi arayüzünüzü açın.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Onay zincirini beklemeyin. Bir isteği kaydetmek veya sayfa açmak yavaş olabilir, oysa ana uygulama bu yanıtı beklemektedir; onay sonucu bir sonraki yoklamada görünür."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: taşıma katmanı Port'tur",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Bu uzantının yönettiği öğeleri listeler.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK taşımaları ileti güdümlüdür: bir Port bağdaştırıcısı yalnızca `postMessage` ile `onMessage` / `onDisconnect` olaylarını iletir. `initialize`, `tools/list`, `tools/call` ve hata işleme, her iki tarafta SDK'ların işidir."
+            }
+          ]
+        },
+        {
+          "heading": "İnceleme listesi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sağlayıcı kapalıyken veya onaysızken de yoklama yanıt verir; `ok: false` yalnızca protokol hatalarında kullanılır.",
+                "Yetkilendirme `sender.id` değerini okur; `client.name` yalnızca görüntüleme içindir.",
+                "Uzantı ana uygulamanın keşfine katılmamalıysa, sabit bir hata koduyla `ok: false` yanıtı verin; ana uygulama uzantıyı kullanılamaz sayar.",
+                "Yazmalar kendi anahtarlarının arkasındadır ve her çağrıda yeniden denetlenir.",
+                "Araç açıklamaları modele giden tek kanaldır; bunları kendini açıklar nitelikte yazın.",
+                "Günlükler ve denetim kayıtları hiçbir zaman kaynak kodunu veya tam bağımsız değişkenleri saklamaz."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Başvuru uygulaması",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts bu sözleşme üzerine kurulmuş ilk sağlayıcıdır: yoklama, tamponlu Port taşıması, ilke güdümlü araç yüzeyi, onay kuyruğu, denetim ve yazma hız sınırlaması. [Kaynağı görüntüle](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programatik araçlar",
+      "summary": "Düzinelerce araç tanımı yerine tek bir kabuk: MCP çağrılarını birbirine bağlayın, ara sonuçları dosyalarda tutun ve yineleyen kısımları betikleştirin.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Anahtarın değiştirdikleri",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Alan",
+                "Kapalı (varsayılan)",
+                "Açık"
+              ],
+              "rows": [
+                [
+                  "Model araç listesi",
+                  "Her MCP aracı, yetenek başına bir tane (`browser_tabs`, `page_snapshot`, …)",
+                  "Dört araç: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP sunucuları",
+                  "Model tarafından doğrudan çağrılır",
+                  "Kabuk komutları olarak erişilebilir (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Birleştirme",
+                  "Her seferinde tek çağrı, her sonuç modele döner",
+                  "Borular, döngüler ve betikler yerelde çalışır; yalnızca sonuç döner"
+                ],
+                [
+                  "Geçmiş",
+                  "Okunabilir",
+                  "İki yönde de okunabilir; eski turlar değişmeden yeniden oynatılır"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Modu kapatmak düz listeyi aynen geri getirir. Mod, sohbet parmak izinin bir parçasıdır; böylece bir tur, yazıldığı araç yüzeyinden farklı bir yüzey altında asla sürdürülmez."
+            }
+          ]
+        },
+        {
+          "heading": "Neler iyileşir",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Bir tur, her çağrı için bir model gidiş-dönüşü harcamadan düzinelerce çağrıyı zincirleyebilir.",
+                "Filtreleme kabukta yapılır: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ve `wc` büyük yükleri bağlamın dışında tutar.",
+                "Sonuçlar kalıcıdır. `mcp call … --output tmp/out.json` dosya araçlarının kullandığı aynı dosya kitaplığına yazar; böylece sonraki komut ya da sonraki tur onu okuyabilir.",
+                "Döngüler, yeniden denemeler ve eşzamanlılık `node -e` içinde yazılır, çağrılar tek tek istenmez.",
+                "İstem, düzinelerce araç şeması yerine bir yetenek dizini taşır ve sohbete daha fazla yer bırakır."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Örnekler",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Bir aracı keşfedin, sonra yalnızca şemasını okuyun\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# İki sunucuyu zincirleyin ve yalnızca başlıkları koruyun\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Bağımsız çağrıları paralel çalıştırın\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekran görüntüleri dosyaya gider; model görüntüyü sonraki okumada görür\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Nasıl çalışır",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kabuk just-bash'tir. `node -e` JavaScript'i WebAssembly'ye derlenmiş QuickJS içinde çalıştırır. İkisi de uzak bir korumalı alanda değil, yan panelin içinde çalışır; hiçbir şey hiçbir yere yüklenmez."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Dosya sistemi uzantının kendi dosya kitaplığıdır (IndexedDB). Kabuktaki `/notes.md` ile `file_read` içindeki `notes.md` aynı dosyadır.",
+                "Ağ erişimi uzantının ana makine iznini kullanır — bir MCP sunucusuyla aynı erişim. Betikler `chrome.*` nesnesine dokunamaz.",
+                "Yorumlayıcı ayrı bir parçadır ve ilk `sh` çağrısında yüklenir; mod kapalıyken açılışta hiçbir maliyeti yoktur.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, arşivler ve olağan metin araçları kullanılabilir. `TZ` tarayıcının saat dilimini izler."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sınırlar",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Etkinleştirmeden önce",
+              "text": "Betikler yan panelde çalışır. Sıkı bir döngü arayüzü bloke eder ve turun iptal sinyali onu kesemez."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Soket yok (`http`/`net`/`dns`), Python yok, SQLite yok, sembolik bağ yok. HTTP için `curl` veya `fetch` kullanın.",
+                "Modelin görebildiği çıktı 2000 satır / 50 KB ile sınırlıdır; daha uzun metin `tmp/` altına yazılır ve yol bildirilir.",
+                "`tmp/` geçici alandır: Dosyalar, bahsetmeler, önizleme ve yedeklerden gizlenir; yedi günden eski girdiler açılışta temizlenir.",
+                "Yapısal bir bütçe yoktur: tarayıcı belleği dışında tek kesin sınır, verdiğiniz `timeoutMs` değeridir.",
+                "Betikler `chrome.*` nesnesinden yalıtılmıştır, ancak ağ erişimi tasarım gereği sınırsızdır. Bir betiği araç çağrısı gibi değerlendirin ve ne yaptığını inceleyin."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

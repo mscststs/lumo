@@ -1,0 +1,457 @@
+{
+  "navLabel": "マニュアル",
+  "title": "マニュアル",
+  "description": "機能ガイド、連携の契約、そしてその背後にある制限。",
+  "indexLabel": "目次",
+  "backLabel": "マニュアル",
+  "relatedLabel": "関連",
+  "capabilitiesLabel": "機能",
+  "installLabel": "インストール",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "ソース",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "拡張機能サービス",
+      "summary": "他のブラウザー拡張機能が公開している機能を Lumo から呼び出せるようにします。承認と書き込み権限は、それらを所有する拡張機能側に残ります。",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "概要",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "拡張機能サービスとは、Model Context Protocol（MCP）を通じて Lumo にツールを公開する、インストール済みのブラウザー拡張機能です。ローカルで動作し、API キーもサーバーもアカウントも必要ありません。Lumo はその拡張機能への専用チャネルを開き、提供内容を一覧します。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo は常にクライアント側です。アクセスの可否はすべて、ツールを所有する拡張機能が判断します。エンドポイントが有効かどうか、Lumo が承認されているかどうか、Lumo が書き込めるかどうかです。"
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "拡張機能サービスはリモート MCP サーバーではありません。リモート MCP サーバーは HTTP で接続し、「外部サーバー」で設定します。拡張機能サービスは、同じブラウザー内のもう 1 つの拡張機能です。"
+            }
+          ]
+        },
+        {
+          "heading": "接続の流れ",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "拡張機能を追加",
+                  "detail": "インストール済みの既知のプロバイダーは、追加ダイアログにワンクリックの行として現れます。それ以外は 32 文字の拡張機能 ID で追加します。"
+                },
+                {
+                  "title": "その拡張機能側で承認",
+                  "detail": "プロバイダーのカードで承認すると、プロバイダー自身の承認 UI が開きます。承認によって Lumo がその許可リストに加わります。"
+                },
+                {
+                  "title": "ツールを使う",
+                  "detail": "ツールはプロバイダーの名前空間の下で会話に現れます（例: `userscripts_list`）。呼び出しのたびに、プロバイダーの現在のポリシーが確認し直されます。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "利用できるプロバイダー",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "以下のカタログは、Lumo が名前を挙げてプローブできる拡張機能の集合です。これは利便性のためのもので、関門ではありません。プロトコルを実装していれば、どの拡張機能も ID で追加できます。"
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "名前、タグ、有効状態、一致する URL でスクリプトを一覧する",
+                "スクリプトを完全に読み取る: ソース、メタデータ、リソース、実行時の状態",
+                "スクリプトを作成・更新する。URL からのインストールも含む",
+                "スクリプトを有効化・無効化する。未レビューのコードにはレビューの関門がある",
+                "スクリプトをゴミ箱に移動し、元に戻す",
+                "実行時の診断を報告する: 登録、レビュー待ち、エラーのあるスクリプト"
+              ],
+              "note": "読み取り系のツールは常に利用できます。プロバイダーの「書き込みを許可」スイッチがオフのときは、書き込み系のツールが表示されません。「書き込みをレビュー」がオンのときは、コードを作成または有効化する書き込みが承認を待ちます。",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "カードの読み方",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "状態",
+                "意味"
+              ],
+              "rows": [
+                [
+                  "接続済み",
+                  "プローブが通り、MCP セッションが開いています。ツールが一覧されています。"
+                ],
+                [
+                  "承認が必要",
+                  "Lumo がプロバイダーの許可リストに入っていません。「承認」はプロバイダーに自身の承認 UI を表示させます。"
+                ],
+                [
+                  "準備未完了",
+                  "拡張機能はインストールされていますが、その機能自体が利用できません。理由はプロバイダーが返します。"
+                ],
+                [
+                  "接続不可",
+                  "インストールされていないか、`externally_connectable` を宣言せずにビルドされています。"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "スイッチがオフのプロバイダーもプローブには応答します。これは意図的です。Lumo の承認はエンドポイントをオンにするのと同じ操作であることが多いため、オフの拡張機能はエラーではなく、初回起動時の正常な状態です。"
+            }
+          ]
+        },
+        {
+          "heading": "アクセスと制限",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "読み取りと書き込みは別扱いです。プロバイダーは編集を拒否しながら、一覧と診断を公開できます。書き込みのスイッチはプロバイダーの設定にあり、Lumo 側にはありません。",
+                "承認は拡張機能ごとに行われ、ツール呼び出しのたびに確認し直されます。そのためアクセスを取り消すと、再接続なしで即座に反映されます。",
+                "ツール名は名前空間付き（`userscripts_*`）なので、2 つのプロバイダーが互いを黙って上書きすることはありません。名前が衝突した場合は、先に登録したものが優先されます。",
+                "Lumo はプロバイダーの呼び出しを監査しません。監査するのはプロバイダーであり、そのログが正となる記録です。"
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "拡張機能サービスは、そのプロバイダーと同じブラウザーアクセス権限で動作できます。信頼できるプロバイダーだけをインストールし、必要でない限り書き込みスイッチはオフのままにしてください。"
+            }
+          ]
+        },
+        {
+          "heading": "プロバイダーの実装",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "プロトコルは、読み取り・実行の 2 つのメッセージと、ランタイム Port 上の標準 MCP です。[拡張機能サービス · 開発](#docs/extension-service-dev) で契約と最小構成のプロバイダーを説明します。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "拡張機能サービス · 開発",
+      "summary": "拡張機能サービスを支える通信の契約です。L0 の読み取り・実行の 2 つのメッセージ、L1 のランタイム Port 上の標準 MCP、そしてプロバイダーが守るべきルールを定めます。",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "2 層に分ける理由",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo は MCP の `initialize` で機能をプローブしません。ハンドシェイクの失敗からは、プロバイダーが未インストールなのか、オフなのか、未承認なのか、準備未完了なのかを判断できません。しかしユーザーは、次に何をすべきかを知るためにその答えを必要としています。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "そこで連携は分割されています。L0 は固定の 2 つのメッセージです。`lumo:probe` は読み取り専用で、何が動いているのか、Lumo を受け入れるのかを答えます。`lumo:authorize` は副作用を持つ唯一の呼び出しで、プロバイダーの UI を開くことを許される唯一のものです。L1 は素の MCP で、応答が `enabled && authorized` のときにだけ開かれます。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo はプローブの応答を 2000 ms 待ちます。これに近い時間がかかるのは、コールド状態の MV3 ワーカーだけです。Lumo 自身の拡張機能 ID は「拡張機能」→「この拡張機能」に表示され、そのままプロバイダーの許可リストにコピーできます。"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "定数",
+                "値",
+                "目的"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "読み取り専用の状態プローブ"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "承認リクエスト。プロバイダーの設定を開くことがある"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Port 上の MCP セッション"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "両方の L0 メッセージが共有するバージョン"
+                ],
+                [
+                  "拡張機能 ID",
+                  "`/^[a-p]{32}$/`",
+                  "唯一有効な識別子の形式"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: リクエストとレスポンス",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "どちらのメッセージもこの 1 つの形で応答するため、ホストはパーサーも状態のマッピングも 1 つ持てば済みます。"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "フィールド",
+                "ルール"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "プロトコルとしての成功のみを表します。業務上の拒否は `status` を伴う `ok: true` で、`ok: false` になるのはバージョンの不一致か内部障害だけです。"
+                ],
+                [
+                  "`enabled`",
+                  "プロバイダーの主スイッチです。オフの間も応答しなければなりません。承認がこれをオンにする操作だからです。"
+                ],
+                [
+                  "`authorized`",
+                  "呼び出し元が許可リストに載っているかどうか。`sender.id` だけで判断します。"
+                ],
+                [
+                  "`ready`",
+                  "ツールの背後にある機能が利用できるかどうか。false のときは `reason.message` がユーザーに表示されます。"
+                ],
+                [
+                  "`service.namespace`",
+                  "ツール名に付く短い接頭辞（例: `userscripts`）。"
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` 系のフィールドは表示用のヒントです。認可に `client.id` を使わないでください。これは自己申告の値です。Chrome が検証する識別子は `sender.id` だけです。"
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` は副作用を持ってはいけません。Lumo は起動時、設定を書き込むたび、フォーカス復帰時、そしてユーザーがまだ追加していない拡張機能をスキャンしている間にこれを送ります。プローブの中で承認を記録したりページを開いたりすると、応答が履歴に依存するようになり、ハンドシェイクが壊れます。"
+            }
+          ]
+        },
+        {
+          "heading": "L1: Port 上の MCP",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "承認後、Lumo は `chrome.runtime.connect(id, { name: 'lumo:mcp' })` を呼び出します。この Port 上のフレームはすべて素の JSON-RPC メッセージで、エンベロープも base64 もありません。プロバイダーは Port を MCP の `Transport` で包み、接続ごとに 1 つの `McpServer` を作成してツールを登録します。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Port が開いたときと、`tools/call` のたびに認可を判断し直してください。セッションは、ユーザーがスイッチを切った後も生き続けることがあります。",
+                "トランスポートが開始するまで、受信したフレームをバッファーしてください。MCP クライアントは送信を始める前にリスナーを登録します。",
+                "MV3 のサービスワーカーはいつでも退避される可能性があります。Port が閉じたのはセッションが終わったという意味で、プロバイダーが自身をアンインストールしたという意味ではありません。Lumo はキャッシュしたツール一覧を保持し、必要になった時点で新たに `initialize` して再接続します。",
+                "ツール名は `<namespace>_<tool>` の形にし、最大 1024 個までにしてください。名前空間は 16 文字、ツール名は 40 文字に制限されているため、合成後の名前はモデル API の関数名の上限 64 文字に収まります。",
+                "予約済みの接頭辞（`browser`、`page`、`file`、`network`、`devtools`、`webmcp`、`ext`）は拒否されます。それを要求したプロバイダーには、代わりに `ext_<8 chars>` が割り当てられます。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "最小構成のプロバイダー",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "拡張機能をプロバイダーにするには 3 つを追加します。外部からの接続を宣言し、L0 の 2 つのメッセージに応答し、Port 上で MCP を動かします。"
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` は必須です。アンパックされたホストはビルドごとに異なる ID を受け取るため、固定の許可リストでは初回に失敗します。"
+            },
+            {
+              "kind": "code",
+              "caption": "L0: 2 つのメッセージを 1 つのリスナーで処理",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // await しない: リクエストを記録し、独自の UI を開く。\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "承認の連鎖を待たないでください。リクエストの記録やページを開く処理は遅くなることがあり、その間ホストはこの応答を待っています。承認の結果は次のプローブで現れます。"
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port がトランスポートになる",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'この拡張機能が管理する項目を一覧します。',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK のトランスポートはメッセージ駆動です。Port のアダプターは `postMessage` と `onMessage` / `onDisconnect` イベントを転送するだけです。`initialize`、`tools/list`、`tools/call` とエラー処理は、双方とも SDK の役割です。"
+            }
+          ]
+        },
+        {
+          "heading": "レビューのチェックリスト",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "プローブはプロバイダーがオフでも未承認でも応答します。`ok: false` を使うのはプロトコルの失敗だけです。",
+                "認可は `sender.id` を読みます。`client.name` は表示専用です。",
+                "拡張機能をホスト側の検出に参加させたくない場合は、安定したエラーコードとともに `ok: false` を返してください。ホストはそれを利用不可として扱います。",
+                "書き込みは専用のスイッチの背後に置き、呼び出しのたびに確認し直します。",
+                "ツールの説明はモデルへの唯一の伝達経路です。説明だけで意味が通るようにしてください。",
+                "ログや監査記録に、ソースや引数の全体を保存しないでください。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "リファレンス実装",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts は、この契約の上に作られた最初のプロバイダーです。プローブ、バッファー付きの Port トランスポート、ポリシー駆動のツール群、承認キュー、監査、書き込みのレート制限を備えています。[ソースを見る](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "プログラマティックツール",
+      "summary": "数十個のツール宣言の代わりに 1 つのシェル。MCP 呼び出しをパイプでつなぎ、中間結果をファイルに残し、繰り返しの部分をスクリプトにできます。",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "スイッチで変わること",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "領域",
+                "オフ（既定）",
+                "オン"
+              ],
+              "rows": [
+                [
+                  "モデルのツール一覧",
+                  "機能ごとに 1 つずつ、すべての MCP ツール（`browser_tabs`、`page_snapshot` など）",
+                  "4 つのツール: `file_read`、`file_write`、`file_edit`、`sh`"
+                ],
+                [
+                  "MCP サーバー",
+                  "モデルが直接呼び出す",
+                  "シェルコマンドとして呼び出せる（`mcp call <server>.<tool>`）"
+                ],
+                [
+                  "組み合わせ",
+                  "1 度に 1 呼び出しずつ、結果はその都度モデルに返る",
+                  "パイプ、ループ、スクリプトはローカルで動き、返るのは結果だけ"
+                ],
+                [
+                  "履歴",
+                  "そのまま読める",
+                  "どちらの方法でも読め、過去のターンもそのまま再生される"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "モードをオフに戻すと、フラットな一覧が正確に復元されます。モードは会話のフィンガープリントの一部なので、あるターンが、それを書いたときとは違うツール構成のまま再開されることはありません。"
+            }
+          ]
+        },
+        {
+          "heading": "何が改善するか",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "1 つのターンで数十回の呼び出しを連鎖でき、そのたびにモデルの往復を消費しません。",
+                "フィルタリングはシェル側で行います。`jq`、`grep`、`sed`、`awk`、`sort`、`uniq`、`head`、`wc` によって、大きなペイロードがコンテキストに入りません。",
+                "結果は残ります。`mcp call … --output tmp/out.json` はファイルツールと同じファイルライブラリに書き込むため、次のコマンドや次のターンで読み取れます。",
+                "ループ、リトライ、並行実行は `node -e` で書き、1 呼び出しずつ依頼する必要はありません。",
+                "プロンプトには数十個のツールスキーマではなく機能の索引が載るため、会話に使える余地が増えます。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "例",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# ツールを見つけ、そのスキーマだけを読む\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# 2 つのサーバーを連結し、タイトルだけを残す\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 独立した呼び出しを並行して実行する\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# スクリーンショットはファイルに出力され、次に読み取ったときにモデルが画像を見る\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "実行の仕組み",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "シェルは just-bash です。`node -e` は WebAssembly にコンパイルされた QuickJS で JavaScript を実行します。どちらもリモートのサンドボックスではなくサイドパネル内で動き、どこにもアップロードされません。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "ファイルシステムは拡張機能自身のファイルライブラリ（IndexedDB）です。シェルの `/notes.md` と `file_read` の `notes.md` は同じファイルです。",
+                "ネットワークアクセスは拡張機能のホスト権限を使い、到達範囲は MCP サーバーと同じです。スクリプトは `chrome.*` に触れることはできません。",
+                "インタープリターは別チャンクで、最初の `sh` 呼び出し時に読み込まれます。モードをオフのままにしておけば、起動時のコストはかかりません。",
+                "`curl`、`fetch`、`node`、`yq`、`iconv`、アーカイブや一般的なテキストツールが使えます。`TZ` はブラウザーのタイムゾーンに従います。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "制限",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "有効にする前に",
+              "text": "スクリプトはサイドパネル内で実行されます。CPU を占有するループは UI をブロックし、そのターンの中断シグナルでも止められません。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "ソケット（`http`/`net`/`dns`）も Python も SQLite もシンボリックリンクも使えません。HTTP には `curl` か `fetch` を使ってください。",
+                "モデルが参照できる出力は 2000 行 / 50 KB までです。それを超えるテキストは `tmp/` に書き出され、そのパスが報告されます。",
+                "`tmp/` は一時領域です。ファイル一覧、メンション、プレビュー、バックアップからは隠され、7 日を超えた項目は起動時に削除されます。",
+                "構造上の予算はありません。ブラウザーのメモリを除けば、厳格な制限は自分で指定する `timeoutMs` だけです。",
+                "スクリプトは `chrome.*` から隔離されていますが、ネットワークアクセスは設計上制限されていません。スクリプトはツール呼び出しと同じものとして扱い、何をするかを確認してください。"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

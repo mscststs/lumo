@@ -1,0 +1,457 @@
+{
+  "navLabel": "Priručnik",
+  "title": "Priručnik",
+  "description": "Vodiči kroz značajke, integracijski ugovori i ograničenja koja stoje iza njih.",
+  "indexLabel": "Sadržaj",
+  "backLabel": "Priručnik",
+  "relatedLabel": "Povezano",
+  "capabilitiesLabel": "Mogućnosti",
+  "installLabel": "Instalacija",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Izvor",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Servis proširenja",
+      "summary": "Neka Lumo poziva mogućnosti koje izlažu druga proširenja preglednika, pri čemu odobrenje i pristup za pisanje ostaju u proširenju kojem pripadaju.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Što je to",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Servis proširenja je instalirano proširenje preglednika koje Lumu izlaže alate putem protokola Model Context Protocol (MCP). Radi lokalno: nema API ključa, nema poslužitelja, nema računa. Lumo otvara privatan kanal prema tom proširenju i navodi što ono nudi."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo je uvijek klijent. Proširenje kojem alati pripadaju donosi svaku odluku o pristupu — je li krajnja točka uključena, je li Lumo odobren i smije li Lumo pisati."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Servisi proširenja nisu udaljeni MCP poslužitelji. Oni se povezuju preko HTTP-a i konfiguriraju se pod Vanjski poslužitelji; servis proširenja drugo je proširenje u istom pregledniku."
+            }
+          ]
+        },
+        {
+          "heading": "Kako nastaje veza",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Dodajte proširenje",
+                  "detail": "Već instalirani poznati pružatelji pojavljuju se u dijalogu za dodavanje kao redak koji se dodaje jednim klikom. Sve ostalo dodaje se preko 32-znakovnog ID-a proširenja."
+                },
+                {
+                  "title": "Odobrite Lumo tamo",
+                  "detail": "Odaberite Autoriziraj na kartici pružatelja; pružatelj otvara vlastito sučelje za odobravanje. Odobravanjem se Lumo dodaje na njegov popis dopuštenih."
+                },
+                {
+                  "title": "Koristite alate",
+                  "detail": "Alati se u razgovoru pojavljuju pod imenskim prostorom pružatelja, na primjer `userscripts_list`. Svaki poziv iznova provjerava trenutačna pravila pružatelja."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Dostupni pružatelji",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Katalog u nastavku skup je proširenja koja Lumo može imenovati i ispitati sondom. To je olakšica, a ne uvjet: svako proširenje koje implementira protokol može se dodati preko ID-a."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Popis skripti po nazivu, oznaci, stanju omogućenosti ili URL-u koji odgovara",
+                "Čitanje cijele skripte: izvorni kod, metapodaci, resursi i stanje u izvršnom okruženju",
+                "Stvaranje i ažuriranje skripti, uključujući instalaciju s URL-a",
+                "Omogućavanje ili onemogućavanje skripti, uz obvezan pregled neprovjerenog koda",
+                "Premještanje skripti u smeće i njihovo vraćanje",
+                "Izvještavanje dijagnostike u izvršnom okruženju: registracije, pregledi na čekanju i skripte s greškama"
+              ],
+              "note": "Alati za čitanje dostupni su uvijek. Alati za pisanje nestaju kada je kod pružatelja isključen prekidač Dopusti pisanje, a pisanja koja stvaraju ili omogućuju kod čekaju odobrenje kada je uključena opcija Pregledaj pisanja.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kako čitati karticu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Status",
+                "Značenje"
+              ],
+              "rows": [
+                [
+                  "Povezano",
+                  "Sonda je prošla i MCP sesija je otvorena; njezini su alati izlistani."
+                ],
+                [
+                  "Potrebno je odobrenje",
+                  "Lumo nije na popisu dopuštenih pružatelja. Autoriziraj traži od pružatelja da prikaže svoje sučelje za odobravanje."
+                ],
+                [
+                  "Nije spremno",
+                  "Proširenje je instalirano, ali njegova vlastita mogućnost nije dostupna; razlog navodi samo proširenje."
+                ],
+                [
+                  "Nedostupno",
+                  "Nije instalirano ili je izgrađeno bez `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Pružatelj koji je isključen ipak odgovara na sondu. To je namjerno: odobravanje Luma često je isti postupak kojim se krajnja točka uključuje, pa je isključeno proširenje uobičajeno stanje pri prvom pokretanju, a ne greška."
+            }
+          ]
+        },
+        {
+          "heading": "Pristup i ograničenja",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Čitanje i pisanje odvojeni su. Pružatelj može izlagati popis i dijagnostiku, a pritom odbijati uređivanje; prekidač za pisanje nalazi se u njegovim postavkama, a ne u Lumu.",
+                "Odobrenje vrijedi za pojedino proširenje i provjerava se ponovno pri svakom pozivu alata, pa ukidanje pristupa djeluje odmah, bez ponovnog povezivanja.",
+                "Nazivi alata imaju imenski prostor (`userscripts_*`), pa dva pružatelja ne mogu jedan drugome neopaženo prepisati alate. Sukob naziva rješava se u korist prvog.",
+                "Lumo ne revidira pozive pružatelja. To čini pružatelj; njegov je zapis mjerodavan."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Servis proširenja može djelovati s istim pristupom pregledniku kao i njegov pružatelj. Instalirajte pružatelje kojima vjerujete i držite njihove prekidače za pisanje isključenima, osim kada zadatak to zahtijeva."
+            }
+          ]
+        },
+        {
+          "heading": "Izrada pružatelja",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokol čine dvije poruke za čitanje i djelovanje te standardni MCP preko Porta u izvršnom okruženju. [Servis proširenja · razvoj](#docs/extension-service-dev) dokumentira ugovor i najmanjeg pružatelja koji radi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Servis proširenja · razvoj",
+      "summary": "Ugovor o komunikaciji iza servisa proširenja: dvije poruke za čitanje i djelovanje na sloju L0, standardni MCP preko Porta u izvršnom okruženju na sloju L1 te pravila kojih se pružatelj mora držati.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Zašto dva sloja",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo ne ispituje mogućnosti pomoću MCP `initialize`. Neuspjelo rukovanje ne može reći je li pružatelj instaliran, isključen, neodobren ili nije spreman — a korisnik taj odgovor treba da bi znao što dalje."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Zato je integracija razdvojena. L0 je fiksni par poruka: `lumo:probe` samo čita i odgovara tko je prisutan i bi li prihvatio Lumo; `lumo:authorize` jedini je poziv s nuspojavama i jedini koji smije otvoriti sučelje pružatelja. L1 je obični MCP, otvoren tek nakon odgovora `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo čeka 2000 ms na odgovor sonde — tome se približava samo hladni MV3 service worker. Vlastiti ID proširenja prikazan je pod Proširenja → Ovo proširenje, spreman za kopiranje na popis dopuštenih pružatelja."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstanta",
+                "Vrijednost",
+                "Svrha"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Sonda stanja samo za čitanje"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Zahtjev za odobrenje; može otvoriti postavke pružatelja"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP sesija preko Porta"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Verzija koju dijele obje poruke sloja L0"
+                ],
+                [
+                  "ID proširenja",
+                  "`/^[a-p]{32}$/`",
+                  "Jedini valjani format identiteta"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: zahtjev i odgovor",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Obje poruke odgovaraju ovim jednim oblikom, pa domaćin treba samo jedan raščlanjivač i jedno preslikavanje stanja."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Polje",
+                "Pravilo"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Samo uspjeh protokola. Poslovna odbijanja su `ok: true` sa `status`; samo loša verzija ili unutarnja greška daju `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Glavni prekidač pružatelja. Mora odgovarati i dok je isključen — odobravanje je ono što ga uključuje."
+                ],
+                [
+                  "`authorized`",
+                  "Pozivatelj je na popisu dopuštenih. Odlučujte isključivo prema `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Mogućnost iza alata dostupna je; kada je false, korisniku se prikazuje `reason.message`."
+                ],
+                [
+                  "`service.namespace`",
+                  "Kratki prefiks naziva alata, na primjer `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Polja `client` samo su naznake za prikaz. Nikada ne koristite `client.id` za autorizaciju: ona je samoprijavljena. `sender.id` jedini je identitet koji Chrome provjerava."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` ne smije imati nuspojava. Lumo ga šalje pri pokretanju, nakon svakog zapisa postavki, pri povratku fokusa i tijekom skeniranja proširenja koja korisnik nije dodao. Bilježenje odobrenja ili otvaranje stranice unutar sonde čini odgovor ovisnim o povijesti i kvari rukovanje."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP preko Porta",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Nakon odobrenja Lumo poziva `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Svaki okvir na tom Portu čista je JSON-RPC poruka — bez omota, bez base64. Pružatelj omata Port u MCP `Transport`, stvara po jedan `McpServer` za svaku vezu i registrira svoje alate."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Ponovno odlučite o autorizaciji kada se Port otvori i pri svakom `tools/call`: sesija može nadživjeti trenutak kada korisnik isključi prekidač.",
+                "Spremajte dolazne okvire u međuspremnik dok transport ne krene. MCP klijent postavlja svoj slušatelj prije nego što počne slati.",
+                "MV3 service worker može biti istisnut iz memorije u svakom trenutku. Zatvoren Port znači da je sesija završila, a ne da se pružatelj deinstalirao; Lumo zadržava predmemorirani popis alata i povezuje se ponovno, lijeno, sa svježim `initialize`.",
+                "Držite alate u obliku `<namespace>_<tool>`, najviše njih 1024. Imenski prostori ograničeni su na 16 znakova, a nazivi alata na 40, pa spojeni naziv ostaje ispod granice od 64 znaka za naziv funkcije u modelnim API-jima.",
+                "Rezervirani prefiksi (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) odbijaju se; pružatelj koji zatraži jedan od njih dobiva `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Najmanji pružatelj koji radi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Tri dodatka čine proširenje pružateljem: deklarirati vanjsku povezivost, odgovoriti na dvije poruke sloja L0 i pokretati MCP na Portu."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` je obavezan: raspakirani domaćin dobiva drugačiji ID za svaku izgradnju, pa bi fiksni popis dopuštenih pao pri prvom pokretanju."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: jedan slušatelj za obje poruke",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Ne čekajte: zabilježite zahtjev i otvorite vlastito sučelje.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ne čekajte lanac odobravanja. Bilježenje zahtjeva ili otvaranje stranice može potrajati, dok domaćin čeka ovaj odgovor; rezultat odobrenja pojavljuje se u sljedećoj sondi."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port je transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Navedite stavke kojima ovo proširenje upravlja.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Transporti MCP SDK-a vođeni su porukama: adapter za Port samo prosljeđuje `postMessage` i događaje `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` i rukovanje greškama posao su SDK-ova na obje strane."
+            }
+          ]
+        },
+        {
+          "heading": "Popis za pregled",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sonda odgovara dok je pružatelj isključen ili neodobren; samo greške protokola koriste `ok: false`.",
+                "Autorizacija čita `sender.id`; `client.name` služi samo za prikaz.",
+                "Ako proširenje ne treba sudjelovati u otkrivanju domaćina, odgovorite `ok: false` sa stabilnim kodom greške i domaćin će ga smatrati nedostupnim.",
+                "Pisanja stoje iza vlastitog prekidača i provjeravaju se ponovno pri svakom pozivu.",
+                "Opisi alata jedini su kanal prema modelu; neka budu samorazumljivi.",
+                "Evidencije i zapisi revizije nikada ne pohranjuju izvorni kod ni cijele argumente."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Referentna implementacija",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts prvi je pružatelj izgrađen na ovom ugovoru: sonda, međuspremljeni transport preko Porta, skup alata vođen pravilima, red za odobravanje, revizija i ograničavanje brzine pisanja. [Pogledajte izvorni kod](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programski alati",
+      "summary": "Jedna ljuska umjesto desetaka deklaracija alata: povezujte MCP pozive u cjevovode, držite međurezultate u datotekama i skriptirajte ponavljajuće dijelove.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Što prekidač mijenja",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Područje",
+                "Isključeno (zadano)",
+                "Uključeno"
+              ],
+              "rows": [
+                [
+                  "Popis alata modela",
+                  "Svaki MCP alat, po jedan za svaku mogućnost (`browser_tabs`, `page_snapshot`, …)",
+                  "Četiri alata: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP poslužitelji",
+                  "Model ih poziva izravno",
+                  "Dostupni kao naredbe ljuske (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Kompozicija",
+                  "Jedan poziv odjednom, svaki se rezultat vraća modelu",
+                  "Cjevovodi, petlje i skripte izvode se lokalno; vraća se samo rezultat"
+                ],
+                [
+                  "Povijest",
+                  "Čitljiva",
+                  "Čitljiva u oba smjera; stari krugovi reproduciraju se nepromijenjeni"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Isključivanje načina vraća ravni popis točno u prijašnje stanje. Način je dio otiska razgovora, pa se nijedan krug nikada ne nastavlja sa skupom alata s kojim nije zapisan."
+            }
+          ]
+        },
+        {
+          "heading": "Što se poboljšava",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Jedan krug može ulančati desetke poziva bez po jednog povratnog kruga modela za svaki od njih.",
+                "Filtriranje se odvija u ljusci: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` i `wc` drže velike sadržaje izvan konteksta.",
+                "Rezultati se zadržavaju. `mcp call … --output tmp/out.json` piše u istu biblioteku datoteka koju koriste alati za datoteke, pa ih sljedeća naredba ili sljedeći krug može pročitati.",
+                "Petlje, ponovni pokušaji i paralelnost pišu se u `node -e`, a ne traže se poziv po poziv.",
+                "Upit nosi kazalo mogućnosti umjesto desetaka shema alata, ostavljajući više prostora za razgovor."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Primjeri",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Pronađite alat, pa čitajte samo njegovu shemu\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Povežite dva poslužitelja i zadržite samo naslove\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Pokrenite neovisne pozive paralelno\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Snimke zaslona idu u datoteku; model sliku vidi pri sljedećem čitanju\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Kako se izvodi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ljuska je just-bash. `node -e` pokreće JavaScript u QuickJS-u prevedenom u WebAssembly. Oba rade unutar bočne ploče, a ne u udaljenom izoliranom okruženju; ništa se nikamo ne prenosi."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Datotečni sustav vlastita je biblioteka datoteka proširenja (IndexedDB). `/notes.md` u ljusci i `notes.md` u `file_read` ista su datoteka.",
+                "Mrežni pristup koristi ovlaštenje proširenja za hostove — isti doseg kao MCP poslužitelj. Skripte ne mogu dirati `chrome.*`.",
+                "Interpretator je zasebno učitan dio koda koji se dovlači pri prvom pozivu `sh`; isključen način ne stoji ništa pri pokretanju.",
+                "Dostupni su `curl`, `fetch`, `node`, `yq`, `iconv`, arhive i uobičajeni alati za tekst. `TZ` slijedi vremensku zonu preglednika."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ograničenja",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Prije nego što ga uključite",
+              "text": "Skripte se izvode u bočnoj ploči. Tijesna petlja blokira sučelje, a signal za prekid kruga ne može je zaustaviti."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Nema socketa (`http`/`net`/`dns`), nema Pythona, nema SQLitea, nema simboličkih poveznica. Za HTTP koristite `curl` ili `fetch`.",
+                "Izlaz vidljiv modelu ograničen je na 2000 redaka / 50 KB; dulji se tekst zapisuje u `tmp/` i prijavljuje se putanja.",
+                "`tmp/` je privremeni prostor: skriven od Datoteka, spominjanja, pretpregleda i sigurnosnih kopija, a zapisi stariji od sedam dana brišu se pri pokretanju.",
+                "Nema strukturnog proračuna: osim memorije preglednika, jedino tvrdo ograničenje jest `timeoutMs` koji predate.",
+                "Skripte su izolirane od `chrome.*`, ali je mrežni pristup namjerno neograničen. Tretirajte skriptu kao poziv alata i pregledajte što radi."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

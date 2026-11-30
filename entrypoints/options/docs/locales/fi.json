@@ -1,0 +1,457 @@
+{
+  "navLabel": "Käsikirja",
+  "title": "Käsikirja",
+  "description": "Ominaisuusoppaat, integraatiosopimukset ja niiden taustalla olevat rajat.",
+  "indexLabel": "Sisältö",
+  "backLabel": "Käsikirja",
+  "relatedLabel": "Aiheeseen liittyvät",
+  "capabilitiesLabel": "Valmiudet",
+  "installLabel": "Asenna",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Lähdekoodi",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Laajennuspalvelu",
+      "summary": "Anna Lumon kutsua muiden selainlaajennusten tarjoamia valmiuksia niin, että hyväksyntä ja kirjoitusoikeudet jäävät niitä hallitsevalle laajennukselle.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Mikä se on",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Laajennuspalvelu on asennettu selainlaajennus, joka tarjoaa työkaluja Lumolle Model Context Protocol (MCP) -protokollan välityksellä. Se toimii paikallisesti: ei API-avainta, ei palvelinta, ei tiliä. Lumo avaa yksityisen kanavan kyseiseen laajennukseen ja luettelee sen tarjoamat asiat."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo on aina asiakas. Työkalut omistava laajennus tekee jokaisen käyttöpäätöksen — onko päätepiste käytössä, onko Lumo hyväksytty ja saako Lumo kirjoittaa."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Laajennuspalvelut eivät ole etä-MCP-palvelimia. Ne yhdistyvät HTTP:n yli ja määritetään kohdassa Ulkoiset palvelimet; laajennuspalvelu on toinen laajennus samassa selaimessa."
+            }
+          ]
+        },
+        {
+          "heading": "Miten yhteys muodostetaan",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Lisää laajennus",
+                  "detail": "Valmiiksi asennetut tunnetut tarjoajat näkyvät lisäysikkunassa yhden napsautuksen rivinä. Muut lisätään 32-merkkisellä laajennustunnuksella."
+                },
+                {
+                  "title": "Hyväksy Lumo siellä",
+                  "detail": "Valtuuta tarjoajan kortilta; se avaa oman hyväksyntänäkymänsä. Hyväksyminen lisää Lumon sen sallittujen luetteloon."
+                },
+                {
+                  "title": "Käytä työkaluja",
+                  "detail": "Työkalut näkyvät keskustelussa tarjoajan nimiavaruuden alla, esimerkiksi `userscripts_list`. Jokainen kutsu tarkistaa uudelleen tarjoajan senhetkisen käytännön."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Saatavilla olevat tarjoajat",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Alla oleva luettelo on joukko laajennuksia, jotka Lumo osaa nimetä ja koettaa. Se on apuväline, ei portti: mikä tahansa protokollan toteuttava laajennus voidaan lisätä tunnuksella."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Luettele skriptit nimen, tagin, käyttötilan tai vastaavan URL-osoitteen mukaan",
+                "Lue skripti kokonaan: lähdekoodi, metatiedot, resurssit ja suorituksenaikainen tila",
+                "Luo ja päivitä skriptejä, myös asentaminen URL-osoitteesta",
+                "Ota skriptejä käyttöön tai poista niitä käytöstä; katselmoimaton koodi vaatii tarkistuksen",
+                "Siirrä skriptejä roskakoriin ja palauta ne",
+                "Raportoi suorituksenaikaiset diagnostiikkatiedot: rekisteröinnit, odottava tarkistus ja virheelliset skriptit"
+              ],
+              "note": "Lukutyökalut ovat aina saatavilla. Kirjoitustyökalut katoavat, kun tarjoajan Salli kirjoitukset -kytkin on pois päältä, ja koodia luovat tai käyttöön ottavat kirjoitukset odottavat hyväksyntää, kun Tarkista kirjoitukset on päällä.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kortin lukeminen",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Tila",
+                "Merkitys"
+              ],
+              "rows": [
+                [
+                  "Yhdistetty",
+                  "Koetin läpäisi ja MCP-istunto on auki; sen työkalut on lueteltu."
+                ],
+                [
+                  "Vaatii hyväksynnän",
+                  "Lumo ei ole tarjoajan sallittujen luettelossa. Valtuuta-komento pyytää tarjoajaa näyttämään hyväksyntänäkymänsä."
+                ],
+                [
+                  "Ei valmis",
+                  "Laajennus on asennettu, mutta sen oma valmius ei ole käytettävissä; se ilmoittaa syyn."
+                ],
+                [
+                  "Ei tavoitettavissa",
+                  "Ei asennettu tai käännetty ilman `externally_connectable`-määritettä."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Pois kytketty tarjoaja vastaa silti koettimeen. Se on tarkoituksellista: Lumon hyväksyminen on usein sama toimenpide, joka kytkee päätepisteen päälle, joten pois kytketty laajennus on normaali ensikäynnin tila eikä virhe."
+            }
+          ]
+        },
+        {
+          "heading": "Käyttöoikeudet ja rajat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Luku ja kirjoitus ovat erillisiä. Tarjoaja voi tarjota luetteloinnin ja diagnostiikan mutta kieltäytyä muokkauksista; kirjoituskytkin sijaitsee sen omissa asetuksissa, ei Lumossa.",
+                "Hyväksyntä on laajennuskohtainen ja tarkistetaan uudelleen jokaisella työkalukutsulla, joten käyttöoikeuden peruuttaminen astuu voimaan heti ilman, että yhteyttä avataan uudelleen.",
+                "Työkalujen nimet ovat nimiavaruudellisia (`userscripts_*`), joten kaksi tarjoajaa ei voi hiljaisesti ylikirjoittaa toisiaan. Ristiriitaisessa nimessä ensimmäinen voittaa.",
+                "Lumo ei auditoi tarjoajakutsuja. Tarjoaja tekee sen; sen loki on sitova tallenne."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Laajennuspalvelu voi toimia samoin selainkäyttöoikeuksin kuin sen tarjoaja. Asenna vain tarjoajia, joihin luotat, ja pidä niiden kirjoituskytkimet pois päältä, ellei tehtävä vaadi niitä."
+            }
+          ]
+        },
+        {
+          "heading": "Tarjoajan rakentaminen",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokolla on kaksi luku- ja toimintaviestiä sekä tavallinen MCP runtime Portin yli. [Laajennuspalvelu · kehitys](#docs/extension-service-dev) kuvaa sopimuksen ja pienimmän toimivan tarjoajan."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Laajennuspalvelu · kehitys",
+      "summary": "Laajennuspalvelujen taustalla oleva siirtosopimus: kaksi luku- ja toimintaviestiä L0-tasolla, tavallinen MCP runtime Portin yli L1-tasolla ja säännöt, joita tarjoajan on noudatettava.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Miksi kaksi kerrosta",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo ei koeta valmiuksia MCP:n `initialize`-kutsulla. Epäonnistunut kättely ei kerro, onko tarjoaja asentamatta, kytketty pois päältä, hyväksymättä vai ei valmis — ja käyttäjä tarvitsee tuon vastauksen tietääkseen, mitä tehdä seuraavaksi."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Siksi integraatio on jaettu. L0 on kiinteä viestipari: `lumo:probe` ei muuta mitään ja vastaa, kuka on paikalla ja hyväksyisikö se Lumon; `lumo:authorize` on ainoa sivuvaikutuksia aiheuttava kutsu ja ainoa, joka saa avata tarjoajan käyttöliittymän. L1 on tavallista MCP:tä, ja se avataan vasta kun vastaus on `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo odottaa koettimen vastausta 2000 ms — vain kylmäkäynnistyksessä oleva MV3 service worker yltää lähelle sitä. Oma laajennustunnus näkyy kohdassa Laajennukset → Tämä laajennus, valmiina kopioitavaksi tarjoajan sallittujen luetteloon."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Vakio",
+                "Arvo",
+                "Tarkoitus"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Tilakysely ilman sivuvaikutuksia"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Hyväksyntäpyyntö; voi avata tarjoajan asetukset"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP-istunto Portin yli"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Molempien L0-viestien jakama versio"
+                ],
+                [
+                  "Laajennustunnus",
+                  "`/^[a-p]{32}$/`",
+                  "Ainoa kelvollinen identiteettimuoto"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: pyyntö ja vastaus",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Molemmat viestit vastaavat tällä yhdellä muodolla, joten isäntä tarvitsee vain yhden jäsentimen ja yhden tilakuvauksen."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Kenttä",
+                "Sääntö"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Vain protokollan onnistuminen. Asiaperusteiset kieltäytymiset ovat `ok: true` ja sisältävät `status`-kentän; vain väärä versio tai sisäinen virhe on `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Tarjoajan pääkytkin. Sen on vastattava myös pois päältä — hyväksyminen on se, mikä kytkee sen päälle."
+                ],
+                [
+                  "`authorized`",
+                  "Kutsuja on sallittujen luettelossa. Päätä vain `sender.id`-kentän perusteella."
+                ],
+                [
+                  "`ready`",
+                  "Työkalujen takana oleva valmius on käytettävissä; kun arvo on false, `reason.message` näytetään käyttäjälle."
+                ],
+                [
+                  "`service.namespace`",
+                  "Työkalujen nimien lyhyt etuliite, esimerkiksi `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client`-kentät ovat näyttövihjeitä. Älä koskaan käytä `client.id`-kenttää valtuutukseen: se on itse ilmoitettu. `sender.id` on ainoa identiteetti, jonka Chrome vahvistaa."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe`-kutsulla ei saa olla sivuvaikutuksia. Lumo lähettää sen käynnistyksessä, jokaisen asetusmuutoksen jälkeen, kohdistuksen palautuessa ja skannatessaan laajennuksia, joita käyttäjä ei ole lisännyt. Hyväksynnän kirjaaminen tai sivun avaaminen koettimen sisällä tekee vastauksesta historiasta riippuvan ja rikkoo kättelyn."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP Portin yli",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Hyväksynnän jälkeen Lumo kutsuu `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Jokainen kehys tuolla Portilla on paljas JSON-RPC-viesti — ei kirjekuorta, ei base64-koodausta. Tarjoaja käärii Portin MCP:n `Transport`-rajapintaan, luo yhden `McpServer`-instanssin yhteyttä kohden ja rekisteröi työkalunsa."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Päätä valtuutus uudelleen, kun Port avautuu, ja jokaisella `tools/call`-kutsulla: istunto voi elää pidempään kuin käyttäjän kytkimen pois kytkeminen.",
+                "Puskuroi saapuvat kehykset, kunnes siirtokerros käynnistyy. MCP-asiakas liittää kuuntelijansa ennen kuin se alkaa lähettää.",
+                "MV3 service worker voidaan poistaa milloin tahansa. Suljettu Port tarkoittaa, että istunto päättyi, ei että tarjoaja poisti itsensä; Lumo säilyttää välimuistiin tallennetun työkaluluettelon ja yhdistää uudelleen viiveellä uudella `initialize`-kutsulla.",
+                "Pidä työkalut muodossa `<namespace>_<tool>`, enintään 1024 kappaletta. Nimiavaruus on enintään 16 merkkiä ja työkalun nimi 40 merkkiä, joten yhdistetty nimi pysyy mallien API-rajapintojen 64 merkin funktionimirajan alla.",
+                "Varatut etuliitteet (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) hylätään; tarjoaja, joka pyytää sellaista, saa sen sijaan muodon `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pienin toimiva tarjoaja",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kolme lisäystä tekee laajennuksesta tarjoajan: ilmoita ulkoinen yhteys, vastaa kahteen L0-viestiin ja aja MCP Portin yli."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` vaaditaan: pakkaamaton isäntä saa eri tunnuksen joka koontiversiossa, joten kiinteä sallittujen luettelo epäonnistuisi ensikäynnistyksellä."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: yksi kuuntelija molemmille viesteille",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Älä odota: kirjaa pyyntö ja avaa oma käyttöliittymäsi.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Älä odota hyväksyntäketjua. Pyynnön kirjaaminen tai sivun avaaminen voi kestää kauan, kun isäntä odottaa tätä vastausta; hyväksynnän tulos näkyy seuraavassa koettimessa."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port on siirtokerros",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Listaa tämän laajennuksen hallitsemat kohteet.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK:n siirtokerrokset ovat viestipohjaisia: Port-sovitin välittää vain `postMessage`-kutsun sekä `onMessage`- ja `onDisconnect`-tapahtumat. `initialize`, `tools/list`, `tools/call` ja virheiden käsittely ovat SDK:iden tehtävä molemmilla puolilla."
+            }
+          ]
+        },
+        {
+          "heading": "Tarkistuslista",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Koetin vastaa, vaikka tarjoaja olisi pois päältä tai hyväksymätön; vain protokollavirheet käyttävät arvoa `ok: false`.",
+                "Valtuutus lukee `sender.id`-kentän; `client.name` on vain näyttöä varten.",
+                "Jos laajennuksen ei pidä osallistua isännän löydettäväksi, vastaa `ok: false` ja vakaa virhekoodi, niin isäntä käsittelee sen saatavilla olemattomana.",
+                "Kirjoitukset ovat oman kytkimensä takana ja ne tarkistetaan uudelleen jokaisella kutsulla.",
+                "Työkalujen kuvaukset ovat ainoa kanava malliin; tee niistä itsestään selviä.",
+                "Lokit ja audit-tallenteet eivät koskaan tallenna lähdekoodia tai täydellisiä argumentteja."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Vertailutoteutus",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts on ensimmäinen tälle sopimukselle rakennettu tarjoaja: koetin, puskuroitu Port-siirtokerros, käytäntöohjattu työkalupinta, hyväksyntäjono, audit ja kirjoitusten nopeuden rajoitus. [Näytä lähdekoodi](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Ohjelmalliset työkalut",
+      "summary": "Yksi komentotulkki kymmenien työkalumäärittelyjen sijaan: yhdistä MCP-kutsut putkiksi, pidä välitulokset tiedostoissa ja skriptaa toistuvat osat.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Mitä kytkin muuttaa",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Alue",
+                "Pois (oletus)",
+                "Päällä"
+              ],
+              "rows": [
+                [
+                  "Mallin työkaluluettelo",
+                  "Jokainen MCP-työkalu, yksi kutakin valmiutta kohden (`browser_tabs`, `page_snapshot`, …)",
+                  "Neljä työkalua: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP-palvelimet",
+                  "Malli kutsuu niitä suoraan",
+                  "Käytettävissä komentotulkin komentoina (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Yhdistely",
+                  "Yksi kutsu kerrallaan, jokainen tulos palaa mallille",
+                  "Putket, silmukat ja skriptit ajetaan paikallisesti; vain tulos palaa"
+                ],
+                [
+                  "Historia",
+                  "Luettavissa",
+                  "Luettavissa molempiin suuntiin; vanhat vuorot toistuvat muuttumattomina"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tilan kytkeminen pois päältä palauttaa litteän luettelon täsmälleen. Tila on osa keskustelun sormenjälkeä, joten vuoroa ei koskaan jatketa työkalupinnalla, jolla sitä ei kirjoitettu."
+            }
+          ]
+        },
+        {
+          "heading": "Mikä paranee",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Yksi vuoro voi ketjuttaa kymmeniä kutsuja ilman, että jokaiseen kuluu mallin edestakainen kierros.",
+                "Suodatus tapahtuu komentotulkissa: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ja `wc` pitävät suuret tietoaineistot poissa kontekstista.",
+                "Tulokset säilyvät. `mcp call … --output tmp/out.json` kirjoittaa samaan tiedostokirjastoon, jota tiedostotyökalut käyttävät, joten seuraava komento tai seuraava vuoro voi lukea sen.",
+                "Silmukat, uudelleenyritykset ja rinnakkaisuus kirjoitetaan `node -e` -kutsulla, eikä niitä pyydetä yksi kutsu kerrallaan.",
+                "Kehote sisältää valmiusluettelon kymmenien työkaluskeemojen sijaan, mikä jättää enemmän tilaa keskustelulle."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Esimerkit",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Etsi työkalu ja lue sitten vain sen skeema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Ketjuta kaksi palvelinta ja pidä vain otsikot\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Aja riippumattomat kutsut rinnakkain\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Kuvakaappaukset menevät tiedostoon; malli näkee kuvan seuraavalla lukukerralla\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Miten se toimii",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Komentotulkki on just-bash. `node -e` ajaa JavaScriptiä WebAssemblyksi käännetyssä QuickJS:ssä. Molemmat ajetaan sivupaneelissa, ei etähiekkalaatikossa; mitään ei ladata minnekään."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Tiedostojärjestelmä on laajennuksen oma tiedostokirjasto (IndexedDB). Komentotulkin `/notes.md` ja `file_read`-työkalun `notes.md` ovat sama tiedosto.",
+                "Verkkokäyttö käyttää laajennuksen isäntäoikeutta — samaa ulottuvuutta kuin MCP-palvelin. Skriptit eivät voi koskea `chrome.*`-rajapintaan.",
+                "Tulkki on erillinen lohko, joka ladataan ensimmäisellä `sh`-kutsulla; tilan pitäminen pois päältä ei maksa käynnistyksessä mitään.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, arkistotyökalut ja tavalliset tekstityökalut ovat käytettävissä. `TZ` seuraa selaimen aikavyöhykettä."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Rajoitukset",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Ennen kuin otat sen käyttöön",
+              "text": "Skriptit ajetaan sivupaneelissa. Tiukka silmukka estää käyttöliittymän, eikä vuoron keskeytyssignaali voi katkaista sitä."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Ei soketteja (`http`/`net`/`dns`), ei Pythonia, ei SQLiteä, ei symbolisia linkkejä. Käytä HTTP:hen `curl`- tai `fetch`-komentoa.",
+                "Mallille näkyvä tuloste on enintään 2000 riviä / 50 KB; pidempi teksti kirjoitetaan `tmp/`-hakemistoon ja polku ilmoitetaan.",
+                "`tmp/` on väliaikaistila: piilotettu Tiedostoista, maininnoista, esikatselusta ja varmuuskopioista, ja yli seitsemän päivää vanhat merkinnät siivotaan käynnistyksessä.",
+                "Rakenteellista budjettia ei ole: selaimen muistia lukuun ottamatta ainoa kova raja on antamasi `timeoutMs`.",
+                "Skriptit on eristetty `chrome.*`-rajapinnasta, mutta verkkokäyttö on tarkoituksellisesti rajoittamatonta. Kohtele skriptiä kuin työkalukutsua ja tarkista, mitä se tekee."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

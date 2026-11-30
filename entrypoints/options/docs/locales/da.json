@@ -1,0 +1,457 @@
+{
+  "navLabel": "Håndbog",
+  "title": "Håndbog",
+  "description": "Funktionsgennemgange, integrationskontrakter og grænserne bag dem.",
+  "indexLabel": "Indhold",
+  "backLabel": "Håndbog",
+  "relatedLabel": "Relateret",
+  "capabilitiesLabel": "Kapaciteter",
+  "installLabel": "Installér",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Kildekode",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Udvidelsestjeneste",
+      "summary": "Lad Lumo kalde kapaciteter, som andre browserudvidelser stiller til rådighed, mens godkendelse og skriveadgang bliver i den udvidelse, der ejer dem.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Hvad det er",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "En udvidelsestjeneste er en installeret browserudvidelse, der stiller værktøjer til rådighed for Lumo via Model Context Protocol (MCP). Den kører lokalt: ingen API-nøgle, ingen server, ingen konto. Lumo åbner en privat kanal til udvidelsen og læser, hvad den tilbyder."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo er altid klienten. Udvidelsen, der ejer værktøjerne, træffer alle adgangsbeslutninger — om endepunktet er slået til, om Lumo er godkendt, og om Lumo må skrive."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Udvidelsestjenester er ikke eksterne MCP-servere. Dem forbinder man over HTTP, og de konfigureres under Eksterne servere; en udvidelsestjeneste er en anden udvidelse i samme browser."
+            }
+          ]
+        },
+        {
+          "heading": "Sådan oprettes en forbindelse",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Tilføj udvidelsen",
+                  "detail": "Kendte udbydere, der allerede er installeret, vises i tilføj-dialogen som en række med ét klik. Alt andet tilføjes med sit 32 tegn lange udvidelses-id."
+                },
+                {
+                  "title": "Godkend Lumo der",
+                  "detail": "Vælg Godkend på udbyderens kort; det åbner udbyderens egen godkendelsesvisning. Når du godkender, føjes Lumo til udbyderens tilladelsesliste."
+                },
+                {
+                  "title": "Brug værktøjerne",
+                  "detail": "Værktøjerne vises i samtalen under udbyderens navnerum, for eksempel `userscripts_list`. Ved hvert kald kontrolleres udbyderens gældende politik igen."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tilgængelige udbydere",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kataloget nedenfor er de udvidelser, som Lumo kan navngive og afprøve. Det er en hjælp, ikke en spærring: enhver udvidelse, der implementerer protokollen, kan tilføjes med sit id."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "List scripts efter navn, tag, aktiveret tilstand eller matchende URL",
+                "Læs et script i sin helhed: kildekode, metadata, ressourcer og kørelsestilstand",
+                "Opret og opdater scripts, herunder installation fra en URL",
+                "Aktivér eller deaktivér scripts med en gennemgangsport for kode, der ikke er gennemgået",
+                "Flyt scripts til papirkurven, og gendan dem",
+                "Rapportér kørselsdiagnostik: registreringer, ventende gennemgang og scripts med fejl"
+              ],
+              "note": "Læseværktøjer er altid tilgængelige. Skriveværktøjer forsvinder, når udbyderens kontakt »Tillad skrivning« er slået fra, og skrivninger, der opretter eller aktiverer kode, venter på godkendelse, når »Gennemgå skrivninger« er slået til.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Sådan læses kortet",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Status",
+                "Betydning"
+              ],
+              "rows": [
+                [
+                  "Forbundet",
+                  "Afprøvningen lykkedes, og MCP-sessionen er åben; dens værktøjer er listet."
+                ],
+                [
+                  "Godkendelse påkrævet",
+                  "Lumo står ikke på udbyderens tilladelsesliste. Godkend beder udbyderen om at vise sin godkendelsesvisning."
+                ],
+                [
+                  "Ikke klar",
+                  "Udvidelsen er installeret, men dens egen kapacitet er ikke tilgængelig; udvidelsen angiver årsagen."
+                ],
+                [
+                  "Kan ikke nås",
+                  "Ikke installeret eller bygget uden `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "En udbyder, der er slået fra, svarer stadig på afprøvningen. Det er med vilje: at godkende Lumo er ofte den samme handling, der slår endepunktet til, så en udvidelse, der er slået fra, er en normal førstegangstilstand og ikke en fejl."
+            }
+          ]
+        },
+        {
+          "heading": "Adgang og grænser",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Læsning og skrivning er adskilt. En udbyder kan stille lister og diagnostik til rådighed og samtidig afvise redigeringer; skrivekontakten findes i udbyderens indstillinger, ikke i Lumo.",
+                "Godkendelse gælder pr. udvidelse og kontrolleres igen ved hvert værktøjskald, så en tilbagekaldt adgang træder i kraft med det samme uden at forbindelsen skal genoprettes.",
+                "Værktøjsnavne er navnerumsinddelt (`userscripts_*`), så to udbydere ikke kan overskrive hinanden i det skjulte. Ved navnekollision vinder det navn, der registreres først.",
+                "Lumo reviderer ikke udbyderens kald. Det gør udbyderen; udbyderens log er den autoritative registrering."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "En udvidelsestjeneste kan handle med samme browseradgang som sin udbyder. Installér kun udbydere, du har tillid til, og lad deres skrivekontakter være slået fra, medmindre opgaven kræver dem."
+            }
+          ]
+        },
+        {
+          "heading": "Sådan bygges en udbyder",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokollen består af to beskeder til at læse og handle plus standard-MCP over en runtime-Port. [Udvidelsestjeneste · udvikling](#docs/extension-service-dev) dokumenterer kontrakten og den mindste fungerende udbyder."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Udvidelsestjeneste · udvikling",
+      "summary": "Kontrakten bag udvidelsestjenester: to læse-/handlebeskeder på L0, standard-MCP over en runtime-Port på L1 og de regler, en udbyder skal overholde.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Hvorfor to lag",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo afprøver ikke kapaciteter med MCP's `initialize`. Et mislykket håndtryk kan ikke fortælle, om udbyderen ikke er installeret, er slået fra, ikke er godkendt eller ikke er klar — og brugeren har brug for det svar for at vide, hvad næste skridt er."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Derfor er integrationen delt op. L0 er et fast par beskeder: `lumo:probe` er skrivebeskyttet og svarer på, hvem der er der, og om udbyderen vil acceptere Lumo; `lumo:authorize` er det eneste kald med bivirkninger og det eneste, der må åbne udbyderens brugergrænseflade. L1 er ren MCP, som først åbnes, når svaret er `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo venter 2000 ms på et svar på afprøvningen — kun en kold MV3-worker kommer i nærheden af det. Lumos eget udvidelses-id vises under Udvidelser → Denne udvidelse, klar til at kopiere ind i en udbyders tilladelsesliste."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstant",
+                "Værdi",
+                "Formål"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Skrivebeskyttet statusafprøvning"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Godkendelsesanmodning; kan åbne udbyderens indstillinger"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP-session over en Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Version, som begge L0-beskeder deler"
+                ],
+                [
+                  "Udvidelses-id",
+                  "`/^[a-p]{32}$/`",
+                  "Det eneste gyldige identitetsformat"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: anmodning og svar",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Begge beskeder svarer med denne ene form, så værten kun skal have én parser og én oversættelse af status."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Felt",
+                "Regel"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Kun protokolsucces. Faglige afvisninger er `ok: true` med en `status`; kun en forkert version eller en intern fejl giver `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Udbyderens hovedafbryder. Den skal stadig svare, mens den er slået fra — det er godkendelsen, der slår den til."
+                ],
+                [
+                  "`authorized`",
+                  "Den kaldende er på tilladelseslisten. Afgør det udelukkende ud fra `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Kapaciteten bag værktøjerne er tilgængelig; når den er falsk, vises `reason.message` for brugeren."
+                ],
+                [
+                  "`service.namespace`",
+                  "Kort præfiks for værktøjsnavne, for eksempel `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Felterne under `client` er visningshints. Brug aldrig `client.id` til autorisation: den er selvrapporteret. `sender.id` er den eneste identitet, Chrome verificerer."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` må ikke have bivirkninger. Lumo sender den ved opstart, efter hver skrivning af indstillinger, når vinduet igen får fokus, og mens den scanner udvidelser, som brugeren ikke har tilføjet. Hvis en afprøvning registrerer en godkendelse eller åbner en side, afhænger svaret af historikken, og håndtrykket bryder sammen."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP over en Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Efter godkendelsen kalder Lumo `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Hver frame på den Port er en nøgen JSON-RPC-besked — ingen indpakning, ingen base64. Udbyderen pakker Porten ind i en MCP-`Transport`, opretter én `McpServer` pr. forbindelse og registrerer sine værktøjer."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Afgør autorisationen igen, når Porten åbnes, og ved hvert `tools/call`: en session kan overleve, at brugeren slår kontakten fra.",
+                "Buffer indgående frames, indtil transporten starter. MCP-klienten tilknytter sin lytter, før den begynder at sende.",
+                "En MV3-service-worker kan blive smidt ud når som helst. En lukket Port betyder, at sessionen sluttede, ikke at udbyderen afinstallerede sig selv; Lumo beholder den cachelagrede værktøjsliste og genopretter forbindelsen efter behov med en frisk `initialize`.",
+                "Hold værktøjsnavne på formen `<namespace>_<tool>`, højst 1024 af dem. Navnerum er begrænset til 16 tegn og værktøjsnavne til 40, så det samlede navn bliver under model-API'ernes grænse på 64 tegn for funktionsnavne.",
+                "Reserverede præfikser (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) afvises; en udbyder, der beder om et af dem, får `ext_<8 chars>` i stedet."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Den mindste fungerende udbyder",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Tre tilføjelser gør en udvidelse til en udbyder: deklarér ekstern forbindelse, svar på de to L0-beskeder, og kør MCP på Porten."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` er påkrævet: en upakket vært får et nyt id for hver build, så en fast tilladelsesliste ville fejle ved første kørsel."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: én lytter til begge beskeder",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Vent ikke: registrér anmodningen, og åbn din egen brugergrænseflade.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Vent ikke på godkendelseskæden. Det kan tage tid at registrere en anmodning eller åbne en side, mens værten venter på dette svar; resultatet af godkendelsen vises i den næste afprøvning."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: en Port er transporten",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'List de emner, denne udvidelse administrerer.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP-SDK'ernes transporter er beskeddrevne: en Port-adapter videresender kun `postMessage` og hændelserne `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` og fejlhåndtering er SDK'ernes ansvar på begge sider."
+            }
+          ]
+        },
+        {
+          "heading": "Tjekliste til gennemgang",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Afprøvningen svarer, mens udbyderen er slået fra eller ikke godkendt; kun protokolfejl bruger `ok: false`.",
+                "Autorisationen læser `sender.id`; `client.name` bruges kun til visning.",
+                "Hvis udvidelsen ikke skal indgå i værtens opdagelse, så svar `ok: false` med en stabil fejlkode, og værten behandler den som utilgængelig.",
+                "Skrivninger ligger bag deres egen kontakt og kontrolleres igen ved hvert kald.",
+                "Værktøjsbeskrivelser er den eneste kanal til modellen; gør dem selvforklarende.",
+                "Logfiler og revisionsregistreringer gemmer aldrig kildekode eller fulde argumenter."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Referenceimplementering",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts er den første udbyder, der er bygget på denne kontrakt: afprøvning, bufferet Port-transport, politikstyret værktøjsoverflade, godkendelseskø, revision og hastighedsbegrænsning af skrivninger. [Se kildekoden](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programmatiske værktøjer",
+      "summary": "Én shell i stedet for snesevis af værktøjsdeklarationer: sæt MCP-kald sammen i pipes, gem mellemresultater i filer, og skriv de gentagne dele som scripts.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Hvad kontakten ændrer",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Område",
+                "Fra (standard)",
+                "Til"
+              ],
+              "rows": [
+                [
+                  "Modellens værktøjsliste",
+                  "Alle MCP-værktøjer, ét pr. kapacitet (`browser_tabs`, `page_snapshot`, …)",
+                  "Fire værktøjer: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP-servere",
+                  "Kaldes direkte af modellen",
+                  "Tilgængelige som shell-kommandoer (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Sammensætning",
+                  "Ét kald ad gangen, hvert resultat går tilbage til modellen",
+                  "Pipes, løkker og scripts kører lokalt; kun resultatet går tilbage"
+                ],
+                [
+                  "Historik",
+                  "Læsbar",
+                  "Læsbar i begge tilstande; gamle runder afspilles uændret"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Slås tilstanden fra, gendannes den flade liste præcist. Tilstanden er en del af samtalens fingeraftryk, så en runde genoptages aldrig under en værktøjsoverflade, som den ikke blev skrevet med."
+            }
+          ]
+        },
+        {
+          "heading": "Hvad bliver bedre",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Én runde kan kæde snesevis af kald sammen uden at hvert enkelt kald kræver en tur til modellen.",
+                "Filtrering sker i shellen: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` og `wc` holder store datamængder ude af konteksten.",
+                "Resultater bevares. `mcp call … --output tmp/out.json` skriver til det samme filbibliotek, som filværktøjerne bruger, så den næste kommando eller den næste runde kan læse det.",
+                "Løkker, gentagelser og samtidighed skrives i `node -e` i stedet for at blive anmodet ét kald ad gangen.",
+                "Prompten indeholder et kapacitetsindeks i stedet for snesevis af værktøjsskemaer og giver dermed mere plads til samtalen."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Eksempler",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Find et værktøj, og læs derefter kun dets skema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Kæd to servere sammen, og behold kun titlerne\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Kør uafhængige kald parallelt\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Skærmbilleder gemmes i en fil; modellen ser billedet ved næste læsning\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Sådan kører det",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shellen er just-bash. `node -e` kører JavaScript i QuickJS kompileret til WebAssembly. Begge kører inde i sidepanelet, ikke i en ekstern sandkasse; intet uploades nogen steder."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Filsystemet er udvidelsens eget filbibliotek (IndexedDB). `/notes.md` i shellen og `notes.md` i `file_read` er den samme fil.",
+                "Netværksadgang bruger udvidelsens værtstilladelse — samme rækkevidde som en MCP-server. Scripts kan ikke røre `chrome.*`.",
+                "Fortolkeren er et separat chunk, som indlæses ved det første `sh`-kald; at lade tilstanden være slået fra koster intet ved opstart.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, arkiver og de sædvanlige tekstværktøjer er tilgængelige. `TZ` følger browserens tidszone."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Grænser",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Før du slår det til",
+              "text": "Scripts kører i sidepanelet. En stram løkke blokerer brugerfladen, og rundens afbrydelsessignal kan ikke afbryde den."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Ingen sockets (`http`/`net`/`dns`), ingen Python, ingen SQLite, ingen symbolske links. Brug `curl` eller `fetch` til HTTP.",
+                "Output, som modellen kan se, er begrænset til 2000 linjer / 50 KB; længere tekst skrives til `tmp/`, og stien rapporteres.",
+                "`tmp/` er kladde: skjult for Filer, omtaler, forhåndsvisning og sikkerhedskopier, og poster ældre end syv dage ryddes ved opstart.",
+                "Der er ingen strukturel budgetgrænse: bortset fra browserens hukommelse er den eneste hårde grænse den `timeoutMs`, du angiver.",
+                "Scripts er isolerede fra `chrome.*`, men netværksadgang er ubegrænset af design. Behandl et script som et værktøjskald, og gennemgå, hvad det gør."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

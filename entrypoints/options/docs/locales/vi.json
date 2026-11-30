@@ -1,0 +1,457 @@
+{
+  "navLabel": "Hướng dẫn",
+  "title": "Hướng dẫn",
+  "description": "Hướng dẫn tính năng, hợp đồng tích hợp và những giới hạn phía sau chúng.",
+  "indexLabel": "Mục lục",
+  "backLabel": "Hướng dẫn",
+  "relatedLabel": "Liên quan",
+  "capabilitiesLabel": "Khả năng",
+  "installLabel": "Cài đặt",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Mã nguồn",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Dịch vụ tiện ích",
+      "summary": "Cho phép Lumo gọi những khả năng do tiện ích trình duyệt khác cung cấp, trong khi quyền phê duyệt và quyền ghi vẫn ở lại tiện ích sở hữu chúng.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Đây là gì",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Dịch vụ tiện ích là một tiện ích trình duyệt đã cài đặt, cung cấp công cụ cho Lumo qua Model Context Protocol (MCP). Nó chạy cục bộ: không khóa API, không máy chủ, không tài khoản. Lumo mở một kênh riêng tới tiện ích đó và liệt kê những gì tiện ích cung cấp."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo luôn là phía máy khách. Tiện ích sở hữu các công cụ đưa ra mọi quyết định truy cập — điểm cuối có đang bật hay không, Lumo có được phê duyệt hay không, và Lumo có được phép ghi hay không."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Dịch vụ tiện ích không phải là máy chủ MCP từ xa. Những máy chủ đó kết nối qua HTTP và được cấu hình trong Máy chủ bên ngoài; dịch vụ tiện ích là một tiện ích khác trong cùng trình duyệt."
+            }
+          ]
+        },
+        {
+          "heading": "Cách thiết lập kết nối",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Thêm tiện ích",
+                  "detail": "Những nhà cung cấp đã biết và đã cài đặt hiện trong hộp thoại thêm dưới dạng một dòng chỉ cần bấm một lần. Mọi thứ khác được thêm bằng ID tiện ích gồm 32 ký tự."
+                },
+                {
+                  "title": "Phê duyệt Lumo tại đó",
+                  "detail": "Chọn Cấp quyền trên thẻ của nhà cung cấp; thao tác này mở giao diện phê duyệt riêng của nhà cung cấp. Việc phê duyệt sẽ thêm Lumo vào danh sách cho phép của nó."
+                },
+                {
+                  "title": "Dùng các công cụ",
+                  "detail": "Công cụ xuất hiện trong cuộc trò chuyện dưới không gian tên của nhà cung cấp, ví dụ `userscripts_list`. Mỗi lần gọi đều kiểm tra lại chính sách hiện hành của nhà cung cấp."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Nhà cung cấp khả dụng",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Danh mục dưới đây là tập hợp các tiện ích mà Lumo có thể nhận diện và dò tìm. Đây chỉ là tiện lợi, không phải rào chắn: bất kỳ tiện ích nào triển khai giao thức đều có thể được thêm bằng ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Liệt kê script theo tên, thẻ, trạng thái bật hoặc URL khớp",
+                "Đọc trọn vẹn một script: mã nguồn, siêu dữ liệu, tài nguyên và trạng thái khi chạy",
+                "Tạo và cập nhật script, bao gồm cài đặt từ một URL",
+                "Bật hoặc tắt script, kèm bước duyệt cho mã chưa được duyệt",
+                "Chuyển script vào thùng rác và khôi phục chúng",
+                "Báo cáo chẩn đoán khi chạy: các đăng ký, mục đang chờ duyệt và script gặp lỗi"
+              ],
+              "note": "Công cụ đọc luôn khả dụng. Công cụ ghi biến mất khi công tắc Cho phép ghi của nhà cung cấp đang tắt, và những thao tác ghi tạo hoặc bật mã sẽ chờ phê duyệt khi công tắc Duyệt thao tác ghi đang bật.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Đọc thẻ",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Trạng thái",
+                "Ý nghĩa"
+              ],
+              "rows": [
+                [
+                  "Đã kết nối",
+                  "Bước dò tìm đã thành công và phiên MCP đang mở; các công cụ của nó được liệt kê."
+                ],
+                [
+                  "Cần phê duyệt",
+                  "Lumo không nằm trong danh sách cho phép của nhà cung cấp. Nút Cấp quyền yêu cầu nhà cung cấp hiển thị giao diện phê duyệt của nó."
+                ],
+                [
+                  "Chưa sẵn sàng",
+                  "Tiện ích đã được cài đặt nhưng khả năng của chính nó không khả dụng; chính tiện ích đó cung cấp lý do."
+                ],
+                [
+                  "Không thể tiếp cận",
+                  "Chưa được cài đặt, hoặc được xây dựng mà không có `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Nhà cung cấp đang tắt vẫn trả lời bước dò tìm. Đây là chủ đích: phê duyệt Lumo thường cũng chính là hành động bật điểm cuối, nên một tiện ích đang tắt là trạng thái bình thường ở lần chạy đầu, không phải lỗi."
+            }
+          ]
+        },
+        {
+          "heading": "Truy cập và giới hạn",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Đọc và ghi tách biệt. Nhà cung cấp có thể cung cấp khả năng liệt kê và chẩn đoán nhưng từ chối chỉnh sửa; công tắc ghi nằm trong phần cài đặt của nhà cung cấp, không nằm trong Lumo.",
+                "Phê duyệt được tính theo từng tiện ích và được kiểm tra lại ở mỗi lần gọi công cụ, nên việc thu hồi quyền truy cập có hiệu lực ngay, không cần kết nối lại.",
+                "Tên công cụ được đặt trong không gian tên (`userscripts_*`), nên hai nhà cung cấp không thể âm thầm ghi đè lên nhau. Tên xung đột được giải quyết theo nguyên tắc đến trước thắng.",
+                "Lumo không ghi nhật ký kiểm toán các lần gọi của nhà cung cấp. Nhà cung cấp làm việc đó; nhật ký của nó là bản ghi có thẩm quyền."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Một dịch vụ tiện ích có thể hành động với quyền truy cập trình duyệt ngang với nhà cung cấp của nó. Chỉ cài những nhà cung cấp bạn tin tưởng và để công tắc ghi của chúng ở trạng thái tắt trừ khi tác vụ cần đến."
+            }
+          ]
+        },
+        {
+          "heading": "Xây dựng nhà cung cấp",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Giao thức gồm hai thông điệp đọc và hành động, cộng thêm MCP chuẩn qua một Port của runtime. [Dịch vụ tiện ích · phát triển](#docs/extension-service-dev) ghi lại hợp đồng và nhà cung cấp tối giản hoạt động được."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Dịch vụ tiện ích · phát triển",
+      "summary": "Hợp đồng truyền dữ liệu đứng sau dịch vụ tiện ích: hai thông điệp đọc/hành động ở L0, MCP chuẩn qua Port của runtime ở L1, và những quy tắc nhà cung cấp phải giữ.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Vì sao có hai lớp",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo không dò tìm khả năng bằng `initialize` của MCP. Một lần bắt tay thất bại không thể nói rõ nhà cung cấp chưa được cài đặt, đang tắt, chưa được phê duyệt hay chưa sẵn sàng — và người dùng cần câu trả lời đó để biết phải làm gì tiếp theo."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Vì thế phần tích hợp được tách làm hai. L0 là một cặp thông điệp cố định: `lumo:probe` chỉ đọc và trả lời ai đang ở đó cùng việc nó có chấp nhận Lumo hay không; `lumo:authorize` là lệnh gọi duy nhất có tác dụng phụ và cũng là lệnh duy nhất được phép mở giao diện của nhà cung cấp. L1 là MCP thuần, chỉ được mở sau khi câu trả lời là `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo chờ 2000 ms cho câu trả lời của bước dò tìm — chỉ một service worker MV3 vừa khởi động mới tiến gần tới mức đó. ID tiện ích của chính Lumo được hiển thị trong Tiện ích → Tiện ích này, sẵn sàng để sao chép vào danh sách cho phép của nhà cung cấp."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Hằng số",
+                "Giá trị",
+                "Mục đích"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Dò trạng thái chỉ đọc"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Yêu cầu phê duyệt; có thể mở phần cài đặt của nhà cung cấp"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Phiên MCP qua một Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Phiên bản dùng chung cho cả hai thông điệp L0"
+                ],
+                [
+                  "ID tiện ích",
+                  "`/^[a-p]{32}$/`",
+                  "Định dạng danh tính hợp lệ duy nhất"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: yêu cầu và phản hồi",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Cả hai thông điệp đều phản hồi bằng đúng một cấu trúc này, nên máy chủ chỉ cần một bộ phân tích cú pháp và một ánh xạ trạng thái duy nhất."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Trường",
+                "Quy tắc"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Chỉ biểu thị thành công ở mức giao thức. Việc từ chối ở mức nghiệp vụ là `ok: true` kèm một `status`; chỉ phiên bản sai hoặc lỗi nội bộ mới là `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Công tắc tổng của nhà cung cấp. Nó vẫn phải trả lời khi đang tắt — chính việc phê duyệt là thứ bật nó lên."
+                ],
+                [
+                  "`authorized`",
+                  "Bên gọi nằm trong danh sách cho phép. Chỉ quyết định dựa trên `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Khả năng đứng sau các công cụ đã sẵn dùng; khi là false, `reason.message` được hiển thị cho người dùng."
+                ],
+                [
+                  "`service.namespace`",
+                  "Tiền tố ngắn cho tên công cụ, ví dụ `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Các trường `client` chỉ là gợi ý hiển thị. Không bao giờ dùng `client.id` để cấp quyền: đó là thông tin tự khai. `sender.id` là danh tính duy nhất mà Chrome xác minh."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` không được có tác dụng phụ. Lumo gửi nó khi khởi động, sau mỗi lần ghi cài đặt, khi lấy lại tiêu điểm và trong lúc quét những tiện ích người dùng chưa thêm. Việc ghi lại một phê duyệt hay mở một trang bên trong bước dò tìm khiến câu trả lời phụ thuộc vào lịch sử và phá vỡ bắt tay."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP qua một Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Sau khi được phê duyệt, Lumo gọi `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Mỗi khung trên Port đó là một thông điệp JSON-RPC trần — không lớp bao, không base64. Nhà cung cấp bọc Port trong một `Transport` của MCP, tạo một `McpServer` cho mỗi kết nối và đăng ký các công cụ của nó."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Quyết định cấp quyền lại khi Port mở và ở mỗi lần `tools/call`: một phiên có thể tồn tại lâu hơn thời điểm người dùng tắt công tắc.",
+                "Đệm các khung đến cho tới khi transport khởi động. Máy khách MCP gắn trình lắng nghe trước khi bắt đầu gửi.",
+                "Service worker MV3 có thể bị gỡ khỏi bộ nhớ bất cứ lúc nào. Port đã đóng nghĩa là phiên đã kết thúc, không phải nhà cung cấp tự gỡ cài đặt; Lumo giữ danh sách công cụ đã lưu trong bộ nhớ đệm và kết nối lại theo nhu cầu, với một lần `initialize` mới.",
+                "Giữ tên công cụ theo dạng `<namespace>_<tool>`, tối đa 1024 công cụ. Không gian tên giới hạn 16 ký tự và tên công cụ 40 ký tự, để tên ghép vẫn nằm dưới giới hạn 64 ký tự cho tên hàm của các API mô hình.",
+                "Các tiền tố dành riêng (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) đều bị từ chối; nhà cung cấp yêu cầu một tiền tố như vậy sẽ nhận `ext_<8 chars>` thay thế."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Nhà cung cấp tối giản hoạt động được",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ba phần bổ sung biến một tiện ích thành nhà cung cấp: khai báo kết nối bên ngoài, trả lời hai thông điệp L0 và chạy MCP trên Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` là bắt buộc: một máy chủ được nạp khi chưa đóng gói sẽ nhận ID khác nhau ở mỗi bản dựng, nên một danh sách cho phép cố định sẽ thất bại ngay ở lần chạy đầu."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: một trình lắng nghe cho cả hai thông điệp",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Không chờ: ghi lại yêu cầu và mở giao diện của riêng bạn.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Đừng chờ chuỗi phê duyệt. Việc ghi lại một yêu cầu hoặc mở một trang có thể chậm, trong khi máy chủ đang chờ câu trả lời này; kết quả phê duyệt sẽ hiện ra ở bước dò tìm tiếp theo."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port chính là transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Liệt kê các mục mà tiện ích này quản lý.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Các transport của MCP SDK vận hành theo thông điệp: một bộ chuyển đổi Port chỉ chuyển tiếp `postMessage` và các sự kiện `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` và việc xử lý lỗi là phần việc của các SDK ở cả hai phía."
+            }
+          ]
+        },
+        {
+          "heading": "Danh sách kiểm tra khi duyệt",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Bước dò tìm vẫn trả lời khi nhà cung cấp đang tắt hoặc chưa được phê duyệt; chỉ lỗi giao thức mới dùng `ok: false`.",
+                "Việc cấp quyền đọc `sender.id`; `client.name` chỉ để hiển thị.",
+                "Nếu tiện ích không nên tham gia vào việc phát hiện của máy chủ, hãy trả lời `ok: false` kèm một mã lỗi ổn định và máy chủ sẽ coi nó là không khả dụng.",
+                "Các thao tác ghi nằm sau công tắc riêng và được kiểm tra lại ở mỗi lần gọi.",
+                "Mô tả công cụ là kênh duy nhất tới mô hình; hãy viết chúng sao cho tự giải thích.",
+                "Nhật ký và bản ghi kiểm toán không bao giờ lưu mã nguồn hay toàn bộ đối số."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bản triển khai tham chiếu",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts là nhà cung cấp đầu tiên được xây dựng trên hợp đồng này: dò tìm, transport Port có đệm, bề mặt công cụ điều khiển bằng chính sách, hàng đợi phê duyệt, kiểm toán và giới hạn tần suất ghi. [Xem mã nguồn](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Công cụ lập trình",
+      "summary": "Một shell thay cho hàng chục khai báo công cụ: nối các lệnh gọi MCP với nhau, giữ kết quả trung gian trong tệp và viết script cho những phần lặp lại.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Công tắc thay đổi điều gì",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Khu vực",
+                "Tắt (mặc định)",
+                "Bật"
+              ],
+              "rows": [
+                [
+                  "Danh sách công cụ của mô hình",
+                  "Mọi công cụ MCP, mỗi khả năng một công cụ (`browser_tabs`, `page_snapshot`, …)",
+                  "Bốn công cụ: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Máy chủ MCP",
+                  "Được mô hình gọi trực tiếp",
+                  "Gọi được như các lệnh shell (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Cách kết hợp",
+                  "Mỗi lần một lệnh gọi, mỗi kết quả trả về mô hình",
+                  "Ống dẫn, vòng lặp và script chạy cục bộ; chỉ kết quả được trả về"
+                ],
+                [
+                  "Lịch sử",
+                  "Đọc được",
+                  "Đọc được ở cả hai chế độ; các lượt cũ phát lại không thay đổi"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tắt chế độ này sẽ khôi phục đúng danh sách phẳng. Chế độ là một phần của dấu vân tay cuộc trò chuyện, nên một lượt không bao giờ được tiếp tục dưới bề mặt công cụ khác với bề mặt đã tạo ra nó."
+            }
+          ]
+        },
+        {
+          "heading": "Những gì được cải thiện",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Một lượt có thể nối hàng chục lệnh gọi mà không tốn một vòng gọi mô hình cho mỗi lệnh.",
+                "Việc lọc diễn ra trong shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` và `wc` giữ những khối dữ liệu lớn ra khỏi ngữ cảnh.",
+                "Kết quả được lưu lại. `mcp call … --output tmp/out.json` ghi vào đúng thư viện tệp mà các công cụ tệp đang dùng, nên lệnh kế tiếp hoặc lượt kế tiếp có thể đọc được.",
+                "Vòng lặp, thử lại và chạy đồng thời được viết trong `node -e`, chứ không yêu cầu từng lệnh gọi một.",
+                "Lời nhắc chỉ mang một chỉ mục khả năng thay vì hàng chục lược đồ công cụ, để dành nhiều chỗ hơn cho cuộc trò chuyện."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ví dụ",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Tìm một công cụ, rồi chỉ đọc lược đồ của nó\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Nối hai máy chủ và chỉ giữ lại tiêu đề\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Chạy song song các lệnh gọi độc lập\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ảnh chụp màn hình được ghi ra tệp; mô hình sẽ thấy ảnh ở lần đọc tiếp theo\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Cách nó chạy",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shell là just-bash. `node -e` chạy JavaScript trong QuickJS đã biên dịch sang WebAssembly. Cả hai chạy bên trong bảng bên, không phải trong một hộp cát từ xa; không có gì bị tải lên bất cứ đâu."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Hệ thống tệp chính là thư viện tệp của tiện ích (IndexedDB). `/notes.md` trong shell và `notes.md` trong `file_read` là cùng một tệp.",
+                "Truy cập mạng dùng quyền máy chủ của tiện ích — cùng tầm với một máy chủ MCP. Script không thể chạm vào `chrome.*`.",
+                "Trình thông dịch là một gói riêng, được tải ở lần gọi `sh` đầu tiên; để chế độ này tắt không tốn gì lúc khởi động.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, các công cụ nén và những công cụ văn bản quen thuộc đều có sẵn. `TZ` theo múi giờ của trình duyệt."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Giới hạn",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Trước khi bạn bật nó",
+              "text": "Script chạy trong bảng bên. Một vòng lặp quá chặt sẽ chặn giao diện, và tín hiệu hủy của lượt không thể ngắt nó."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Không có socket (`http`/`net`/`dns`), không có Python, không có SQLite, không có liên kết tượng trưng. Dùng `curl` hoặc `fetch` cho HTTP.",
+                "Đầu ra mà mô hình thấy bị giới hạn ở 2000 dòng / 50 KB; văn bản dài hơn được ghi vào `tmp/` và đường dẫn được báo lại.",
+                "`tmp/` là vùng tạm: bị ẩn khỏi Tệp, các đề cập, xem trước và sao lưu, và những mục cũ hơn bảy ngày bị dọn khi khởi động.",
+                "Không có hạn mức cấu trúc: ngoài bộ nhớ trình duyệt, giới hạn cứng duy nhất là `timeoutMs` mà bạn truyền vào.",
+                "Script được cô lập khỏi `chrome.*`, nhưng truy cập mạng là không hạn chế theo thiết kế. Hãy đối xử với một script như một lệnh gọi công cụ và xem lại những gì nó làm."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

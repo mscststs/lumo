@@ -1,0 +1,457 @@
+{
+  "navLabel": "手冊",
+  "title": "手冊",
+  "description": "功能導覽、整合契約，以及它們背後的界線。",
+  "indexLabel": "目錄",
+  "backLabel": "手冊",
+  "relatedLabel": "相關",
+  "capabilitiesLabel": "能力",
+  "installLabel": "安裝",
+  "storeChrome": "Chrome 線上應用程式商店",
+  "storeEdge": "Microsoft Edge 附加元件",
+  "sourceLabel": "原始碼",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "擴充功能服務",
+      "summary": "讓 Lumo 呼叫其他瀏覽器擴充功能提供的能力，而核准與寫入權限始終留在提供能力的擴充功能裡。",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "這是什麼",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "擴充功能服務是一個已安裝的瀏覽器擴充功能，它透過 Model Context Protocol（MCP）把工具提供給 Lumo。整個過程都在本機完成：不需要 API Key，不需要伺服器，也不需要帳號。Lumo 會與它建立一條私有通道，讀取它提供的能力。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo 始終是客戶端。所有存取決策都由提供工具的擴充功能決定：端點是否開啟、Lumo 是否已取得核准，以及是否允許寫入。"
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "擴充功能服務與外部的 MCP 伺服器不是同一回事。後者透過 HTTP 連線，在「外部伺服器」裡設定；擴充功能服務則是同一個瀏覽器裡的另一個擴充功能。"
+            }
+          ]
+        },
+        {
+          "heading": "連線如何建立",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "新增擴充功能",
+                  "detail": "已安裝的已知提供者會直接出現在新增對話框中，點一下就能加入；其他擴充功能則填入 32 字元的擴充功能 ID 新增。"
+                },
+                {
+                  "title": "在對方那裡核准",
+                  "detail": "在提供者的卡片上點「授權」，它會開啟自己的核准介面。核准之後，Lumo 就會被加入它的允許清單。"
+                },
+                {
+                  "title": "使用工具",
+                  "detail": "工具會以提供者的命名空間出現在對話中，例如 `userscripts_list`。每次呼叫都會重新檢查提供者目前的策略。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "可用的提供者",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "下面的目錄列出 Lumo 能辨識並主動探測的擴充功能。它只是便利入口，不是白名單：任何實作了協定的擴充功能都可以透過 ID 新增。"
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "依名稱、標籤、啟用狀態或符合的 URL 檢索腳本",
+                "讀取完整腳本：原始碼、中繼資料、資源與執行階段狀態",
+                "建立與更新腳本，包括從 URL 安裝",
+                "啟用或停用腳本，未審閱的程式碼需先通過審閱",
+                "把腳本移到垃圾桶，或從中還原",
+                "輸出執行階段診斷：註冊數量、待審閱腳本與發生錯誤的腳本"
+              ],
+              "note": "唯讀工具始終可用。提供者關閉「允許寫入」後，寫入工具會直接消失；開啟「審閱寫入」後，建立或啟用程式碼需要先經過核准。",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "如何理解卡片狀態",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "狀態",
+                "代表意義"
+              ],
+              "rows": [
+                [
+                  "已連線",
+                  "探測通過，MCP 工作階段已建立，工具已列出。"
+                ],
+                [
+                  "需要授權",
+                  "Lumo 不在提供者的允許清單裡。「授權」會請提供者開啟它自己的核准介面。"
+                ],
+                [
+                  "未就緒",
+                  "擴充功能已安裝，但所需能力無法使用；原因由提供者提供。"
+                ],
+                [
+                  "無法連線",
+                  "未安裝，或建置時沒有宣告 `externally_connectable`。"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "被關閉的提供者仍然會回應探測。這是刻意設計：核准 Lumo 往往就是開啟端點的同一個動作，所以「總開關關著」是正常的初次接入狀態，而不是錯誤。"
+            }
+          ]
+        },
+        {
+          "heading": "權限與界線",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "讀與寫是分開的。提供者可以開放查詢與診斷，同時拒絕修改；寫入開關在它的設定裡，不在 Lumo 裡。",
+                "授權按擴充功能個別記錄，並在每次工具呼叫時重新檢查，因此撤銷存取會立即生效，不需要重新連線。",
+                "工具名稱帶有命名空間（`userscripts_*`），兩個提供者不會悄悄覆蓋彼此；名稱衝突時，先註冊者優先。",
+                "Lumo 不會另外記錄提供者的呼叫。稽核由提供者完成，它的日誌才是準確的紀錄。"
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "擴充功能服務擁有的瀏覽器存取權與提供者相同。只安裝你信任的提供者；除非任務真的需要，否則保持它的寫入開關關閉。"
+            }
+          ]
+        },
+        {
+          "heading": "開發自己的擴充功能服務",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "協定只有「讀取」與「動作」兩則訊息，以及執行階段 Port 上的標準 MCP。[擴充功能服務 · 開發](#docs/extension-service-dev) 記錄了完整的契約與最小可用實作。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "擴充功能服務 · 開發",
+      "summary": "擴充功能服務背後的傳輸契約：L0 的兩則讀寫分離訊息、L1 執行階段 Port 上的標準 MCP，以及提供者必須遵守的規則。",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "為什麼分成兩層",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo 不會用 MCP 的 `initialize` 來探測能力。握手失敗時無法分辨「沒安裝」「關掉了」「沒授權」「沒就緒」，而使用者正需要這個答案來決定下一步該做什麼。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "因此整合被拆成兩層。L0 是固定的兩則訊息：`lumo:probe` 唯讀，回答「我是誰、是否接受你」；`lumo:authorize` 是唯一有副作用的呼叫，也是唯一被允許開啟提供者介面的呼叫。L1 則是標準 MCP，只在回應為 `enabled && authorized` 之後才建立。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo 等待探測回應的上限是 2000 ms，通常只有冷啟動的 MV3 worker 會接近這個時間。Lumo 自己的擴充功能 ID 顯示在「擴充功能 → 本擴充功能」裡，可以直接複製到提供者的允許清單。"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "常數",
+                "值",
+                "用途"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "唯讀狀態探測"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "授權要求；可能開啟提供者的設定"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "透過 Port 承載的 MCP 工作階段"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "兩則 L0 訊息共用的版本號"
+                ],
+                [
+                  "擴充功能 ID",
+                  "`/^[a-p]{32}$/`",
+                  "唯一有效的身分格式"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0：要求與回應",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "兩則訊息使用同一個回應結構，因此宿主只需要一個解析器和一張狀態對照表。"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "欄位",
+                "規則"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "只代表協定成功。業務上的拒絕會回傳 `ok: true` 加 `status`；只有版本不符或內部錯誤才是 `ok: false`。"
+                ],
+                [
+                  "`enabled`",
+                  "提供者的總開關。關閉時仍必須回應：核准動作就是把它打開。"
+                ],
+                [
+                  "`authorized`",
+                  "呼叫端是否在允許清單中。只能用 `sender.id` 判斷。"
+                ],
+                [
+                  "`ready`",
+                  "工具背後的能力是否可用；為 false 時，`reason.message` 會顯示給使用者。"
+                ],
+                [
+                  "`service.namespace`",
+                  "工具名稱的前綴，例如 `userscripts`。"
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` 裡的欄位只供顯示。不要用 `client.id` 做授權判斷——它是自行回報的；Chrome 驗證過的身分只有 `sender.id`。"
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` 必須沒有任何副作用。Lumo 會在啟動、每次寫入設定、焦點回復，以及掃描使用者尚未新增的擴充功能時反覆送出它。在探測中登記核准或開啟頁面，會讓回應取決於歷史，也會拖垮握手。"
+            }
+          ]
+        },
+        {
+          "heading": "L1：Port 上的 MCP",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "核准通過後，Lumo 會呼叫 `chrome.runtime.connect(id, { name: 'lumo:mcp' })`。Port 上的每一個訊框都是裸的 JSON-RPC 訊息——沒有信封，也沒有 base64。提供者只要把 Port 包裝成 MCP `Transport`，為每個連線建立一個 `McpServer` 並註冊工具即可。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Port 開啟時重新判定一次授權，並在每次 `tools/call` 時再判定一次：工作階段可能比使用者關掉開關活得更久。",
+                "transport 啟動前的入站訊框必須先緩衝。MCP 客戶端會先掛上監聽，再開始傳送。",
+                "MV3 的 service worker 隨時可能被回收。Port 關閉只代表這次工作階段結束，不代表提供者把自己解除安裝；Lumo 會保留已快取的工具清單，在下次需要時帶著新的 `initialize` 延遲重連。",
+                "工具名稱維持 `<namespace>_<tool>`，總數不超過 1024 個。命名空間最多 16 個字元，工具名稱最多 40 個，合計必須低於模型 API 的 64 字元函式名稱上限。",
+                "保留前綴（`browser`、`page`、`file`、`network`、`devtools`、`webmcp`、`ext`）會被拒絕；要求保留前綴的提供者會改得到 `ext_<8 字元>`。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "最小可用的提供者",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "三處改動就能接入：宣告外部可連線、回應兩則 L0 訊息、在 Port 上執行 MCP。"
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` 是必要的：未封裝的宿主每次建置都會取得不同的 ID，固定白名單在第一次執行就會失敗。"
+            },
+            {
+              "kind": "code",
+              "caption": "L0：一個監聽器處理兩則訊息",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // 不要 await：只登記要求，並開啟你自己的介面。\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "不要等待核准流程。登記要求、開啟頁面都可能很慢，而宿主正在等這個回應；核准結果會在下一次探測中反映出來。"
+            },
+            {
+              "kind": "code",
+              "caption": "L1：把 Port 當成 transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: '列出這個擴充功能管理的項目。',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK 的 transport 是訊息驅動的：Port 轉接器只需要轉送 `postMessage`，以及 `onMessage` / `onDisconnect` 事件。`initialize`、`tools/list`、`tools/call` 與錯誤處理都由兩側的 SDK 負責。"
+            }
+          ]
+        },
+        {
+          "heading": "自我檢查清單",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "總開關關閉或未授權時，探測仍然回應 `ok: true`；只有協定失敗才用 `ok: false`。",
+                "授權判斷只讀 `sender.id`；`client.name` 僅供顯示。",
+                "如果這個擴充功能不參與宿主探索，請回應 `ok: false` 加上穩定的錯誤碼，宿主會將它視為無法使用。",
+                "寫入操作有自己的開關，並在每次呼叫時重新檢查。",
+                "工具描述是模型唯一的語意來源，必須能自我解釋。",
+                "日誌與稽核不記錄原始碼或完整參數。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "參考實作",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts 是這套契約的第一個實作：探測、帶緩衝的 Port transport、依策略註冊的工具面、核准佇列、稽核與寫入速率限制。[查看原始碼](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "實驗性程式設計",
+      "summary": "用一個 shell 取代幾十個工具宣告：把多個 MCP 呼叫串成管線，把中間結果留在檔案裡，把重複的部分寫成腳本。",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "開關改變了什麼",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "項目",
+                "關閉（預設）",
+                "開啟"
+              ],
+              "rows": [
+                [
+                  "模型可見的工具清單",
+                  "每個能力一個 MCP 工具（`browser_tabs`、`page_snapshot`……）",
+                  "四個工具：`file_read`、`file_write`、`file_edit`、`sh`"
+                ],
+                [
+                  "MCP 伺服器",
+                  "由模型直接呼叫",
+                  "以 shell 指令呼叫（`mcp call <server>.<tool>`）"
+                ],
+                [
+                  "組合方式",
+                  "一次一個呼叫，每個結果都回到模型",
+                  "管線、迴圈與腳本在本機執行，只把結果帶回模型"
+                ],
+                [
+                  "歷史紀錄",
+                  "可讀取",
+                  "兩種模式都能讀取；舊回合按原樣重播"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "關閉這個模式會精確還原原本的扁平工具清單。模式是對話指紋的一部分，因此一個回合不會被接續到它當初並非使用的工具面下。"
+            }
+          ]
+        },
+        {
+          "heading": "強化了什麼",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "一個回合可以串起幾十次呼叫，不必為每次呼叫花一輪模型往返。",
+                "過濾在 shell 裡完成：`jq`、`grep`、`sed`、`awk`、`sort`、`uniq`、`head`、`wc` 讓大體積的內容不進入上下文。",
+                "結果會留下來。`mcp call … --output tmp/out.json` 寫入與檔案工具相同的檔案庫，下一條指令或下一個回合都能繼續讀取。",
+                "迴圈、重試與並行寫在 `node -e` 裡，而不是一次又一次向模型要求呼叫。",
+                "提示詞裡是一份能力索引，而不是幾十個工具 schema，對話因此有更多空間。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "範例",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# 先找到工具，再只讀它的 schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# 串接兩個伺服器，只保留標題\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 平行執行互不相依的呼叫\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 截圖寫入檔案；下一次讀取時模型會看到圖片\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "它如何執行",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "shell 是 just-bash；`node -e` 裡的 JavaScript 執行在編譯為 WebAssembly 的 QuickJS 上。兩者都在側邊欄內執行，沒有遠端沙箱，也不會上傳任何內容。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "檔案系統就是擴充功能自己的檔案庫（IndexedDB）。shell 裡的 `/notes.md` 與 `file_read` 的 `notes.md` 是同一個檔案。",
+                "網路存取使用擴充功能的宿主權限，與 MCP 伺服器能觸及的範圍相同；腳本無法碰觸 `chrome.*`。",
+                "解譯器是獨立的 chunk，第一次呼叫 `sh` 時才載入；不開啟這個模式不會有任何啟動成本。",
+                "`curl`、`fetch`、`node`、`yq`、`iconv`、壓縮工具與常用文字工具都可使用；`TZ` 跟隨瀏覽器時區。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "限制",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "開啟之前",
+              "text": "腳本在側邊欄裡執行。一個死迴圈會把 UI 一起卡住，而且無法被本回合的中斷訊號打斷。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "沒有 socket（`http`/`net`/`dns`）、沒有 Python、沒有 SQLite、沒有符號連結。HTTP 請用 `curl` 或 `fetch`。",
+                "模型看到的輸出不超過 2000 行 / 50 KB；更長的內容會寫入 `tmp/` 並回報路徑。",
+                "`tmp/` 是暫存區：不會出現在檔案庫、@ 提及、預覽與備份中，超過七天的項目會在啟動時清除。",
+                "沒有結構性預算：除了瀏覽器記憶體，唯一的硬性界線是你傳入的 `timeoutMs`。",
+                "腳本與 `chrome.*` 隔離，但網路存取依設計不設限制。把腳本當成一次工具呼叫來審視。"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,457 @@
+{
+  "navLabel": "Kézikönyv",
+  "title": "Kézikönyv",
+  "description": "Funkcióleírások, integrációs szerződések és a mögöttük lévő korlátok.",
+  "indexLabel": "Tartalomjegyzék",
+  "backLabel": "Kézikönyv",
+  "relatedLabel": "Kapcsolódó",
+  "capabilitiesLabel": "Képességek",
+  "installLabel": "Telepítés",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Forrás",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Bővítményszolgáltatás",
+      "summary": "Engedd, hogy a Lumo más böngészőbővítmények által elérhetővé tett képességeket hívjon, miközben a jóváhagyás és az írási hozzáférés annál a bővítménynél marad, amelyik birtokolja őket.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Mi ez",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A bővítményszolgáltatás egy telepített böngészőbővítmény, amely a Model Context Protocol (MCP) fölött eszközöket tesz elérhetővé a Lumo számára. Helyben fut: nincs API-kulcs, nincs szerver, nincs fiók. A Lumo privát csatornát nyit a bővítményhez, és listázza, mit kínál."
+            },
+            {
+              "kind": "paragraph",
+              "text": "A Lumo mindig a kliens. Minden hozzáférési döntést az eszközöket birtokló bővítmény hoz meg — hogy a végpont be van-e kapcsolva, hogy a Lumo jóvá van-e hagyva, és hogy a Lumo írhat-e."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "A bővítményszolgáltatások nem távoli MCP-szerverek. Azok HTTP-n kapcsolódnak, és a Külső szerverek alatt konfigurálhatók; a bővítményszolgáltatás egy másik bővítmény ugyanabban a böngészőben."
+            }
+          ]
+        },
+        {
+          "heading": "Hogyan jön létre a kapcsolat",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "A bővítmény hozzáadása",
+                  "detail": "A már telepített ismert szolgáltatók egykattintásos sorként jelennek meg a hozzáadási párbeszédablakban. Minden más a 32 karakteres bővítmény ID-jával adható hozzá."
+                },
+                {
+                  "title": "A Lumo jóváhagyása a szolgáltatónál",
+                  "detail": "Engedélyezés a szolgáltató kártyáján; az megnyitja a saját jóváhagyási felületét. A jóváhagyás felveszi a Lumót az engedélyezési listájára."
+                },
+                {
+                  "title": "Az eszközök használata",
+                  "detail": "Az eszközök a beszélgetésben a szolgáltató névterében jelennek meg, például `userscripts_list`. Minden hívás újraellenőrzi a szolgáltató aktuális szabályzatát."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Elérhető szolgáltatók",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Az alábbi katalógus azoknak a bővítményeknek a halmaza, amelyeket a Lumo meg tud nevezni és fel tud deríteni. Ez kényelmi segítség, nem kapu: bármely bővítmény, amely megvalósítja a protokollt, hozzáadható az ID-ja alapján."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Szkriptek listázása név, címke, engedélyezett állapot vagy egyező URL szerint",
+                "Egy szkript teljes beolvasása: forrás, metaadatok, erőforrások és futásidejű állapot",
+                "Szkriptek létrehozása és frissítése, beleértve az URL-ről való telepítést",
+                "Szkriptek engedélyezése és letiltása, ellenőrzési kapuval a még nem ellenőrzött kódhoz",
+                "Szkriptek lomtárba mozgatása és visszaállítása",
+                "Futásidejű diagnosztika jelentése: regisztrációk, függőben lévő ellenőrzés és hibás szkriptek"
+              ],
+              "note": "Az olvasóeszközök mindig elérhetők. Az íróeszközök eltűnnek, ha a szolgáltató Írások engedélyezése kapcsolója ki van kapcsolva, és a kódot létrehozó vagy engedélyező írások jóváhagyásra várnak, ha az Írások ellenőrzése be van kapcsolva.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "A kártya értelmezése",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Állapot",
+                "Jelentés"
+              ],
+              "rows": [
+                [
+                  "Csatlakoztatva",
+                  "A próba sikeres volt, és az MCP-munkamenet nyitva van; az eszközei listázva vannak."
+                ],
+                [
+                  "Jóváhagyás szükséges",
+                  "A Lumo nincs rajta a szolgáltató engedélyezési listáján. Az Engedélyezés gomb arra kéri a szolgáltatót, hogy mutassa meg a jóváhagyási felületét."
+                ],
+                [
+                  "Nem kész",
+                  "A bővítmény telepítve van, de a saját képessége nem érhető el; az okot ő adja meg."
+                ],
+                [
+                  "Nem érhető el",
+                  "Nincs telepítve, vagy `externally_connectable` nélkül készült."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "A kikapcsolt szolgáltató is válaszol a próbára. Ez szándékos: a Lumo jóváhagyása gyakran ugyanaz a művelet, amely bekapcsolja a végpontot, így a kikapcsolt bővítmény normális első futási állapot, nem hiba."
+            }
+          ]
+        },
+        {
+          "heading": "Hozzáférés és korlátok",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Az olvasás és az írás különválik. Egy szolgáltató kínálhat listázást és diagnosztikát, miközben megtagadja a szerkesztést; az írási kapcsoló a saját beállításaiban van, nem a Lumóban.",
+                "A jóváhagyás bővítményenként szól, és minden eszközhívásnál újraellenőrződik, így a hozzáférés visszavonása azonnal hatályba lép, újracsatlakozás nélkül.",
+                "Az eszköznevek névtérbe kerülnek (`userscripts_*`), így két szolgáltató nem írhatja felül némán egymást. Ütköző név esetén az elsőként regisztrált név nyer.",
+                "A Lumo nem auditálja a szolgáltató hívásait. A szolgáltató teszi; a naplója a mérvadó nyilvántartás."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "A bővítményszolgáltatás ugyanazzal a böngészőhozzáféréssel működhet, mint a szolgáltatója. Csak megbízható szolgáltatókat telepíts, és tartsd kikapcsolva az írási kapcsolóikat, hacsak a feladat nem igényli őket."
+            }
+          ]
+        },
+        {
+          "heading": "Szolgáltató építése",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A protokoll két olvasó- és cselekvő üzenetből, valamint egy runtime Porton futó szabványos MCP-ből áll. A [Bővítményszolgáltatás · fejlesztés](#docs/extension-service-dev) a szerződést és a legkisebb működő szolgáltatót írja le."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Bővítményszolgáltatás · fejlesztés",
+      "summary": "A bővítményszolgáltatások mögötti protokollszerződés: két olvasó/cselekvő üzenet az L0 szinten, szabványos MCP egy runtime Porton az L1 szinten, és a szolgáltatónak betartandó szabályok.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Miért két réteg",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A Lumo nem MCP `initialize`-lel deríti fel a képességeket. Egy sikertelen kézfogás nem mondja meg, hogy a szolgáltató nincs telepítve, ki van kapcsolva, nincs jóváhagyva vagy nem kész — a felhasználónak pedig éppen erre a válaszra van szüksége, hogy tudja, mi a következő lépés."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ezért az integráció ketté van osztva. Az L0 egy rögzített üzenetpár: a `lumo:probe` csak olvas, és megválaszolja, ki van ott, és elfogadná-e a Lumót; a `lumo:authorize` az egyetlen mellékhatással járó hívás, és az egyetlen, amely megnyithatja a szolgáltató felületét. Az L1 sima MCP, amely csak akkor nyílik meg, ha a válasz `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "A Lumo 2000 ms-ot vár a próba válaszára — ehhez csak egy hideg MV3 worker közelít. A saját bővítmény ID-ja a Bővítmények → Ez a bővítmény alatt látható, készen arra, hogy a szolgáltató engedélyezési listájára másold."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstans",
+                "Érték",
+                "Cél"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Csak olvasásra szolgáló állapotpróba"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Jóváhagyási kérés; megnyithatja a szolgáltató beállításait"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP-munkamenet Porton keresztül"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Mindkét L0 üzenet által használt verzió"
+                ],
+                [
+                  "Bővítmény ID",
+                  "`/^[a-p]{32}$/`",
+                  "Az egyetlen érvényes identitásformátum"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: kérés és válasz",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Mindkét üzenet erre az egyetlen formára válaszol, így a gazdagépnek egyetlen elemzőre és egyetlen állapotleképezésre van szüksége."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Mező",
+                "Szabály"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Csak a protokoll sikerét jelzi. Az üzleti elutasítások `ok: true` választ adnak `status` mezővel; csak a hibás verzió vagy egy belső hiba eredményez `ok: false`-t."
+                ],
+                [
+                  "`enabled`",
+                  "A szolgáltató fő kapcsolója. Kikapcsolt állapotban is válaszolnia kell — a jóváhagyás az, ami bekapcsolja."
+                ],
+                [
+                  "`authorized`",
+                  "A hívó rajta van az engedélyezési listán. Csak a `sender.id` alapján döntsd el."
+                ],
+                [
+                  "`ready`",
+                  "Az eszközök mögötti képesség elérhető; ha hamis, a `reason.message` jelenik meg a felhasználónak."
+                ],
+                [
+                  "`service.namespace`",
+                  "Rövid előtag az eszköznevekhez, például `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "A `client` mezők csak megjelenítési útmutatások. Soha ne használd a `client.id`-t engedélyezésre: maga a kliens adja meg. A `sender.id` az egyetlen identitás, amelyet a Chrome ellenőriz."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "A `lumo:probe` nem járhat mellékhatással. A Lumo indításkor, minden beállításírás után, fókusz visszanyerésekor és a felhasználó által nem hozzáadott bővítmények átvizsgálásakor küldi. Ha a próba jóváhagyást rögzít vagy oldalt nyit meg, a válasz az előzményektől függ, és a kézfogás megszakad."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP Porton keresztül",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Jóváhagyás után a Lumo a `chrome.runtime.connect(id, { name: 'lumo:mcp' })` hívást indítja. Ezen a Porton minden keret csupasz JSON-RPC üzenet — nincs boríték, nincs base64. A szolgáltató MCP `Transport`-ba csomagolja a Portot, kapcsolatonként egy `McpServer`-t hoz létre, és regisztrálja az eszközeit."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "A Port megnyitásakor és minden `tools/call`-nál döntsd el újra az engedélyezést: egy munkamenet túlélheti, hogy a felhasználó kikapcsolja a kapcsolót.",
+                "Pufferezd a bejövő kereteket, amíg az átvitel el nem indul. Az MCP-kliens még a küldés megkezdése előtt csatolja a figyelőjét.",
+                "Egy MV3 service worker bármikor kilakoltatható. A lezárt Port azt jelenti, hogy a munkamenet véget ért, nem azt, hogy a szolgáltató eltávolította magát; a Lumo megtartja a gyorsítótárazott eszközlistát, és késleltetve, friss `initialize`-lel újracsatlakozik.",
+                "Tartsd az eszközöket `<namespace>_<tool>` formában, legfeljebb 1024-et. A névtér legfeljebb 16, az eszköznév legfeljebb 40 karakter lehet, így az egyesített név a modell API-k 64 karakteres függvénynév-korlátja alatt marad.",
+                "A fenntartott előtagokat (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) a Lumo elutasítja; az ilyet kérő szolgáltató helyette `ext_<8 chars>` előtagot kap."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "A legkisebb működő szolgáltató",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Három kiegészítés tesz egy bővítményt szolgáltatóvá: külső kapcsolódás deklarálása, a két L0 üzenet megválaszolása és az MCP futtatása a Porton."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "A `*` kötelező: egy csomagolatlan gazdagép minden buildnél más ID-t kap, így egy rögzített engedélyezési lista az első futáskor elbukna."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: egyetlen figyelő mindkét üzenethez",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Ne awaiteld: rögzítsd a kérést, és nyisd meg a saját felületedet.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ne várd meg a jóváhagyási láncot. Egy kérés rögzítése vagy egy oldal megnyitása lassú lehet, miközben a gazdagép erre a válaszra vár; a jóváhagyás eredménye a következő próbában jelenik meg."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: a Port az átvitel",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'A bővítmény által kezelt elemek listázása.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Az MCP SDK átvitelei üzenetvezéreltek: egy Port-adapter csak a `postMessage`-t és az `onMessage` / `onDisconnect` eseményeket továbbítja. Az `initialize`, a `tools/list`, a `tools/call` és a hibakezelés mindkét oldalon az SDK feladata."
+            }
+          ]
+        },
+        {
+          "heading": "Ellenőrzőlista",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "A próba akkor is válaszol, amikor a szolgáltató ki van kapcsolva vagy nincs jóváhagyva; csak protokollhibák adnak `ok: false`-t.",
+                "Az engedélyezés a `sender.id`-t olvassa; a `client.name` csak megjelenítésre való.",
+                "Ha a bővítmény ne vegyen részt a gazdagép-felderítésben, válaszolj `ok: false`-szal és stabil hibakóddal, és a gazdagép elérhetetlennek tekinti.",
+                "Az írások saját kapcsoló mögött vannak, és minden hívásnál újraellenőrződnek.",
+                "Az eszközleírások az egyetlen csatorna a modell felé; tedd őket önmagukat magyarázóvá.",
+                "A naplók és auditbejegyzések soha nem tárolnak forráskódot vagy teljes argumentumokat."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Referenciaimplementáció",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A Lumo Userscripts az első szolgáltató, amely erre a szerződésre épül: próba, pufferelt Port-átvitel, szabályzatvezérelt eszközfelület, jóváhagyási sor, audit és az írások sebességkorlátozása. [A forrás megtekintése](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programozott eszközök",
+      "summary": "Egyetlen héj több tucat eszközdeklaráció helyett: fűzd csőbe egymás után az MCP-hívásokat, tartsd a köztes eredményeket fájlokban, és szkripteld az ismétlődő részeket.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Mit változtat a kapcsoló",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Terület",
+                "Ki (alapértelmezett)",
+                "Be"
+              ],
+              "rows": [
+                [
+                  "A modell eszközlistája",
+                  "Minden MCP-eszköz, képességenként egy (`browser_tabs`, `page_snapshot`, …)",
+                  "Négy eszköz: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP-szerverek",
+                  "A modell közvetlenül hívja őket",
+                  "Héjparancsként érhetők el (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Összeállítás",
+                  "Egyszerre egy hívás, minden eredmény visszakerül a modellhez",
+                  "A csövek, ciklusok és szkriptek helyben futnak; csak az eredmény kerül vissza"
+                ],
+                [
+                  "Előzmények",
+                  "Olvasható",
+                  "Mindkét irányban olvasható; a régi körök változatlanul újrajátszódnak"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "A mód kikapcsolása pontosan visszaállítja a lapos listát. A mód része a beszélgetés ujjlenyomatának, így egy kör soha nem folytatódik olyan eszközfelület mellett, amellyel nem íródott."
+            }
+          ]
+        },
+        {
+          "heading": "Mi javul",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Egyetlen kör több tucat hívást fűzhet egymáshoz anélkül, hogy mindegyik külön modellfordulót igényelne.",
+                "A szűrés a héjban történik: a `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` és `wc` távol tartják a nagy adatcsomagokat a kontextustól.",
+                "Az eredmények megmaradnak. Az `mcp call … --output tmp/out.json` ugyanabba a fájltárba ír, amelyet a fájleszközök használnak, így a következő parancs vagy a következő kör olvashatja.",
+                "A ciklusok, újrapróbálkozások és párhuzamosság `node -e`-ban íródnak meg, nem pedig hívásonként kérve.",
+                "A prompt képességjegyzéket tartalmaz több tucat eszközséma helyett, így több hely marad a beszélgetésnek."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Példák",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Keress meg egy eszközt, majd csak a sémáját olvasd\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Láncolj össze két szervert, és csak a címeket tartsd meg\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Független hívások párhuzamos futtatása\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# A képernyőképek fájlba kerülnek; a modell a következő olvasáskor látja a képet\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Hogyan fut",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A héj a just-bash. A `node -e` JavaScriptet futtat WebAssembly-re fordított QuickJS-ben. Mindkettő az oldalsávban fut, nem távoli homokozóban; semmi nem töltődik fel sehova."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "A fájlrendszer a bővítmény saját fájltára (IndexedDB). A héjban a `/notes.md` és a `file_read`-ban a `notes.md` ugyanaz a fájl.",
+                "A hálózati hozzáférés a bővítmény gazdagép-engedélyét használja — ugyanolyan hatókör, mint egy MCP-szerveré. A szkriptek nem érhetik el a `chrome.*`-ot.",
+                "Az értelmező külön chunk, amely az első `sh` híváskor töltődik be; a mód kikapcsolva hagyása indításkor semmibe nem kerül.",
+                "A `curl`, a `fetch`, a `node`, a `yq`, az `iconv`, az archívumok és a szokásos szöveges eszközök elérhetők. A `TZ` a böngésző időzónáját követi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Korlátok",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Mielőtt bekapcsolod",
+              "text": "A szkriptek az oldalsávban futnak. Egy szoros ciklus blokkolja a felületet, és a kör megszakítási jelzése nem tudja megszakítani."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Nincsenek socketek (`http`/`net`/`dns`), nincs Python, nincs SQLite, nincsenek symlinkek. HTTP-hez használj `curl`-t vagy `fetch`-et.",
+                "A modell számára látható kimenet legfeljebb 2000 sor / 50 KB; a hosszabb szöveg a `tmp/`-be íródik, és az útvonal kerül jelzésre.",
+                "A `tmp/` ideiglenes terület: rejtve van a Fájlok, az említések, az előnézet és a biztonsági mentések elől, a hét napnál régebbi bejegyzések pedig indításkor törlődnek.",
+                "Nincs szerkezeti keret: a böngésző memóriáján kívül az egyetlen kemény korlát az általad átadott `timeoutMs`.",
+                "A szkriptek el vannak szigetelve a `chrome.*`-tól, de a hálózati hozzáférés tervezés szerint korlátlan. Kezeld a szkriptet eszközhívásként, és nézd át, mit tesz."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

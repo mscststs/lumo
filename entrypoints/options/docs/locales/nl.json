@@ -1,0 +1,457 @@
+{
+  "navLabel": "Handleiding",
+  "title": "Handleiding",
+  "description": "Functiegidsen, integratiecontracten en de grenzen erachter.",
+  "indexLabel": "Inhoud",
+  "backLabel": "Handleiding",
+  "relatedLabel": "Gerelateerd",
+  "capabilitiesLabel": "Mogelijkheden",
+  "installLabel": "Installeren",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Bron",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Extensiedienst",
+      "summary": "Laat Lumo mogelijkheden aanroepen die andere browserextensies aanbieden, waarbij goedkeuring en schrijftoegang bij de extensie blijven die ze bezit.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Wat het is",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Een extensiedienst is een geïnstalleerde browserextensie die tools aan Lumo beschikbaar stelt via het Model Context Protocol (MCP). Hij draait lokaal: geen API-sleutel, geen server, geen account. Lumo opent een privékanaal naar die extensie en toont wat deze aanbiedt."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo is altijd de client. De extensie die de tools bezit, neemt elke toegangsbeslissing: of het eindpunt aan staat, of Lumo is goedgekeurd en of Lumo mag schrijven."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Extensiediensten zijn geen externe MCP-servers. Die verbinden via HTTP en worden geconfigureerd onder Externe servers; een extensiedienst is een andere extensie in dezelfde browser."
+            }
+          ]
+        },
+        {
+          "heading": "Hoe een verbinding tot stand komt",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "De extensie toevoegen",
+                  "detail": "Bekende providers die al geïnstalleerd zijn, verschijnen in de toevoegdialoog als een rij met één klik. Al het andere voeg je toe met de extensie-ID van 32 tekens."
+                },
+                {
+                  "title": "Lumo daar goedkeuren",
+                  "detail": "Autoriseer op de kaart van de provider; die opent zijn eigen goedkeuringsinterface. Goedkeuren zet Lumo op de allowlist van de provider."
+                },
+                {
+                  "title": "De tools gebruiken",
+                  "detail": "Tools verschijnen in het gesprek onder de naamruimte van de provider, bijvoorbeeld `userscripts_list`. Elke aanroep controleert opnieuw het actuele beleid van de provider."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Beschikbare providers",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "De onderstaande catalogus bevat de extensies die Lumo kan benoemen en bevragen. Het is een gemak, geen voorwaarde: elke extensie die het protocol implementeert, kan via zijn ID worden toegevoegd."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Scripts weergeven op naam, tag, ingeschakelde status of overeenkomende URL",
+                "Een script volledig lezen: bron, metagegevens, resources en runtime-status",
+                "Scripts aanmaken en bijwerken, inclusief installeren vanaf een URL",
+                "Scripts in- of uitschakelen, met een beoordelingsstap voor niet-beoordeelde code",
+                "Scripts naar de prullenbak verplaatsen en ze terugzetten",
+                "Runtime-diagnostiek rapporteren: registraties, wachtende beoordelingen en scripts met fouten"
+              ],
+              "note": "Leestools zijn altijd beschikbaar. Schrijftools verdwijnen wanneer de schakelaar „Schrijven toestaan” van de provider uit staat, en schrijfacties die code aanmaken of inschakelen wachten op goedkeuring wanneer „Schrijfacties beoordelen” aan staat.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "De kaart lezen",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Status",
+                "Betekenis"
+              ],
+              "rows": [
+                [
+                  "Verbonden",
+                  "De probe is geslaagd en de MCP-sessie is open; de tools ervan worden getoond."
+                ],
+                [
+                  "Goedkeuring nodig",
+                  "Lumo staat niet op de allowlist van de provider. Autoriseren vraagt de provider om zijn goedkeuringsinterface te tonen."
+                ],
+                [
+                  "Niet gereed",
+                  "De extensie is geïnstalleerd, maar zijn eigen mogelijkheid is niet beschikbaar; de extensie levert de reden aan."
+                ],
+                [
+                  "Niet bereikbaar",
+                  "Niet geïnstalleerd, of gebouwd zonder `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Een provider die uit staat, beantwoordt de probe nog steeds. Dat is bewust: Lumo goedkeuren is vaak dezelfde handeling die het eindpunt aanzet, dus een uitgeschakelde extensie is een normale toestand bij de eerste start en geen fout."
+            }
+          ]
+        },
+        {
+          "heading": "Toegang en grenzen",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lezen en schrijven zijn gescheiden. Een provider kan overzichten en diagnostiek aanbieden en bewerkingen weigeren; de schrijfactieschakelaar staat in zijn eigen instellingen, niet in Lumo.",
+                "Goedkeuring geldt per extensie en wordt bij elke toolaanroep opnieuw gecontroleerd, dus toegang intrekken werkt meteen, zonder opnieuw te verbinden.",
+                "Toolnamen krijgen een naamruimte (`userscripts_*`), zodat twee providers elkaar niet stil kunnen overschrijven. Bij een naamconflict wint de eerste.",
+                "Lumo controleert de aanroepen van providers niet. De provider doet dat; zijn logboek is de gezaghebbende registratie."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Een extensiedienst kan handelen met dezelfde browsertoegang als zijn provider. Installeer alleen providers die je vertrouwt en houd hun schrijfactieschakelaars uit tenzij de taak ze nodig heeft."
+            }
+          ]
+        },
+        {
+          "heading": "Een provider bouwen",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Het protocol bestaat uit twee berichten voor lezen en handelen plus standaard-MCP via een runtime-Port. [Extensiedienst · ontwikkeling](#docs/extension-service-dev) beschrijft het contract en de kleinst werkende provider."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Extensiedienst · ontwikkeling",
+      "summary": "Het protocolcontract achter extensiediensten: twee berichten voor lezen en handelen op L0, standaard-MCP via een runtime-Port op L1, en de regels die een provider moet naleven.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Waarom twee lagen",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo bevraagt mogelijkheden niet met MCP `initialize`. Een mislukte handshake kan niet zeggen of de provider niet is geïnstalleerd, uit staat, niet is goedgekeurd of niet gereed is — en de gebruiker heeft dat antwoord nodig om te weten wat er daarna moet gebeuren."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Daarom is de integratie in tweeën gedeeld. L0 is een vast paar berichten: `lumo:probe` is alleen-lezen en antwoordt wie er is en of die Lumo zou accepteren; `lumo:authorize` is de enige aanroep met bijwerkingen en de enige die de interface van de provider mag openen. L1 is gewone MCP, pas geopend nadat het antwoord `enabled && authorized` is."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo wacht 2000 ms op een probe-antwoord — alleen een koude MV3-serviceworker komt daar in de buurt. De eigen extensie-ID staat onder Extensies → Deze extensie, klaar om in de allowlist van een provider te plakken."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Constante",
+                "Waarde",
+                "Doel"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Alleen-lezen statusprobe"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Goedkeuringsverzoek; mag de instellingen van de provider openen"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP-sessie via een Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versie die beide L0-berichten delen"
+                ],
+                [
+                  "Extensie-ID",
+                  "`/^[a-p]{32}$/`",
+                  "Het enige geldige identificatieformaat"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: verzoek en antwoord",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Beide berichten antwoorden met deze ene vorm, zodat de host één parser en één statusmapping nodig heeft."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Veld",
+                "Regel"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Alleen succes op protocolniveau. Weigeringen op inhoud zijn `ok: true` met een `status`; alleen een verkeerde versie of een interne fout is `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "De hoofdschakelaar van de provider. Hij moet ook uitgeschakeld nog antwoorden — goedkeuren is juist wat hem aanzet."
+                ],
+                [
+                  "`authorized`",
+                  "De aanroeper staat op de allowlist. Bepaal dit alleen op basis van `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "De mogelijkheid achter de tools is beschikbaar; staat dit op false, dan wordt `reason.message` aan de gebruiker getoond."
+                ],
+                [
+                  "`service.namespace`",
+                  "Kort voorvoegsel voor toolnamen, bijvoorbeeld `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Velden onder `client` zijn weergavehints. Gebruik `client.id` nooit voor autorisatie: die waarde geeft de client zelf op. `sender.id` is de enige identiteit die Chrome verifieert."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` mag geen bijwerkingen hebben. Lumo verstuurt hem bij het opstarten, na elke wijziging van instellingen, bij het herstellen van de focus en tijdens het scannen van extensies die de gebruiker niet heeft toegevoegd. Een goedkeuring vastleggen of een pagina openen binnen een probe maakt het antwoord afhankelijk van de geschiedenis en breekt de handshake."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP via een Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Na goedkeuring roept Lumo `chrome.runtime.connect(id, { name: 'lumo:mcp' })` aan. Elk frame op die Port is een kale JSON-RPC-boodschap — geen envelop, geen base64. De provider wikkelt de Port in een MCP-`Transport`, maakt één `McpServer` per verbinding en registreert zijn tools."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Bepaal de autorisatie opnieuw wanneer de Port opent, en bij elke `tools/call`: een sessie kan langer leven dan de gebruiker die de schakelaar uitzet.",
+                "Buffer inkomende frames tot de transport start. De MCP-client koppelt zijn listener voordat hij begint met verzenden.",
+                "Een MV3-serviceworker kan op elk moment worden verwijderd. Een gesloten Port betekent dat de sessie is geëindigd, niet dat de provider zichzelf heeft verwijderd; Lumo houdt de gecachte toollijst en verbindt pas opnieuw wanneer dat nodig is, met een verse `initialize`.",
+                "Houd tools op `<namespace>_<tool>`, maximaal 1024 stuks. Naamruimten zijn beperkt tot 16 tekens en toolnamen tot 40, zodat de gecombineerde naam onder de limiet van 64 tekens voor functienamen van de model-API's blijft.",
+                "Gereserveerde prefixen (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) worden geweigerd; een provider die er een vraagt, krijgt in plaats daarvan `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kleinst werkende provider",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Drie toevoegingen maken van een extensie een provider: externe verbindingen declareren, de twee L0-berichten beantwoorden en MCP op de Port draaien."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` is vereist: een uitgepakte host krijgt voor elke build een andere ID, dus een vaste allowlist zou bij de eerste start mislukken."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: één listener voor beide berichten",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Wacht hier niet op: leg het verzoek vast en open je eigen interface.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Wacht niet op de goedkeuringsketen. Een verzoek vastleggen of een pagina openen kan traag zijn, terwijl de host op dit antwoord wacht; het resultaat van de goedkeuring verschijnt in de volgende probe."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: een Port is de transportlaag",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Toon de items die deze extensie beheert.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "De transports van de MCP-SDK zijn berichtgestuurd: een Port-adapter geeft alleen `postMessage` en de gebeurtenissen `onMessage` / `onDisconnect` door. `initialize`, `tools/list`, `tools/call` en foutafhandeling zijn aan beide kanten het werk van de SDK's."
+            }
+          ]
+        },
+        {
+          "heading": "Controlelijst",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "De probe antwoordt terwijl de provider uit of niet goedgekeurd is; alleen protocolfouten gebruiken `ok: false`.",
+                "Autorisatie leest `sender.id`; `client.name` is alleen weergave.",
+                "Als de extensie niet aan hostdetectie moet deelnemen, antwoord dan `ok: false` met een stabiele foutcode; de host behandelt hem dan als niet beschikbaar.",
+                "Schrijfacties zitten achter hun eigen schakelaar en worden bij elke aanroep opnieuw gecontroleerd.",
+                "Toolbeschrijvingen zijn het enige kanaal naar het model; maak ze zelfverklarend.",
+                "Logboeken en auditregistraties bewaren nooit broncode of volledige argumenten."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Referentie-implementatie",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts is de eerste provider die op dit contract is gebouwd: probe, gebufferde Port-transport, een op beleid gestuurd toolaanbod, een goedkeuringswachtrij, audit en een snelheidslimiet voor schrijfacties. [Bron bekijken](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programmatische tools",
+      "summary": "Eén shell in plaats van tientallen tooldeclaraties: koppel MCP-aanroepen aan elkaar, bewaar tussenresultaten in bestanden en script de repetitieve delen.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Wat de schakelaar verandert",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Gebied",
+                "Uit (standaard)",
+                "Aan"
+              ],
+              "rows": [
+                [
+                  "Toollijst van het model",
+                  "Elke MCP-tool, één per mogelijkheid (`browser_tabs`, `page_snapshot`, …)",
+                  "Vier tools: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP-servers",
+                  "Rechtstreeks door het model aangeroepen",
+                  "Bereikbaar als shellopdrachten (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Compositie",
+                  "Eén aanroep per keer, elk resultaat gaat terug naar het model",
+                  "Pipes, lussen en scripts draaien lokaal; alleen het resultaat komt terug"
+                ],
+                [
+                  "Geschiedenis",
+                  "Leesbaar",
+                  "In beide richtingen leesbaar; oude beurten worden ongewijzigd opnieuw afgespeeld"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "De modus uitzetten herstelt de platte lijst exact. De modus maakt deel uit van de vingerafdruk van het gesprek, dus een beurt wordt nooit hervat onder een toolaanbod waarmee hij niet is geschreven."
+            }
+          ]
+        },
+        {
+          "heading": "Wat er beter wordt",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Eén beurt kan tientallen aanroepen aan elkaar koppelen zonder voor elk daarvan een modelronde te verbruiken.",
+                "Filteren gebeurt in de shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` en `wc` houden grote payloads buiten de context.",
+                "Resultaten blijven bewaard. `mcp call … --output tmp/out.json` schrijft naar dezelfde bestandsbibliotheek die de bestandstools gebruiken, zodat de volgende opdracht of de volgende beurt het kan lezen.",
+                "Lussen, herhaalpogingen en gelijktijdigheid schrijf je in `node -e`, in plaats van ze aanroep voor aanroep te vragen.",
+                "De prompt bevat een index van mogelijkheden in plaats van tientallen toolschema's, wat meer ruimte laat voor het gesprek."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Voorbeelden",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Ontdek een tool en lees daarna alleen het schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Koppel twee servers en houd alleen de titels over\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Voer onafhankelijke aanroepen parallel uit\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Schermafbeeldingen gaan naar een bestand; het model ziet de afbeelding bij de volgende lezing\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Hoe het draait",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "De shell is just-bash. `node -e` draait JavaScript in QuickJS dat naar WebAssembly is gecompileerd. Beide draaien in het zijpaneel, niet in een externe sandbox; er wordt niets geüpload."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Het bestandssysteem is de eigen bestandsbibliotheek van de extensie (IndexedDB). `/notes.md` in de shell en `notes.md` in `file_read` zijn hetzelfde bestand.",
+                "Netwerktoegang gebruikt de hostpermissie van de extensie — hetzelfde bereik als een MCP-server. Scripts kunnen `chrome.*` niet aanraken.",
+                "De interpreter is een aparte chunk, geladen bij de eerste `sh`-aanroep; de modus uit laten kost niets bij het opstarten.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, archieven en de gebruikelijke teksttools zijn beschikbaar. `TZ` volgt de tijdzone van de browser."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Grenzen",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Voordat je het inschakelt",
+              "text": "Scripts draaien in het zijpaneel. Een strakke lus blokkeert de interface, en het afbreeksignaal van de beurt kan hem niet onderbreken."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Geen sockets (`http`/`net`/`dns`), geen Python, geen SQLite, geen symlinks. Gebruik `curl` of `fetch` voor HTTP.",
+                "Uitvoer die het model ziet is beperkt tot 2000 regels / 50 KB; langere tekst wordt naar `tmp/` geschreven en het pad wordt gemeld.",
+                "`tmp/` is tijdelijk: verborgen in Bestanden, Vermeldingen, het bestandsvoorbeeld en back-ups, en items ouder dan zeven dagen worden bij het opstarten opgeruimd.",
+                "Er is geen structureel budget: afgezien van het browsergeheugen is de enige harde limiet de `timeoutMs` die je meegeeft.",
+                "Scripts zijn geïsoleerd van `chrome.*`, maar netwerktoegang is bewust onbeperkt. Behandel een script als een toolaanroep en controleer wat het doet."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

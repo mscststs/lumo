@@ -1,0 +1,457 @@
+{
+  "navLabel": "Manuál",
+  "title": "Manuál",
+  "description": "Průvodce funkcemi, integrační kontrakty a meze, které za nimi stojí.",
+  "indexLabel": "Obsah",
+  "backLabel": "Manuál",
+  "relatedLabel": "Související",
+  "capabilitiesLabel": "Možnosti",
+  "installLabel": "Instalace",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Zdroj",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Služba rozšíření",
+      "summary": "Nechte Lumo volat možnosti, které vystavují jiná rozšíření prohlížeče; schvalování i přístup pro zápis zůstávají v rozšíření, kterému ty nástroje patří.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Co to je",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Služba rozšíření je nainstalované rozšíření prohlížeče, které vystavuje nástroje Lumu přes Model Context Protocol (MCP). Běží lokálně: žádný API klíč, žádný server, žádný účet. Lumo si k danému rozšíření otevře soukromý kanál a vypíše, co nabízí."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo je vždy klient. Všechna rozhodnutí o přístupu dělá rozšíření, kterému nástroje patří — zda je koncový bod zapnutý, zda je Lumo schváleno a zda smí zapisovat."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Služby rozšíření nejsou vzdálené servery MCP. Ty se připojují přes HTTP a nastavují se v části Externí servery; služba rozšíření je jiné rozšíření ve stejném prohlížeči."
+            }
+          ]
+        },
+        {
+          "heading": "Jak vzniká spojení",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Přidejte rozšíření",
+                  "detail": "Již nainstalovaní známí poskytovatelé se v dialogu pro přidání objeví jako řádek s jediným kliknutím. Vše ostatní přidáte podle 32znakového ID rozšíření."
+                },
+                {
+                  "title": "Schvalte Lumo u poskytovatele",
+                  "detail": "Na kartě poskytovatele zvolte Autorizovat; otevře se jeho vlastní schvalovací rozhraní. Schválením se Lumo zapíše do jeho seznamu povolených."
+                },
+                {
+                  "title": "Používejte nástroje",
+                  "detail": "Nástroje se v konverzaci objeví pod jmenným prostorem poskytovatele, například `userscripts_list`. Každé volání znovu ověří aktuální zásady poskytovatele."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Dostupní poskytovatelé",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Katalog níže je množina rozšíření, která Lumo umí pojmenovat a osondovat. Je to jen usnadnění, ne podmínka: podle ID lze přidat jakékoli rozšíření, které protokol implementuje."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Výpis skriptů podle názvu, štítku, stavu zapnutí nebo odpovídající URL",
+                "Přečtení celého skriptu: zdrojový kód, metadata, zdroje a stav za běhu",
+                "Vytváření a úpravy skriptů včetně instalace z URL",
+                "Zapnutí nebo vypnutí skriptů s povinnou revizí u nezkontrolovaného kódu",
+                "Přesunutí skriptů do koše a jejich obnovení",
+                "Hlášení diagnostiky za běhu: registrace, čekající revize a skripty s chybami"
+              ],
+              "note": "Čtecí nástroje jsou dostupné vždy. Zapisovací nástroje zmizí, když má poskytovatel vypnutý přepínač Povolit zápisy, a zápisy, které kód vytvářejí nebo zapínají, čekají na schválení, když je zapnutá možnost Revidovat zápisy.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Jak číst kartu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Stav",
+                "Význam"
+              ],
+              "rows": [
+                [
+                  "Připojeno",
+                  "Sonda prošla a relace MCP je otevřená; její nástroje jsou vypsané."
+                ],
+                [
+                  "Vyžaduje schválení",
+                  "Lumo není v seznamu povolených poskytovatele. Autorizovat požádá poskytovatele, aby zobrazil své schvalovací rozhraní."
+                ],
+                [
+                  "Není připraveno",
+                  "Rozšíření je nainstalované, ale jeho vlastní možnost není dostupná; důvod uvádí samo rozšíření."
+                ],
+                [
+                  "Nedosažitelné",
+                  "Není nainstalované, nebo bylo sestaveno bez `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Vypnutý poskytovatel na sondu přesto odpovídá. Je to záměr: schválení Luma je často právě tím úkonem, který koncový bod zapne, takže vypnuté rozšíření je běžný stav při prvním spuštění, nikoli chyba."
+            }
+          ]
+        },
+        {
+          "heading": "Přístup a omezení",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Čtení a zápis jsou oddělené. Poskytovatel může vystavovat výpis a diagnostiku a přitom odmítat úpravy; přepínač zápisu je v jeho nastavení, ne v Lumu.",
+                "Schválení platí pro jednotlivá rozšíření a ověřuje se znovu při každém volání nástroje, takže odebrání přístupu se projeví okamžitě, bez opětovného připojení.",
+                "Názvy nástrojů mají jmenný prostor (`userscripts_*`), takže dva poskytovatelé se nemohou navzájem potichu přepsat. Kolizi názvů řeší pravidlo, že vyhrává první.",
+                "Lumo volání poskytovatele neaudituje. Audituje je poskytovatel sám; jeho záznam je směrodatný."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Služba rozšíření může jednat se stejným přístupem k prohlížeči jako její poskytovatel. Instalujte jen poskytovatele, kterým důvěřujete, a jejich přepínače zápisu nechte vypnuté, dokud je úloha nevyžaduje."
+            }
+          ]
+        },
+        {
+          "heading": "Tvorba poskytovatele",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokol tvoří dvě zprávy pro čtení a akci plus standardní MCP přes runtime Port. [Služba rozšíření · vývoj](#docs/extension-service-dev) popisuje kontrakt i nejmenší funkční poskytovatel."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Služba rozšíření · vývoj",
+      "summary": "Přenosový kontrakt, na kterém stojí služby rozšíření: dvě zprávy pro čtení a akci na vrstvě L0, standardní MCP přes runtime Port na vrstvě L1 a pravidla, která musí poskytovatel dodržovat.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Proč dvě vrstvy",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo nezjišťuje možnosti pomocí MCP `initialize`. Neúspěšný handshake neumí říct, zda poskytovatel není nainstalovaný, je vypnutý, není schválený nebo není připravený — a uživatel tuto odpověď potřebuje, aby věděl, co dělat dál."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Integrace je proto rozdělená. L0 je pevná dvojice zpráv: `lumo:probe` je pouze pro čtení a odpovídá, kdo je na druhé straně a zda by Lumo přijal; `lumo:authorize` je jediné volání s vedlejšími účinky a jediné, které smí otevřít rozhraní poskytovatele. L1 je prosté MCP, otevírané až tehdy, když odpověď zní `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo čeká na odpověď sondy 2000 ms — tolik trvá jen start studeného service workeru MV3. Vlastní ID rozšíření najdete v části Rozšíření → Toto rozšíření a můžete je rovnou zkopírovat do seznamu povolených poskytovatele."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstanta",
+                "Hodnota",
+                "Účel"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Sonda stavu pouze pro čtení"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Žádost o schválení; může otevřít nastavení poskytovatele"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Relace MCP přes Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Verze sdílená oběma zprávami L0"
+                ],
+                [
+                  "ID rozšíření",
+                  "`/^[a-p]{32}$/`",
+                  "Jediný platný formát identity"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: požadavek a odpověď",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Obě zprávy odpovídají tímto jediným tvarem, takže hostitel potřebuje jeden parser a jedno mapování stavů."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Pole",
+                "Pravidlo"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Jen úspěch protokolu. Věcná odmítnutí mají `ok: true` a nesou `status`; `ok: false` znamená pouze špatnou verzi nebo vnitřní selhání."
+                ],
+                [
+                  "`enabled`",
+                  "Hlavní přepínač poskytovatele. I ve vypnutém stavu musí odpovídat — zapíná ho právě schválení."
+                ],
+                [
+                  "`authorized`",
+                  "Volající je v seznamu povolených. Rozhodujte pouze podle `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Možnost, na které nástroje stojí, je dostupná; při hodnotě false se uživateli zobrazí `reason.message`."
+                ],
+                [
+                  "`service.namespace`",
+                  "Krátký prefix názvů nástrojů, například `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Pole v `client` jsou jen nápovědy pro zobrazení. K autorizaci nikdy nepoužívejte `client.id`: hlásí ho sám volající. Jediná identita, kterou Chrome ověřuje, je `sender.id`."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` nesmí mít vedlejší účinky. Lumo tuto zprávu posílá při startu, po každém zápisu nastavení, při obnovení fokusu a při skenování rozšíření, která uživatel nepřidal. Když sonda zaznamenává schválení nebo otevírá stránku, závisí její odpověď na historii a handshake se rozpadne."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP přes Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Po schválení Lumo zavolá `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Každý rámec na tomto Portu je holá zpráva JSON-RPC — žádná obálka, žádná base64. Poskytovatel Port zabalí do MCP `Transport`, pro každé připojení vytvoří jeden `McpServer` a zaregistruje své nástroje."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "O autorizaci rozhodujte znovu při otevření Portu a u každého `tools/call`: relace může přežít vypnutí přepínače uživatelem.",
+                "Příchozí rámce ukládejte do vyrovnávací paměti, dokud se transport nespustí. Klient MCP si posluchač připojí dřív, než začne odesílat.",
+                "Service worker MV3 může být kdykoli ukončen. Uzavřený Port znamená, že relace skončila, ne že se poskytovatel odinstaloval; Lumo si ponechá uložený seznam nástrojů a připojí se líně, s novým `initialize`.",
+                "Názvy nástrojů držte ve tvaru `<namespace>_<tool>` a mějte jich nejvýše 1024. Jmenný prostor je omezen na 16 znaků a název nástroje na 40, takže složené jméno zůstane pod limitem 64 znaků na název funkce v API modelů.",
+                "Vyhrazené prefixy (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) jsou odmítnuty; poskytovatel, který o některý požádá, dostane místo něj `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Nejmenší funkční poskytovatel",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Z rozšíření udělají poskytovatele tři doplnění: deklarovat externí připojitelnost, odpovídat na dvě zprávy L0 a provozovat MCP na Portu."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` je nutné: nepakovaný hostitel dostane pro každé sestavení jiné ID, takže pevný seznam povolených by při prvním spuštění selhal."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: jeden posluchač pro obě zprávy",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Nevolejte await: žádost si zaznamenejte a otevřete vlastní rozhraní.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Na průběh schvalování nečekejte. Zaznamenání žádosti nebo otevření stránky může trvat dlouho, zatímco hostitel čeká na tuto odpověď; výsledek schválení se objeví v příští sondě."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port je transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Vypište položky, které toto rozšíření spravuje.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Transporty v MCP SDK jsou řízené zprávami: adaptér Portu pouze předává `postMessage` a události `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` i ošetření chyb řeší sady SDK na obou stranách."
+            }
+          ]
+        },
+        {
+          "heading": "Kontrolní seznam pro revizi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sonda odpovídá i tehdy, když je poskytovatel vypnutý nebo neschválený; `ok: false` značí jen selhání protokolu.",
+                "Autorizace čte `sender.id`; `client.name` slouží jen k zobrazení.",
+                "Pokud se rozšíření nemá účastnit objevování ze strany hostitele, odpovězte `ok: false` se stabilním kódem chyby a hostitel je bude považovat za nedostupné.",
+                "Zápisy jsou za vlastním přepínačem a při každém volání se znovu ověřují.",
+                "Popisy nástrojů jsou jediný kanál k modelu; pište je tak, aby se vysvětlily samy.",
+                "Logy a auditní záznamy nikdy neukládají zdrojový kód ani úplné argumenty."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Referenční implementace",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts je prvním poskytovatelem postaveným na tomto kontraktu: sonda, bufferovaný transport přes Port, sada nástrojů řízená zásadami, fronta schvalování, audit a omezení rychlosti zápisů. [Zobrazit zdrojový kód](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programové nástroje",
+      "summary": "Jeden shell místo desítek deklarací nástrojů: propojte volání MCP do rour, mezivýsledky nechte v souborech a opakující se části napište jako skript.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Co přepínač mění",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Oblast",
+                "Vypnuto (výchozí)",
+                "Zapnuto"
+              ],
+              "rows": [
+                [
+                  "Seznam nástrojů modelu",
+                  "Každý nástroj MCP, jeden na možnost (`browser_tabs`, `page_snapshot`, …)",
+                  "Čtyři nástroje: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Servery MCP",
+                  "Model je volá přímo",
+                  "Dostupné jako příkazy shellu (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Skládání",
+                  "Jedno volání po druhém, každý výsledek se vrací modelu",
+                  "Roury, cykly a skripty běží lokálně; vrací se jen výsledek"
+                ],
+                [
+                  "Historie",
+                  "Čitelná",
+                  "Čitelná oběma způsoby; stará kola se přehrávají beze změny"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Vypnutí režimu přesně obnoví plochý seznam. Režim je součástí otisku konverzace, takže se kolo nikdy neobnoví s jinou sadou nástrojů, než s jakou vzniklo."
+            }
+          ]
+        },
+        {
+          "heading": "Co se zlepší",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Jedno kolo může zřetězit desítky volání, aniž by za každé platilo cestu k modelu a zpět.",
+                "Filtrování probíhá v shellu: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` a `wc` udrží velké objemy dat mimo kontext.",
+                "Výsledky přetrvávají. `mcp call … --output tmp/out.json` zapisuje do stejné knihovny souborů, kterou používají souborové nástroje, takže je přečte další příkaz i další kolo.",
+                "Cykly, opakování a souběžnost se píší v `node -e`, nikoli jedno volání za druhým.",
+                "Místo desítek schémat nástrojů nese prompt rejstřík možností, takže na konverzaci zbývá víc místa."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Příklady",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Najděte nástroj, pak čtěte jen jeho schéma\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Zřetězte dva servery a ponechte jen názvy\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Spusťte nezávislá volání paralelně\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Screenshoty jdou do souboru; model obrázek uvidí při dalším čtení\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Jak to běží",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shellem je just-bash. `node -e` spouští JavaScript v QuickJS přeloženém do WebAssembly. Oba běží v postranním panelu, nikoli ve vzdáleném sandboxu; nic se nikam neodesílá."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Souborový systém je vlastní knihovna souborů rozšíření (IndexedDB). `/notes.md` v shellu a `notes.md` v `file_read` jsou tentýž soubor.",
+                "Přístup k síti využívá oprávnění rozšíření k hostitelům — stejný dosah jako server MCP. Skripty na `chrome.*` nedosáhnou.",
+                "Interpret je samostatný chunk načtený při prvním volání `sh`; vypnutý režim nestojí při startu nic.",
+                "K dispozici jsou `curl`, `fetch`, `node`, `yq`, `iconv`, archivy a obvyklé textové nástroje. `TZ` odpovídá časovému pásmu prohlížeče."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Omezení",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Než režim zapnete",
+              "text": "Skripty běží v postranním panelu. Těsný cyklus zablokuje rozhraní a signál pro přerušení kola jej nedokáže zastavit."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Žádné sockety (`http`/`net`/`dns`), žádný Python, žádné SQLite, žádné symbolické odkazy. Pro HTTP použijte `curl` nebo `fetch`.",
+                "Výstup viditelný pro model je omezen na 2000 řádků / 50 KB; delší text se zapíše do `tmp/` a cesta se oznámí.",
+                "`tmp/` je odkládací prostor: skrytý v Souborech, ve zmínkách, v náhledu i v zálohách, a položky starší než sedm dní se při startu mažou.",
+                "Strukturní rozpočet neexistuje: kromě paměti prohlížeče je jediným tvrdým limitem `timeoutMs`, který předáte.",
+                "Skripty jsou izolované od `chrome.*`, ale přístup k síti je záměrně bez omezení. Berte skript jako volání nástroje a zkontrolujte, co dělá."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

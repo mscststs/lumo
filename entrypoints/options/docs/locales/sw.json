@@ -1,0 +1,457 @@
+{
+  "navLabel": "Mwongozo",
+  "title": "Mwongozo",
+  "description": "Miongozo ya vipengele, mikataba ya uunganishaji na mipaka iliyo nyuma yao.",
+  "indexLabel": "Yaliyomo",
+  "backLabel": "Mwongozo",
+  "relatedLabel": "Vinavyohusiana",
+  "capabilitiesLabel": "Uwezo",
+  "installLabel": "Sakinisha",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Chanzo",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Huduma ya kiendelezi",
+      "summary": "Ruhusu Lumo kuita uwezo unaotolewa na viendelezi vingine vya kivinjari, huku idhini na ufikiaji wa uandishi vikibaki kwenye kiendelezi kinachomiliki uwezo huo.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Ni nini",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Huduma ya kiendelezi ni kiendelezi cha kivinjari kilichosakinishwa kinachotoa zana kwa Lumo kupitia Model Context Protocol (MCP). Hukimbia kienyeji: hakuna ufunguo wa API, hakuna seva, hakuna akaunti. Lumo hufungua kituo cha faragha kwa kiendelezi hicho na kuorodhesha kinachokitoa."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo daima ni mteja. Kiendelezi kinachomiliki zana hufanya kila uamuzi wa ufikiaji — ikiwa kiungo kimewashwa, ikiwa Lumo imeidhinishwa, na ikiwa Lumo inaweza kuandika."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Huduma za viendelezi si seva za MCP za mbali. Zile huunganisha kupitia HTTP na husanidiwa chini ya Seva za nje; huduma ya kiendelezi ni kiendelezi kingine katika kivinjari kimoja."
+            }
+          ]
+        },
+        {
+          "heading": "Jinsi muunganisho unafanywa",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Ongeza kiendelezi",
+                  "detail": "Watoa huduma wanaojulikana waliosakinishwa tayari huonekana kwenye kidirisha cha kuongeza kama safu ya mbofyo mmoja. Kitu kingine chochote huongezwa kwa kitambulisho chake cha kiendelezi cha herufi 32."
+                },
+                {
+                  "title": "Idhinisha Lumo huko",
+                  "detail": "Idhinisha kwenye kadi ya mtoa huduma; hufungua kiolesura chake cha idhini. Kuidhinisha huongeza Lumo kwenye orodha yake ya ruhusa."
+                },
+                {
+                  "title": "Tumia zana",
+                  "detail": "Zana huonekana kwenye mazungumzo chini ya nafasi ya majina ya mtoa huduma, kwa mfano `userscripts_list`. Kila wito hukagua upya sera ya sasa ya mtoa huduma."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Watoa huduma waliopo",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Katalogi iliyo hapa chini ni seti ya viendelezi ambavyo Lumo inaweza kuvitaja na kuvichunguza. Ni urahisishaji, si kizuizi: kiendelezi chochote kinachotumia itifaki hiyo kinaweza kuongezwa kwa kitambulisho."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Orodhesha skripti kwa jina, lebo, hali ya kuwashwa au URL inayolingana",
+                "Soma skripti kwa ukamilifu: chanzo, metadata, rasilimali na hali ya utekelezaji",
+                "Unda na usasishe skripti, ikiwemo kusakinisha kutoka URL",
+                "Washa au zima skripti, kukiwa na kizuizi cha ukaguzi kwa msimbo ambao haujakaguliwa",
+                "Hamisha skripti kwenye jalada na uzirejeshe",
+                "Toa utambuzi wa utekelezaji: usajili, ukaguzi unaosubiri na skripti zenye hitilafu"
+              ],
+              "note": "Zana za kusoma zinapatikana kila wakati. Zana za kuandika hupotea swichi ya Ruhusu uandishi ya mtoa huduma inapozimwa, na uandishi unaounda au kuwasha msimbo husubiri idhini swichi ya Kagua uandishi inapowashwa.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kusoma kadi",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Hali",
+                "Maana"
+              ],
+              "rows": [
+                [
+                  "Imeunganishwa",
+                  "Uchunguzi umepita na kipindi cha MCP kiko wazi; zana zake zimeorodheshwa."
+                ],
+                [
+                  "Inahitaji idhini",
+                  "Lumo haiko kwenye orodha ya ruhusa ya mtoa huduma. Idhinisha huomba mtoa huduma aonyeshe kiolesura chake cha idhini."
+                ],
+                [
+                  "Haiko tayari",
+                  "Kiendelezi kimesakinishwa lakini uwezo wake wenyewe haupatikani; hutoa sababu."
+                ],
+                [
+                  "Haifikiki",
+                  "Hakijasakinishwa, au kimejengwa bila `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Mtoa huduma aliyezimwa bado hujibu uchunguzi. Hilo ni kwa kusudi: kuidhinisha Lumo mara nyingi ndiyo hatua ile ile inayowasha kiungo, hivyo kiendelezi kilichozimwa ni hali ya kawaida ya matumizi ya kwanza badala ya hitilafu."
+            }
+          ]
+        },
+        {
+          "heading": "Ufikiaji na mipaka",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kusoma na kuandika ni tofauti. Mtoa huduma anaweza kutoa uorodheshaji na utambuzi huku akikataa uhariri; swichi ya uandishi iko kwenye mipangilio yake, si ndani ya Lumo.",
+                "Idhini ni kwa kila kiendelezi na hukaguliwa upya kwenye kila wito wa zana, hivyo kuondoa ufikiaji huanza kutumika mara moja, bila kuunganisha upya.",
+                "Majina ya zana yana nafasi ya majina (`userscripts_*`), hivyo watoa huduma wawili hawawezi kufuta majina ya wenzao kimya kimya. Jina linalogongana hutatuliwa kwa kanuni ya wa kwanza kushinda.",
+                "Lumo haikagui miito ya mtoa huduma. Mtoa huduma hufanya hivyo; kumbukumbu yake ndiyo rekodi halali."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Huduma ya kiendelezi inaweza kutenda kwa ufikiaji wa kivinjari sawa na ule wa mtoa huduma wake. Sakinisha watoa huduma unaowaamini na uwaache swichi zao za uandishi zimezimwa isipokuwa kazi inazihitaji."
+            }
+          ]
+        },
+        {
+          "heading": "Kujenga mtoa huduma",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Itifaki ni jumbe mbili za kusoma na kutenda pamoja na MCP ya kawaida juu ya Port ya runtime. [Huduma ya kiendelezi · uundaji](#docs/extension-service-dev) hufafanua mkataba na mtoa huduma mdogo anayefanya kazi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Huduma ya kiendelezi · uundaji",
+      "summary": "Mkataba wa mawasiliano nyuma ya huduma za viendelezi: jumbe mbili za kusoma/kutenda kwenye L0, MCP ya kawaida juu ya Port ya runtime kwenye L1, na kanuni ambazo mtoa huduma lazima azishike.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Kwa nini tabaka mbili",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo haichunguzi uwezo kwa `initialize` ya MCP. Usalimiano ulioshindikana hauwezi kusema ikiwa mtoa huduma hajasakinishwa, amezimwa, hajaidhinishwa au haiko tayari — na mtumiaji anahitaji jibu hilo ili kujua afanye nini baadaye."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kwa hivyo uunganishaji umegawanywa. L0 ni jozi isiyobadilika ya jumbe: `lumo:probe` ni ya kusoma tu na hujibu nani yuko na ikiwa angekubali Lumo; `lumo:authorize` ni wito pekee wenye madhara ya pembeni na pekee unaoruhusiwa kufungua kiolesura cha mtoa huduma. L1 ni MCP ya kawaida, hufunguliwa tu baada ya jibu kuwa `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo husubiri ms 2000 kwa jibu la uchunguzi — ni mfanyakazi wa MV3 aliye baridi tu anayekaribia muda huo. Kitambulisho chake cha kiendelezi huonyeshwa chini ya Viendelezi → Kiendelezi hiki, tayari kwa kunakiliwa kwenye orodha ya ruhusa ya mtoa huduma."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Isiyobadilika",
+                "Thamani",
+                "Madhumuni"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Uchunguzi wa hali wa kusoma tu"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Ombi la idhini; linaweza kufungua mipangilio ya mtoa huduma"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Kipindi cha MCP juu ya Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Toleo linalotumiwa na jumbe zote mbili za L0"
+                ],
+                [
+                  "Kitambulisho cha kiendelezi",
+                  "`/^[a-p]{32}$/`",
+                  "Muundo pekee halali wa utambulisho"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: ombi na jibu",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Jumbe zote mbili hujibu kwa umbo hili moja, hivyo mwenyeji anahitaji kichanganuzi kimoja na uchoraji mmoja wa hali."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Sehemu",
+                "Kanuni"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Mafanikio ya itifaki pekee. Kanusho za kibiashara ni `ok: true` pamoja na `status`; toleo baya au hitilafu ya ndani pekee ndiyo `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Swichi kuu ya mtoa huduma. Lazima bado ijibu ikiwa imezimwa — kuidhinisha ndiko kunakoiwasha."
+                ],
+                [
+                  "`authorized`",
+                  "Mwitaji yuko kwenye orodha ya ruhusa. Amua kwa `sender.id` pekee."
+                ],
+                [
+                  "`ready`",
+                  "Uwezo ulio nyuma ya zana unapatikana; ukiwa si kweli, `reason.message` huonyeshwa kwa mtumiaji."
+                ],
+                [
+                  "`service.namespace`",
+                  "Kiambishi awali kifupi cha majina ya zana, kwa mfano `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Sehemu za `client` ni vidokezo vya kuonyesha. Kamwe usitumie `client.id` kwa uidhinishaji: inajiripoti yenyewe. `sender.id` ndiyo utambulisho pekee ambao Chrome huthibitisha."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` lazima isiwe na madhara ya pembeni. Lumo huituma wakati wa kuanza, baada ya kila uandishi wa mipangilio, wakati wa kurejesha mwelekeo na wakati wa kuchanganua viendelezi ambavyo mtumiaji hajaongeza. Kurekodi idhini au kufungua ukurasa ndani ya uchunguzi hufanya jibu litegemee historia na huvunja usalimiano."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP juu ya Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Baada ya idhini, Lumo huita `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Kila fremu kwenye Port hiyo ni ujumbe wa JSON-RPC tupu — hakuna bahasha, hakuna base64. Mtoa huduma hufunga Port ndani ya `Transport` ya MCP, huunda `McpServer` moja kwa kila muunganisho na husajili zana zake."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Amua uidhinishaji tena Port inapofunguka, na kwenye kila `tools/call`: kipindi kinaweza kuishi zaidi ya mtumiaji kuzima swichi.",
+                "Hifadhi fremu zinazoingia hadi usafirishaji uanze. Mteja wa MCP huambatanisha kisikilizaji chake kabla ya kuanza kutuma.",
+                "Mfanyakazi wa huduma wa MV3 anaweza kufukuzwa wakati wowote. Port iliyofungwa inamaanisha kipindi kimeisha, si kwamba mtoa huduma amejiondoa; Lumo huhifadhi orodha ya zana iliyohifadhiwa na kuunganisha upya kwa uvivu, kwa `initialize` mpya.",
+                "Weka zana kwa `<namespace>_<tool>`, zisizozidi 1024. Nafasi za majina zina kikomo cha herufi 16 na majina ya zana herufi 40, hivyo jina lililounganishwa linabaki chini ya kikomo cha herufi 64 cha jina la kazi la API za modeli.",
+                "Viambishi awali vilivyotengwa (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) hukataliwa; mtoa huduma anayeomba kimoja hupata `ext_<8 chars>` badala yake."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mtoa huduma mdogo anayefanya kazi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Nyongeza tatu hufanya kiendelezi kuwa mtoa huduma: tangaza muunganisho wa nje, jibu jumbe mbili za L0, na endesha MCP kwenye Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` inahitajika: mwenyeji asiyefungashwa hupokea kitambulisho tofauti kwa kila ujenzi, hivyo orodha isiyobadilika ya ruhusa ingeshindikana kwenye matumizi ya kwanza."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: kisikilizaji kimoja kwa jumbe zote mbili",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Usisubiri: rekodi ombi na ufungue kiolesura chako mwenyewe.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Usisubiri mnyororo wa idhini. Kurekodi ombi au kufungua ukurasa kunaweza kuchukua muda, wakati mwenyeji anasubiri jibu hili; tokeo la idhini huonekana kwenye uchunguzi unaofuata."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port ndiyo usafirishaji",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Orodhesha vipengele ambavyo kiendelezi hiki husimamia.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Usafirishaji wa SDK ya MCP huendeshwa na ujumbe: adapta ya Port husambaza tu `postMessage` na matukio ya `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` na utunzaji wa hitilafu ni kazi ya SDK pande zote mbili."
+            }
+          ]
+        },
+        {
+          "heading": "Orodha ya ukaguzi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Uchunguzi hujibu wakati mtoa huduma amezimwa au hajaidhinishwa; kushindikana kwa itifaki pekee ndiko hutumia `ok: false`.",
+                "Uidhinishaji husoma `sender.id`; `client.name` ni ya kuonyesha pekee.",
+                "Ikiwa kiendelezi hakipaswi kushiriki katika ugunduzi wa mwenyeji, jibu `ok: false` kwa msimbo thabiti wa hitilafu na mwenyeji atakichukulia kama hakipatikani.",
+                "Uandishi uko nyuma ya swichi yake mwenyewe na hukaguliwa upya kwenye kila wito.",
+                "Maelezo ya zana ndiyo njia pekee kwa modeli; yafanye yajieleze yenyewe.",
+                "Kumbukumbu na rekodi za ukaguzi kamwe hazihifadhi chanzo au hoja kamili."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Utekelezaji wa marejeleo",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts ni mtoa huduma wa kwanza uliojengwa juu ya mkataba huu: uchunguzi, usafirishaji wa Port wenye akiba, uso wa zana unaoendeshwa na sera, foleni ya idhini, ukaguzi na ukomo wa kiwango cha uandishi. [Tazama chanzo](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Zana za programu",
+      "summary": "Ganda moja badala ya makumi ya matamko ya zana: unganisha miito ya MCP kwa mabomba, weka matokeo ya kati kwenye faili, na andika kwa skripti sehemu zinazorudiwa.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Swichi hubadilisha nini",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Eneo",
+                "Imezimwa (chaguo-msingi)",
+                "Imewashwa"
+              ],
+              "rows": [
+                [
+                  "Orodha ya zana za modeli",
+                  "Kila zana ya MCP, moja kwa kila uwezo (`browser_tabs`, `page_snapshot`, …)",
+                  "Zana nne: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Seva za MCP",
+                  "Huitwa moja kwa moja na modeli",
+                  "Hufikiwa kama amri za ganda (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Ujumuishaji",
+                  "Wito mmoja kwa wakati, kila tokeo hurudi kwa modeli",
+                  "Mabomba, vitanzi na skripti hukimbia kienyeji; tokeo pekee hurudi"
+                ],
+                [
+                  "Historia",
+                  "Inasomeka",
+                  "Inasomeka kwa njia zote mbili; mizunguko ya zamani hujirudia bila kubadilika"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kuzima modi hurejesha orodha tambarare kwa usahihi. Modi ni sehemu ya alama ya mazungumzo, hivyo mzunguko kamwe hauendelezwi chini ya uso wa zana ambao haukuandikwa nao."
+            }
+          ]
+        },
+        {
+          "heading": "Kinachoboreshwa",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Mzunguko mmoja unaweza kuunganisha miito kadhaa bila kutumia safari ya kwenda na kurudi ya modeli kwa kila moja.",
+                "Uchujaji hufanyika kwenye ganda: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` na `wc` huweka mizigo mikubwa nje ya muktadha.",
+                "Matokeo hudumu. `mcp call … --output tmp/out.json` huandika kwenye maktaba ile ile ya faili inayotumiwa na zana za faili, hivyo amri inayofuata au mzunguko unaofuata unaweza kuisoma.",
+                "Vitanzi, majaribio upya na utendaji sambamba huandikwa kwa `node -e`, si kuombwa wito mmoja kwa wakati.",
+                "Kidokezo hubeba fahirisi ya uwezo badala ya skema kadhaa za zana, hivyo kuacha nafasi zaidi kwa mazungumzo."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mifano",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Gundua zana, kisha soma skema yake pekee\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Unganisha seva mbili na ubakize vichwa pekee\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Endesha miito huru kwa wakati mmoja\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Picha za skrini huenda kwenye faili; modeli huiona kwenye usomaji unaofuata\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Jinsi inavyoendeshwa",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ganda ni just-bash. `node -e` hukimbiza JavaScript katika QuickJS iliyokusanywa kuwa WebAssembly. Vyote viwili hukimbia ndani ya paneli ya pembeni, si katika sanduku la mchanga la mbali; hakuna kinachopakiwa popote."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Mfumo wa faili ni maktaba ya faili ya kiendelezi yenyewe (IndexedDB). `/notes.md` kwenye ganda na `notes.md` kwenye `file_read` ni faili moja.",
+                "Ufikiaji wa mtandao hutumia ruhusa ya mwenyeji ya kiendelezi — ufikiaji sawa na ule wa seva ya MCP. Skripti haziwezi kugusa `chrome.*`.",
+                "Kitafsiri ni kipande tofauti, hupakiwa kwenye wito wa kwanza wa `sh`; kuacha modi ikiwa imezimwa hakugharimu chochote wakati wa kuanza.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, kumbukumbu zilizobanwa na zana za kawaida za maandishi zinapatikana. `TZ` hufuata eneo la saa la kivinjari."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mipaka",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Kabla ya kuiwasha",
+              "text": "Skripti hukimbia kwenye paneli ya pembeni. Kitanzi kikali huzuia kiolesura, na ishara ya kusitisha ya mzunguko haiwezi kukikatiza."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Hakuna soketi (`http`/`net`/`dns`), hakuna Python, hakuna SQLite, hakuna viungo vya ishara. Tumia `curl` au `fetch` kwa HTTP.",
+                "Matokeo yanayoonekana kwa modeli yana kikomo cha mistari 2000 / KB 50; maandishi marefu huandikwa kwenye `tmp/` na njia yake huripotiwa.",
+                "`tmp/` ni ya muda: hufichwa kutoka kwa Faili, marejeo, onyesho na hifadhi rudufu, na maingizo ya zaidi ya siku saba hupunguzwa wakati wa kuanza.",
+                "Hakuna bajeti ya kimuundo: mbali na kumbukumbu ya kivinjari, kikomo pekee kigumu ni `timeoutMs` unayopitisha.",
+                "Skripti zimetengwa na `chrome.*`, lakini ufikiaji wa mtandao hauna kikomo kwa kusudi. Ichukulie skripti kama wito wa zana na ukague inachofanya."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

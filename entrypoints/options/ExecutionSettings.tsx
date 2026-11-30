@@ -164,7 +164,10 @@ export function ExecutionSettingsPage() {
 
         {/* Experimental shell mode. */}
         <SettingsGroup title={t('options.execution.groupExperimental')}>
-          <SettingRow label={t('options.execution.programmaticTools')}>
+          <SettingRow
+            label={t('options.execution.programmaticTools')}
+            doc="programmatic-tools"
+          >
             <Switch
               checked={programmaticTools}
               onCheckedChange={(checked) => void handleProgrammaticToolsChange(checked)}

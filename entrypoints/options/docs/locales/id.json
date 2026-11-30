@@ -1,0 +1,457 @@
+{
+  "navLabel": "Panduan",
+  "title": "Panduan",
+  "description": "Panduan fitur, kontrak integrasi, dan batasan di baliknya.",
+  "indexLabel": "Daftar isi",
+  "backLabel": "Panduan",
+  "relatedLabel": "Terkait",
+  "capabilitiesLabel": "Kemampuan",
+  "installLabel": "Pasang",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Sumber",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Layanan ekstensi",
+      "summary": "Memungkinkan Lumo memanggil kemampuan yang diekspos oleh ekstensi browser lain, sementara persetujuan dan akses tulis tetap berada di ekstensi pemiliknya.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Apa itu",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Layanan ekstensi adalah ekstensi browser terpasang yang mengekspos alat kepada Lumo melalui Model Context Protocol (MCP). Layanan ini berjalan secara lokal: tanpa API key, tanpa server, tanpa akun. Lumo membuka kanal privat ke ekstensi tersebut dan menampilkan daftar apa yang ditawarkannya."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo selalu menjadi klien. Ekstensi yang memiliki alatlah yang mengambil setiap keputusan akses — apakah endpoint aktif, apakah Lumo disetujui, dan apakah Lumo boleh menulis."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Layanan ekstensi bukan server MCP jarak jauh. Server tersebut terhubung melalui HTTP dan dikonfigurasi di bagian Server eksternal; layanan ekstensi adalah ekstensi lain di browser yang sama."
+            }
+          ]
+        },
+        {
+          "heading": "Bagaimana koneksi dibuat",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Tambahkan ekstensinya",
+                  "detail": "Penyedia yang sudah dikenal dan sudah terpasang muncul di dialog tambah sebagai baris sekali klik. Selain itu, ekstensi ditambahkan melalui ID ekstensi 32 karakternya."
+                },
+                {
+                  "title": "Setujui Lumo di sana",
+                  "detail": "Lakukan otorisasi pada kartu penyedia; penyedia akan membuka UI persetujuannya sendiri. Menyetujui akan menambahkan Lumo ke allowlist penyedia tersebut."
+                },
+                {
+                  "title": "Gunakan alatnya",
+                  "detail": "Alat muncul dalam percakapan di bawah namespace penyedia, misalnya `userscripts_list`. Setiap panggilan memeriksa ulang kebijakan penyedia saat itu."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Penyedia yang tersedia",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Katalog di bawah ini adalah kumpulan ekstensi yang dapat disebutkan dan diperiksa oleh Lumo. Katalog ini sekadar kemudahan, bukan pembatas: ekstensi apa pun yang mengimplementasikan protokol dapat ditambahkan melalui ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Menampilkan daftar skrip berdasarkan nama, tag, status aktif, atau URL yang cocok",
+                "Membaca satu skrip secara lengkap: sumber, metadata, resource, dan status runtime",
+                "Membuat dan memperbarui skrip, termasuk memasang dari URL",
+                "Mengaktifkan atau menonaktifkan skrip, dengan gerbang tinjauan untuk kode yang belum ditinjau",
+                "Memindahkan skrip ke tempat sampah dan memulihkannya",
+                "Melaporkan diagnostik runtime: registrasi, tinjauan yang tertunda, dan skrip yang mengalami error"
+              ],
+              "note": "Alat baca selalu tersedia. Alat tulis hilang saat sakelar Izinkan penulisan milik penyedia dimatikan, dan penulisan yang membuat atau mengaktifkan kode menunggu persetujuan saat Tinjau penulisan aktif.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Membaca kartu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Status",
+                "Arti"
+              ],
+              "rows": [
+                [
+                  "Terhubung",
+                  "Pemeriksaan berhasil dan sesi MCP terbuka; alatnya terdaftar."
+                ],
+                [
+                  "Perlu persetujuan",
+                  "Lumo tidak ada dalam allowlist penyedia. Otorisasi meminta penyedia menampilkan UI persetujuannya."
+                ],
+                [
+                  "Belum siap",
+                  "Ekstensi terpasang, tetapi kemampuannya sendiri tidak tersedia; penyedia yang menyebutkan alasannya."
+                ],
+                [
+                  "Tidak dapat dijangkau",
+                  "Tidak terpasang, atau dibangun tanpa `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Penyedia yang dimatikan tetap menjawab pemeriksaan. Hal itu disengaja: menyetujui Lumo sering kali merupakan tindakan yang sama dengan mengaktifkan endpoint, sehingga ekstensi yang mati adalah status normal saat pertama kali dijalankan, bukan sebuah error."
+            }
+          ]
+        },
+        {
+          "heading": "Akses dan batasan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Baca dan tulis dipisahkan. Penyedia dapat mengekspos pendaftaran dan diagnostik sambil menolak pengeditan; sakelar tulis berada di pengaturannya, bukan di Lumo.",
+                "Persetujuan bersifat per ekstensi dan diperiksa lagi pada setiap panggilan alat, sehingga pencabutan akses langsung berlaku, tanpa perlu menghubungkan ulang.",
+                "Nama alat diberi namespace (`userscripts_*`), sehingga dua penyedia tidak dapat saling menimpa secara diam-diam. Nama yang bertabrakan diselesaikan dengan aturan yang pertama menang.",
+                "Lumo tidak mengaudit panggilan penyedia. Penyedia yang mengaudit; log penyedia adalah catatan yang otoritatif."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Layanan ekstensi dapat bertindak dengan akses browser yang sama seperti penyedianya. Pasang penyedia yang Anda percaya dan biarkan sakelar tulisnya mati kecuali tugas membutuhkannya."
+            }
+          ]
+        },
+        {
+          "heading": "Membangun penyedia",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokolnya adalah dua pesan baca-dan-aksi ditambah MCP standar melalui Port runtime. [Layanan ekstensi · pengembangan](#docs/extension-service-dev) mendokumentasikan kontrak dan penyedia minimal yang berfungsi."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Layanan ekstensi · pengembangan",
+      "summary": "Kontrak pesan di balik layanan ekstensi: dua pesan baca/aksi pada L0, MCP standar melalui Port runtime pada L1, dan aturan yang wajib dipatuhi penyedia.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Mengapa dua lapisan",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo tidak memeriksa kemampuan dengan `initialize` MCP. Handshake yang gagal tidak dapat menyatakan apakah penyedia belum terpasang, dimatikan, belum disetujui, atau belum siap — padahal pengguna membutuhkan jawaban itu untuk mengetahui langkah berikutnya."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Karena itu integrasinya dipisah. L0 adalah sepasang pesan tetap: `lumo:probe` bersifat hanya-baca dan menjawab siapa yang ada serta apakah pihak tersebut akan menerima Lumo; `lumo:authorize` adalah satu-satunya panggilan yang memiliki efek samping dan satu-satunya yang boleh membuka UI penyedia. L1 adalah MCP biasa, yang dibuka hanya setelah jawabannya adalah `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo menunggu 2000 ms untuk balasan pemeriksaan — hanya worker MV3 yang baru dingin yang mendekati angka itu. ID ekstensi Lumo sendiri ditampilkan di Ekstensi → Ekstensi ini, siap disalin ke allowlist penyedia."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstanta",
+                "Nilai",
+                "Tujuan"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Pemeriksaan status hanya-baca"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Permintaan persetujuan; dapat membuka pengaturan penyedia"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Sesi MCP melalui Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versi yang dipakai bersama oleh kedua pesan L0"
+                ],
+                [
+                  "ID ekstensi",
+                  "`/^[a-p]{32}$/`",
+                  "Satu-satunya format identitas yang valid"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: permintaan dan respons",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kedua pesan membalas dengan bentuk yang sama ini, sehingga host hanya memerlukan satu parser dan satu pemetaan status."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Field",
+                "Aturan"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Hanya menandakan keberhasilan protokol. Penolakan bisnis bernilai `ok: true` dengan `status`; hanya versi yang salah atau kegagalan internal yang bernilai `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Sakelar utama penyedia. Penyedia tetap harus menjawab saat sakelar mati — persetujuan itulah yang menyalakannya."
+                ],
+                [
+                  "`authorized`",
+                  "Pemanggil ada dalam allowlist. Tentukan hanya dari `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Kemampuan di balik alat tersedia; bila false, `reason.message` ditampilkan kepada pengguna."
+                ],
+                [
+                  "`service.namespace`",
+                  "Prefiks pendek untuk nama alat, misalnya `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Field `client` hanyalah petunjuk tampilan. Jangan pernah memakai `client.id` untuk otorisasi: nilainya dilaporkan sendiri oleh pemanggil. `sender.id` adalah satu-satunya identitas yang diverifikasi Chrome."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` tidak boleh memiliki efek samping. Lumo mengirimnya saat mulai, setelah setiap penulisan pengaturan, saat fokus pulih, dan ketika memindai ekstensi yang belum ditambahkan pengguna. Mencatat persetujuan atau membuka halaman di dalam pemeriksaan membuat jawabannya bergantung pada riwayat dan merusak handshake."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP melalui Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Setelah disetujui, Lumo memanggil `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Setiap frame pada Port itu adalah pesan JSON-RPC polos — tanpa envelope, tanpa base64. Penyedia membungkus Port tersebut dalam `Transport` MCP, membuat satu `McpServer` per koneksi, dan mendaftarkan alatnya."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Tentukan ulang otorisasi saat Port terbuka, dan pada setiap `tools/call`: sebuah sesi dapat bertahan lebih lama daripada tindakan pengguna yang mematikan sakelar.",
+                "Buffer frame yang masuk sampai transport mulai berjalan. Klien MCP memasang listener-nya sebelum mulai mengirim.",
+                "Service worker MV3 dapat dikeluarkan kapan saja. Port yang tertutup berarti sesinya berakhir, bukan berarti penyedia mencopot pemasangannya; Lumo menyimpan daftar alat yang di-cache dan menghubungkan ulang secara lazy, dengan `initialize` yang baru.",
+                "Pertahankan nama alat pada bentuk `<namespace>_<tool>`, maksimal 1024 alat. Namespace dibatasi 16 karakter dan nama alat 40 karakter, sehingga nama gabungannya tetap di bawah batas 64 karakter untuk nama fungsi pada API model.",
+                "Prefiks yang dicadangkan (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) ditolak; penyedia yang memintanya akan menerima `ext_<8 chars>` sebagai gantinya."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Penyedia minimal yang berfungsi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Tiga tambahan membuat sebuah ekstensi menjadi penyedia: mendeklarasikan konektivitas eksternal, menjawab dua pesan L0, dan menjalankan MCP pada Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` diperlukan: host yang belum dikemas menerima ID berbeda pada setiap build, sehingga allowlist tetap akan gagal saat pertama kali dijalankan."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: satu listener untuk kedua pesan",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Jangan await: catat permintaan dan buka UI Anda sendiri.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Jangan menunggu rantai persetujuan. Mencatat permintaan atau membuka halaman bisa lambat, sementara host sedang menunggu balasan ini; hasil persetujuan baru muncul pada pemeriksaan berikutnya."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port adalah transportnya",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Menampilkan daftar item yang dikelola ekstensi ini.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Transport MCP SDK digerakkan oleh pesan: adaptor Port hanya meneruskan `postMessage` serta event `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call`, dan penanganan error adalah tugas SDK di kedua sisi."
+            }
+          ]
+        },
+        {
+          "heading": "Daftar periksa tinjauan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Pemeriksaan tetap dijawab saat penyedia mati atau belum disetujui; hanya kegagalan protokol yang memakai `ok: false`.",
+                "Otorisasi membaca `sender.id`; `client.name` hanya untuk tampilan.",
+                "Jika ekstensi tidak ingin ikut serta dalam penemuan host, jawab `ok: false` dengan kode error yang stabil dan host akan menganggapnya tidak tersedia.",
+                "Penulisan berada di balik sakelarnya sendiri dan diperiksa ulang pada setiap panggilan.",
+                "Deskripsi alat adalah satu-satunya saluran ke model; buatlah deskripsi itu menjelaskan dirinya sendiri.",
+                "Log dan catatan audit tidak pernah menyimpan sumber atau argumen lengkap."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Implementasi referensi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts adalah penyedia pertama yang dibangun di atas kontrak ini: pemeriksaan, transport Port dengan buffer, permukaan alat yang digerakkan kebijakan, antrean persetujuan, audit, dan pembatasan laju penulisan. [Lihat sumbernya](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Alat programatik",
+      "summary": "Satu shell sebagai pengganti puluhan deklarasi alat: sambungkan panggilan MCP dengan pipe, simpan hasil antara di berkas, dan skripkan bagian yang berulang.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Apa yang berubah oleh sakelar",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Area",
+                "Mati (default)",
+                "Aktif"
+              ],
+              "rows": [
+                [
+                  "Daftar alat model",
+                  "Setiap alat MCP, satu per kemampuan (`browser_tabs`, `page_snapshot`, …)",
+                  "Empat alat: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Server MCP",
+                  "Dipanggil langsung oleh model",
+                  "Dapat dijangkau sebagai perintah shell (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Komposisi",
+                  "Satu panggilan setiap kali, setiap hasil kembali ke model",
+                  "Pipe, loop, dan skrip berjalan secara lokal; hanya hasilnya yang kembali"
+                ],
+                [
+                  "Riwayat",
+                  "Dapat dibaca",
+                  "Dapat dibaca dua arah; giliran lama diputar ulang tanpa perubahan"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Mematikan mode ini mengembalikan daftar datar persis seperti semula. Mode ini merupakan bagian dari fingerprint percakapan, sehingga sebuah giliran tidak pernah dilanjutkan dengan permukaan alat yang berbeda dari saat giliran itu ditulis."
+            }
+          ]
+        },
+        {
+          "heading": "Apa yang membaik",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Satu giliran dapat merangkai puluhan panggilan tanpa menghabiskan satu putaran bolak-balik model untuk masing-masingnya.",
+                "Penyaringan terjadi di shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head`, dan `wc` menjauhkan payload besar dari konteks.",
+                "Hasil tetap tersimpan. `mcp call … --output tmp/out.json` menulis ke pustaka berkas yang sama dengan yang dipakai alat berkas, sehingga perintah berikutnya atau giliran berikutnya dapat membacanya.",
+                "Loop, percobaan ulang, dan konkurensi ditulis di `node -e`, bukan diminta satu panggilan demi satu panggilan.",
+                "Prompt membawa indeks kemampuan alih-alih puluhan skema alat, sehingga menyisakan lebih banyak ruang untuk percakapan."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Contoh",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Temukan alat, lalu baca hanya skemanya\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Rangkai dua server dan simpan hanya judulnya\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan yang independen secara paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan layar masuk ke berkas; model melihat gambarnya pada pembacaan berikutnya\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Cara kerjanya",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shell-nya adalah just-bash. `node -e` menjalankan JavaScript di QuickJS yang dikompilasi ke WebAssembly. Keduanya berjalan di dalam side panel, bukan di sandbox jarak jauh; tidak ada yang diunggah ke mana pun."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Sistem berkasnya adalah pustaka berkas milik ekstensi sendiri (IndexedDB). `/notes.md` di shell dan `notes.md` di `file_read` adalah berkas yang sama.",
+                "Akses jaringan memakai izin host milik ekstensi — jangkauan yang sama dengan server MCP. Skrip tidak dapat menyentuh `chrome.*`.",
+                "Interpreter adalah chunk terpisah yang dimuat pada panggilan `sh` pertama; membiarkan mode ini mati tidak menambah beban saat mulai.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, arsip, dan alat teks yang lazim tersedia. `TZ` mengikuti zona waktu browser."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Batasan",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Sebelum mengaktifkannya",
+              "text": "Skrip berjalan di side panel. Loop yang rapat memblokir UI, dan sinyal abort giliran tidak dapat menghentikannya."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Tanpa socket (`http`/`net`/`dns`), tanpa Python, tanpa SQLite, tanpa symlink. Gunakan `curl` atau `fetch` untuk HTTP.",
+                "Keluaran yang terlihat oleh model dibatasi 2000 baris / 50 KB; teks yang lebih panjang ditulis ke `tmp/` dan path-nya dilaporkan.",
+                "`tmp/` bersifat sementara: tersembunyi dari Berkas, mention, pratinjau, dan cadangan, serta entri yang lebih tua dari tujuh hari dibersihkan saat mulai.",
+                "Tidak ada batas struktural: selain memori browser, satu-satunya batas keras adalah `timeoutMs` yang Anda berikan.",
+                "Skrip terisolasi dari `chrome.*`, tetapi akses jaringannya sengaja tidak dibatasi. Perlakukan skrip seperti panggilan alat dan tinjau apa yang dilakukannya."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

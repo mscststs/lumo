@@ -1,0 +1,457 @@
+{
+  "navLabel": "Manual",
+  "title": "Manual",
+  "description": "Guias de funcionalidades, contratos de integração e os limites por trás deles.",
+  "indexLabel": "Índice",
+  "backLabel": "Manual",
+  "relatedLabel": "Relacionado",
+  "capabilitiesLabel": "Capacidades",
+  "installLabel": "Instalar",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Código-fonte",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Serviço de extensão",
+      "summary": "Permita que o Lumo chame capacidades expostas por outras extensões do navegador, mantendo a aprovação e o acesso de escrita na extensão que as detém.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "O que é",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Um serviço de extensão é uma extensão do navegador instalada que expõe ferramentas ao Lumo através do Model Context Protocol (MCP). Funciona localmente: sem chave de API, sem servidor, sem conta. O Lumo abre um canal privado para essa extensão e lista o que ela oferece."
+            },
+            {
+              "kind": "paragraph",
+              "text": "O Lumo é sempre o cliente. A extensão que detém as ferramentas toma todas as decisões de acesso — se o endpoint está ligado, se o Lumo está aprovado e se o Lumo pode escrever."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Os serviços de extensão não são servidores MCP remotos. Esses ligam-se por HTTP e são configurados em Servidores externos; um serviço de extensão é outra extensão no mesmo navegador."
+            }
+          ]
+        },
+        {
+          "heading": "Como se estabelece uma ligação",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Adicione a extensão",
+                  "detail": "Os fornecedores conhecidos já instalados aparecem na caixa de diálogo de adição como uma linha de um único clique. Qualquer outro é adicionado pelo ID de extensão de 32 caracteres."
+                },
+                {
+                  "title": "Aprove o Lumo aí",
+                  "detail": "Use Autorizar no cartão do fornecedor; ele abre a sua própria interface de aprovação. Aprovar acrescenta o Lumo à lista de autorização do fornecedor."
+                },
+                {
+                  "title": "Utilize as ferramentas",
+                  "detail": "As ferramentas aparecem na conversa sob o espaço de nomes do fornecedor, por exemplo `userscripts_list`. Cada chamada verifica novamente a política atual do fornecedor."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Fornecedores disponíveis",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "O catálogo abaixo é o conjunto de extensões que o Lumo consegue identificar e sondar. É uma conveniência, não uma barreira: qualquer extensão que implemente o protocolo pode ser adicionada pelo ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Listar scripts por nome, etiqueta, estado de ativação ou URL correspondente",
+                "Ler um script na íntegra: código-fonte, metadados, recursos e estado de execução",
+                "Criar e atualizar scripts, incluindo a instalação a partir de um URL",
+                "Ativar ou desativar scripts, com uma etapa de revisão obrigatória para código não revisto",
+                "Mover scripts para o lixo e restaurá-los",
+                "Comunicar diagnósticos de execução: registos, revisões pendentes e scripts com erros"
+              ],
+              "note": "As ferramentas de leitura estão sempre disponíveis. As ferramentas de escrita desaparecem quando o interruptor Permitir escritas do fornecedor está desligado, e as escritas que criam ou ativam código aguardam aprovação quando Rever escritas está ligado.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Ler o cartão",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Estado",
+                "Significado"
+              ],
+              "rows": [
+                [
+                  "Ligado",
+                  "A sondagem passou e a sessão MCP está aberta; as ferramentas estão listadas."
+                ],
+                [
+                  "Aprovação necessária",
+                  "O Lumo não está na lista de autorização do fornecedor. Autorizar pede ao fornecedor que mostre a sua interface de aprovação."
+                ],
+                [
+                  "Não está pronto",
+                  "A extensão está instalada, mas a sua própria capacidade não está disponível; é ela que indica o motivo."
+                ],
+                [
+                  "Inacessível",
+                  "Não instalada, ou compilada sem `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Um fornecedor desligado continua a responder à sondagem. Isso é intencional: aprovar o Lumo é muitas vezes a mesma ação que liga o endpoint, pelo que uma extensão desligada é um estado normal de primeira execução e não um erro."
+            }
+          ]
+        },
+        {
+          "heading": "Acesso e limites",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "As leituras e as escritas são separadas. Um fornecedor pode expor a listagem e os diagnósticos e ainda assim recusar edições; o interruptor de escrita fica nas definições dele, não no Lumo.",
+                "A aprovação é por extensão e é verificada novamente em cada chamada de ferramenta, pelo que revogar o acesso produz efeito imediato, sem voltar a ligar.",
+                "Os nomes das ferramentas têm espaço de nomes (`userscripts_*`), pelo que dois fornecedores não se podem sobrepor silenciosamente. Um nome em conflito é resolvido a favor do primeiro.",
+                "O Lumo não audita as chamadas dos fornecedores. É o fornecedor que o faz; o log dele é o registo de referência."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Um serviço de extensão pode agir com o mesmo acesso ao navegador que o seu fornecedor. Instale fornecedores em que confia e mantenha os interruptores de escrita desligados, a menos que a tarefa os exija."
+            }
+          ]
+        },
+        {
+          "heading": "Criar um fornecedor",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "O protocolo consiste em duas mensagens de leitura e ação, a par do MCP padrão sobre uma Port de runtime. [Serviço de extensão · desenvolvimento](#docs/extension-service-dev) documenta o contrato e o menor fornecedor funcional."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Serviço de extensão · desenvolvimento",
+      "summary": "O contrato de comunicação subjacente aos serviços de extensão: duas mensagens de leitura e ação em L0, MCP padrão sobre uma Port de runtime em L1 e as regras que um fornecedor tem de cumprir.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Porquê duas camadas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "O Lumo não sonda capacidades com o `initialize` do MCP. Um handshake falhado não consegue dizer se o fornecedor não está instalado, está desligado, não está aprovado ou não está pronto — e o utilizador precisa dessa resposta para saber o que fazer a seguir."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Por isso a integração está dividida. L0 é um par fixo de mensagens: `lumo:probe` é só de leitura e responde quem está presente e se aceitaria o Lumo; `lumo:authorize` é a única chamada com efeitos secundários e a única autorizada a abrir a interface do fornecedor. L1 é MCP simples, aberto apenas depois de a resposta ser `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "O Lumo espera 2000 ms por uma resposta de sondagem — só um worker MV3 a frio se aproxima desse valor. O ID da própria extensão é mostrado em Extensões → Esta extensão, pronto a copiar para a lista de autorização de um fornecedor."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Constante",
+                "Valor",
+                "Finalidade"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Sondagem de estado só de leitura"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Pedido de aprovação; pode abrir as definições do fornecedor"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Sessão MCP sobre uma Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versão partilhada pelas duas mensagens de L0"
+                ],
+                [
+                  "ID da extensão",
+                  "`/^[a-p]{32}$/`",
+                  "O único formato de identidade válido"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: pedido e resposta",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ambas as mensagens respondem com esta única forma, pelo que o host precisa de um único analisador e de um único mapeamento de estado."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Campo",
+                "Regra"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Apenas sucesso de protocolo. As recusas de negócio são `ok: true` com um `status`; só uma versão inválida ou uma falha interna é `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "O interruptor principal do fornecedor. Tem de continuar a responder enquanto está desligado — é a aprovação que o liga."
+                ],
+                [
+                  "`authorized`",
+                  "O autor da chamada está na lista de autorização. Decida apenas com base em `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "A capacidade subjacente às ferramentas está disponível; quando é falso, `reason.message` é mostrada ao utilizador."
+                ],
+                [
+                  "`service.namespace`",
+                  "Prefixo curto para os nomes das ferramentas, por exemplo `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Os campos de `client` são apenas sugestões de apresentação. Nunca use `client.id` para autorização: é autodeclarado. `sender.id` é a única identidade que o Chrome verifica."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` não pode ter efeitos secundários. O Lumo envia esta mensagem no arranque, depois de cada gravação de definições, ao recuperar o foco e enquanto procura extensões que o utilizador não adicionou. Registar uma aprovação ou abrir uma página dentro de uma sondagem faz com que a resposta dependa do histórico e quebra o handshake."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP sobre uma Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Depois da aprovação, o Lumo chama `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Cada frame nessa Port é uma mensagem JSON-RPC em bruto — sem envelope, sem base64. O fornecedor envolve a Port num `Transport` do MCP, cria um `McpServer` por ligação e regista as suas ferramentas."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Decida a autorização novamente quando a Port abre e em cada `tools/call`: uma sessão pode sobreviver ao facto de o utilizador desligar o interruptor.",
+                "Guarde os frames recebidos em memória intermédia até o transporte arrancar. O cliente MCP liga o seu listener antes de começar a enviar.",
+                "Um service worker MV3 pode ser removido a qualquer momento. Uma Port fechada significa que a sessão terminou, e não que o fornecedor se desinstalou; o Lumo mantém a lista de ferramentas em cache e volta a ligar apenas quando necessário, com um novo `initialize`.",
+                "Mantenha as ferramentas em `<namespace>_<tool>`, no máximo 1024 delas. Os espaços de nomes estão limitados a 16 caracteres e os nomes das ferramentas a 40, para que o nome combinado fique abaixo do limite de 64 caracteres para nomes de funções das APIs de modelos.",
+                "Os prefixos reservados (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) são rejeitados; o fornecedor que peça um deles recebe `ext_<8 chars>` em alternativa."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Menor fornecedor funcional",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Três acréscimos transformam uma extensão num fornecedor: declarar a conectividade externa, responder às duas mensagens de L0 e executar MCP na Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` é obrigatório: um host não empacotado recebe um ID diferente em cada compilação, pelo que uma lista de autorização fixa falharia na primeira execução."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: um único listener para ambas as mensagens",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Não use await: registe o pedido e abra a sua própria interface.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Não espere pela cadeia de aprovação. Registar um pedido ou abrir uma página pode ser lento, enquanto o host está à espera desta resposta; o resultado da aprovação aparece na sondagem seguinte."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: uma Port é o transporte",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Liste os itens que esta extensão gere.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Os transportes do SDK do MCP são orientados a mensagens: um adaptador de Port apenas reencaminha `postMessage` e os eventos `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` e o tratamento de erros são tarefa dos SDKs de ambos os lados."
+            }
+          ]
+        },
+        {
+          "heading": "Lista de verificação de revisão",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "A sondagem responde enquanto o fornecedor está desligado ou não aprovado; só as falhas de protocolo usam `ok: false`.",
+                "A autorização lê `sender.id`; `client.name` serve apenas para apresentação.",
+                "Se a extensão não deve participar na descoberta de hosts, responda `ok: false` com um código de erro estável e o host irá tratá-la como indisponível.",
+                "As escritas estão atrás do seu próprio interruptor e são verificadas novamente em cada chamada.",
+                "As descrições das ferramentas são o único canal para o modelo; torne-as autoexplicativas.",
+                "Os logs e os registos de auditoria nunca guardam o código-fonte nem os argumentos completos."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Implementação de referência",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "O Lumo Userscripts é o primeiro fornecedor construído sobre este contrato: sondagem, transporte de Port com memória intermédia, superfície de ferramentas orientada por políticas, fila de aprovação, auditoria e limitação da taxa de escrita. [Ver o código-fonte](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Ferramentas programáticas",
+      "summary": "Uma shell em vez de dezenas de declarações de ferramentas: encadeie chamadas MCP com pipes, guarde os resultados intermédios em ficheiros e automatize as partes repetitivas.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "O que o interruptor altera",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Área",
+                "Desligado (predefinição)",
+                "Ligado"
+              ],
+              "rows": [
+                [
+                  "Lista de ferramentas do modelo",
+                  "Todas as ferramentas MCP, uma por capacidade (`browser_tabs`, `page_snapshot`, …)",
+                  "Quatro ferramentas: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Servidores MCP",
+                  "Chamados diretamente pelo modelo",
+                  "Acessíveis como comandos de shell (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Composição",
+                  "Uma chamada de cada vez, com cada resultado a voltar ao modelo",
+                  "Pipes, ciclos e scripts correm localmente; só o resultado volta"
+                ],
+                [
+                  "Histórico",
+                  "Legível",
+                  "Legível nos dois sentidos; os turnos antigos são reproduzidos sem alterações"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Desligar o modo repõe a lista simples exatamente como era. O modo faz parte da impressão digital da conversa, pelo que um turno nunca é retomado com uma superfície de ferramentas com a qual não foi escrito."
+            }
+          ]
+        },
+        {
+          "heading": "O que melhora",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Um único turno pode encadear dezenas de chamadas sem gastar uma ida e volta ao modelo em cada uma.",
+                "A filtragem acontece na shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` e `wc` mantêm os conteúdos grandes fora do contexto.",
+                "Os resultados persistem. `mcp call … --output tmp/out.json` grava na mesma biblioteca de ficheiros que as ferramentas de ficheiros utilizam, pelo que o comando seguinte ou o turno seguinte o pode ler.",
+                "Os ciclos, as novas tentativas e a concorrência são escritos em `node -e`, e não pedidos uma chamada de cada vez.",
+                "O prompt inclui um índice de capacidades em vez de dezenas de esquemas de ferramentas, deixando mais espaço para a conversa."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Exemplos",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Descubra uma ferramenta e leia apenas o respetivo esquema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Encadeie dois servidores e mantenha apenas os títulos\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Execute chamadas independentes em paralelo\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# As capturas de ecrã vão para um ficheiro; o modelo vê a imagem na leitura seguinte\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Como funciona",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A shell é o just-bash. O `node -e` executa JavaScript no QuickJS compilado para WebAssembly. Ambos correm dentro do painel lateral e não num sandbox remoto; nada é enviado para lugar nenhum."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "O sistema de ficheiros é a própria biblioteca de ficheiros da extensão (IndexedDB). `/notes.md` na shell e `notes.md` em `file_read` são o mesmo ficheiro.",
+                "O acesso à rede usa a permissão de host da extensão — o mesmo alcance de um servidor MCP. Os scripts não conseguem tocar em `chrome.*`.",
+                "O interpretador é um bloco separado, carregado na primeira chamada a `sh`; manter o modo desligado não custa nada no arranque.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, ficheiros comprimidos e as habituais ferramentas de texto estão disponíveis. `TZ` segue o fuso horário do navegador."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Limites",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Antes de o ativar",
+              "text": "Os scripts correm no painel lateral. Um ciclo sem pausas bloqueia a interface e o sinal de cancelamento do turno não o consegue interromper."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Sem sockets (`http`/`net`/`dns`), sem Python, sem SQLite, sem ligações simbólicas. Use `curl` ou `fetch` para HTTP.",
+                "A saída visível ao modelo está limitada a 2000 linhas / 50 KB; o texto mais longo é gravado em `tmp/` e o caminho é indicado.",
+                "`tmp/` é temporário: fica invisível para Ficheiros, menções, pré-visualização e cópias de segurança, e as entradas com mais de sete dias são eliminadas no arranque.",
+                "Não há um orçamento estrutural: além da memória do navegador, o único limite rígido é o `timeoutMs` que indicar.",
+                "Os scripts estão isolados de `chrome.*`, mas o acesso à rede é irrestrito por conceção. Trate um script como uma chamada de ferramenta e reveja o que ele faz."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import { MentionSettingsPage } from './MentionSettings';
 import { ChatDebugPage } from './ChatDebug';
 import { FilesPage } from './files/FilesPage';
 import { AboutPage } from './About';
+import { DocsPage } from './docs/DocsPage';
 
 /**
  * The hash may carry a sub-view: `#files/skills`.
@@ -58,7 +59,10 @@ export default function App() {
       <OptionsNav activeNav={activeNav} onNavigate={navigate} />
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto scrollbar-lumo p-4 lg:p-6 [scrollbar-gutter:stable]">
+      <main
+        id="options-main"
+        className="flex-1 overflow-auto scrollbar-lumo p-4 lg:p-6 [scrollbar-gutter:stable]"
+      >
         {activeNav === 'models' && <ModelSettings />}
         {activeNav === 'ocr' && <OcrSettingsPage />}
         {activeNav === 'systemPrompt' && <SystemPromptSettingsPage />}
@@ -70,6 +74,7 @@ export default function App() {
         {activeNav === 'execution' && <ExecutionSettingsPage />}
         {activeNav === 'chatDebug' && <ChatDebugPage />}
         {activeNav === 'about' && <AboutPage />}
+        {activeNav === 'docs' && <DocsPage />}
       </main>
     </div>
     </AppDirection>

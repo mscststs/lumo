@@ -1,0 +1,457 @@
+{
+  "navLabel": "手册",
+  "title": "手册",
+  "description": "功能介绍、集成契约，以及它们背后的边界。",
+  "indexLabel": "目录",
+  "backLabel": "手册",
+  "relatedLabel": "相关",
+  "capabilitiesLabel": "能力",
+  "installLabel": "安装",
+  "storeChrome": "Chrome 应用商店",
+  "storeEdge": "Edge 加载项",
+  "sourceLabel": "源码",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "扩展服务",
+      "summary": "让 Lumo 调用其它浏览器扩展提供的能力，而审批与写权限始终留在提供能力的扩展里。",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "这是什么",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "扩展服务是一个已安装的浏览器扩展，它通过 Model Context Protocol（MCP）把工具暴露给 Lumo。整个过程在本地完成：不需要 API Key，不需要服务器，也不需要账号。Lumo 与它建立一条私有通道，读取它提供的能力。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo 始终是客户端。所有访问决策都由提供工具的扩展做出：端点是否开启、Lumo 是否已获批准，以及是否允许写入。"
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "扩展服务与外部的 MCP 服务器不是一回事。后者通过 HTTP 连接，在「外部服务器」里配置；扩展服务是同一浏览器里的另一个扩展。"
+            }
+          ]
+        },
+        {
+          "heading": "连接如何建立",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "添加扩展",
+                  "detail": "已安装的已知提供方会直接出现在添加对话框里，一次点击即可；其它扩展填入 32 位扩展 ID 添加。"
+                },
+                {
+                  "title": "在对方那里批准",
+                  "detail": "在提供方的卡片上点「授权」，它会打开自己的审批界面。批准后，Lumo 会被写入它的允许列表。"
+                },
+                {
+                  "title": "使用工具",
+                  "detail": "工具以提供方的命名空间出现在对话里，例如 `userscripts_list`。每次调用都会重新检查提供方的当前策略。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "当前可适配的扩展",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "下面的目录列出 Lumo 能识别并主动探测的扩展。它只是便利入口，不是白名单：任何实现了协议的扩展都可以通过 ID 添加。"
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "按名称、标签、启用状态或匹配 URL 检索脚本",
+                "读取完整脚本：源码、元数据、资源与运行时状态",
+                "创建和更新脚本，包括从 URL 安装",
+                "启用或停用脚本，未审阅的代码会被拦截",
+                "把脚本移入回收站，或从中恢复",
+                "输出运行时诊断：注册数量、待审阅脚本与报错脚本"
+              ],
+              "note": "只读工具始终可用。提供方关闭「允许写入」后，写工具会直接消失；开启「审阅写入」后，创建或启用代码需要先经过批准。",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "如何理解卡片状态",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "状态",
+                "含义"
+              ],
+              "rows": [
+                [
+                  "已连接",
+                  "探针通过，MCP 会话已建立，工具已列出。"
+                ],
+                [
+                  "需要授权",
+                  "Lumo 不在提供方的允许列表里。「授权」会让提供方打开它自己的审批界面。"
+                ],
+                [
+                  "未就绪",
+                  "扩展已安装，但所需能力不可用；原因由提供方给出。"
+                ],
+                [
+                  "无法连接",
+                  "未安装，或构建时没有声明 `externally_connectable`。"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "被关闭的提供方仍然会回答探针。这是有意设计：批准 Lumo 往往就是打开端点的同一个动作，所以「总开关关着」是正常的首次接入状态，而不是错误。"
+            }
+          ]
+        },
+        {
+          "heading": "权限与边界",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "读与写是分开的。提供方可以开放查询和诊断，同时拒绝修改；写开关在它的设置里，不在 Lumo 里。",
+                "授权按扩展单独记录，并在每次工具调用时重新检查，因此撤销访问立即生效，无需重连。",
+                "工具名带命名空间（`userscripts_*`），两个提供方不会悄悄覆盖彼此；发生重名时先注册者优先。",
+                "Lumo 不单独记录提供方的调用。审计由提供方完成，它的日志才是准确记录。"
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "扩展服务拥有的浏览器权限与提供方相同。只安装你信任的提供方；除非任务确实需要，否则保持它的写开关关闭。"
+            }
+          ]
+        },
+        {
+          "heading": "开发自己的扩展服务",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "协议只有「读取」和「动作」两条消息，以及运行在 runtime Port 上的标准 MCP。[扩展服务 · 开发](#docs/extension-service-dev) 记录了完整契约与最小可用实现。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "扩展服务 · 开发",
+      "summary": "扩展服务的线上契约：L0 的两条读写分离消息，L1 运行在 runtime Port 上的标准 MCP，以及提供方必须遵守的规则。",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "为什么分成两层",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo 不会用 MCP 的 `initialize` 来探测能力。握手失败时无法区分「没安装」「关掉了」「没授权」「没就绪」，而用户正需要这个答案来决定下一步做什么。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "因此集成被拆成两层。L0 是固定的两条消息：`lumo:probe` 只读，回答「我是谁、是否接受你」；`lumo:authorize` 是唯一有副作用、也是唯一被允许打开提供方界面的消息。L1 是标准 MCP，只在 `enabled && authorized` 之后建立。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo 等待探针回复的上限是 2000 ms，通常只有冷启动的 MV3 worker 会接近这个时间。Lumo 自己的扩展 ID 显示在「扩展服务 → 此扩展」里，可以直接复制进提供方的允许列表。"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "常量",
+                "值",
+                "用途"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "只读状态探测"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "授权请求，可打开提供方设置"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "承载 MCP 会话的 Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "两条 L0 消息共用的版本号"
+                ],
+                [
+                  "扩展 ID",
+                  "`/^[a-p]{32}$/`",
+                  "唯一有效的身份格式"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0 的请求与响应",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "两条消息使用同一个响应结构，宿主因此只需要一个解析器和一张状态映射表。"
+            },
+            {
+              "kind": "table",
+              "head": [
+                "字段",
+                "规则"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "只表示协议成功。业务拒绝返回 `ok: true` 加 `status`；只有版本不匹配或内部异常才是 `ok: false`。"
+                ],
+                [
+                  "`enabled`",
+                  "提供方的总开关。关闭时仍必须回答：批准动作就是把它打开。"
+                ],
+                [
+                  "`authorized`",
+                  "调用方是否在允许列表。只能用 `sender.id` 判断。"
+                ],
+                [
+                  "`ready`",
+                  "工具背后的能力是否可用；为 false 时，`reason.message` 会展示给用户。"
+                ],
+                [
+                  "`service.namespace`",
+                  "工具名前缀，例如 `userscripts`。"
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` 里的字段只用于展示。不要用 `client.id` 做授权判断——它是自报的；Chrome 校验过的身份只有 `sender.id`。"
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` 必须没有任何副作用。Lumo 会在启动、每次设置写入、焦点恢复，以及扫描用户尚未添加的扩展时反复发送它。在探针里登记审批或打开页面，会让回答依赖历史，也会拖垮握手。"
+            }
+          ]
+        },
+        {
+          "heading": "L1：Port 上的 MCP",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "授权通过后，Lumo 调用 `chrome.runtime.connect(id, { name: 'lumo:mcp' })`。Port 上的每一帧都是裸 JSON-RPC 对象——没有信封，也没有 base64。提供方只需把 Port 适配成 MCP `Transport`，为每个连接创建一个 `McpServer` 并注册工具。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Port 建立时重新判定一次授权，并在每次 `tools/call` 时再判定：会话可能长于用户的开关操作。",
+                "transport 启动前的入站帧要缓冲。MCP 客户端会先挂监听，再开始发送。",
+                "MV3 的 service worker 随时可能被回收。Port 关闭只表示本次会话结束，不代表扩展被卸载；Lumo 会保留已缓存的工具列表，在下次调用时带着新的 `initialize` 懒重连。",
+                "工具名保持 `<namespace>_<tool>`，总数不超过 1024。命名空间最多 16 个字符，工具名最多 40 个，合计必须低于模型 API 的 64 字符函数名上限。",
+                "保留前缀（`browser`、`page`、`file`、`network`、`devtools`、`webmcp`、`ext`）会被拒绝，冲突时回退为 `ext_<8 位>`。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "最小可用的提供方",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "三处改动就能接入：声明外部可连接、回答两条 L0 消息、在 Port 上运行 MCP。"
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` 是必需的：未打包的宿主每次安装都会得到不同的 ID，固定白名单在第一次运行就会失败。"
+            },
+            {
+              "kind": "code",
+              "caption": "L0：一个监听器处理两条消息",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // 不要 await：只登记请求，并打开你自己的界面。\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "不要等待审批链路。登记请求、打开页面都可能很慢，而宿主正在等这条回复；审批结果会在下一次探针里反映出来。"
+            },
+            {
+              "kind": "code",
+              "caption": "L1：把 Port 当作 transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: '列出这个扩展管理的条目。',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK 的 transport 是消息驱动的：Port 适配器只需要转发 `postMessage`，以及 `onMessage` / `onDisconnect` 事件。`initialize`、`tools/list`、`tools/call` 与错误处理都由两侧的 SDK 完成。"
+            }
+          ]
+        },
+        {
+          "heading": "自检清单",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "总开关关闭或未授权时，探针仍然返回 `ok: true`；只有协议失败才用 `ok: false`。",
+                "授权判断只读 `sender.id`；`client.name` 仅用于展示。",
+                "如果这个扩展不参与宿主发现，返回 `ok: false` 加稳定的错误码，宿主会把它视为不可用。",
+                "写操作有自己的开关，并在每次调用时重新检查。",
+                "工具描述是模型唯一的语义来源，必须能自解释。",
+                "日志与审计不记录源码或完整参数。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "参考实现",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts 是这套协议的第一个实现：探针、带缓冲的 Port transport、按策略注册的工具面、审批队列、审计与写操作限流。[查看源码](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "实验性编程",
+      "summary": "用一个 shell 取代几十个工具声明：把多个 MCP 调用串成管道，把中间结果留在文件里，把重复的部分写成脚本。",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "开关改变了什么",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "项目",
+                "关闭（默认）",
+                "开启"
+              ],
+              "rows": [
+                [
+                  "模型可见的工具",
+                  "每个能力一个 MCP 工具（`browser_tabs`、`page_snapshot`……）",
+                  "四个工具：`file_read`、`file_write`、`file_edit`、`sh`"
+                ],
+                [
+                  "MCP 服务",
+                  "由模型直接调用",
+                  "作为 shell 命令调用（`mcp call <server>.<tool>`）"
+                ],
+                [
+                  "组合方式",
+                  "一次一个调用，每个结果都回到模型",
+                  "管道、循环和脚本在本地执行，只把结果带回模型"
+                ],
+                [
+                  "历史记录",
+                  "可读",
+                  "两种模式都能读；旧回合按原样重放"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "关闭开关会精确恢复原来的扁平工具列表。模式是会话指纹的一部分，因此一个回合不会在它未曾使用的工具面下被恢复。"
+            }
+          ]
+        },
+        {
+          "heading": "增强了什么",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "一个回合可以串起几十次调用，不必为每次调用花一轮模型往返。",
+                "过滤在 shell 里完成：`jq`、`grep`、`sed`、`awk`、`sort`、`uniq`、`head`、`wc` 让大体积结果不进入上下文。",
+                "结果可以留下。`mcp call … --output tmp/out.json` 写入与文件工具相同的文件库，下一条命令或下一个回合都能继续读。",
+                "循环、重试与并发写在 `node -e` 里，而不是一次一次地向模型请求。",
+                "提示词里是一张能力索引，而不是几十个工具 schema，对话因此有更多空间。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "示例",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# 先发现工具，再只读它的 schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# 串联两个服务，只保留标题\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 并行执行互不依赖的调用\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 截图写入文件；下一次读取时模型会看到图片\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "它如何运行",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "shell 是 just-bash；`node -e` 里的 JavaScript 运行在编译为 WebAssembly 的 QuickJS 中。两者都运行在侧栏内部，没有远程沙箱，也不会上传任何内容。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "文件系统就是扩展自己的文件库（IndexedDB）。shell 里的 `/notes.md` 与 `file_read` 的 `notes.md` 是同一个文件。",
+                "网络访问使用扩展的宿主权限，与 MCP 服务器能到达的范围一致；脚本无法触碰 `chrome.*`。",
+                "解释器是独立 chunk，在第一次调用 `sh` 时才加载；不开这个模式不会有任何启动开销。",
+                "`curl`、`fetch`、`node`、`yq`、`iconv`、压缩工具和常用文本工具都可用；`TZ` 跟随浏览器时区。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "限制",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "开启之前",
+              "text": "脚本在侧栏里执行。一个死循环会连 UI 一起卡住，而且无法被本轮的中断信号打断。"
+            },
+            {
+              "kind": "list",
+              "items": [
+                "没有 socket（`http`/`net`/`dns`）、没有 Python、没有 SQLite、没有符号链接。HTTP 请用 `curl` 或 `fetch`。",
+                "模型看到的输出上限是 2000 行 / 50 KB；更长的内容写入 `tmp/` 并返回路径。",
+                "`tmp/` 是临时区：不出现在文件库、@ 提及、预览和备份里，超过七天的条目会在启动时清理。",
+                "没有结构性预算：除了浏览器内存，唯一的硬边界是你传入的 `timeoutMs`。",
+                "脚本与 `chrome.*` 隔离，但网络访问按设计不设白名单。像审查一次工具调用那样审查脚本。"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

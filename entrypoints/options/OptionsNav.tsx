@@ -11,6 +11,7 @@ import {
   Info,
   ScanEye,
   Zap,
+  BookOpen,
 } from 'lucide-react';
 import {
   Tooltip,
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/tooltip';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { cn } from '@/lib/utils';
+import { useDocs } from './docs/useDocs';
 
 export const NAV_ITEMS = [
   'models',
@@ -33,6 +35,7 @@ export const NAV_ITEMS = [
   'execution',
   'chatDebug',
   'about',
+  'docs',
 ] as const;
 export type NavItem = (typeof NAV_ITEMS)[number];
 
@@ -66,6 +69,7 @@ const NAV_ICONS: Record<NavItem, React.ReactNode> = {
   execution: <Zap className="h-4 w-4" />,
   chatDebug: <Bug className="h-4 w-4" />,
   about: <Info className="h-4 w-4" />,
+  docs: <BookOpen className="h-4 w-4" />,
 };
 
 /**
@@ -109,7 +113,16 @@ interface OptionsNavProps {
  */
 export function OptionsNav({ activeNav, onNavigate }: OptionsNavProps) {
   const { t } = useTranslation();
+  const docs = useDocs();
   const isRail = useMediaQuery(NAV_RAIL_QUERY);
+
+  /**
+   * The manual is the one label that does not come from the 55 locale bundles:
+   * its content is authored in English and Chinese only, so the label travels
+   * with the content (see `docs/useDocs.ts`).
+   */
+  const labelFor = (item: NavItem) =>
+    item === 'docs' ? docs.navLabel : t(`options.nav.${item}`);
 
   return (
     <nav className="w-14 lg:w-56 shrink-0 border-e border-border bg-card flex flex-col">
@@ -118,13 +131,13 @@ export function OptionsNav({ activeNav, onNavigate }: OptionsNavProps) {
           {t('options.title')}
         </h1>
       </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="p-2">
-          {/* One provider for the whole rail: sliding down the icons opens the
-              next label instantly instead of restarting the 300ms wait on every
-              button. `disableHoverableContent` because a one-line label has
-              nothing to move into — see `components/ai-elements/message.tsx`. */}
-          <TooltipProvider disableHoverableContent>
+      {/* One provider for the whole rail: sliding down the icons opens the
+          next label instantly instead of restarting the 300ms wait on every
+          button. `disableHoverableContent` because a one-line label has
+          nothing to move into — see `components/ai-elements/message.tsx`. */}
+      <TooltipProvider disableHoverableContent>
+        <div className="flex-1 overflow-y-auto">
+          <div className="p-2">
             {NAV_GROUPS.map((group, gi) => (
               <div
                 key={group.titleKey ?? group.items[0]}
@@ -142,16 +155,29 @@ export function OptionsNav({ activeNav, onNavigate }: OptionsNavProps) {
                       active={activeNav === item}
                       onClick={() => onNavigate(item)}
                       icon={NAV_ICONS[item]}
-                      label={t(`options.nav.${item}`)}
+                      label={labelFor(item)}
                       rail={isRail}
                     />
                   ))}
                 </div>
               </div>
             ))}
-          </TooltipProvider>
+          </div>
         </div>
-      </div>
+
+        {/* The manual is pinned to the bottom: it is reference material, not a
+            settings page, so it should not move with the settings list or sit
+            inside one of its groups. */}
+        <div className="shrink-0 border-t border-border p-2">
+          <NavButton
+            active={activeNav === 'docs'}
+            onClick={() => onNavigate('docs')}
+            icon={NAV_ICONS.docs}
+            label={docs.navLabel}
+            rail={isRail}
+          />
+        </div>
+      </TooltipProvider>
     </nav>
   );
 }

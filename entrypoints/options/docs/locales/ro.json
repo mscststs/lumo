@@ -1,0 +1,457 @@
+{
+  "navLabel": "Manual",
+  "title": "Manual",
+  "description": "Ghiduri de funcționalități, contracte de integrare și limitele din spatele lor.",
+  "indexLabel": "Cuprins",
+  "backLabel": "Manual",
+  "relatedLabel": "Asociate",
+  "capabilitiesLabel": "Capabilități",
+  "installLabel": "Instalează",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Sursă",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Serviciu de extensie",
+      "summary": "Permite Lumo să apeleze capabilități expuse de alte extensii de browser, aprobarea și accesul de scriere rămânând la extensia care le deține.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Ce este",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Un serviciu de extensie este o extensie de browser instalată care expune unelte către Lumo prin Model Context Protocol (MCP). Rulează local: fără cheie API, fără server, fără cont. Lumo deschide un canal privat către acea extensie și listează ce oferă."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo este întotdeauna clientul. Extensia care deține uneltele ia fiecare decizie de acces — dacă endpointul este pornit, dacă Lumo este aprobat și dacă Lumo poate scrie."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Serviciile de extensie nu sunt servere MCP la distanță. Acelea se conectează prin HTTP și se configurează în Serveruri externe; un serviciu de extensie este o altă extensie din același browser."
+            }
+          ]
+        },
+        {
+          "heading": "Cum se face o conexiune",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Adaugă extensia",
+                  "detail": "Furnizorii cunoscuți deja instalați apar în dialogul de adăugare ca un rând cu un singur clic. Orice altceva se adaugă prin ID-ul de extensie din 32 de caractere."
+                },
+                {
+                  "title": "Aprobă Lumo acolo",
+                  "detail": "Autorizează din cardul furnizorului; acesta își deschide propria interfață de aprobare. Aprobarea adaugă Lumo în lista sa de permisiuni."
+                },
+                {
+                  "title": "Folosește uneltele",
+                  "detail": "Uneltele apar în conversație sub spațiul de nume al furnizorului, de exemplu `userscripts_list`. Fiecare apel reverifică politica curentă a furnizorului."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Furnizori disponibili",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Catalogul de mai jos este setul de extensii pe care Lumo le poate numi și proba. Este o facilitate, nu o barieră: orice extensie care implementează protocolul poate fi adăugată prin ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Listează scripturile după nume, etichetă, stare de activare sau URL care se potrivește",
+                "Citește un script în întregime: sursă, metadate, resurse și starea de execuție",
+                "Creează și actualizează scripturi, inclusiv instalarea dintr-un URL",
+                "Activează sau dezactivează scripturi, cu verificare obligatorie pentru codul nerevizuit",
+                "Mută scripturile în coș și le restaurează",
+                "Raportează diagnostice de execuție: înregistrări, revizuiri în așteptare și scripturi cu erori"
+              ],
+              "note": "Uneltele de citire sunt întotdeauna disponibile. Uneltele de scriere dispar când comutatorul Permite scrieri al furnizorului este oprit, iar scrierile care creează sau activează cod așteaptă aprobarea când Revizuiește scrierile este pornit.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Cum se citește cardul",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Stare",
+                "Semnificație"
+              ],
+              "rows": [
+                [
+                  "Conectat",
+                  "Proba a trecut și sesiunea MCP este deschisă; uneltele sale sunt listate."
+                ],
+                [
+                  "Necesită aprobare",
+                  "Lumo nu este în lista de permisiuni a furnizorului. Autorizează cere furnizorului să își afișeze interfața de aprobare."
+                ],
+                [
+                  "Nepregătit",
+                  "Extensia este instalată, dar capabilitatea ei proprie nu este disponibilă; ea furnizează motivul."
+                ],
+                [
+                  "Inaccesibil",
+                  "Nu este instalată sau a fost construită fără `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Un furnizor oprit răspunde totuși la probă. Acest lucru este intenționat: aprobarea Lumo este adesea chiar acțiunea care pornește endpointul, așa că o extensie oprită este o stare normală la prima rulare, nu o eroare."
+            }
+          ]
+        },
+        {
+          "heading": "Acces și limite",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Citirile și scrierile sunt separate. Un furnizor poate expune listare și diagnostice refuzând modificările; comutatorul de scriere se află în setările sale, nu în Lumo.",
+                "Aprobarea este per extensie și este verificată din nou la fiecare apel de unealtă, așa că retragerea accesului are efect imediat, fără reconectare.",
+                "Numele uneltelor au spațiu de nume (`userscripts_*`), așa că doi furnizori nu se pot suprascrie în tăcere. Un nume conflictual se rezolvă în favoarea primei înregistrări.",
+                "Lumo nu auditează apelurile furnizorilor. Furnizorul o face; jurnalul acestuia este înregistrarea de referință."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Un serviciu de extensie poate acționa cu același acces la browser ca furnizorul său. Instalează furnizori în care ai încredere și ține comutatoarele lor de scriere oprite dacă sarcina nu le cere."
+            }
+          ]
+        },
+        {
+          "heading": "Construirea unui furnizor",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protocolul constă din două mesaje de citire și acțiune plus MCP standard printr-un Port de runtime. [Serviciu de extensie · dezvoltare](#docs/extension-service-dev) documentează contractul și cel mai mic furnizor funcțional."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Serviciu de extensie · dezvoltare",
+      "summary": "Contractul de comunicație din spatele serviciilor de extensie: două mesaje de citire/acțiune pe L0, MCP standard printr-un Port de runtime pe L1 și regulile pe care trebuie să le respecte un furnizor.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "De ce două straturi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo nu probează capabilitățile cu `initialize` din MCP. Un handshake eșuat nu poate spune dacă furnizorul nu este instalat, este oprit, nu este aprobat sau nu este pregătit — iar utilizatorul are nevoie de acest răspuns ca să știe ce să facă în continuare."
+            },
+            {
+              "kind": "paragraph",
+              "text": "De aceea integrarea este împărțită. L0 este o pereche fixă de mesaje: `lumo:probe` este doar-citire și răspunde cine este acolo și dacă ar accepta Lumo; `lumo:authorize` este singurul apel cu efecte secundare și singurul permis să deschidă interfața furnizorului. L1 este MCP simplu, deschis doar după ce răspunsul este `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo așteaptă 2000 ms pentru un răspuns la probă — doar un worker MV3 pornit la rece se apropie de acest prag. ID-ul propriei extensii este afișat la Extensii → Această extensie, gata de copiat în lista de permisiuni a unui furnizor."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Constantă",
+                "Valoare",
+                "Rol"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Probă de stare doar-citire"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Cerere de aprobare; poate deschide setările furnizorului"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Sesiune MCP printr-un Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versiune partajată de ambele mesaje L0"
+                ],
+                [
+                  "ID de extensie",
+                  "`/^[a-p]{32}$/`",
+                  "Singurul format de identitate valid"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: cerere și răspuns",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ambele mesaje răspund cu această singură formă, așa că gazda are nevoie de un singur parser și de o singură mapare de stare."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Câmp",
+                "Regulă"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Doar succes de protocol. Refuzurile de business sunt `ok: true` cu un `status`; doar o versiune greșită sau o defecțiune internă este `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Comutatorul principal al furnizorului. Trebuie să răspundă și când este oprit — aprobarea este cea care îl pornește."
+                ],
+                [
+                  "`authorized`",
+                  "Apelantul este în lista de permisiuni. Decide doar după `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Capabilitatea din spatele uneltelor este disponibilă; când este fals, `reason.message` este afișat utilizatorului."
+                ],
+                [
+                  "`service.namespace`",
+                  "Prefix scurt pentru numele uneltelor, de exemplu `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Câmpurile `client` sunt indicii de afișare. Nu folosi niciodată `client.id` pentru autorizare: este declarat de clientul însuși. `sender.id` este singura identitate pe care Chrome o verifică."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` nu trebuie să aibă efecte secundare. Lumo îl trimite la pornire, după fiecare scriere a setărilor, la refacerea focalizării și în timp ce scanează extensiile pe care utilizatorul nu le-a adăugat. Înregistrarea unei aprobări sau deschiderea unei pagini în timpul unei probe face răspunsul dependent de istoric și rupe handshake-ul."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP printr-un Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "După aprobare, Lumo apelează `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Fiecare cadru de pe acel Port este un mesaj JSON-RPC simplu — fără plic, fără base64. Furnizorul învelește Portul într-un `Transport` MCP, creează un `McpServer` per conexiune și își înregistrează uneltele."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Decide din nou autorizarea la deschiderea Portului și la fiecare `tools/call`: o sesiune poate supraviețui utilizatorului care oprește comutatorul.",
+                "Ține în buffer cadrele primite până când transportul pornește. Clientul MCP își atașează listener-ul înainte de a începe să trimită.",
+                "Un service worker MV3 poate fi evacuat din memorie oricând. Un Port închis înseamnă că sesiunea s-a încheiat, nu că furnizorul s-a dezinstalat; Lumo păstrează lista de unelte din cache și se reconectează la nevoie, cu un `initialize` nou.",
+                "Ține uneltele la `<namespace>_<tool>`, cel mult 1024. Spațiile de nume sunt limitate la 16 caractere, iar numele uneltelor la 40, așa că numele combinat rămâne sub limita de 64 de caractere pentru numele de funcție din API-urile de model.",
+                "Prefixele rezervate (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) sunt respinse; un furnizor care cere unul primește `ext_<8 chars>` în schimb."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Cel mai mic furnizor funcțional",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Trei adăugiri transformă o extensie într-un furnizor: declararea conectivității externe, răspunsul la cele două mesaje L0 și rularea MCP pe Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` este obligatoriu: o gazdă neîmpachetată primește un ID diferit la fiecare build, așa că o listă fixă de permisiuni ar eșua la prima rulare."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: un singur listener pentru ambele mesaje",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Nu aștepta: înregistrează cererea și deschide propria interfață.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Nu aștepta lanțul de aprobare. Înregistrarea unei cereri sau deschiderea unei pagini poate fi lentă, în timp ce gazda așteaptă acest răspuns; rezultatul aprobării apare la proba următoare."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: un Port este transportul",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Listează elementele pe care le gestionează această extensie.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Transporturile din SDK-ul MCP sunt conduse de mesaje: un adaptor de Port doar transmite `postMessage` și evenimentele `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` și tratarea erorilor sunt sarcina SDK-urilor de ambele părți."
+            }
+          ]
+        },
+        {
+          "heading": "Listă de verificare pentru revizuire",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Proba răspunde în timp ce furnizorul este oprit sau neaprobat; doar defecțiunile de protocol folosesc `ok: false`.",
+                "Autorizarea citește `sender.id`; `client.name` este doar pentru afișare.",
+                "Dacă extensia nu trebuie să participe la descoperirea de către gazdă, răspunde cu `ok: false` și un cod de eroare stabil, iar gazda o va trata ca indisponibilă.",
+                "Scrierile stau în spatele propriului comutator și sunt reverificate la fiecare apel.",
+                "Descrierile uneltelor sunt singurul canal către model; fă-le autoexplicative.",
+                "Jurnalele și înregistrările de audit nu stochează niciodată sursa sau argumentele complete."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Implementare de referință",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts este primul furnizor construit pe acest contract: probă, transport Port cu buffer, suprafață de unelte condusă de politici, coadă de aprobare, audit și limitarea ratei de scriere. [Vezi sursa](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Unelte programatice",
+      "summary": "Un singur shell în loc de zeci de declarații de unelte: înlănțuie apeluri MCP, păstrează rezultatele intermediare în fișiere și scriptează părțile repetitive.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Ce schimbă comutatorul",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Zonă",
+                "Oprit (implicit)",
+                "Pornit"
+              ],
+              "rows": [
+                [
+                  "Lista de unelte a modelului",
+                  "Fiecare unealtă MCP, una per capabilitate (`browser_tabs`, `page_snapshot`, …)",
+                  "Patru unelte: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Servere MCP",
+                  "Apelate direct de model",
+                  "Accesibile ca comenzi de shell (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Compoziție",
+                  "Un apel o dată, fiecare rezultat se întoarce la model",
+                  "Pipe-uri, bucle și scripturi rulează local; doar rezultatul se întoarce"
+                ],
+                [
+                  "Istoric",
+                  "Lizibil",
+                  "Lizibil în ambele sensuri; turele vechi se redau neschimbate"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Oprirea modului restaurează exact lista plată. Modul face parte din amprenta conversației, așa că o tură nu este reluată niciodată cu o suprafață de unelte cu care nu a fost scrisă."
+            }
+          ]
+        },
+        {
+          "heading": "Ce se îmbunătățește",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "O singură tură poate înlănțui zeci de apeluri fără a consuma un drum dus-întors la model pentru fiecare.",
+                "Filtrarea are loc în shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` și `wc` țin volumele mari de date în afara contextului.",
+                "Rezultatele persistă. `mcp call … --output tmp/out.json` scrie în aceeași bibliotecă de fișiere pe care o folosesc uneltele de fișiere, așa că următoarea comandă sau următoarea tură îl poate citi.",
+                "Buclele, reîncercările și concurența se scriu în `node -e`, nu se cer câte un apel o dată.",
+                "Promptul conține un index de capabilități în loc de zeci de scheme de unelte, lăsând mai mult spațiu pentru conversație."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Exemple",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Descoperă o unealtă, apoi citește doar schema ei\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Înlănțuie două servere și păstrează doar titlurile\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Rulează apeluri independente în paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Capturile de ecran ajung într-un fișier; modelul vede imaginea la următoarea citire\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Cum rulează",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shell-ul este just-bash. `node -e` rulează JavaScript în QuickJS compilat în WebAssembly. Ambele rulează în panoul lateral, nu într-un sandbox la distanță; nimic nu este încărcat nicăieri."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Sistemul de fișiere este biblioteca proprie de fișiere a extensiei (IndexedDB). `/notes.md` în shell și `notes.md` în `file_read` sunt același fișier.",
+                "Accesul la rețea folosește permisiunea de gazdă a extensiei — aceeași acoperire ca un server MCP. Scripturile nu pot atinge `chrome.*`.",
+                "Interpretorul este un chunk separat, încărcat la primul apel `sh`; lăsarea modului oprit nu costă nimic la pornire.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, arhivele și uneltele de text obișnuite sunt disponibile. `TZ` urmează fusul orar al browserului."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Limite",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Înainte de a-l activa",
+              "text": "Scripturile rulează în panoul lateral. O buclă fără pauze blochează interfața, iar semnalul de anulare al turei nu o poate întrerupe."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Fără socketuri (`http`/`net`/`dns`), fără Python, fără SQLite, fără linkuri simbolice. Folosește `curl` sau `fetch` pentru HTTP.",
+                "Ieșirea vizibilă pentru model este limitată la 2000 de linii / 50 KB; textul mai lung este scris în `tmp/` și calea este raportată.",
+                "`tmp/` este spațiu de lucru: ascuns din Fișiere, mențiuni, previzualizare și copii de siguranță, iar intrările mai vechi de șapte zile sunt eliminate la pornire.",
+                "Nu există un buget structural: în afara memoriei browserului, singura limită strictă este `timeoutMs` pe care îl transmiți.",
+                "Scripturile sunt izolate de `chrome.*`, dar accesul la rețea este nerestricționat prin design. Tratează un script ca pe un apel de unealtă și verifică ce face."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

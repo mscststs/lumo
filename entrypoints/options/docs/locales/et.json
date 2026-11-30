@@ -1,0 +1,457 @@
+{
+  "navLabel": "Käsiraamat",
+  "title": "Käsiraamat",
+  "description": "Funktsioonide juhendid, integreerimislepingud ja nende taga olevad piirid.",
+  "indexLabel": "Sisukord",
+  "backLabel": "Käsiraamat",
+  "relatedLabel": "Seotud",
+  "capabilitiesLabel": "Võimalused",
+  "installLabel": "Paigalda",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Lähtekood",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Laiendusteenus",
+      "summary": "Lase Lumol kutsuda võimalusi, mida pakuvad teised brauserilaiendused; kinnitamine ja kirjutamisõigus jäävad laiendusele, kellele need kuuluvad.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Mis see on",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Laiendusteenus on paigaldatud brauserilaiendus, mis pakub Lumole tööriistu Model Context Protocoli (MCP) kaudu. See töötab kohapeal: API võtit, serverit ega kontot pole vaja. Lumo avab selle laiendusega privaatse kanali ja loetleb, mida see pakub."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo on alati klient. Kõik juurdepääsuotsused teeb laiendus, kellele tööriistad kuuluvad — kas lõpp-punkt on sees, kas Lumo on kinnitatud ja kas Lumo tohib kirjutada."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Laiendusteenused ei ole kauged MCP serverid. Need ühenduvad HTTP kaudu ja seadistatakse jaotises Välised serverid; laiendusteenus on lihtsalt teine laiendus samas brauseris."
+            }
+          ]
+        },
+        {
+          "heading": "Kuidas ühendus tekib",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Lisage laiendus",
+                  "detail": "Juba paigaldatud tuntud pakkujad kuvatakse lisamisdialoogis ühe klõpsu real. Kõik muu lisatakse 32-kohalise laienduse ID järgi."
+                },
+                {
+                  "title": "Kinnitage Lumo seal",
+                  "detail": "Pakkuja kaardil valige Anna luba; avaneb tema enda kinnitusliides. Kinnitamine lisab Lumo tema lubatud loendisse."
+                },
+                {
+                  "title": "Kasutage tööriistu",
+                  "detail": "Tööriistad ilmuvad vestlusesse pakkuja nimeruumi all, näiteks `userscripts_list`. Iga kutse kontrollib uuesti pakkuja kehtivat poliitikat."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Saadaolevad pakkujad",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Allolev kataloog on laienduste kogum, mida Lumo oskab nimetada ja sondida. See on mugavus, mitte tingimus: protokolli rakendava laienduse saab ID järgi alati lisada."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Skriptide loetlemine nime, sildi, lubatud oleku või sobiva URL-i järgi",
+                "Skripti täielik lugemine: lähtekood, metaandmed, ressursid ja käitusaegne olek",
+                "Skriptide loomine ja uuendamine, sealhulgas paigaldamine URL-ilt",
+                "Skriptide lubamine ja keelamine, ülevaatamata koodi puhul ülevaatamise nõudega",
+                "Skriptide viimine prügikasti ja nende taastamine",
+                "Käitusaegse diagnostika raporteerimine: registreeringud, ootel ülevaatus ja vigadega skriptid"
+              ],
+              "note": "Lugemistööriistad on alati saadaval. Kirjutamistööriistad kaovad, kui pakkuja lüliti Luba kirjutamine on väljas, ja koodi loovad või lubavad kirjutised ootavad kinnitust, kui lüliti Kirjutiste ülevaatamine on sees.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Kaardi lugemine",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Olek",
+                "Tähendus"
+              ],
+              "rows": [
+                [
+                  "Ühendatud",
+                  "Sond õnnestus ja MCP-seanss on avatud; selle tööriistad on loetletud."
+                ],
+                [
+                  "Vajab kinnitust",
+                  "Lumo ei ole pakkuja lubatud loendis. Anna luba palub pakkujal näidata oma kinnitusliidest."
+                ],
+                [
+                  "Pole valmis",
+                  "Laiendus on paigaldatud, kuid selle enda võimalus pole saadaval; põhjuse esitab laiendus ise."
+                ],
+                [
+                  "Pole kättesaadav",
+                  "Pole paigaldatud või on ehitatud ilma `externally_connectable`-ita."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Väljalülitatud pakkuja vastab sondile siiski. See on tahtlik: Lumo kinnitamine on sageli sama toiming, mis lõpp-punkti sisse lülitab, seega on väljalülitatud laiendus tavaline esimese käivituse olek, mitte viga."
+            }
+          ]
+        },
+        {
+          "heading": "Juurdepääs ja piirid",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lugemine ja kirjutamine on eraldi. Pakkuja võib pakkuda loetlemist ja diagnostikat, kuid keelduda muudatustest; kirjutamise lüliti asub tema seadetes, mitte Lumos.",
+                "Kinnitus kehtib ühe laienduse kohta ja seda kontrollitakse iga tööriistakutse juures uuesti, seega õiguse tühistamine mõjub kohe, ilma uuesti ühendamata.",
+                "Tööriistade nimed on nimeruumiga (`userscripts_*`), seega kaks pakkujat ei saa teineteist vaikselt üle kirjutada. Nimekonflikti korral jääb kehtima esimene.",
+                "Lumo ei auditeeri pakkuja kutsed. Seda teeb pakkuja; tema logi on autoriteetne kirje."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Laiendusteenus võib tegutseda sama brauserijuurdepääsuga nagu tema pakkuja. Paigaldage vaid usaldusväärseid pakkujaid ja hoidke nende kirjutamise lülitid väljas, kui ülesanne neid ei vaja."
+            }
+          ]
+        },
+        {
+          "heading": "Pakkuja ehitamine",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokoll koosneb kahest lugemis- ja toimimissõnumist ning standardsest MCP-st käitusaegse Porti kaudu. [Laiendusteenus · arendus](#docs/extension-service-dev) kirjeldab lepingut ja väikseimat töötavat pakkujat."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Laiendusteenus · arendus",
+      "summary": "Laiendusteenuste taga olev ülekandeleping: kaks lugemis-/toimimissõnumit L0-s, standardne MCP käitusaegse Porti kaudu L1-s ja reeglid, mida pakkuja peab järgima.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Miks kaks kihti",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo ei sondi võimalusi MCP `initialize`-iga. Ebaõnnestunud kätlus ei ütle, kas pakkuja on paigaldamata, välja lülitatud, kinnitamata või valmisolekuta — ja kasutaja vajab seda vastust, et teada, mida edasi teha."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Seepärast on integreerimine kaheks jagatud. L0 on kindel sõnumipaar: `lumo:probe` on ainult lugemiseks ja vastab, kes seal on ja kas see Lumot aktsepteeriks; `lumo:authorize` on ainus kõrvalmõjudega kutse ja ainus, millel on lubatud pakkuja liidest avada. L1 on tavaline MCP, mis avatakse alles siis, kui vastus on `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo ootab sondi vastust 2000 ms — sellele läheneb vaid külm MV3 teenustööline. Lumo enda laienduse ID on näha jaotises Laiendused → See laiendus ja on valmis kopeerimiseks pakkuja lubatud loendisse."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstant",
+                "Väärtus",
+                "Otstarve"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Ainult lugemiseks mõeldud olekusond"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Kinnituspäring; võib avada pakkuja seaded"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP-seanss üle Porti"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Mõlema L0 sõnumi ühine versioon"
+                ],
+                [
+                  "Laienduse ID",
+                  "`/^[a-p]{32}$/`",
+                  "Ainus kehtiv identiteedivorming"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: päring ja vastus",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Mõlemad sõnumid vastavad sama kujuga, seega vajab host üht parsijat ja üht olekuvastendust."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Väli",
+                "Reegel"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Ainult protokolli õnnestumine. Ärireeglitest tulenev keeldumine on `ok: true` ja sisaldab välja `status`; ainult vale versioon või sisemine tõrge annab `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Pakkuja pealüliti. See peab vastama ka väljalülitatuna — kinnitamine on see, mis selle sisse lülitab."
+                ],
+                [
+                  "`authorized`",
+                  "Kutsuja on lubatud loendis. Otsustage ainult `sender.id` põhjal."
+                ],
+                [
+                  "`ready`",
+                  "Tööriistade taga olev võimalus on saadaval; kui false, näidatakse kasutajale `reason.message`."
+                ],
+                [
+                  "`service.namespace`",
+                  "Lühike prefiks tööriistade nimedes, näiteks `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "`client` väljad on ainult kuvamise vihjed. Ärge kunagi kasutage autoriseerimiseks `client.id`-d: selle esitab klient ise. `sender.id` on ainus identiteet, mida Chrome kontrollib."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe`-l ei tohi olla kõrvalmõjusid. Lumo saadab selle käivitamisel, pärast iga seadete salvestamist, fookuse taastamisel ja nende laienduste skaneerimisel, mida kasutaja pole lisanud. Kinnituse salvestamine või lehe avamine sondi sees muudab vastuse ajaloost sõltuvaks ja rikub kätluse."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP üle Porti",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Pärast kinnitamist kutsub Lumo `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Iga kaader sellel Portil on paljas JSON-RPC sõnum — ilma ümbrikuta, ilma base64-ta. Pakkuja pakib Porti MCP `Transport`-i sisse, loob iga ühenduse kohta ühe `McpServer`-i ja registreerib oma tööriistad."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Otsustage autoriseerimine uuesti Porti avamisel ja iga `tools/call` juures: seanss võib kesta kauem kui kasutaja lüliti väljalülitamine.",
+                "Puhverdage sissetulevad kaadrid, kuni edastus käivitub. MCP klient lisab oma kuulaja enne, kui hakkab saatma.",
+                "MV3 teenustöölise võib iga hetk mälust välja tõrjuda. Suletud Port tähendab, et seanss lõppes, mitte et pakkuja eemaldas end; Lumo hoiab vahemällu salvestatud tööriistade loendit ja ühendub laisalt uuesti, värske `initialize`-iga.",
+                "Hoidke tööriistade nimed kujul `<namespace>_<tool>`, neid võib olla kuni 1024. Nimeruum on piiratud 16 tähemärgiga ja tööriista nimi 40-ga, nii et liitnimi jääb mudeli API-de 64-tähelise funktsiooninime piirangu alla.",
+                "Reserveeritud prefiksid (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) lükatakse tagasi; pakkuja, kes seda palub, saab selle asemel `ext_<8 chars>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Väikseim töötav pakkuja",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kolm täiendust teevad laiendusest pakkuja: deklareerige väline ühendatavus, vastake kahele L0 sõnumile ja käivitage MCP Portil."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` on vajalik: pakendamata host saab iga ehituse korral erineva ID, seega fikseeritud lubatud loend ebaõnnestuks esimesel käivitusel."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: üks kuulaja mõlema sõnumi jaoks",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Ärge oodake: salvestage päring ja avage oma liides.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ärge oodake kinnitamise ahelat. Päringu salvestamine või lehe avamine võib olla aeglane, samal ajal kui host ootab seda vastust; kinnitamise tulemus ilmub järgmises sondis."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port on edastus",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Loetle üksused, mida see laiendus haldab.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "MCP SDK edastused on sõnumipõhised: Porti adapter edastab ainult `postMessage` ja sündmused `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` ja vigade käsitlemine on mõlemal poolel SDK ülesanne."
+            }
+          ]
+        },
+        {
+          "heading": "Ülevaatamise kontrollnimekiri",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sond vastab ka siis, kui pakkuja on väljas või kinnitamata; ainult protokollitõrgete puhul kasutatakse `ok: false`.",
+                "Autoriseerimine loeb `sender.id`-d; `client.name` on ainult kuvamiseks.",
+                "Kui laiendus ei peaks hosti avastamises osalema, vastake `ok: false` püsiva veakoodiga ja host käsitleb seda kättesaamatuna.",
+                "Kirjutamised on omaette lüliti taga ja neid kontrollitakse iga kutse juures uuesti.",
+                "Tööriistade kirjeldused on ainus kanal mudelini; tehke need iseseletuvaks.",
+                "Logid ja auditikirjed ei salvesta kunagi lähtekoodi ega täielikke argumente."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Näidisimplementatsioon",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts on esimene selle lepingu järgi ehitatud pakkuja: sond, puhverdatud Porti edastus, poliitikast juhitud tööriistade komplekt, kinnituste järjekord, audit ja kirjutuste sageduse piiramine. [Vaadake lähtekoodi](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Programmeerimistööriistad",
+      "summary": "Üks kest kümnete tööriistadeklaratsioonide asemel: ühendage MCP kutsed torudesse, hoidke vahetulemused failides ja kirjutage korduvad osad skriptiks.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Mida lüliti muudab",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Valdkond",
+                "Väljas (vaikimisi)",
+                "Sees"
+              ],
+              "rows": [
+                [
+                  "Mudeli tööriistade loend",
+                  "Iga MCP tööriist, üks võimaluse kohta (`browser_tabs`, `page_snapshot`, …)",
+                  "Neli tööriista: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "MCP serverid",
+                  "Mudel kutsub otse",
+                  "Kättesaadavad kestakäskudena (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Koostamine",
+                  "Üks kutse korraga, iga tulemus läheb mudelile tagasi",
+                  "Torud, tsüklid ja skriptid töötavad kohapeal; tagasi läheb ainult tulemus"
+                ],
+                [
+                  "Ajalugu",
+                  "Loetav",
+                  "Loetav mõlemas režiimis; vanad voorud korduvad muutumatuna"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Režiimi väljalülitamine taastab tasase loendi täpselt. Režiim on osa vestluse sõrmejäljest, seega vooru ei jätkata kunagi tööriistade komplektiga, millega seda ei kirjutatud."
+            }
+          ]
+        },
+        {
+          "heading": "Mis paraneb",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Üks voor võib aheldada kümneid kutseid, kulutamata igaühe peale eraldi mudeli ringkäiku.",
+                "Filtreerimine toimub kestas: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ja `wc` hoiavad suured andmekoormad kontekstist väljas.",
+                "Tulemused püsivad. `mcp call … --output tmp/out.json` kirjutab samasse failikogusse, mida kasutavad failitööriistad, seega järgmine käsk või järgmine voor saab seda lugeda.",
+                "Tsüklid, korduskatsed ja paralleelsus kirjutatakse `node -e`-ga, mitte ei küsita üks kutse korraga.",
+                "Prompt sisaldab võimaluste loendit kümnete tööriistaskeemide asemel, jättes vestlusele rohkem ruumi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Näited",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Avastage tööriist ja lugege seejärel ainult selle skeemi\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Aheldage kaks serverit ja jätke alles ainult pealkirjad\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Käivitage sõltumatud kutsed paralleelselt\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekraanipildid lähevad faili; mudel näeb pilti järgmisel lugemisel\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Kuidas see töötab",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kest on just-bash. `node -e` käivitab JavaScripti QuickJS-is, mis on kompileeritud WebAssemblyks. Mõlemad töötavad külgpaneelis, mitte kauges liivakastis; midagi ei laadita kuhugi üles."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Failisüsteem on laienduse enda failikogu (IndexedDB). `/notes.md` kestas ja `notes.md` tööriistas `file_read` on sama fail.",
+                "Võrguühendus kasutab laienduse hostiõigust — sama ulatus nagu MCP serveril. Skriptid ei pääse `chrome.*` juurde.",
+                "Tõlk on eraldi tükk, mis laaditakse esimesel `sh` kutsel; režiimi väljas hoidmine ei maksa käivitamisel midagi.",
+                "Saadaval on `curl`, `fetch`, `node`, `yq`, `iconv`, arhiivid ja tavalised tekstiriistad. `TZ` järgib brauseri ajavööndit."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Piirid",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Enne sisselülitamist",
+              "text": "Skriptid töötavad külgpaneelis. Tihe tsükkel blokeerib liidese ja vooru katkestussignaal ei suuda seda katkestada."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Sokleid (`http`/`net`/`dns`), Pythonit, SQLite'i ega sümboolselinke pole. HTTP jaoks kasutage `curl`-i või `fetch`-i.",
+                "Mudelile nähtav väljund on piiratud 2000 rea / 50 KB-ga; pikem tekst kirjutatakse kausta `tmp/` ja teavitatakse selle teed.",
+                "`tmp/` on ajutine ala: peidetud jaotises Failid, mainimistes, eelvaates ja varukoopiates, ning käivitamisel eemaldatakse seitsmest päevast vanemad kirjed.",
+                "Struktuurset eelarvet pole: peale brauseri mälu on ainus kõva piir teie antud `timeoutMs`.",
+                "Skriptid on `chrome.*`-st isoleeritud, kuid võrguühendus on tahtlikult piiramata. Käsitlege skripti nagu tööriistakutset ja vaadake üle, mida see teeb."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

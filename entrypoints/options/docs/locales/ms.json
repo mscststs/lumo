@@ -1,0 +1,457 @@
+{
+  "navLabel": "Panduan",
+  "title": "Panduan",
+  "description": "Panduan ciri, kontrak integrasi dan had di sebaliknya.",
+  "indexLabel": "Kandungan",
+  "backLabel": "Panduan",
+  "relatedLabel": "Berkaitan",
+  "capabilitiesLabel": "Keupayaan",
+  "installLabel": "Pasang",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Tambahan Microsoft Edge",
+  "sourceLabel": "Sumber",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Perkhidmatan sambungan",
+      "summary": "Benarkan Lumo memanggil keupayaan yang didedahkan oleh sambungan pelayar lain, dengan kelulusan dan akses tulis kekal dalam sambungan yang memilikinya.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Apa itu",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Perkhidmatan sambungan ialah sambungan pelayar yang telah dipasang dan mendedahkan alat kepada Lumo melalui Model Context Protocol (MCP). Ia berjalan secara setempat: tiada kunci API, tiada pelayan, tiada akaun. Lumo membuka saluran persendirian ke sambungan itu dan menyenaraikan apa yang ditawarkannya."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo sentiasa menjadi klien. Sambungan yang memiliki alat itu membuat setiap keputusan akses — sama ada titik akhir dihidupkan, sama ada Lumo diluluskan, dan sama ada Lumo boleh menulis."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Perkhidmatan sambungan bukan pelayan MCP jauh. Pelayan itu bersambung melalui HTTP dan dikonfigurasikan di bawah Pelayan luar; perkhidmatan sambungan ialah sambungan lain dalam pelayar yang sama."
+            }
+          ]
+        },
+        {
+          "heading": "Cara sambungan dibuat",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Tambah sambungan",
+                  "detail": "Pembekal yang diketahui dan sudah dipasang muncul dalam dialog tambah sebagai baris satu klik. Selainnya ditambah melalui ID sambungan 32 aksaranya."
+                },
+                {
+                  "title": "Luluskan Lumo di sana",
+                  "detail": "Tekan Benarkan pada kad pembekal; ia membuka antara muka kelulusannya sendiri. Meluluskan akan menambah Lumo ke senarai benarkannya."
+                },
+                {
+                  "title": "Gunakan alat",
+                  "detail": "Alat muncul dalam perbualan di bawah ruang nama pembekal, contohnya `userscripts_list`. Setiap panggilan menyemak semula polisi semasa pembekal."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pembekal tersedia",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Katalog di bawah ialah set sambungan yang boleh dinamakan dan dikuar oleh Lumo. Ia satu kemudahan, bukan sekatan: mana-mana sambungan yang melaksanakan protokol ini boleh ditambah melalui ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Senaraikan skrip mengikut nama, tag, keadaan didayakan atau URL yang sepadan",
+                "Baca skrip sepenuhnya: kod sumber, metadata, fail sumber dan keadaan masa jalan",
+                "Cipta dan kemas kini skrip, termasuk pemasangan daripada URL",
+                "Dayakan atau matikan skrip, dengan semakan wajib bagi kod yang belum disemak",
+                "Alihkan skrip ke tong sampah dan pulihkannya",
+                "Laporkan diagnostik masa jalan: pendaftaran, semakan tertunda dan skrip yang mengalami ralat"
+              ],
+              "note": "Alat baca sentiasa tersedia. Alat tulis hilang apabila suis Allow writes pembekal dimatikan, dan penulisan yang mencipta atau mendayakan kod menunggu kelulusan apabila Review writes dihidupkan.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Membaca kad",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Status",
+                "Maksud"
+              ],
+              "rows": [
+                [
+                  "Disambungkan",
+                  "Kuar berjaya dan sesi MCP terbuka; alatnya disenaraikan."
+                ],
+                [
+                  "Kelulusan diperlukan",
+                  "Lumo tiada dalam senarai benarkan pembekal. Benarkan meminta pembekal menunjukkan antara muka kelulusannya."
+                ],
+                [
+                  "Belum sedia",
+                  "Sambungan dipasang tetapi keupayaannya sendiri tidak tersedia; sambungan itulah yang memberikan sebabnya."
+                ],
+                [
+                  "Tidak dapat dihubungi",
+                  "Tidak dipasang, atau dibina tanpa `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Pembekal yang dimatikan tetap menjawab kuar. Ini disengajakan: meluluskan Lumo selalunya tindakan yang sama dengan menghidupkan titik akhir, jadi sambungan yang dimatikan ialah keadaan larian pertama yang normal dan bukannya ralat."
+            }
+          ]
+        },
+        {
+          "heading": "Akses dan had",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Bacaan dan penulisan adalah berasingan. Pembekal boleh mendedahkan penyenaraian dan diagnostik sambil menolak suntingan; suis tulis terletak dalam tetapannya, bukan dalam Lumo.",
+                "Kelulusan diberi mengikut sambungan dan disemak semula pada setiap panggilan alat, jadi pembatalan akses berkuat kuasa serta-merta, tanpa perlu menyambung semula.",
+                "Nama alat berada dalam ruang nama (`userscripts_*`), jadi dua pembekal tidak boleh menimpa satu sama lain secara senyap. Nama yang berkonflik diselesaikan dengan yang pertama menang.",
+                "Lumo tidak mengaudit panggilan pembekal. Pembekallah yang berbuat demikian; lognya ialah rekod muktamad."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Perkhidmatan sambungan boleh bertindak dengan akses pelayar yang sama seperti pembekalnya. Pasang pembekal yang anda percayai dan biarkan suis tulisnya dimatikan selagi tugasan tidak memerlukannya."
+            }
+          ]
+        },
+        {
+          "heading": "Membina pembekal",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Protokol ini terdiri daripada dua mesej baca-dan-tindak serta MCP standard melalui Port runtime. [Perkhidmatan sambungan · pembangunan](#docs/extension-service-dev) mendokumenkan kontrak dan pembekal berfungsi terkecil."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Perkhidmatan sambungan · pembangunan",
+      "summary": "Kontrak pertukaran mesej di sebalik perkhidmatan sambungan: dua mesej baca/tindak pada L0, MCP standard melalui Port runtime pada L1, dan peraturan yang mesti dipatuhi pembekal.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Mengapa dua lapisan",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo tidak menghantar kuar keupayaan melalui `initialize` MCP. Jabat tangan yang gagal tidak dapat menyatakan sama ada pembekal tidak dipasang, dimatikan, tidak diluluskan atau belum sedia — sedangkan pengguna memerlukan jawapan itu untuk tahu apa yang perlu dibuat seterusnya."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Jadi integrasinya dipecahkan. L0 ialah pasangan mesej tetap: `lumo:probe` hanya baca dan menjawab siapa yang ada serta sama ada ia akan menerima Lumo; `lumo:authorize` ialah satu-satunya panggilan yang mempunyai kesan sampingan dan satu-satunya yang dibenarkan membuka UI pembekal. L1 ialah MCP biasa, dibuka hanya selepas jawapannya `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumo menunggu 2000 ms untuk balasan kuar — hanya pekerja MV3 yang bermula dari sejuk menghampiri tempoh itu. ID sambungannya sendiri dipaparkan di bawah Sambungan → Sambungan ini, sedia untuk disalin ke senarai benarkan pembekal."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Pemalar",
+                "Nilai",
+                "Tujuan"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Kuar status hanya baca"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Permintaan kelulusan; boleh membuka tetapan pembekal"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "Sesi MCP melalui Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Versi yang dikongsi oleh kedua-dua mesej L0"
+                ],
+                [
+                  "ID sambungan",
+                  "`/^[a-p]{32}$/`",
+                  "Satu-satunya format identiti yang sah"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: permintaan dan respons",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kedua-dua mesej membalas dengan satu bentuk ini, jadi hos hanya memerlukan satu penghurai dan satu pemetaan status."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Medan",
+                "Peraturan"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Kejayaan protokol sahaja. Penolakan peringkat perniagaan ialah `ok: true` dengan `status`; hanya versi yang salah atau kegagalan dalaman yang menjadi `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Suis induk pembekal. Ia mesti tetap menjawab semasa dimatikan — kelulusan itulah yang menghidupkannya."
+                ],
+                [
+                  "`authorized`",
+                  "Pemanggil berada dalam senarai benarkan. Tentukan hanya daripada `sender.id`."
+                ],
+                [
+                  "`ready`",
+                  "Keupayaan di sebalik alat tersedia; apabila palsu, `reason.message` ditunjukkan kepada pengguna."
+                ],
+                [
+                  "`service.namespace`",
+                  "Awalan pendek untuk nama alat, contohnya `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Medan `client` ialah petunjuk paparan. Jangan sekali-kali menggunakan `client.id` untuk kebenaran: ia dilaporkan sendiri. `sender.id` ialah satu-satunya identiti yang disahkan Chrome."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`lumo:probe` tidak boleh mempunyai kesan sampingan. Lumo menghantarnya semasa permulaan, selepas setiap penulisan tetapan, semasa pemulihan fokus dan ketika mengimbas sambungan yang belum ditambah oleh pengguna. Merekod kelulusan atau membuka halaman di dalam kuar menjadikan jawapannya bergantung pada sejarah dan merosakkan jabat tangan."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP melalui Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Selepas kelulusan, Lumo memanggil `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Setiap bingkai pada Port itu ialah mesej JSON-RPC mentah — tiada sampul, tiada base64. Pembekal membalut Port itu dalam MCP `Transport`, mencipta satu `McpServer` bagi setiap sambungan dan mendaftarkan alatnya."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Tentukan kebenaran sekali lagi apabila Port dibuka, dan pada setiap `tools/call`: sesi boleh hidup lebih lama daripada tindakan pengguna mematikan suis.",
+                "Penampankan bingkai masuk sehingga pengangkutan bermula. Klien MCP memasang pendengarnya sebelum ia mula menghantar.",
+                "Pekerja perkhidmatan MV3 boleh disingkirkan pada bila-bila masa. Port yang tertutup bermaksud sesi telah tamat, bukan bahawa pembekal telah menyahpasang dirinya; Lumo menyimpan senarai alat cache dan menyambung semula secara malas, dengan `initialize` yang baharu.",
+                "Kekalkan alat pada `<namespace>_<tool>`, paling banyak 1024 alat. Ruang nama dihadkan kepada 16 aksara dan nama alat kepada 40, supaya nama gabungan kekal di bawah had 64 aksara nama fungsi API model.",
+                "Awalan terpelihara (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`) ditolak; pembekal yang meminta salah satunya menerima `ext_<8 chars>` sebagai ganti."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pembekal berfungsi terkecil",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Tiga tambahan menjadikan sambungan sebagai pembekal: isytiharkan kebolehsambungan luaran, jawab kedua-dua mesej L0, dan jalankan MCP pada Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "`*` diperlukan: hos yang tidak dibungkus menerima ID berbeza bagi setiap binaan, jadi senarai benarkan yang tetap akan gagal pada larian pertama."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: satu pendengar untuk kedua-dua mesej",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Jangan tunggu: rekod permintaan dan buka UI anda sendiri.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Jangan tunggu rantaian kelulusan. Merekod permintaan atau membuka halaman boleh mengambil masa, sedangkan hos sedang menunggu balasan ini; hasil kelulusan akan muncul dalam kuar seterusnya."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: Port ialah pengangkutan",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Senaraikan item yang diuruskan oleh sambungan ini.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Pengangkutan SDK MCP dipacu mesej: penyesuai Port hanya memajukan `postMessage` serta peristiwa `onMessage` / `onDisconnect`. `initialize`, `tools/list`, `tools/call` dan pengendalian ralat ialah tugas SDK di kedua-dua pihak."
+            }
+          ]
+        },
+        {
+          "heading": "Senarai semak",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kuar menjawab walaupun pembekal dimatikan atau belum diluluskan; hanya kegagalan protokol menggunakan `ok: false`.",
+                "Kebenaran membaca `sender.id`; `client.name` untuk paparan sahaja.",
+                "Jika sambungan tidak sepatutnya mengambil bahagian dalam penemuan hos, jawab `ok: false` dengan kod ralat yang stabil dan hos akan menganggapnya tidak tersedia.",
+                "Penulisan terletak di sebalik suisnya sendiri dan disemak semula pada setiap panggilan.",
+                "Penerangan alat ialah satu-satunya saluran kepada model; jadikannya boleh difahami dengan sendirinya.",
+                "Log dan rekod audit tidak pernah menyimpan kod sumber atau argumen penuh."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pelaksanaan rujukan",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo Userscripts ialah pembekal pertama yang dibina atas kontrak ini: kuar, pengangkutan Port berpenampan, permukaan alat dipacu polisi, baris gilir kelulusan, audit dan pengehadan kadar penulisan. [Lihat kod sumber](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Alat programatik",
+      "summary": "Satu shell menggantikan puluhan pengisytiharan alat: salurkan panggilan MCP bersama, simpan hasil perantaraan dalam fail, dan skripkan bahagian yang berulang.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Apa yang diubah oleh suis",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kawasan",
+                "Mati (lalai)",
+                "Hidup"
+              ],
+              "rows": [
+                [
+                  "Senarai alat model",
+                  "Setiap alat MCP, satu bagi setiap keupayaan (`browser_tabs`, `page_snapshot`, …)",
+                  "Empat alat: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Pelayan MCP",
+                  "Dipanggil terus oleh model",
+                  "Boleh dicapai sebagai perintah shell (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Komposisi",
+                  "Satu panggilan pada satu masa, setiap hasil kembali kepada model",
+                  "Paip, gelung dan skrip berjalan secara setempat; hanya hasilnya kembali"
+                ],
+                [
+                  "Sejarah",
+                  "Boleh dibaca",
+                  "Boleh dibaca kedua-dua cara; pusingan lama dimainkan semula tanpa perubahan"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Mematikan mod ini memulihkan senarai rata dengan tepat. Mod ialah sebahagian daripada cap jari perbualan, jadi sesuatu pusingan tidak pernah disambung semula di bawah permukaan alat yang tidak digunakan semasa ia ditulis."
+            }
+          ]
+        },
+        {
+          "heading": "Apa yang bertambah baik",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Satu pusingan boleh merangkaikan puluhan panggilan tanpa membelanjakan satu perjalanan pergi-balik model bagi setiap satu.",
+                "Penapisan berlaku dalam shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` dan `wc` menghalang muatan besar daripada masuk ke konteks.",
+                "Hasil kekal. `mcp call … --output tmp/out.json` menulis ke pustaka fail yang sama dengan yang digunakan oleh alat fail, jadi perintah atau pusingan seterusnya boleh membacanya.",
+                "Gelung, cubaan semula dan keserentakan ditulis dalam `node -e`, bukan diminta satu panggilan pada satu masa.",
+                "Prompt membawa indeks keupayaan dan bukannya puluhan skema alat, sekali gus meninggalkan lebih banyak ruang untuk perbualan."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Contoh",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Temui alat, kemudian baca skemanya sahaja\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Rangkaikan dua pelayan dan simpan tajuk sahaja\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan bebas secara selari\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan skrin masuk ke fail; model melihat imej itu pada bacaan seterusnya\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Cara ia berjalan",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Shell ini ialah just-bash. `node -e` menjalankan JavaScript dalam QuickJS yang dikompil ke WebAssembly. Kedua-duanya berjalan di dalam panel sisi, bukan dalam kotak pasir jauh; tiada apa-apa dimuat naik ke mana-mana."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Sistem fail ialah pustaka fail sambungan itu sendiri (IndexedDB). `/notes.md` dalam shell dan `notes.md` dalam `file_read` ialah fail yang sama.",
+                "Akses rangkaian menggunakan kebenaran hos sambungan — jangkauan yang sama seperti pelayan MCP. Skrip tidak boleh menyentuh `chrome.*`.",
+                "Penterjemah ialah serpihan berasingan, dimuatkan pada panggilan `sh` pertama; membiarkan mod dimatikan tidak menelan kos semasa permulaan.",
+                "`curl`, `fetch`, `node`, `yq`, `iconv`, arkib dan alat teks biasa tersedia. `TZ` mengikut zon waktu pelayar."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Had",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Sebelum anda mendayakannya",
+              "text": "Skrip berjalan dalam panel sisi. Gelung yang ketat menyekat UI, dan isyarat pembatalan pusingan tidak dapat menghentikannya."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Tiada soket (`http`/`net`/`dns`), tiada Python, tiada SQLite, tiada pautan simbolik. Gunakan `curl` atau `fetch` untuk HTTP.",
+                "Output yang kelihatan kepada model dihadkan kepada 2000 baris / 50 KB; teks yang lebih panjang ditulis ke `tmp/` dan laluannya dilaporkan.",
+                "`tmp/` ialah ruang sementara: tersembunyi daripada Fail, sebutan, pratonton dan sandaran, dan entri yang lebih lama daripada tujuh hari dipangkas semasa permulaan.",
+                "Tiada belanjawan struktur: selain memori pelayar, satu-satunya had keras ialah `timeoutMs` yang anda berikan.",
+                "Skrip diasingkan daripada `chrome.*`, tetapi akses rangkaian tidak dihadkan secara reka bentuk. Anggap skrip seperti panggilan alat dan semak apa yang dilakukannya."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

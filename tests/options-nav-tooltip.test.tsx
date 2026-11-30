@@ -89,6 +89,16 @@ describe('options nav labels on the icon rail', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('pins the manual to the bottom of the navigation', () => {
+    stubRail(false);
+    const { onNavigate } = renderNav();
+
+    const manual = screen.getByRole('button', { name: 'Manual' });
+    expect(manual.getAttribute('aria-current')).toBeNull();
+    fireEvent.click(manual);
+    expect(onNavigate).toHaveBeenCalledWith('docs');
+  });
+
   it('trades the label for the icon without losing the page name', () => {
     stubRail(true);
     const { item } = renderNav('ui');

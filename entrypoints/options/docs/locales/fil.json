@@ -1,0 +1,457 @@
+{
+  "navLabel": "Manwal",
+  "title": "Manwal",
+  "description": "Mga gabay sa tampok, mga kontrata ng integrasyon at ang mga hangganang nasa likod ng mga ito.",
+  "indexLabel": "Nilalaman",
+  "backLabel": "Manwal",
+  "relatedLabel": "Kaugnay",
+  "capabilitiesLabel": "Mga kakayahan",
+  "installLabel": "I-install",
+  "storeChrome": "Chrome Web Store",
+  "storeEdge": "Edge Add-ons",
+  "sourceLabel": "Pinagmulan",
+  "articles": [
+    {
+      "id": "extension-service",
+      "title": "Serbisyo ng extension",
+      "summary": "Hayaang tawagin ng Lumo ang mga kakayahang inilalantad ng iba pang extension ng browser, habang ang pag-apruba at access sa pagsulat ay nananatili sa extension na nagmamay-ari ng mga ito.",
+      "related": [
+        "extension-service-dev"
+      ],
+      "sections": [
+        {
+          "heading": "Ano ito",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang serbisyo ng extension ay isang naka-install na extension ng browser na naglalantad ng mga tool sa Lumo sa pamamagitan ng Model Context Protocol (MCP). Tumatakbo ito nang lokal: walang API key, walang server, walang account. Nagbubukas ang Lumo ng pribadong channel papunta sa extension na iyon at inililista ang iniaalok nito."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ang Lumo ay palaging ang client. Ang extension na nagmamay-ari ng mga tool ang gumagawa ng bawat desisyon sa access — kung nakabukas ang endpoint, kung aprubado ang Lumo, at kung pinapayagang magsulat ang Lumo."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Ang mga serbisyo ng extension ay hindi mga remote na MCP server. Kumokonekta ang mga iyon sa HTTP at ikinokonpigura sa ilalim ng Mga panlabas na server; ang serbisyo ng extension ay isa pang extension sa parehong browser."
+            }
+          ]
+        },
+        {
+          "heading": "Paano ginagawa ang koneksyon",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Idagdag ang extension",
+                  "detail": "Ang mga kilalang provider na naka-install na ay lumalabas sa dialog ng pagdaragdag bilang isang row na isang click lang. Ang iba pa ay idinadagdag sa pamamagitan ng 32-character na extension ID nito."
+                },
+                {
+                  "title": "Aprubahan ang Lumo doon",
+                  "detail": "Pindutin ang Payagan sa card ng provider; binubuksan nito ang sarili nitong UI ng pag-apruba. Kapag naaprubahan, naidaragdag ang Lumo sa allowlist nito."
+                },
+                {
+                  "title": "Gamitin ang mga tool",
+                  "detail": "Lumalabas ang mga tool sa usapan sa ilalim ng namespace ng provider, halimbawa `userscripts_list`. Sinusuri muli ng bawat call ang kasalukuyang patakaran ng provider."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga available na provider",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang katalogo sa ibaba ay ang set ng mga extension na kayang pangalanan at i-probe ng Lumo. Kaginhawahan ito, hindi hadlang: anumang extension na nagpapatupad ng protocol ay maaaring idagdag sa pamamagitan ng ID."
+            },
+            {
+              "kind": "provider",
+              "providerKey": "lumo-userscripts",
+              "capabilities": [
+                "Ilista ang mga script ayon sa pangalan, tag, estado ng pag-enable o tugmang URL",
+                "Basahin nang buo ang isang script: source, metadata, mga resource at runtime state",
+                "Gumawa at mag-update ng mga script, kabilang ang pag-install mula sa URL",
+                "I-enable o i-disable ang mga script, na may review gate para sa hindi pa nasusuring code",
+                "Ilipat sa trash ang mga script at ibalik ang mga ito",
+                "Iulat ang runtime diagnostics: mga registration, nakabinbing review at mga script na may error"
+              ],
+              "note": "Palaging available ang mga read tool. Nawawala ang mga write tool kapag nakapatay ang switch na Allow writes ng provider, at ang mga write na gumagawa o nag-e-enable ng code ay naghihintay ng pag-apruba kapag nakabukas ang Review writes.",
+              "repoUrl": "https://github.com/mscststs/lumo-userscript-manager"
+            }
+          ]
+        },
+        {
+          "heading": "Pagbasa ng card",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Estado",
+                "Kahulugan"
+              ],
+              "rows": [
+                [
+                  "Konektado",
+                  "Pumasa ang probe at nakabukas ang MCP session; nakalista ang mga tool nito."
+                ],
+                [
+                  "Kailangan ng pag-apruba",
+                  "Wala ang Lumo sa allowlist ng provider. Hinihiling ng Payagan sa provider na ipakita ang UI ng pag-apruba nito."
+                ],
+                [
+                  "Hindi pa handa",
+                  "Naka-install ang extension ngunit hindi available ang sarili nitong kakayahan; ito mismo ang nagbibigay ng dahilan."
+                ],
+                [
+                  "Hindi maabot",
+                  "Hindi naka-install, o ginawa nang walang `externally_connectable`."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ang provider na nakapatay ay sumasagot pa rin sa probe. Sadya ito: kadalasan, ang pag-apruba sa Lumo ang mismong aksyong nagbubukas ng endpoint, kaya ang nakapatay na extension ay normal na estado sa unang pagtakbo at hindi isang error."
+            }
+          ]
+        },
+        {
+          "heading": "Access at mga hangganan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Hiwalay ang pagbasa at pagsulat. Maaaring ilantad ng provider ang paglista at diagnostics habang tinatanggihan ang mga edit; ang switch ng pagsulat ay nasa mga setting nito, hindi sa Lumo.",
+                "Ang pag-apruba ay kada extension at sinusuri muli sa bawat tool call, kaya agad na nagkakabisa ang pagbawi ng access, nang walang muling pagkonekta.",
+                "May namespace ang mga pangalan ng tool (`userscripts_*`), kaya hindi maaaring tahimik na magpatungan ang dalawang provider. Ang magkasalungat na pangalan ay niresolba nang first-wins.",
+                "Hindi ginagawan ng Lumo ng audit ang mga tawag ng provider. Ang provider ang gumagawa nito; ang log nito ang awtoritatibong rekord."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Ang serbisyo ng extension ay maaaring kumilos nang may parehong access sa browser gaya ng provider nito. Mag-install lamang ng mga provider na pinagkakatiwalaan mo at panatilihing patay ang kanilang switch ng pagsulat maliban kung kailangan ito ng gawain."
+            }
+          ]
+        },
+        {
+          "heading": "Pagbuo ng provider",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang protocol ay dalawang read-and-act na mensahe at karaniwang MCP sa isang runtime Port. Dokumentado ng [Serbisyo ng extension · development](#docs/extension-service-dev) ang kontrata at ang pinakamaliit na gumaganang provider."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "extension-service-dev",
+      "title": "Serbisyo ng extension · development",
+      "summary": "Ang wire contract sa likod ng mga serbisyo ng extension: dalawang read/act na mensahe sa L0, karaniwang MCP sa isang runtime Port sa L1, at ang mga tuntuning dapat sundin ng isang provider.",
+      "group": "extension-service",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Bakit dalawang layer",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Hindi gumagamit ang Lumo ng MCP `initialize` para i-probe ang mga kakayahan. Ang bigong handshake ay hindi makapagsasabi kung hindi naka-install ang provider, nakapatay, hindi aprubado o hindi pa handa — at kailangan ng user ang sagot na iyon para malaman ang susunod na gagawin."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kaya nahahati ang integrasyon. Ang L0 ay isang takdang pares ng mensahe: read-only ang `lumo:probe` at sinasagot nito kung sino ang nariyan at kung tatanggapin ba nito ang Lumo; ang `lumo:authorize` ang tanging call na may side effect at ang tanging pinapayagang magbukas ng UI ng provider. Plain MCP ang L1, at binubuksan lamang kapag ang sagot ay `enabled && authorized`."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Naghihintay ang Lumo ng 2000 ms para sa sagot ng probe — tanging cold na MV3 worker ang malapit doon. Ang sariling extension ID nito ay makikita sa ilalim ng Mga extension → Ang extension na ito, nakahanda nang kopyahin sa allowlist ng isang provider."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Konstante",
+                "Halaga",
+                "Layunin"
+              ],
+              "rows": [
+                [
+                  "`lumo:probe`",
+                  "`chrome.runtime.sendMessage`",
+                  "Read-only na status probe"
+                ],
+                [
+                  "`lumo:authorize`",
+                  "`chrome.runtime.sendMessage`",
+                  "Kahilingan ng pag-apruba; maaaring magbukas ng mga setting ng provider"
+                ],
+                [
+                  "`lumo:mcp`",
+                  "`chrome.runtime.connect`",
+                  "MCP session sa isang Port"
+                ],
+                [
+                  "`PROBE_VERSION`",
+                  "`1`",
+                  "Version na ginagamit ng parehong L0 na mensahe"
+                ],
+                [
+                  "ID ng extension",
+                  "`/^[a-p]{32}$/`",
+                  "Ang tanging valid na format ng pagkakakilanlan"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L0: request at response",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "interface ProbeResponse {\n  ok: boolean;\n  service?: { namespace: string; name: string; version: string };\n  status?: {\n    enabled: boolean;\n    authorized: boolean;\n    ready: boolean;\n    reason?: { code: string; message: string };\n  };\n  error?: { code: string; message: string };\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ganito ang hugis ng sagot ng parehong mensahe, kaya isang parser at isang status mapping lang ang kailangan ng host."
+            },
+            {
+              "kind": "table",
+              "head": [
+                "Field",
+                "Panuntunan"
+              ],
+              "rows": [
+                [
+                  "`ok`",
+                  "Tagumpay ng protocol lamang. Ang mga business refusal ay `ok: true` na may `status`; tanging maling version o panloob na pagpalya ang `ok: false`."
+                ],
+                [
+                  "`enabled`",
+                  "Ang pangunahing switch ng provider. Kailangan pa rin nitong sumagot habang patay — ang pag-apruba ang nagbubukas nito."
+                ],
+                [
+                  "`authorized`",
+                  "Ang tumatawag ay nasa allowlist. Magdesisyon batay sa `sender.id` lamang."
+                ],
+                [
+                  "`ready`",
+                  "Available ang kakayahan sa likod ng mga tool; kapag false, ang `reason.message` ay ipinapakita sa user."
+                ],
+                [
+                  "`service.namespace`",
+                  "Maikling prefix para sa mga pangalan ng tool, halimbawa `userscripts`."
+                ]
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Ang mga field na `client` ay display hint lamang. Huwag kailanman gamitin ang `client.id` para sa awtorisasyon: self-reported ito. Ang `sender.id` ang tanging pagkakakilanlang bini-verify ng Chrome."
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Dapat walang side effect ang `lumo:probe`. Ipinapadala ito ng Lumo sa startup, pagkatapos ng bawat settings write, sa focus recovery at habang iniiskane ang mga extension na hindi pa idinagdag ng user. Ang pagtatala ng pag-apruba o pagbubukas ng pahina sa loob ng probe ay nagpapadepende sa kasaysayan ang sagot at sumisira sa handshake."
+            }
+          ]
+        },
+        {
+          "heading": "L1: MCP sa isang Port",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Pagkatapos ng pag-apruba, tinatawag ng Lumo ang `chrome.runtime.connect(id, { name: 'lumo:mcp' })`. Ang bawat frame sa Port na iyon ay hubad na JSON-RPC na mensahe — walang envelope, walang base64. Binabalot ng provider ang Port sa isang MCP `Transport`, gumagawa ng isang `McpServer` kada koneksyon at nagrerehistro ng mga tool nito."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Magdesisyon muli tungkol sa awtorisasyon kapag bumukas ang Port, at sa bawat `tools/call`: maaaring mas matagal pang mabuhay ang session kaysa sa pagpatay ng user sa switch.",
+                "I-buffer ang mga papasok na frame hanggang magsimula ang transport. Ikinakabit ng MCP client ang listener nito bago magsimulang magpadala.",
+                "Maaaring ma-evict ang MV3 service worker anumang oras. Ang saradong Port ay nangangahulugang natapos ang session, hindi na nag-uninstall ang provider mismo; pinapanatili ng Lumo ang naka-cache na listahan ng tool at tamad na kumokonektang muli gamit ang bagong `initialize`.",
+                "Panatilihin ang mga tool sa `<namespace>_<tool>`, hindi hihigit sa 1024. Limitado sa 16 na character ang mga namespace at sa 40 ang mga pangalan ng tool, kaya nananatiling mababa sa 64-character na limitasyon sa pangalan ng function ng model APIs ang pinagsamang pangalan.",
+                "Tinatanggihan ang mga reserved prefix (`browser`, `page`, `file`, `network`, `devtools`, `webmcp`, `ext`); ang provider na humihingi ng isa sa mga ito ay makakakuha ng `ext_<8 chars>` sa halip."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pinakamaliit na gumaganang provider",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Tatlong dagdag ang gumagawa sa isang extension na provider: ideklara ang external connectivity, sagutin ang dalawang L0 na mensahe, at patakbuhin ang MCP sa Port."
+            },
+            {
+              "kind": "code",
+              "caption": "wxt.config.ts / manifest.json",
+              "code": "{\n  \"externally_connectable\": { \"ids\": [\"*\"] }\n}"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kailangan ang `*`: iba ang ID na natatanggap ng unpacked na host sa bawat build, kaya mabibigo sa unang pagtakbo ang isang nakapirming allowlist."
+            },
+            {
+              "kind": "code",
+              "caption": "L0: isang listener para sa dalawang mensahe",
+              "code": "chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {\n  if (message?.channel !== 'lumo:probe' &&\n      message?.channel !== 'lumo:authorize') return false;\n\n  const status = {\n    enabled: settings.enabled,\n    authorized: settings.allowlist.includes(sender.id ?? ''),\n    ready: true,\n  };\n\n  if (message.channel === 'lumo:authorize' && !status.authorized) {\n    // Huwag mag-await: itala ang kahilingan at buksan ang sarili mong UI.\n    void promptForApproval(sender.id, message.client);\n  }\n\n  sendResponse({\n    ok: true,\n    service: { namespace: 'myext', name: 'My Extension', version: '1.0.0' },\n    status,\n  });\n  return false;\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Huwag hintayin ang approval chain. Maaaring mabagal ang pagtatala ng kahilingan o pagbubukas ng pahina, habang naghihintay ang host sa sagot na ito; lumalabas ang resulta ng pag-apruba sa susunod na probe."
+            },
+            {
+              "kind": "code",
+              "caption": "L1: ang Port ang transport",
+              "code": "chrome.runtime.onConnectExternal.addListener((port) => {\n  if (port.name !== 'lumo:mcp') return;\n  if (!isApproved(port.sender?.id)) return port.disconnect();\n\n  const server = new McpServer({ name: 'myext', version: '1.0.0' });\n  server.registerTool('list', {\n    description: 'Ilista ang mga item na pinamamahalaan ng extension na ito.',\n    inputSchema: {},\n  }, async () => ({ content: [{ type: 'text', text: '[]' }] }));\n\n  void server.connect(new PortTransport(port));\n});"
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ang mga transport ng MCP SDK ay message-driven: ipinapasa lamang ng Port adapter ang `postMessage` at ang mga event na `onMessage` / `onDisconnect`. Ang `initialize`, `tools/list`, `tools/call` at paghawak ng error ay trabaho ng mga SDK sa magkabilang panig."
+            }
+          ]
+        },
+        {
+          "heading": "Checklist sa pagsusuri",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sumasagot ang probe habang patay o hindi aprubado ang provider; mga pagpalya ng protocol lamang ang gumagamit ng `ok: false`.",
+                "Binabasa ng awtorisasyon ang `sender.id`; ang `client.name` ay para sa display lamang.",
+                "Kung hindi dapat makibahagi ang extension sa host discovery, sumagot ng `ok: false` na may stable na error code at ituturing ito ng host na hindi available.",
+                "Ang mga write ay nasa likod ng sarili nilang switch at sinusuri muli sa bawat call.",
+                "Ang mga paglalarawan ng tool ang tanging channel patungo sa model; gawin ang mga itong hindi na kailangang ipaliwanag.",
+                "Hindi kailanman nag-iimbak ng source o buong argument ang mga log at audit record."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Reference na implementasyon",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang Lumo Userscripts ang unang provider na binuo sa kontratang ito: probe, buffered Port transport, tool surface na pinapatakbo ng patakaran, pila ng pag-apruba, audit at rate limiting sa pagsulat. [Tingnan ang source](https://github.com/mscststs/lumo-userscript-manager)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "programmatic-tools",
+      "title": "Mga programmatic na tool",
+      "summary": "Isang shell sa halip na dose-dosenang deklarasyon ng tool: pagdugtungin ang mga MCP call, itago ang mga intermediate na resulta sa mga file, at i-script ang mga paulit-ulit na bahagi.",
+      "related": [
+        "extension-service"
+      ],
+      "sections": [
+        {
+          "heading": "Ano ang binabago ng switch",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Bahagi",
+                "Patay (default)",
+                "Bukas"
+              ],
+              "rows": [
+                [
+                  "Listahan ng tool ng model",
+                  "Bawat MCP tool, isa kada kakayahan (`browser_tabs`, `page_snapshot`, …)",
+                  "Apat na tool: `file_read`, `file_write`, `file_edit`, `sh`"
+                ],
+                [
+                  "Mga MCP server",
+                  "Direktang tinatawag ng model",
+                  "Naabot bilang mga shell command (`mcp call <server>.<tool>`)"
+                ],
+                [
+                  "Komposisyon",
+                  "Isang call kada pagkakataon, bumabalik sa model ang bawat resulta",
+                  "Tumatakbo nang lokal ang mga pipe, loop at script; ang resulta lang ang bumabalik"
+                ],
+                [
+                  "Kasaysayan",
+                  "Nababasa",
+                  "Nababasa sa dalawang paraan; walang pagbabago ang replay ng mga lumang turn"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Ang pagpatay sa mode ay nagbabalik nang eksakto sa flat na listahan. Bahagi ng fingerprint ng usapan ang mode, kaya hindi kailanman ipinagpapatuloy ang isang turn sa ilalim ng tool surface na hindi ginamit noong isinulat ito."
+            }
+          ]
+        },
+        {
+          "heading": "Ano ang bumubuti",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kayang idugtong ng isang turn ang dose-dosenang call nang hindi gumagastos ng model round trip sa bawat isa.",
+                "Nangyayari ang pag-filter sa shell: iniiwasan ng `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` at `wc` na makapasok sa context ang malalaking payload.",
+                "Nananatili ang mga resulta. Ang `mcp call … --output tmp/out.json` ay nagsusulat sa parehong file library na ginagamit ng mga file tool, kaya mababasa ito ng susunod na command o ng susunod na turn.",
+                "Ang mga loop, retry at concurrency ay isinusulat sa `node -e`, hindi hinihiling nang isang call kada pagkakataon.",
+                "Capability index ang dala ng prompt sa halip na dose-dosenang tool schema, na nag-iiwan ng mas maraming espasyo para sa usapan."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga halimbawa",
+          "blocks": [
+            {
+              "kind": "code",
+              "code": "# Tuklasin ang isang tool, pagkatapos basahin lamang ang schema nito\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Idugtong ang dalawang server at itago lamang ang mga title\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Patakbuhin ang mga independiyenteng call nang parallel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ang mga screenshot ay napupunta sa isang file; makikita ng model ang larawan sa susunod na pagbasa\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+            }
+          ]
+        },
+        {
+          "heading": "Paano ito tumatakbo",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang shell ay just-bash. Ang `node -e` ay nagpapatakbo ng JavaScript sa QuickJS na naka-compile sa WebAssembly. Tumatakbo ang dalawa sa loob ng side panel, hindi sa remote na sandbox; walang ina-upload kahit saan."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Ang filesystem ay ang sariling file library ng extension (IndexedDB). Ang `/notes.md` sa shell at ang `notes.md` sa `file_read` ay isang file lang.",
+                "Gumagamit ang network access ng host permission ng extension — parehong abot ng isang MCP server. Hindi maaaring hawakan ng mga script ang `chrome.*`.",
+                "Hiwalay na chunk ang interpreter, nilo-load sa unang `sh` call; walang gastos sa startup ang pagpapanatiling patay ng mode.",
+                "Available ang `curl`, `fetch`, `node`, `yq`, `iconv`, mga archive at ang karaniwang text tool. Sinusunod ng `TZ` ang time zone ng browser."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga hangganan",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "title": "Bago mo ito paganahin",
+              "text": "Tumatakbo ang mga script sa side panel. Hinaharangan ng masikip na loop ang UI, at hindi ito mapipigilan ng abort signal ng turn."
+            },
+            {
+              "kind": "list",
+              "items": [
+                "Walang socket (`http`/`net`/`dns`), walang Python, walang SQLite, walang symlink. Gamitin ang `curl` o `fetch` para sa HTTP.",
+                "Ang output na nakikita ng model ay may hangganan na 2000 linya / 50 KB; ang mas mahabang teksto ay isinusulat sa `tmp/` at iniuulat ang path.",
+                "Scratch ang `tmp/`: nakatago ito mula sa Files, mentions, preview at backup, at tinatanggal sa startup ang mga entry na mas luma sa pitong araw.",
+                "Walang structural budget: maliban sa memory ng browser, ang tanging hard limit ay ang `timeoutMs` na ipinapasa mo.",
+                "Hiwalay ang mga script sa `chrome.*`, ngunit ang network access ay walang restriksyon ayon sa disenyo. Ituring ang isang script na parang tool call at suriin ang ginagawa nito."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -2,8 +2,9 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import '@/assets/globals.css';
-import '@/i18n';
 import { bootstrapPage } from '@/lib/page-bootstrap';
+import { registerLanguagePreloader } from '@/i18n';
+import { loadDocsBundle } from './docs/locale';
 import { installExtensionRetry } from '@/lib/mcp/extension-retry';
 import { connectAllInBackground, initMcpRegistry } from '@/lib/mcp';
 
@@ -15,6 +16,11 @@ import { connectAllInBackground, initMcpRegistry } from '@/lib/mcp';
  * "waiting for approval" until the user found the Reconnect button.
  */
 installExtensionRetry();
+
+// The manual is content, not interface copy, so its bundles are not part of
+// `applyLanguage`. Registering the loader here preloads the active language
+// before the first frame while keeping it out of the side panel and worker.
+registerLanguagePreloader(loadDocsBundle);
 
 // The options page used to only `import '@/i18n'`, which initialises i18next
 // from the *browser* language and skips the stored preference. A user who chose
