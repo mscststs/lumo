@@ -1,5 +1,5 @@
 /**
- * Lazy locale loader.
+ * Lazy locale resource source.
  *
  * Fifty-five full translation bundles at ~20 KB each is ~1 MB. Eagerly importing
  * them would put all of that in every entry point — the side panel, the options
@@ -12,6 +12,11 @@
  * glob below. Without the exclusion the same module would be both statically
  * inlined and dynamically imported, and Rollup would warn that it cannot move
  * `en.json` into its own chunk.
+ *
+ * Nothing here knows about i18next: this module answers "what are the strings
+ * for this tag?" and `i18n/backend.ts` is the i18next adapter around it. That
+ * split is what lets the service worker (`lib/context-menu.ts`) translate its
+ * menu labels without pulling the UI stack in.
  */
 
 import en from './locales/en.json';
@@ -20,6 +25,26 @@ import { DEFAULT_LOCALE } from './locales';
 /** Shape of a translation bundle. `en.json` is the canonical schema. */
 export type LocaleBundle = typeof en;
 
+/**
+ * A bundle this build ships could not be produced for the requested tag.
+ *
+ * Thrown — never swallowed into English — because "the caller asked for zh-CN
+ * and got English" is indistinguishable from success at the type level: the
+ * previous `return en` shape is what let a failed chunk load render an English
+ * UI while the settings picker still claimed 简体中文. Callers that can live with
+ * English (`lib/context-menu.ts`) say so explicitly.
+ */
+export class LocaleLoadError extends Error {
+  /** The tag that could not be loaded. */
+  readonly tag: string;
+
+  constructor(tag: string, message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'LocaleLoadError';
+    this.tag = tag;
+  }
+}
+
 const loaders = import.meta.glob<{ default: LocaleBundle }>([
   './locales/*.json',
   '!./locales/en.json',
@@ -27,28 +52,40 @@ const loaders = import.meta.glob<{ default: LocaleBundle }>([
 
 const cache = new Map<string, LocaleBundle>([[DEFAULT_LOCALE, en as LocaleBundle]]);
 
+/** How many times one bundle may be fetched before the failure is reported. */
+const ATTEMPTS = 2;
+
 /**
  * Load a bundle by BCP-47 tag.
  *
- * Unknown tags resolve to English rather than rejecting: a stale config or a
- * locale Chrome knows but this build does not should degrade to English, never
- * to an empty UI.
+ * Rejects with `LocaleLoadError` for a tag this build does not ship and for a
+ * chunk that failed to fetch. The second attempt is a real fetch — a module
+ * registry does not cache a rejected dynamic import, and a dev-server restart
+ * or an evicted chunk entry is exactly the transient case worth one retry.
  */
 export async function loadLocaleBundle(tag: string): Promise<LocaleBundle> {
   const cached = cache.get(tag);
   if (cached) return cached;
 
   const loader = loaders[`./locales/${tag}.json`];
-  if (!loader) return en as LocaleBundle;
-
-  try {
-    const module = await loader();
-    cache.set(tag, module.default);
-    return module.default;
-  } catch (error) {
-    console.error(`[Lumo] Failed to load locale "${tag}"`, error);
-    return en as LocaleBundle;
+  if (!loader) {
+    throw new LocaleLoadError(tag, `This build does not ship a "${tag}" bundle.`);
   }
+
+  let failure: unknown;
+  for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+    try {
+      const module = await loader();
+      cache.set(tag, module.default);
+      return module.default;
+    } catch (error) {
+      failure = error;
+    }
+  }
+
+  throw new LocaleLoadError(tag, `Failed to load the "${tag}" language bundle.`, {
+    cause: failure,
+  });
 }
 
 /** Drop a cached bundle (used by tests). */

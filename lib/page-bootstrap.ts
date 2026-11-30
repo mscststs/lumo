@@ -29,12 +29,15 @@ export async function bootstrapPage(): Promise<void> {
     await applyLanguage(settings.language);
     applyTheme(normalizeTheme(settings.theme));
     applyFontSize(normalizeFontSize(settings.fontSize));
+    // Inside the try, deliberately: this used to run after the `catch`, so a
+    // context without `chrome.storage` (the Vite dev server, a unit test) made
+    // `bootstrapPage()` reject — and every caller renders only after it
+    // resolves, which turned a missing API into a blank page.
+    watchLanguageChanges();
   } catch (error) {
     // Render with defaults rather than not at all. `theme-preload.js` has
     // already painted the mirrored palette, so a failure here is usually
     // invisible; `ThemeInit` retries the read once mounted.
     console.error('[Lumo] Failed to bootstrap page settings:', error);
   }
-
-  watchLanguageChanges();
 }

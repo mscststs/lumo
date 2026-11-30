@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { activeLanguageTag } from '@/i18n/active-language';
 import {
   detectLanguage,
   findLocale,
@@ -47,14 +48,24 @@ export function LanguagePicker({ value, onChange, className }: LanguagePickerPro
   const [activeIndex, setActiveIndex] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const detected = findLocale(detectLanguage());
+  const detectedTag = detectLanguage();
+  const detected = findLocale(detectedTag);
   const selected = value === 'auto' ? undefined : findLocale(value);
-  const triggerLabel =
-    value === 'auto'
-      ? `${t('options.ui.languageAuto')}${detected ? ` · ${detected.native}` : ''}`
-      : (selected?.native ?? value);
 
-  const locales = useMemo(() => sortLocalesForPicker(i18n.language), [i18n.language]);
+  // The trigger names the language that is *rendering*, not the one the browser
+  // asks for. Those differ when a bundle failed to load: i18next then shows the
+  // English fallback, and a trigger still reading `自动 · 简体中文` would be the
+  // one place in the UI claiming a language the page is not in. Degrading to the
+  // plain `自动` label keeps that honest without new copy.
+  const renderedTag = activeLanguageTag(i18n);
+  const autoLabel =
+    detected && renderedTag === detectedTag
+      ? `${t('options.ui.languageAuto')} · ${detected.native}`
+      : t('options.ui.languageAuto');
+
+  const triggerLabel = value === 'auto' ? autoLabel : (selected?.native ?? value);
+
+  const locales = useMemo(() => sortLocalesForPicker(renderedTag), [renderedTag]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
