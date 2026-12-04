@@ -13,7 +13,7 @@ import { useCallback, useSyncExternalStore } from 'react';
  * it mirrors, so a user who scales the UI up collapses the layout at the same
  * point as the rule that hides the labels.
  *
- * @param query A media query string, e.g. `(width < 64rem)`.
+ * @param query A media query string, e.g. `(width < 48rem)`.
  * @param fallback Value used when `matchMedia` is missing (jsdom, SSR).
  */
 export function useMediaQuery(query: string, fallback = false): boolean {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /**
- * The options navigation collapses to an icon rail below `lg`, which is the only
+ * The options navigation collapses to an icon rail below `md`, which is the only
  * place its labels disappear. They have to come back on hover there — and only
  * there: on a wide window the label is already printed next to the icon, so a
  * second copy in a floating panel would be a tooltip that changes nothing.
@@ -103,12 +103,12 @@ describe('options nav labels on the icon rail', () => {
     stubRail(true);
     const { item } = renderNav('ui');
 
-    // The label is still in the DOM — the `lg:` variant is what hides it — and
+    // The label is still in the DOM — the `md:` variant is what hides it — and
     // the accessible name is the same string the tooltip renders.
     const label = item.querySelector('span')!;
     expect(label.textContent).toBe('options.nav.ui');
     expect(label.className).toContain('hidden');
-    expect(label.className).toContain('lg:inline');
+    expect(label.className).toContain('md:inline');
     expect(item.getAttribute('aria-label')).toBe('options.nav.ui');
     expect(item.querySelector('svg')).not.toBeNull();
   });

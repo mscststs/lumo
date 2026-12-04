@@ -218,8 +218,9 @@ function ClearButton({
         <Trash2 className="h-3.5 w-3.5" />
       )}
       {/* The icon carries the action on narrow panes; the words appear when
-          there is room for them. */}
-      <span className="ms-2 hidden truncate lg:inline">{label}</span>
+          there is room for them — at the same `md` width the options navigation
+          grows back to its label column, so the two stay in step. */}
+      <span className="ms-2 hidden truncate md:inline">{label}</span>
     </Button>
   );
 }

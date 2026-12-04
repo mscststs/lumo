@@ -61,7 +61,11 @@ export default function App() {
       {/* Main Content */}
       <main
         id="options-main"
-        className="flex-1 overflow-auto scrollbar-lumo p-4 lg:p-6 [scrollbar-gutter:stable]"
+        // The inset grows with the navigation, not on its own schedule: below
+        // `md` the rail is 56px wide, so the pane keeps the tighter `p-4`; from
+        // `md` up the 224px label column is back and the extra `p-6` gutter
+        // keeps the settings column from looking pressed against it.
+        className="flex-1 overflow-auto scrollbar-lumo p-4 md:p-6 [scrollbar-gutter:stable]"
       >
         {activeNav === 'models' && <ModelSettings />}
         {activeNav === 'ocr' && <OcrSettingsPage />}

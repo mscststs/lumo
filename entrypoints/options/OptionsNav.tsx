@@ -74,13 +74,17 @@ const NAV_ICONS: Record<NavItem, React.ReactNode> = {
 
 /**
  * The breakpoint at which the navigation becomes an icon rail, spelled exactly
- * like Tailwind's `lg:` variant (64rem) that collapses it in CSS.
+ * like Tailwind's `md:` variant (48rem) that collapses it in CSS.
+ *
+ * `md`, not `lg`: a window between 768px and 1024px still has room for the
+ * 224px label column plus a readable settings pane, and collapsing there threw
+ * the page names away on an ordinary laptop window.
  *
  * Written with the Media Queries Level 4 range syntax so the two cannot
- * disagree at a fractional width: `(max-width: 63.99rem)` would leave a sliver
+ * disagree at a fractional width: `(max-width: 47.99rem)` would leave a sliver
  * where the labels are already hidden but the rail tooltips have not started.
  */
-const NAV_RAIL_QUERY = '(width < 64rem)';
+const NAV_RAIL_QUERY = '(width < 48rem)';
 
 interface OptionsNavProps {
   activeNav: NavItem;
@@ -90,7 +94,7 @@ interface OptionsNavProps {
 /**
  * The options page's left navigation.
  *
- * Below `lg` the same navigation is an icon rail rather than eating 224px of a
+ * Below `md` the same navigation is an icon rail rather than eating 224px of a
  * narrow window: the label column is what costs width, and the icons already
  * identify every entry. Nothing is removed — each item keeps its `aria-label`
  * and `aria-current` — so the page stays fully usable when the browser window is
@@ -103,7 +107,7 @@ interface OptionsNavProps {
  * and replaced here rather than kept alongside: a native tooltip and a Radix
  * tooltip on the same element both appear, one over the other.
  *
- * The tooltip only exists while the rail does, decided by the same 64rem
+ * The tooltip only exists while the rail does, decided by the same 48rem
  * breakpoint that hides the labels. Rendering it always would mean a second
  * copy of a label that is already visible on a wide window, and a disclosure
  * that promises something it does not change. Because it is a tooltip, it opens
@@ -125,9 +129,9 @@ export function OptionsNav({ activeNav, onNavigate }: OptionsNavProps) {
     item === 'docs' ? docs.navLabel : t(`options.nav.${item}`);
 
   return (
-    <nav className="w-14 lg:w-56 shrink-0 border-e border-border bg-card flex flex-col">
+    <nav className="w-14 md:w-56 shrink-0 border-e border-border bg-card flex flex-col">
       <div className="p-4 border-b border-border">
-        <h1 className="text-lg font-semibold text-foreground truncate sr-only lg:not-sr-only">
+        <h1 className="text-lg font-semibold text-foreground truncate sr-only md:not-sr-only">
           {t('options.title')}
         </h1>
       </div>
@@ -144,7 +148,7 @@ export function OptionsNav({ activeNav, onNavigate }: OptionsNavProps) {
                 className={gi > 0 ? 'mt-3 pt-3 border-t border-border' : ''}
               >
                 {group.titleKey && (
-                  <p className="hidden lg:block px-3 pb-1.5 text-[0.6875rem] font-medium uppercase tracking-wider text-muted-foreground truncate select-none">
+                  <p className="hidden md:block px-3 pb-1.5 text-[0.6875rem] font-medium uppercase tracking-wider text-muted-foreground truncate select-none">
                     {t(group.titleKey)}
                   </p>
                 )}
@@ -205,14 +209,14 @@ function NavButton({
       aria-current={active ? 'page' : undefined}
       aria-label={label}
       className={cn(
-        'w-full flex items-center justify-center lg:justify-start gap-2 px-3 py-2 rounded-md text-sm transition-colors',
+        'w-full flex items-center justify-center md:justify-start gap-2 px-3 py-2 rounded-md text-sm transition-colors',
         active
           ? 'bg-accent text-accent-foreground font-medium'
           : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground',
       )}
     >
       {icon}
-      <span className="hidden lg:inline truncate">{label}</span>
+      <span className="hidden md:inline truncate">{label}</span>
     </button>
   );
 
