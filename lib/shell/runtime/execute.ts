@@ -90,7 +90,7 @@ function hostFetch(): SecureFetch {
   };
 }
 
-export async function executeShell(
+export async function executeJustBash(
   context: ShellToolContext,
   input: { command: string; cwd?: string; timeoutMs?: number },
   abortSignal?: AbortSignal,
@@ -220,3 +220,6 @@ export async function executeShell(
     };
   });
 }
+
+/** Backwards-compatible name for the shipped backend (tests import it). */
+export const executeShell = executeJustBash;

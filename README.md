@@ -225,6 +225,46 @@ browser's IndexedDB quota is the real limit.
 Turning the switch off restores the previous per-tool MCP list exactly; history
 from both modes stays readable.
 
+### Linux Shell (experimental)
+
+With **Programmatic tools** enabled, Settings → Execution → Experimental →
+**Shell engine** (`内核实现`) selects how `sh` runs: the default `just-bash`
+interpreter, or the shared Debian VM `unkernel`. It is opt-in and parallel: with
+`just-bash` selected, every path above is unchanged.
+
+- **One VM, shared.** The kernel runs in a single offscreen document per browser
+  profile, so every side panel and every open window sees the same machine,
+  files, processes and page cache. A script's process group is terminated when
+  its call returns, so background work cannot leak into another window.
+- **Files.** The shared library is mounted at `$HOME` (`/home/lumo`):
+  `notes.md`, `$HOME/notes.md` and file_read's `notes.md` are the same file.
+  Paths from the skills index are relative to that root, so
+  `sh skills/<name>/<script>` (or `sh ~/skills/...`) works without a leading
+  slash; `/skills` is kept as a compatibility alias. `/` is the machine's own
+  root, and `/tmp` is the library's `tmp/`, so spilled shell output is readable
+  with `file_read` and vice versa.
+- **Tools.** Real bash and GNU coreutils/grep/sed/awk, `rg`, `tar`, `gzip`,
+  `zip`/`unzip`, `jq`, `yq` and `iconv`; `node -e` still runs in QuickJS and
+  `mcp` still reaches every server.
+- **Network policy.** Only `curl`/`wget` and JavaScript `fetch` reach the
+  network, through the extension's host fetch. Package managers (`apt`,
+  `apt-get`, `npm`, `pip`, …) and direct network clients (`ssh`, `nc`, …) are
+  blocked on `PATH`; the package-manager entry points and `dpkg` are also
+  stubbed at their absolute paths, so nothing can install or open a socket by
+  accident.
+- **Requirements.** Chrome/Edge 137+ (offscreen document + JSPI). The select
+  only appears while Programmatic tools is on, and only where the host can run
+  the VM.
+- **Build.** The kernel, a trimmed Debian image and static `jq`/`rg` are vendored
+  assets: `npm run vendor:unkernel:trim` (about 65 MB, not committed). The trim
+  removes apt's cache, editors, fonts, docs and unused TLS/network libraries; see
+  `UNKERNEL-COMMAND-POLICY.md` for the full command classification.
+- **Test.** `npm run e2e:unkernel` boots the offscreen host in a real Chrome;
+  `scripts/e2e/unkernel-turn.mjs` drives a real turn against a local fake model
+  and asserts both backends (see the script header for the two launch commands).
+
+See `PLAN-unkernel-shell.md` for the design and the acceptance criteria.
+
 ### Multi-Provider Model Support
 - OpenAI-compatible API (Chat Completions)
 - OpenAI Responses API

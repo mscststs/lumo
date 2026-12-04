@@ -413,7 +413,9 @@
       "compactionKeepRecent": "유지할 최근 토큰",
       "tokenBudgetCustom": "사용자 지정",
       "groupExperimental": "실험적",
-      "programmaticTools": "프로그래매틱 도구"
+      "programmaticTools": "프로그래매틱 도구",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "디버그",

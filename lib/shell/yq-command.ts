@@ -13,7 +13,8 @@
  *   yq '.a.b = "x"' config.yml         # assignment (also += and |=)
  */
 
-import { defineCommand, type ExecResult, type ResolvedCommandContext } from 'just-bash/browser';
+import { defineCommand } from './define-command';
+import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
 import { dump as yamlDump, load as yamlLoad } from 'js-yaml';
 
 type Json = unknown;

@@ -415,7 +415,9 @@
       "compactionKeepRecent": "Сохранять последние токены",
       "tokenBudgetCustom": "Своё",
       "groupExperimental": "Экспериментально",
-      "programmaticTools": "Программные инструменты"
+      "programmaticTools": "Программные инструменты",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Отладка",

@@ -414,7 +414,9 @@
       "compactionKeepRecent": "Saglabātie jaunākie žetoni",
       "tokenBudgetCustom": "Pielāgots",
       "groupExperimental": "Eksperimentāls",
-      "programmaticTools": "Programmatiskie rīki"
+      "programmaticTools": "Programmatiskie rīki",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Atkļūdošana",

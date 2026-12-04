@@ -413,7 +413,9 @@
       "compactionKeepRecent": "अलीकडील टोकन ठेवले",
       "tokenBudgetCustom": "सानुकूल",
       "groupExperimental": "प्रायोगिक",
-      "programmaticTools": "प्रोग्रामॅटिक साधने"
+      "programmaticTools": "प्रोग्रामॅटिक साधने",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "डीबग",

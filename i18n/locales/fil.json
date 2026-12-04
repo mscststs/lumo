@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Mga pinapanatiling pinakabagong token",
       "tokenBudgetCustom": "Custom",
       "groupExperimental": "Eksperimental",
-      "programmaticTools": "Mga programmatic na tool"
+      "programmaticTools": "Mga programmatic na tool",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Debug",

@@ -413,7 +413,9 @@
       "compactionKeepRecent": "የሚቀጡ የቅርብ ቶከኖች",
       "tokenBudgetCustom": "ብጁ",
       "groupExperimental": "ሙከራዊ",
-      "programmaticTools": "ፕሮግራማዊ መሣሪያዎች"
+      "programmaticTools": "ፕሮግራማዊ መሣሪያዎች",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "ማረሚያ",

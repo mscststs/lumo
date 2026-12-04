@@ -414,7 +414,9 @@
       "compactionKeepRecent": "Tokenuri recente păstrate",
       "tokenBudgetCustom": "Personalizat",
       "groupExperimental": "Experimental",
-      "programmaticTools": "Instrumente programatice"
+      "programmaticTools": "Instrumente programatice",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Depanare",

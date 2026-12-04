@@ -33,6 +33,11 @@ export default defineConfig({
       // MCP authorization: the consent flow needs a browser-owned redirect URI
       // (`chrome.identity.getRedirectURL()`) and the window that intercepts it.
       'identity',
+      // The experimental Linux shell runs one VM in an offscreen document, and
+      // keeps its distro image plus the guest's 4 GiB sparse data disk without a
+      // storage prompt.
+      'offscreen',
+      'unlimitedStorage',
     ],
     host_permissions: ['<all_urls>'],
     content_security_policy: {

@@ -413,7 +413,9 @@
       "compactionKeepRecent": "توکن‌های اخیر نگه‌داشته‌شده",
       "tokenBudgetCustom": "سفارشی",
       "groupExperimental": "آزمایشی",
-      "programmaticTools": "ابزارهای برنامه‌نویسی"
+      "programmaticTools": "ابزارهای برنامه‌نویسی",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "اشکال‌زدایی",

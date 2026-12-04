@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Διατήρηση πρόσφατων token",
       "tokenBudgetCustom": "Προσαρμοσμένο",
       "groupExperimental": "Πειραματικό",
-      "programmaticTools": "Προγραμματιστικά εργαλεία"
+      "programmaticTools": "Προγραμματιστικά εργαλεία",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Αποσφαλμάτωση",

@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Token gần đây được giữ",
       "tokenBudgetCustom": "Tùy chỉnh",
       "groupExperimental": "Thử nghiệm",
-      "programmaticTools": "Công cụ lập trình"
+      "programmaticTools": "Công cụ lập trình",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Gỡ lỗi",

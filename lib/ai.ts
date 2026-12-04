@@ -39,6 +39,7 @@ import { repairToolCall } from '@/lib/tool-call-repair';
 import { buildUserParts } from '@/lib/user-message';
 import { mcpRegistry } from '@/lib/mcp';
 import { buildProgrammaticToolSet } from '@/lib/shell/tool';
+import type { ShellEngine } from '@/lib/shell/engine';
 import { buildConversionToolSet } from '@/lib/tools/catalog';
 import { DEFAULT_MAX_STEPS, stepAllowed } from '@/lib/max-steps';
 import { StepTimingRecorder, type StepMetrics } from '@/lib/step-metrics';
@@ -250,6 +251,7 @@ export function resumeFingerprint({
   messageCount,
   ocrAvailable = false,
   programmaticTools = false,
+  shellEngine = 'just-bash',
   compaction,
 }: {
   conversationId: string;
@@ -270,6 +272,8 @@ export function resumeFingerprint({
    * resumed under the other.
    */
   programmaticTools?: boolean;
+  /** Which backend executes `sh`; part of the identity for the same reason. */
+  shellEngine?: ShellEngine;
   /**
    * Durable compaction boundary, if one exists. A checkpoint's `modelMessages`
    * were shaped by whether a summary was prepended and where the transcript was
@@ -298,8 +302,9 @@ export function resumeFingerprint({
     // OCR availability changes which tools are exposed, so a checkpoint taken
     // under one OCR state must not be replayed under another.
     ocrAvailable ? 'ocr1' : 'ocr0',
-    // Same reasoning: the mode decides the entire tool surface.
-    programmaticTools ? 'shell1' : 'shell0',
+    // Same reasoning: the mode decides the entire tool surface, and the
+    // backend decides what that surface actually runs on.
+    programmaticTools ? `shell1:${shellEngine}` : 'shell0',
     messageCount,
     compaction ? `c:${compaction.firstKeptMessageId}:${compaction.createdAt}` : 'c:none',
   ].join('\u0000');
@@ -488,6 +493,11 @@ export interface ChatStreamOptions {
    */
   programmaticTools?: boolean;
   /**
+   * Which backend executes `sh` (programmatic mode only). Defaults to the
+   * shipped in-process interpreter.
+   */
+  shellEngine?: ShellEngine;
+  /**
    * Resume an interrupted run from its last completed step instead of replaying
    * the whole conversation. Ignored when the fingerprint does not match.
    */
@@ -559,6 +569,7 @@ export async function chatStream({
   conversationId,
   maxSteps = DEFAULT_MAX_STEPS,
   programmaticTools = false,
+  shellEngine = 'just-bash',
   resume,
   onStepComplete,
   onUsage,
@@ -615,7 +626,11 @@ export async function chatStream({
     // Programmatic mode replaces the flat tool list with four tools.
     const programmatic = programmaticTools && enableTools;
     const tools: ToolSet = programmatic
-      ? buildProgrammaticToolSet(allTools, { ...(conversationId ? { conversationId } : {}) })
+      ? buildProgrammaticToolSet(
+          allTools,
+          { ...(conversationId ? { conversationId } : {}) },
+          shellEngine,
+        )
       : allTools;
 
     // History conversion is a different dependency: it needs every tool's

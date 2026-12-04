@@ -19,6 +19,20 @@ jobs:
 
       - run: npm ci
 
+      # 实验性 Linux shell 的内核、Debian 镜像与静态工具是发布资产，不入库。
+      # 构建时裁剪镜像（apt 缓存、编辑器、字体、TLS/网络库等），所以需要 erofs-utils。
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq erofs-utils
+      - uses: actions/cache@v4
+        with:
+          path: |
+            public/unkernel
+            node_modules/.cache/unkernel
+          key: unkernel-${{ hashFiles('scripts/vendor/unkernel.pins.json', 'scripts/trim-unkernel-image.mjs') }}
+      - run: npm run vendor:unkernel:trim
+      - run: npm run vendor:unkernel:check
+      # 裁剪后的镜像必须在 Node 24 + JSPI 的真实内核里启动并通过命令策略测试。
+      - run: npm run test:unkernel
+
       # 语言包与 manifest 文案是构建输入：缺 key、占位符不一致或
       # public/_locales 未重新生成时，先在这里失败，避免带着残缺本地化发布。
       - run: npm run i18n:check

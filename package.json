@@ -18,7 +18,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "prepare": "git config core.hooksPath .githooks || true",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "vendor:unkernel": "node scripts/vendor-unkernel.mjs",
+    "vendor:unkernel:check": "node scripts/vendor-unkernel.mjs --check",
+    "test:unkernel": "LUMO_UNKERNEL_TEST=1 vitest run tests/shell-unkernel.test.ts",
+    "e2e:unkernel": "node scripts/e2e/unkernel-host.mjs .output/chrome-mv3",
+    "e2e:unkernel:turn": "node scripts/e2e/unkernel-turn.mjs",
+    "e2e:fake-model": "node scripts/e2e/fake-model.mjs",
+    "vendor:unkernel:trim": "node scripts/vendor-unkernel.mjs --trim"
   },
   "overrides": {
     "vite": "$vite",
@@ -106,6 +113,7 @@
     "fake-indexeddb": "^6.2.5",
     "jsdom": "^30.0.1",
     "typescript": "^5.9.3",
+    "unkernel": "^0.3.0-261202-b033dc7",
     "vite": "^7.3.6",
     "vitest": "^4.1.10",
     "web-ext": "^10.5.0",

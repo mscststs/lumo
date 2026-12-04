@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Behållna senaste tokens",
       "tokenBudgetCustom": "Anpassad",
       "groupExperimental": "Experimentell",
-      "programmaticTools": "Programmatiska verktyg"
+      "programmaticTools": "Programmatiska verktyg",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Felsökning",

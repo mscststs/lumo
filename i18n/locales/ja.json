@@ -413,7 +413,9 @@
       "compactionKeepRecent": "保持する直近トークン",
       "tokenBudgetCustom": "カスタム",
       "groupExperimental": "実験的",
-      "programmaticTools": "プログラマティックツール"
+      "programmaticTools": "プログラマティックツール",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "デバッグ",

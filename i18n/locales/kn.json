@@ -413,7 +413,9 @@
       "compactionKeepRecent": "ಉಳಿಸಿಕೊಂಡ ಇತ್ತೀಚಿನ ಟೋಕನ್‌ಗಳು",
       "tokenBudgetCustom": "ಕಸ್ಟಮ್",
       "groupExperimental": "ಪ್ರಾಯೋಗಿಕ",
-      "programmaticTools": "ಪ್ರೋಗ್ರಾಮ್ಯಾಟಿಕ್ ಪರಿಕರಗಳು"
+      "programmaticTools": "ಪ್ರೋಗ್ರಾಮ್ಯಾಟಿಕ್ ಪರಿಕರಗಳು",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "ಡೀಬಗ್",

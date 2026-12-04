@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Beholdte nyeste tokens",
       "tokenBudgetCustom": "Tilpasset",
       "groupExperimental": "Eksperimentelt",
-      "programmaticTools": "Programmatiske verktøy"
+      "programmaticTools": "Programmatiske verktøy",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Feilsøking",

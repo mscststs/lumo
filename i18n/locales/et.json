@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Säilitatavad viimased žetoonid",
       "tokenBudgetCustom": "Kohandatud",
       "groupExperimental": "Eksperimentaalne",
-      "programmaticTools": "Programmeerimistööriistad"
+      "programmaticTools": "Programmeerimistööriistad",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Silumine",

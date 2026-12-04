@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Token terkini dikekalkan",
       "tokenBudgetCustom": "Tersuai",
       "groupExperimental": "Eksperimen",
-      "programmaticTools": "Alat programatik"
+      "programmaticTools": "Alat programatik",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Nyahpepijat",

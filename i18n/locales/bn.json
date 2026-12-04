@@ -413,7 +413,9 @@
       "compactionKeepRecent": "সাম্প্রতিক টোকেন রাখা",
       "tokenBudgetCustom": "কাস্টম",
       "groupExperimental": "পরীক্ষামূলক",
-      "programmaticTools": "প্রোগ্রাম্যাটিক টুলস"
+      "programmaticTools": "প্রোগ্রাম্যাটিক টুলস",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "ডিবাগ",

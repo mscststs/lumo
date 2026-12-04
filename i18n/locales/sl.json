@@ -415,7 +415,9 @@
       "compactionKeepRecent": "Ohranjeni nedavni žetoni",
       "tokenBudgetCustom": "Po meri",
       "groupExperimental": "Eksperimentalno",
-      "programmaticTools": "Programska orodja"
+      "programmaticTools": "Programska orodja",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Odpravljanje napak",

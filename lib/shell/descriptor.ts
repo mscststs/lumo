@@ -10,6 +10,7 @@
 
 import { z } from 'zod';
 import { mcpToModelOutput } from '@/lib/mcp/registry';
+import type { ShellEngine } from './engine';
 
 /** The one tool that executes scripts. Referenced by UI, prompt and fingerprint. */
 export const SHELL_TOOL_NAME = 'sh';
@@ -28,7 +29,10 @@ export const PROGRAMMATIC_FILE_TOOLS = ['file_read', 'file_write', 'file_edit'] 
 
 export const SHELL_INPUT_SCHEMA = z.object({
   command: z.string().describe('Bash script to execute'),
-  cwd: z.string().optional().describe('Working directory (default: /)'),
+  cwd: z
+    .string()
+    .optional()
+    .describe('Working directory (default: the shared library root; `/` also names it)'),
   timeoutMs: z
     .number()
     .optional()
@@ -42,8 +46,13 @@ export const SHELL_INPUT_SCHEMA = z.object({
  * programmatic-mode system prompt, and the capability map lives in
  * `lib/mcp/capability-index.ts`; duplicating either here only spends tokens
  * twice and pushes the model toward whichever copy is longest.
+ *
+ * The two engines differ in exactly one thing the model must know before it
+ * writes its first path: where the shared file library lives. just-bash's `/`
+ * *is* the library; the Linux engine is a real machine whose `/` is its own
+ * root, with the library mounted at `$HOME`.
  */
-export const SHELL_TOOL_DESCRIPTION = [
+const JUST_BASH_DESCRIPTION = [
   'Execute a bash script. The filesystem is shared with file_read/file_write/file_edit',
   '(`/notes.md` and `notes.md` are the same file).',
   '',
@@ -62,6 +71,39 @@ export const SHELL_TOOL_DESCRIPTION = [
   'and reserve byte flags (`-c`, `-b`) for binary data. MCP images land in tmp/.',
 ].join('\n');
 
+const UNKERNEL_DESCRIPTION = [
+  'Execute a bash script on a sandboxed Linux VM (Debian, aarch64) shared by every Lumo',
+  'window. The file library is mounted at `$HOME` (`/home/lumo`): `notes.md`,',
+  '`$HOME/notes.md` and file_read\'s `notes.md` are the same file. Paths in the skills',
+  'index and file tools are relative to `$HOME`: run `sh skills/<name>/<script>` or',
+  '`sh ~/skills/...`; never prefix a library path with `/` (`/` is the Linux root and',
+  '`/skills` is not a library path). `/tmp` is the library\'s `tmp/`, so spills are',
+  'readable by file_read and vice versa.',
+  '',
+  'Real bash, GNU coreutils, grep/sed/awk, rg, tar/gzip/zip, jq, yq, iconv, and',
+  '`node -e` (QuickJS) are available. `curl`/`wget` use the browser\'s fetch.',
+  '',
+  'MCP tools are shell commands:',
+  '  mcp list, mcp find <keyword>, mcp tools <server>, mcp describe <server>.<tool>',
+  "  mcp call <server>.<tool> '<json>' [--output <path>] [--raw] [--json]",
+  '',
+  'Pipes, redirections, variables, loops and globs work. Background processes are stopped',
+  'when the script ends. There is no guest network: `apt`/`pip`/`npm` cannot reach one.',
+  'No symlinks or hard links in the library.',
+  '',
+  'Output is truncated at 2000 lines / 50k characters and spilled to tmp/; read the rest',
+  'with file_read. Never pre-truncate with `head -c`: use `head -n` or `cut -c` for text,',
+  'and reserve byte flags (`-c`, `-b`) for binary data. MCP images land in tmp/.',
+].join('\n');
+
+/** The shipped just-bash description, kept as a named export for callers. */
+export const SHELL_TOOL_DESCRIPTION = JUST_BASH_DESCRIPTION;
+
+/** The description for a specific backend. */
+export function shellToolDescription(engine: ShellEngine = 'just-bash'): string {
+  return engine === 'unkernel' ? UNKERNEL_DESCRIPTION : JUST_BASH_DESCRIPTION;
+}
+
 /**
  * A definition usable for `convertToModelMessages` without an executor.
  *
@@ -69,10 +111,15 @@ export const SHELL_TOOL_DESCRIPTION = [
  * tool results, so this is what lets a transcript written in one mode stay
  * readable in the other.
  */
-export const shellToolDescriptor = {
-  name: SHELL_TOOL_NAME,
-  description: SHELL_TOOL_DESCRIPTION,
-  inputSchema: SHELL_INPUT_SCHEMA,
-  toModelOutput: (options: { toolCallId: string; input: unknown; output: unknown }) =>
-    mcpToModelOutput(options),
-} as const;
+export function shellToolDescriptor(engine: ShellEngine = 'just-bash') {
+  return {
+    name: SHELL_TOOL_NAME,
+    description: shellToolDescription(engine),
+    inputSchema: SHELL_INPUT_SCHEMA,
+    toModelOutput: (options: { toolCallId: string; input: unknown; output: unknown }) =>
+      mcpToModelOutput(options),
+  } as const;
+}
+
+/** The default descriptor: history conversion only needs the declaration. */
+export const defaultShellToolDescriptor = shellToolDescriptor();

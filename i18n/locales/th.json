@@ -413,7 +413,9 @@
       "compactionKeepRecent": "โทเค็นล่าสุดที่เก็บไว้",
       "tokenBudgetCustom": "กำหนดเอง",
       "groupExperimental": "ทดลอง",
-      "programmaticTools": "เครื่องมือเชิงโปรแกรม"
+      "programmaticTools": "เครื่องมือเชิงโปรแกรม",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "ดีบัก",

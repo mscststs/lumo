@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Megtartott legutóbbi tokenek",
       "tokenBudgetCustom": "Egyéni",
       "groupExperimental": "Kísérleti",
-      "programmaticTools": "Programozott eszközök"
+      "programmaticTools": "Programozott eszközök",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Hibakeresés",

@@ -413,7 +413,9 @@
       "compactionKeepRecent": "தக்கவைக்கப்பட்ட சமீபத்திய டோக்கன்கள்",
       "tokenBudgetCustom": "தனிப்பயன்",
       "groupExperimental": "சோதனை",
-      "programmaticTools": "நிரலாக்கக் கருவிகள்"
+      "programmaticTools": "நிரலாக்கக் கருவிகள்",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "பிழைத்திருத்தம்",

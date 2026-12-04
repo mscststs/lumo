@@ -414,7 +414,9 @@
       "compactionKeepRecent": "טוקנים אחרונים נשמרים",
       "tokenBudgetCustom": "מותאם",
       "groupExperimental": "ניסיוני",
-      "programmaticTools": "כלים פרוגרמטיים"
+      "programmaticTools": "כלים פרוגרמטיים",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "ניפוי שגיאות",

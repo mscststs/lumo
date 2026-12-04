@@ -415,7 +415,9 @@
       "compactionKeepRecent": "Zachovať nedávne tokeny",
       "tokenBudgetCustom": "Vlastné",
       "groupExperimental": "Experimentálne",
-      "programmaticTools": "Programové nástroje"
+      "programmaticTools": "Programové nástroje",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Ladenie",

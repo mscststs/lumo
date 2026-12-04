@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Recente tokens behouden",
       "tokenBudgetCustom": "Aangepast",
       "groupExperimental": "Experimenteel",
-      "programmaticTools": "Programmatische tools"
+      "programmaticTools": "Programmatische tools",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Foutopsporing",

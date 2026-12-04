@@ -21,6 +21,7 @@ import {
   type TurnNotificationMode,
 } from '@/lib/turn-notification';
 import { storage } from '@/store/storage';
+import { isUnkernelSupported, type ShellEngine } from '@/lib/shell/engine';
 import { MaxStepsField } from './components/MaxStepsField';
 import { ReserveField } from './components/ReserveField';
 import { TokenBudgetField } from './components/TokenBudgetField';
@@ -46,6 +47,8 @@ export function ExecutionSettingsPage() {
   );
   const [compaction, setCompaction] = useState<CompactionSettings>(DEFAULT_COMPACTION_SETTINGS);
   const [programmaticTools, setProgrammaticTools] = useState(false);
+  const [shellEngine, setShellEngine] = useState<ShellEngine>('just-bash');
+  const [unkernelAvailable] = useState(() => isUnkernelSupported());
 
   useEffect(() => {
     storage.getUISettings().then((settings) => {
@@ -53,6 +56,7 @@ export function ExecutionSettingsPage() {
       setTurnNotification(settings.turnNotification ?? DEFAULT_TURN_NOTIFICATION);
       setCompaction(settings.compaction ?? DEFAULT_COMPACTION_SETTINGS);
       setProgrammaticTools(settings.programmaticTools === true);
+      setShellEngine(settings.shellEngine);
     });
   }, []);
 
@@ -73,6 +77,13 @@ export function ExecutionSettingsPage() {
     setProgrammaticTools(checked);
     const settings = await storage.getUISettings();
     await storage.setUISettings({ ...settings, programmaticTools: checked });
+  };
+
+  const handleShellEngineChange = async (value: string) => {
+    const engine: ShellEngine = value === 'unkernel' ? 'unkernel' : 'just-bash';
+    setShellEngine(engine);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, shellEngine: engine });
   };
 
   const updateCompaction = async (patch: Partial<CompactionSettings>) => {
@@ -174,6 +185,32 @@ export function ExecutionSettingsPage() {
               aria-label={t('options.execution.programmaticTools')}
             />
           </SettingRow>
+          {/* The engine only exists while programmatic tools owns the `sh`
+              tool, and only where the host can run the VM (offscreen + JSPI).
+              Hiding the row is honest: a disabled control would advertise a
+              capability this browser — or this mode — does not have. */}
+          {unkernelAvailable && programmaticTools && (
+            <SettingRow
+              label={t('options.execution.shellEngine')}
+              description={t('options.execution.shellEngineDesc')}
+            >
+              <Select
+                value={shellEngine}
+                onValueChange={(value) => void handleShellEngineChange(value)}
+              >
+                <SelectTrigger
+                  className="w-40"
+                  aria-label={t('options.execution.shellEngine')}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="just-bash">just-bash</SelectItem>
+                  <SelectItem value="unkernel">unkernel</SelectItem>
+                </SelectContent>
+              </Select>
+            </SettingRow>
+          )}
         </SettingsGroup>
       </div>
     </div>

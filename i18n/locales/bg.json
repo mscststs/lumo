@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Запазени последни токени",
       "tokenBudgetCustom": "Персонализиран",
       "groupExperimental": "Експериментални",
-      "programmaticTools": "Програмни инструменти"
+      "programmaticTools": "Програмни инструменти",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Отстраняване на грешки",

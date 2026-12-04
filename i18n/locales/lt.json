@@ -415,7 +415,9 @@
       "compactionKeepRecent": "Išsaugomi naujausi žetonai",
       "tokenBudgetCustom": "Pasirinktinis",
       "groupExperimental": "Eksperimentinis",
-      "programmaticTools": "Programiniai įrankiai"
+      "programmaticTools": "Programiniai įrankiai",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Derinimas",

@@ -414,7 +414,9 @@
       "compactionKeepRecent": "Tokens recents conservats",
       "tokenBudgetCustom": "Personalitzat",
       "groupExperimental": "Experimental",
-      "programmaticTools": "Eines programàtiques"
+      "programmaticTools": "Eines programàtiques",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Depuració",

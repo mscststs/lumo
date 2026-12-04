@@ -11,7 +11,8 @@
  * shell's byte-shaped pipe contract.
  */
 
-import { defineCommand, type ExecResult, type ResolvedCommandContext } from 'just-bash/browser';
+import { defineCommand } from './define-command';
+import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
 import {
   gzipSync as fflateGzipSync,
   gunzipSync as fflateGunzipSync,

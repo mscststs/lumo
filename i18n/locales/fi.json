@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Säilytettävät viimeisimmät tokenit",
       "tokenBudgetCustom": "Mukautettu",
       "groupExperimental": "Kokeellinen",
-      "programmaticTools": "Ohjelmalliset työkalut"
+      "programmaticTools": "Ohjelmalliset työkalut",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Virheenjäljitys",

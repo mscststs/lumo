@@ -25,6 +25,9 @@ import type { ChatScrollMode } from '@/lib/chat-scroll';
  */
 export type ProviderType = 'anthropic' | 'google' | 'openai-chat' | 'openai-responses';
 
+/** Which shell backend a turn uses; the UI label is `options.execution.shellEngine`. */
+export type ShellEngine = 'just-bash' | 'unkernel';
+
 /**
  * Provider types as they may appear in previously persisted configs.
  * `openai-compatible` was ambiguous: it was documented as "any compatible
@@ -294,6 +297,13 @@ export interface UISettings {
    * Off keeps the historical one-tool-per-capability mode.
    */
   programmaticTools: boolean;
+  /**
+   * Which backend executes `sh`: the shipped in-process interpreter
+   * (`just-bash`) or the experimental shared Linux VM (`unkernel`). Only
+   * meaningful with `programmaticTools`, and `unkernel` needs chrome.offscreen
+   * + JSPI. See `PLAN-unkernel-shell.md`.
+   */
+  shellEngine: ShellEngine;
   /**
    * Whether to show a desktop notification when a reply finishes.
    * Default is `'never'`. See `lib/turn-notification.ts`.

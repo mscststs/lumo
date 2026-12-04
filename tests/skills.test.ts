@@ -254,6 +254,7 @@ describe('formatSkillsIndex', () => {
     expect(section).toContain('<location>skills/pdf-tools/SKILL.md</location>');
     expect(section).toContain('file_read');
     expect(section).toContain('file_list');
+    expect(section).toContain('relative to the shared library root');
   });
 
   it('omits skills that opted out of model invocation', async () => {

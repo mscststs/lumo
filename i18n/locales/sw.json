@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Tokeni za hivi karibuni zinazohifadhiwa",
       "tokenBudgetCustom": "Maalum",
       "groupExperimental": "Jaribio",
-      "programmaticTools": "Zana za programu"
+      "programmaticTools": "Zana za programu",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Utatuzi",

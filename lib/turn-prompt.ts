@@ -24,12 +24,15 @@
 import { composeSystemPrompt } from '@/lib/system-prompt';
 import { PROMPT_SECTIONS, type PromptContext } from '@/lib/prompt-sections';
 import { readActiveTab, type ActiveTabInfo } from '@/lib/runtime-context';
+import type { ShellEngine } from '@/lib/shell/engine';
 
 export interface TurnPromptInput {
   /** The user's prompt, or the conversation's snapshot of it. */
   base?: string;
   /** Whether the shell tool set replaced the flat MCP tool list. */
   programmatic: boolean;
+  /** Which shell backend executes `sh`; only consulted in programmatic mode. */
+  shellEngine?: ShellEngine;
   /** Whether to report the clock in the runtime section. */
   injectCurrentTime: boolean;
   /** Clock override, for tests and for callers that already read the time. */
@@ -43,6 +46,7 @@ export async function buildTurnSystemPrompt(
 ): Promise<string | undefined> {
   const context: PromptContext = {
     programmatic: input.programmatic,
+    ...(input.shellEngine ? { shellEngine: input.shellEngine } : {}),
     injectCurrentTime: input.injectCurrentTime,
     ...(input.now ? { now: input.now } : {}),
     readTab: input.readTab ?? readActiveTab,

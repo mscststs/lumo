@@ -13,7 +13,8 @@
  */
 
 import { formatCapabilityIndex } from '@/lib/mcp/capability-index';
-import { PROGRAMMATIC_TOOLS_PROMPT } from '@/lib/shell/prompt';
+import { programmaticToolsPrompt } from '@/lib/shell/prompt';
+import type { ShellEngine } from '@/lib/shell/engine';
 import { skillsPromptSection } from '@/lib/skills';
 import { formatRuntimeContext, type ActiveTabInfo } from '@/lib/runtime-context';
 import { CORE_RULES_PROMPT } from '@/lib/prompt-rules';
@@ -22,6 +23,8 @@ import { CORE_RULES_PROMPT } from '@/lib/prompt-rules';
 export interface PromptContext {
   /** Whether the shell tool set replaced the flat MCP tool list. */
   programmatic: boolean;
+  /** Which shell backend executes `sh`; only consulted in programmatic mode. */
+  shellEngine?: ShellEngine;
   /** Whether to report the clock in the runtime section. */
   injectCurrentTime: boolean;
   /** Clock override, for tests and callers that already read the time. */
@@ -57,7 +60,8 @@ export const PROMPT_SECTIONS: readonly PromptSection[] = [
     id: 'programmatic',
     order: 30,
     editable: false,
-    render: (context) => (context.programmatic ? PROGRAMMATIC_TOOLS_PROMPT : undefined),
+    render: (context) =>
+      context.programmatic ? programmaticToolsPrompt(context.shellEngine ?? 'just-bash') : undefined,
   },
   {
     id: 'skills',

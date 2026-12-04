@@ -39,6 +39,13 @@ Lumo may store the following data **locally on the user's device** using the bro
 
 This data is stored entirely on the user's local device, is never transmitted to any server operated by the Lumo developers, and can be deleted at any time by the user through the extension's settings or by uninstalling the extension.
 
+The experimental Linux shell runs a Debian VM locally, inside the extension. Its
+kernel, distribution image and static tools ship with the extension and are
+unpacked into the browser's own storage; the VM has no network of its own. Shell
+`curl`/`wget` and JavaScript `fetch` go through the extension's existing host
+fetch, exactly like the rest of Lumo's tools, so the same provider and site
+access rules apply.
+
 ## Permissions
 
 Lumo requests certain browser permissions (such as access to active tabs or side panel) solely to provide its core functionality — enabling the AI assistant to interact with and assist the user within their browser. These permissions are never used to collect or transmit user data.

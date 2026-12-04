@@ -414,7 +414,9 @@
       "compactionKeepRecent": "Zadržani nedavni tokeni",
       "tokenBudgetCustom": "Prilagođeno",
       "groupExperimental": "Eksperimentalno",
-      "programmaticTools": "Programski alati"
+      "programmaticTools": "Programski alati",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Otklanjanje pogrešaka",

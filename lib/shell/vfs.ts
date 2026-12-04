@@ -166,6 +166,21 @@ const VIRTUAL_PATHS: readonly string[] = [
   '/proc/version',
 ];
 
+/**
+ * Whether a path is one of the shell's synthetic nodes rather than storage.
+ *
+ * The Linux backend's mount adapter uses this to hide them: its guest has real
+ * `/dev`, `/etc` and `/proc`, and the library at `/home/lumo` must show only what
+ * the user stored there, not a shadow copy of the just-bash shell's namespace.
+ */
+export function isVirtualVfsPath(path: string): boolean {
+  const normalized = normalizeVfsPath(path);
+  if (normalized === ROOT) return false;
+  return VIRTUAL_PATHS.some(
+    (virtual) => normalized === virtual || normalized.startsWith(`${virtual}/`),
+  );
+}
+
 function virtualAt(path: string): VirtualNode | undefined {
   const normalized = normalizeVfsPath(path);
   if (normalized === '/dev') return { kind: 'dir', children: ['null', 'zero'] };

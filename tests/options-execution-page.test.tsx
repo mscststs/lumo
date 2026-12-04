@@ -9,7 +9,7 @@
  * them is a pure re-parenting, so the thing worth guarding is exactly that: each
  * row renders on the page that owns it, and no longer on the page it left.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { DEFAULT_COMPACTION_SETTINGS } from '@/lib/compaction';
 import { DEFAULT_MAX_STEPS } from '@/lib/max-steps';
@@ -66,6 +66,7 @@ const settings = {
   compaction: { ...DEFAULT_COMPACTION_SETTINGS, enabled: true },
   turnNotification: DEFAULT_TURN_NOTIFICATION,
   programmaticTools: true,
+  shellEngine: 'just-bash',
 };
 
 h.state = settings;
@@ -73,6 +74,7 @@ h.state = settings;
 afterEach(() => {
   cleanup();
   settings.compaction.enabled = true;
+  settings.programmaticTools = true;
 });
 
 const EXECUTION_KEYS = [
@@ -82,7 +84,21 @@ const EXECUTION_KEYS = [
   'options.execution.compactionReserve',
   'options.execution.compactionKeepRecent',
   'options.execution.programmaticTools',
+  'options.execution.shellEngine',
 ];
+
+// The Linux switch only exists where the host can run the VM. jsdom has neither
+// an offscreen API nor JSPI, so the test provides just enough of both; the
+// capability probe itself is covered separately.
+beforeAll(() => {
+  (globalThis as unknown as { chrome: unknown }).chrome = { offscreen: {} };
+  (WebAssembly as unknown as { Suspending: unknown }).Suspending = () => undefined;
+});
+
+afterAll(() => {
+  delete (globalThis as { chrome?: unknown }).chrome;
+  delete (WebAssembly as unknown as { Suspending?: unknown }).Suspending;
+});
 
 describe('execution settings page', () => {
   it('renders every execution row', async () => {
@@ -90,6 +106,20 @@ describe('execution settings page', () => {
     for (const key of EXECUTION_KEYS) {
       expect(await screen.findByText(key)).toBeTruthy();
     }
+  });
+
+  it('offers the shell backend as a select while programmatic tools is on', async () => {
+    render(<ExecutionSettingsPage />);
+    expect(
+      await screen.findByRole('combobox', { name: 'options.execution.shellEngine' }),
+    ).toBeTruthy();
+  });
+
+  it('hides the shell backend select while programmatic tools is off', async () => {
+    settings.programmaticTools = false;
+    render(<ExecutionSettingsPage />);
+    await screen.findByText('options.execution.programmaticTools');
+    expect(screen.queryByRole('combobox', { name: 'options.execution.shellEngine' })).toBeNull();
   });
 
   it('links the experimental switch to the manual', async () => {

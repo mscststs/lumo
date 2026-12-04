@@ -417,7 +417,9 @@
       "compactionKeepRecent": "الرموز الحديثة المحفوظة",
       "tokenBudgetCustom": "مخصص",
       "groupExperimental": "تجريبي",
-      "programmaticTools": "أدوات برمجية"
+      "programmaticTools": "أدوات برمجية",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "التصحيح",

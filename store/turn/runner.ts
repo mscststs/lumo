@@ -38,6 +38,7 @@ import { MAX_RETRIES, retryDelay } from '@/lib/retry-policy';
 import { decideStreamFailure } from '@/lib/stream-failure';
 import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/system-prompt';
 import { buildTurnSystemPrompt } from '@/lib/turn-prompt';
+import { resolveShellEngine, type ShellEngine } from '@/lib/shell/engine';
 import { initMcpRegistry } from '@/lib/mcp';
 import { compactTurn, type SummarizeMessages } from '@/lib/turn-compaction';
 import { notifyTurnComplete } from '@/lib/turn-notifier';
@@ -103,6 +104,7 @@ export class TurnRunner {
   private maxSteps = 0;
   private compactionSettings!: CompactionSettings;
   private programmaticTools = false;
+  private shellEngine: ShellEngine = 'just-bash';
   private turnNotification!: TurnNotificationMode;
   private ocrAvailable = false;
   private fingerprint = '';
@@ -248,6 +250,7 @@ export class TurnRunner {
     this.maxSteps = settings.maxSteps;
     this.compactionSettings = settings.compaction;
     this.programmaticTools = settings.programmaticTools === true;
+    this.shellEngine = resolveShellEngine(settings);
     this.turnNotification = settings.turnNotification;
     this.ocrAvailable = await isOcrAvailable();
 
@@ -264,6 +267,7 @@ export class TurnRunner {
     this.system = await buildTurnSystemPrompt({
       ...(base ? { base } : {}),
       programmatic: this.programmaticTools,
+      shellEngine: this.shellEngine,
       injectCurrentTime: promptSettings.injectCurrentTime !== false,
     });
   }
@@ -297,6 +301,7 @@ export class TurnRunner {
         isVision: this.input.model.isVision,
         maxSteps: this.maxSteps,
         programmaticTools: this.programmaticTools,
+        shellEngine: this.shellEngine,
         resume: resumeFrom ?? undefined,
         compaction: {
           enabled: this.compactionSettings.enabled,
@@ -688,6 +693,7 @@ export class TurnRunner {
       messageCount: conversation.messages.length,
       ocrAvailable: this.ocrAvailable,
       programmaticTools: this.programmaticTools,
+      shellEngine: this.shellEngine,
       ...(conversation.compaction
         ? {
             compaction: {

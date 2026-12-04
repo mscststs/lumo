@@ -413,7 +413,9 @@
       "compactionKeepRecent": "Korunan son tokenlar",
       "tokenBudgetCustom": "Özel",
       "groupExperimental": "Deneysel",
-      "programmaticTools": "Programatik araçlar"
+      "programmaticTools": "Programatik araçlar",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "Hata ayıklama",

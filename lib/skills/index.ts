@@ -193,6 +193,7 @@ export function formatSkillsIndex(index: SkillIndex): string {
     'The following skills provide specialized instructions for specific tasks.',
     'Read a skill\'s file with file_read when the task matches its description, then follow it.',
     'Relative paths in a skill resolve against its directory (the parent of SKILL.md); use file_list on that directory to see what it bundles.',
+    'The locations below are relative to the shared library root (the shell\'s $HOME); pass them to file_read unchanged.',
     '',
     '<available_skills>',
   ];

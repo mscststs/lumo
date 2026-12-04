@@ -215,6 +215,7 @@ const DEFAULT_UI_SETTINGS: UISettings = {
   messageToolbar: { ...DEFAULT_MESSAGE_TOOLBAR },
   compaction: DEFAULT_COMPACTION_SETTINGS,
   programmaticTools: false,
+  shellEngine: 'just-bash',
   turnNotification: DEFAULT_TURN_NOTIFICATION,
 };
 
@@ -294,6 +295,14 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // config (or a hand-edited one) stays on the stable tool-per-capability
       // behaviour.
       programmaticTools: raw.programmaticTools === true,
+      // The experimental backend used to be a boolean (`unkernelShell`); migrate
+      // an explicit `true` from an older config or export, and otherwise keep
+      // the shipped interpreter. Only the exact `'unkernel'` value opts in.
+      shellEngine:
+        raw.shellEngine === 'unkernel' ||
+        (raw as { unkernelShell?: unknown }).unkernelShell === true
+          ? 'unkernel'
+          : 'just-bash',
       // A config that predates this setting must land on `'never'`, never on a
       // mode the user did not choose.
       turnNotification: normalizeTurnNotification(raw.turnNotification),

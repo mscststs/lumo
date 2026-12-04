@@ -36,7 +36,8 @@
  * bridge (`errorHandle`), because guest code branches on `err.code`.
  */
 
-import { defineCommand, type ExecResult, type ResolvedCommandContext } from 'just-bash/browser';
+import { defineCommand } from './define-command';
+import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
 import type { ByteString } from 'just-bash';
 import {
   newQuickJSWASMModuleFromVariant,
@@ -55,11 +56,7 @@ import {
   unzlibSync,
   zlibSync,
 } from 'fflate';
-import {
-  createToolGateway,
-  type NormalizedToolResult,
-  type ToolGateway,
-} from '@/lib/tools/gateway';
+import type { NormalizedToolResult, ToolGateway } from '@/lib/tools/gateway';
 import { materializeToolImages, type ShellAttachment } from './images';
 import { base64FromBytes as base64Of, bytesFromBase64 as bytesOfBase64, bytesFromLatin1 } from '@/lib/encoding';
 import { combineAbortSignals as combineSignals } from '@/lib/abort';
@@ -322,6 +319,9 @@ interface HostPayload {
 
 interface HostOptions {
   conversationId?: string;
+  /** Overrides `os.info()` and `process.arch` (the Linux guest is aarch64). */
+  arch?: string;
+  sysinfo?: Record<string, unknown>;
   /** Nesting level of this node invocation (0 for the shell tool). */
   depth: number;
   deadline: number;
@@ -714,6 +714,7 @@ function handleSyncCall(
   kind: string,
   payload: HostPayload,
   syncFs: SyncFileBridge,
+  sysinfo?: Record<string, unknown>,
 ): unknown {
   if (kind === 'fs') return syncFs.call(String(payload.op ?? ''), payload);
   if (kind === 'crypto.randomUUID') return globalThis.crypto.randomUUID();
@@ -828,6 +829,7 @@ function handleSyncCall(
       username: 'lumo',
       platform: 'linux',
       arch: 'x64',
+      ...sysinfo,
     };
   }
   throw new Error(`Unknown sync call: ${kind}`);
@@ -839,6 +841,7 @@ interface PreludeModule {
 }
 
 interface PreludeConfig {
+  arch?: string;
   env: Record<string, string>;
   cwd: string;
   scriptDir: string;
@@ -1166,6 +1169,9 @@ export function createNodeCommand(
     attachments?: ShellAttachment[];
     /** Tests pin a small budget; production leaves it unbounded. */
     maxNestingDepth?: number;
+    /** `arm64` on the Linux guest; omitted for the just-bash interpreter. */
+    arch?: string;
+    sysinfo?: Record<string, unknown>;
   } = {},
 ) {
   const shellAttachments = options.attachments ?? [];
@@ -1246,7 +1252,8 @@ export function createNodeCommand(
     const maxNestingDepth = options.maxNestingDepth ?? Number.MAX_SAFE_INTEGER;
     const depth = activeDepth;
     activeDepth += 1;
-    const gateway = options.gateway ?? createToolGateway();
+    const gateway =
+      options.gateway ?? (await import('@/lib/tools/gateway')).createToolGateway();
     const servers = gateway.listServers().map((server) => ({
       id: server.id,
       name: server.name,
@@ -1309,6 +1316,7 @@ export function createNodeCommand(
       version,
       nodeVersion: NODE_VERSION,
       nodeSemver: NODE_SEMVER,
+      ...(options.arch ? { arch: options.arch } : {}),
       servers,
       modules,
     });
@@ -1361,6 +1369,8 @@ export function createNodeCommand(
               cleanup: cleanupHandlers,
               gateway,
               maxNestingDepth,
+              ...(options.arch ? { arch: options.arch } : {}),
+              ...(options.sysinfo ? { sysinfo: options.sysinfo } : {}),
               attachments: shellAttachments,
               execControllers,
               fetchControllers,
@@ -1413,7 +1423,9 @@ export function createNodeCommand(
         const raw = context!.getString(payloadHandle);
         try {
           const payload = raw.length > 0 ? (JSON.parse(raw) as HostPayload) : {};
-          return context!.newString(JSON.stringify(handleSyncCall(kind, payload, syncFs)));
+          return context!.newString(
+            JSON.stringify(handleSyncCall(kind, payload, syncFs, options.sysinfo)),
+          );
         } catch (error) {
           const record = (error ?? {}) as Record<string, unknown>;
           // Node-shaped fields cross the bridge too: guest code branches on

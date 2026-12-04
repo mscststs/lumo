@@ -17,7 +17,7 @@
 import type { ToolSet } from 'ai';
 import { mcpRegistry, mcpToModelOutput } from '@/lib/mcp/registry';
 import type { AnyTool } from '@/lib/mcp/types';
-import { SHELL_TOOL_NAME, shellToolDescriptor } from '@/lib/shell/descriptor';
+import { SHELL_TOOL_NAME, defaultShellToolDescriptor } from '@/lib/shell/descriptor';
 
 export interface ToolDescriptor {
   name: string;
@@ -76,7 +76,7 @@ export function buildToolCatalog(): Map<string, ToolDescriptor> {
     }
   }
 
-  catalog.set(SHELL_TOOL_NAME, { ...shellToolDescriptor });
+  catalog.set(SHELL_TOOL_NAME, { ...defaultShellToolDescriptor });
   return catalog;
 }
 

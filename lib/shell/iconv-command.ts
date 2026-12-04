@@ -10,7 +10,8 @@
  * Anything else fails with a clear message instead of writing mojibake.
  */
 
-import { defineCommand, type ExecResult, type ResolvedCommandContext } from 'just-bash/browser';
+import { defineCommand } from './define-command';
+import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
 import { bytesFromLatin1 } from '@/lib/encoding';
 
 /** Common labels, in the order they are most likely to be needed here. */

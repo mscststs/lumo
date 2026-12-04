@@ -413,7 +413,9 @@
       "compactionKeepRecent": "保留最近 Token",
       "tokenBudgetCustom": "自訂",
       "groupExperimental": "实验性",
-      "programmaticTools": "编程式工具"
+      "programmaticTools": "编程式工具",
+      "shellEngine": "內核實現",
+      "shellEngineDesc": "just-bash：基於 JS 的 bash 模擬器（預設）；unkernel：基於 wasm 的 Debian Linux 虛擬機。"
     },
     "chatDebug": {
       "title": "偵錯",

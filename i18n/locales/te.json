@@ -413,7 +413,9 @@
       "compactionKeepRecent": "నిలుపుకున్న ఇటీవలి టోకెన్‌లు",
       "tokenBudgetCustom": "అనుకూల",
       "groupExperimental": "ప్రయోగాత్మకం",
-      "programmaticTools": "ప్రోగ్రామాటిక్ సాధనాలు"
+      "programmaticTools": "ప్రోగ్రామాటిక్ సాధనాలు",
+      "shellEngine": "Shell engine",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
     },
     "chatDebug": {
       "title": "డీబగ్",
