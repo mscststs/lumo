@@ -19,7 +19,7 @@
  *    silent cap here is what made a page with tools look empty to the model.
  *
  * Schemas stay out: `mcp describe <server>.<tool>` prints one on demand. The
- * index costs ~400 tokens where all 31 built-in schemas cost more than ten
+ * index costs ~350 tokens where all 31 built-in schemas cost more than ten
  * thousand, which is the line `mcp-command.ts` originally drew — the mistake was
  * dropping tool *names* along with the schemas.
  */
@@ -105,23 +105,6 @@ const BUILTIN_SERVERS: ReadonlyArray<{ id: string; tools: readonly BuiltinToolSp
   },
 ];
 
-/**
- * Calls that cover what a session usually starts with.
- *
- * Deliberately pipelines-free: these are the calls whose argument shape is not
- * guessable from the tool name, which is what `mcp describe` used to be needed
- * for. Every one of them is runnable as written.
- */
-const FREQUENT_CALLS: readonly string[] = [
-  `mcp call browser.browser_tabs '{"action":"list"}'`,
-  `mcp call browser.browser_tabs '{"action":"create","url":"https://example.com"}'`,
-  `mcp call browser.browser_navigate '{"action":"goto","url":"https://example.com"}'`,
-  `mcp call page-interact.page_read '{}'`,
-  `mcp call page-interact.page_snapshot '{"interactiveOnly":true}'`,
-  `mcp call page-interact.page_screenshot '{"scope":"viewport"}'`,
-  `mcp call network-monitor.network_requests '{"action":"list"}'`,
-];
-
 function renderBuiltinSection(): string {
   const rows = BUILTIN_SERVERS.map(
     (server) =>
@@ -136,9 +119,6 @@ function renderBuiltinSection(): string {
     ...rows,
     '',
     '`page_*` and `browser_navigate` act on the active tab unless `tabId` is given.',
-    '',
-    'Frequent calls:',
-    ...FREQUENT_CALLS.map((call) => `  ${call}`),
   ].join('\n');
 }
 

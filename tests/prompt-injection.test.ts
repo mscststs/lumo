@@ -25,8 +25,11 @@ import {
   composeSystemPrompt,
   resolveSystemPrompt,
   stripLegacyTimestamp,
+  DEFAULT_SYSTEM_PROMPT,
   DEFAULT_SYSTEM_PROMPT_SETTINGS,
 } from '@/lib/system-prompt';
+import { PROMPT_SECTIONS } from '@/lib/prompt-sections';
+import { CORE_RULES_PROMPT } from '@/lib/prompt-rules';
 import { formatRuntimeContext, formatTimestamp } from '@/lib/runtime-context';
 
 /**
@@ -34,10 +37,9 @@ import { formatRuntimeContext, formatTimestamp } from '@/lib/runtime-context';
  * the `sh` description, which also travels as a tool schema).
  *
  * A ceiling, not a target: it exists so a future paragraph is a decision instead
- * of an accident. The capability index bought its ~1400 characters by removing
- * duplicated `mcp` syntax and the eight-line `node` advert, and it should not
- * quietly grow back. The page-tool preference rule is the one deliberate
- * addition; the dynamic inventory is unbounded by design because a silently
+ * of an accident. The page-tool preference rule lives in the `## Rules` section
+ * and the `node` advert in the programmatic section, so neither is duplicated
+ * here. The dynamic inventory is unbounded by design because a silently
  * truncated server list is worse than a longer one.
  */
 const PROGRAMMATIC_PROMPT_BUDGET = 3400;
@@ -178,12 +180,12 @@ describe('system prompt assembly', () => {
     expect(text).toBeDefined();
     expect(text!.startsWith('BASE')).toBe(true);
     expect(text).toMatch(
-      /## Capabilities[\s\S]*## Programmatic mode[\s\S]*## Runtime context\nCurrentTime: 2026-01-02 03:04:05/,
+      /## Rules[\s\S]*## Capabilities[\s\S]*## Programmatic mode[\s\S]*## Runtime context\n- CurrentTime: 2026-01-02 03:04:05/,
     );
     expect(text!.indexOf('## Runtime context')).toBeGreaterThan(text!.indexOf('## Programmatic mode'));
   });
 
-  it('sends only the prompt and the environment when the mode is off', async () => {
+  it('sends the rules even when the mode is off and the user prompt is empty', async () => {
     const text = await buildTurnSystemPrompt({
       base: 'BASE',
       programmatic: false,
@@ -191,8 +193,43 @@ describe('system prompt assembly', () => {
       readTab: async () => undefined,
     });
 
-    expect(text).toBe('BASE');
+    expect(text).toContain('BASE');
+    expect(text).toContain('## Rules');
+    expect(text).toContain('Never fabricate');
     expect(text).not.toContain('## Capabilities');
+  });
+
+  it('keeps the rules when the user clears their prompt', async () => {
+    const text = await buildTurnSystemPrompt({
+      programmatic: false,
+      injectCurrentTime: false,
+      readTab: async () => undefined,
+    });
+
+    expect(text).toContain('## Rules');
+    expect(text).toContain('Never fabricate');
+  });
+
+  it('renders the section registry in order', () => {
+    expect(PROMPT_SECTIONS.map((section) => section.id)).toEqual([
+      'rules',
+      'capabilities',
+      'programmatic',
+      'skills',
+      'runtime',
+    ]);
+    const orders = PROMPT_SECTIONS.map((section) => section.order);
+    expect(orders).toEqual([...orders].sort((a, b) => a - b));
+    expect(PROMPT_SECTIONS.every((section) => section.editable === false)).toBe(true);
+  });
+
+  it('keeps each section inside its budget', () => {
+    // Ceilings, not targets: a future paragraph becomes a decision.
+    expect(DEFAULT_SYSTEM_PROMPT.length).toBeLessThan(300);
+    expect(CORE_RULES_PROMPT.length).toBeLessThan(700);
+    expect(CAPABILITY_INDEX_SKELETON.length).toBeLessThan(1300);
+    expect(PROGRAMMATIC_TOOLS_PROMPT.length).toBeLessThan(1100);
+    expect(SHELL_TOOL_DESCRIPTION.length).toBeLessThan(900);
   });
 
   it('keeps section order and drops the empty ones', () => {
@@ -241,6 +278,14 @@ describe('system prompt assembly', () => {
     expect(PROGRAMMATIC_TOOLS_PROMPT).toMatch(/node is the fallback/i);
     expect(SHELL_TOOL_DESCRIPTION).toMatch(/node -e/);
   });
+
+  it('routes text trimming to line/character flags, not byte flags', () => {
+    // `head -c` cuts UTF-8 mid-character, and the interpreter's decoder used to
+    // degrade the whole result to latin1. The description must name the flag
+    // that belongs to text, and reserve the byte flags for binary data.
+    expect(SHELL_TOOL_DESCRIPTION).toMatch(/use `head -n` or `cut -c` for text/);
+    expect(SHELL_TOOL_DESCRIPTION).toMatch(/byte flags .* for binary data/);
+  });
 });
 
 describe('runtime context', () => {
@@ -251,7 +296,8 @@ describe('runtime context', () => {
     });
     expect(text).toContain('CurrentTime: 2026-02-14 09:05:03');
     expect(text).toContain('Active tab: 42 — Docs — https://example.com/docs');
-    expect(text).toContain('tabId 42');
+    // The tabId default is documented once, in the capability index.
+    expect(text).not.toContain('tabId 42');
   });
 
   it('omits the time when it is switched off and nothing else is known', () => {

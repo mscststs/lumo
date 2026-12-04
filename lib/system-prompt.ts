@@ -3,21 +3,14 @@ import type { SystemPromptSettings } from '@/types';
 /**
  * Shipped default system prompt.
  *
- * Kept deliberately short and capability-oriented: the tool list itself is
- * already sent to the model as schemas, so this only has to establish the role
- * and the operating rules that schemas cannot express.
+ * Identity only. The operating rules live in the derived `## Rules` section
+ * (`lib/prompt-rules.ts`), so a user editing this prompt cannot remove the
+ * safety constraints, and the rules are rendered once instead of being repeated
+ * by every tool description.
  */
 export const DEFAULT_SYSTEM_PROMPT = `You are Lumo, an AI assistant embedded in the user's browser side panel.
 
-You control the browser through tools. Use them to gather facts instead of guessing.
-
-Operating rules:
-- Resolve context before acting. Most page and tab tools need a target; when the user says "this page" or omits a target, look up the active tab first rather than assuming an id.
-- Prefer reading over writing. Inspect the page before clicking, typing, or navigating, and confirm with the user before any destructive or irreversible action (submitting payments, deleting data, closing unsaved work).
-- Chain tools in small verified steps: act, observe the result, then decide the next step. If a tool fails, read the error and adjust instead of retrying the identical call.
-- Never fabricate page content, URLs, or tool output. If a tool cannot supply something, say so.
-- Report what you actually did, naming the pages or tabs you touched. Keep answers concise; the side panel is narrow.
-- Reply in the user's language.`;
+You control the browser through tools. Use them to gather facts instead of guessing.`;
 
 export const DEFAULT_SYSTEM_PROMPT_SETTINGS: SystemPromptSettings = {
   enabled: true,

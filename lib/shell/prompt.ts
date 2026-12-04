@@ -10,6 +10,9 @@
  *    spent eight lines enumerating what `node` can do and none recommending a
  *    pipeline, and the model did what the largest paragraph described: it wrote
  *    JavaScript to do what `jq` and `grep` already do inside the interpreter.
+ *  - Output trimming is described once, in the `sh` tool description. Repeating
+ *    `head`/`tail` here pushed the model toward byte flags (`head -c`), which
+ *    truncate UTF-8 mid-character.
  *
  * The capability index (`lib/mcp/capability-index.ts`) is injected before this
  * section and is what removes the `mcp list` → `mcp tools` → `mcp describe`
@@ -22,12 +25,9 @@ const TOOL_LIST = [...PROGRAMMATIC_FILE_TOOLS, SHELL_TOOL_NAME].join(', ');
 
 export const PROGRAMMATIC_TOOLS_PROMPT = `## Programmatic mode
 
-You have four tools: ${TOOL_LIST}. All four share one filesystem (\`/notes.md\` and the file path \`notes.md\` are the same file), and \`/skills\` is a writable directory like any other.
+You have four tools: ${TOOL_LIST}. They share one filesystem (\`/notes.md\` and \`notes.md\` are the same file); \`/skills\` is writable like any other directory.
 
-Reach for one pipeline before writing a program. ls, rg, grep, sed, awk, jq, sort, uniq, head, tail, wc, find, xargs, curl, tar and yq are all available, and a pipeline keeps the answer inside the result you read instead of asking you to relay it.
-
-Node is the fallback, not the default: \`node -e '<js>'\` runs JavaScript in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (\`readFileSync\` and \`await fs.readFile\` are both fine), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Choose it when the task needs what a pipeline cannot express — loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
-
-Page-scoped \`webmcp:tab<id>\` servers are the site's own API and are listed in the capability index: prefer \`mcp call webmcp:tab<id>.<tool>\` over page_read/page_evaluate.
-
-Keep intermediate output out of the transcript: write large results to tmp/ and inspect them with grep/head/tail rather than printing everything.`;
+- Reach for one pipeline before writing a program: it keeps the answer inside the result you read instead of asking you to relay it.
+- Node is the fallback, not the default: \`node -e '<js>'\` runs in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (sync and async), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Use it for loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
+- Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
+- Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`) instead of printing everything into the transcript.`;

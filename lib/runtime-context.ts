@@ -69,18 +69,17 @@ export async function readActiveTab(): Promise<ActiveTabInfo | undefined> {
 /**
  * Render the section, or `undefined` when there is nothing to report.
  *
- * The `tabId` is stated as the value the page/browser tools take, because that
- * is the only reason it is worth the tokens.
+ * Markdown list items, matching the shape of every other derived section. The
+ * `tabId` default is documented once in the capability index; repeating the
+ * "pass tabId …" reminder here cost tokens on every turn.
  */
 export function formatRuntimeContext(context: RuntimeContext): string | undefined {
   const lines: string[] = [];
-  if (context.now) lines.push(`CurrentTime: ${formatTimestamp(context.now)}`);
+  if (context.now) lines.push(`- CurrentTime: ${formatTimestamp(context.now)}`);
   const tab = context.tab;
   if (tab) {
     const label = [tab.title, tab.url].filter(Boolean).join(' — ');
-    lines.push(
-      `Active tab: ${tab.id}${label ? ` — ${label}` : ''} (pass tabId ${tab.id} to page_* / browser_* tools to act on it)`,
-    );
+    lines.push(`- Active tab: ${tab.id}${label ? ` — ${label}` : ''}`);
   }
   if (lines.length === 0) return undefined;
   return `## Runtime context\n${lines.join('\n')}`;

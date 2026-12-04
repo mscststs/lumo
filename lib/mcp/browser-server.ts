@@ -1,6 +1,7 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, WebMcpTabState } from './types';
+import { TAB_ID_DESCRIPTION } from './descriptions';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
 
 /**
@@ -130,7 +131,7 @@ export class BrowserMcpServer implements IMcpServer {
           'create (open a new tab with URL), close (close a tab by ID), update (change URL, pin, mute, activate), ' +
           'move (reposition a tab), duplicate, reload (with optional cache bypass), ' +
           'group (group tabs together with title/color), ungroup (remove tabs from group). ' +
-          'list also reports each tab\'s WebMCP page tools; prefer those over page_read/page_evaluate.',
+          'list also reports each tab\'s WebMCP page tools; prefer those over `page_read` / `page_evaluate`.',
         inputSchema: z.object({
           action: z.enum(['list', 'create', 'close', 'update', 'move', 'duplicate', 'reload', 'group', 'ungroup']).describe('The action to perform'),
           windowId: z.number().optional().describe('[list, move] Filter by window ID / Target window ID'),
@@ -299,7 +300,7 @@ export class BrowserMcpServer implements IMcpServer {
         inputSchema: z.object({
           action: z.enum(['goto', 'back', 'forward']).describe('The action to perform'),
           url: z.string().optional().describe('[goto] URL to navigate to'),
-          tabId: z.number().optional().describe('Tab ID (defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
           let targetTabId = params.tabId;

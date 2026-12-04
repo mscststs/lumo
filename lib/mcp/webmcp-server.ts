@@ -194,7 +194,7 @@ export class WebMcpPageServer implements IMcpServer {
       aiTools[toolId] = {
         description:
           `WebMCP page tool for ${pageLabel}${pageUrl}. ` +
-          `Prefer this over page_read/page_evaluate when it fits. ` +
+          `Prefer this over \`page_read\` / \`page_evaluate\` when it fits. ` +
           tool.description,
         inputSchema: jsonSchema(inputSchemaObj),
         execute: async (args: Record<string, unknown>) =>

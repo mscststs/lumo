@@ -1,6 +1,7 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool } from './types';
+import { TAB_ID_DESCRIPTION } from './descriptions';
 import { consoleLog, attachedTabs } from './session-store';
 
 /**
@@ -144,7 +145,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
           startY: z.number().optional().describe('[drag] Start Y coordinate'),
           endX: z.number().optional().describe('[drag] End X coordinate'),
           endY: z.number().optional().describe('[drag] End Y coordinate'),
-          tabId: z.number().optional().describe('Tab ID (defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
           const targetTabId = await this.getTargetTabId(params.tabId);
@@ -230,7 +231,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
           reducedMotion: z.enum(['reduce', 'no-preference']).optional().describe('[media] Emulate prefers-reduced-motion'),
           forcedColors: z.enum(['active', 'none']).optional().describe('[media] Emulate forced-colors'),
           rate: z.number().optional().describe('[cpu] Throttling rate (1=normal, 2=2x slower, 4=4x slower)'),
-          tabId: z.number().optional().describe('Tab ID (defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
           const targetTabId = await this.getTargetTabId(params.tabId);

@@ -28,7 +28,7 @@ import { MAX_TIMER_DELAY_MS, NO_TIMEOUT_MS } from './limits';
  * What the model sees before the full output is spilled to `tmp/`.
  *
  * These are context-size limits, not execution limits: they match the harness's
- * standard 2000-line / 50 KB tool-output preview. The interpreter itself is not
+ * standard 2000-line / 50k-character tool-output preview. The interpreter itself is not
  * capped at this size — `normal` limits allow up to 256 MiB, and the model reads
  * the rest through the spill path.
  */
@@ -174,7 +174,7 @@ export async function executeShell(
         maxStringLength: Number.MAX_SAFE_INTEGER,
         maxInputBytes: Number.MAX_SAFE_INTEGER,
         // No output ceiling either: the model still sees only the 2000-line /
-        // 50 KB preview, and the full text is spilled to tmp/. A fixed 256 MiB
+        // 50k-character preview, and the full text is spilled to tmp/. A fixed 256 MiB
         // just-bash cap would fail a legitimate large `cat` before that path.
         maxOutputSize: Number.MAX_SAFE_INTEGER,
       },

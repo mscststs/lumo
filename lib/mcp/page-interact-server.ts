@@ -1,6 +1,7 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool } from './types';
+import { TAB_ID_DESCRIPTION } from './descriptions';
 import { attachedTabs } from './session-store';
 import { applyOutputLimit, DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
 import type {
@@ -338,7 +339,7 @@ export class PageInteractMcpServer implements IMcpServer {
           includeLinks: z.boolean().optional().describe('Keep link URLs (default true)'),
           maxChars: z.number().optional().describe(`Max characters to return (default ${DEFAULT_MAX_CHARS})`),
           offset: z.number().optional().describe('Character offset, for paging through long pages'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ mode, selector, includeImages, includeLinks, maxChars, offset, tabId }) =>
           this.requestPage(tabId, () => ({
@@ -355,8 +356,7 @@ export class PageInteractMcpServer implements IMcpServer {
       page_snapshot: tool({
         description:
           'Capture a structured accessibility snapshot of the page: every element with ' +
-          'its role, accessible name, state and a stable [ref=eN] handle. Pass a ref to ' +
-          'page_click/page_fill instead of a CSS selector — refs survive DOM changes. ' +
+          'its role, accessible name, state and a stable [ref=eN] handle. ' +
           'Use the filter parameter (text or regex) to search within the snapshot and ' +
           'return only matching nodes with surrounding context, avoiding full-tree capture on large pages.',
         inputSchema: z.object({
@@ -367,7 +367,7 @@ export class PageInteractMcpServer implements IMcpServer {
           filterContext: z.number().optional().describe('Levels of surrounding context for filter matches (default 2)'),
           maxChars: z.number().optional().describe(`Max characters to return (default ${DEFAULT_MAX_CHARS})`),
           offset: z.number().optional().describe('Character offset, for paging'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ selector, interactiveOnly, depth, filter, filterContext, maxChars, offset, tabId }) => {
           // If filter is provided, use the find pathway
@@ -403,7 +403,7 @@ export class PageInteractMcpServer implements IMcpServer {
           'If blocked by CSP, automatically falls back to CDP Runtime.evaluate.',
         inputSchema: z.object({
           code: z.string().describe('JavaScript code to execute in the page'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
           useCDP: z.boolean().optional().describe('Force using CDP Runtime.evaluate (bypasses CSP, auto-attaches debugger)'),
         }),
         execute: async ({ code, tabId, useCDP }) => {
@@ -489,12 +489,11 @@ export class PageInteractMcpServer implements IMcpServer {
 
       page_click: tool({
         description:
-          'Click an element. Prefer ref from page_snapshot: a ref keeps pointing at the same element after the DOM changes, ' +
-          'while a positional CSS selector silently drifts to a neighbour. Dispatches mousedown, mouseup, and click events.',
+          'Click an element by snapshot ref or CSS selector. Dispatches mousedown, mouseup, and click events.',
         inputSchema: z.object({
-          ref: z.string().optional().describe('Element ref from page_snapshot (preferred — survives DOM changes)'),
-          selector: z.string().optional().describe('CSS selector (fallback; may drift if the DOM changed)'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          ref: z.string().optional().describe('Element ref from page_snapshot (preferred)'),
+          selector: z.string().optional().describe('CSS selector (fallback)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
           frameId: z.number().optional().describe('Frame ID (ignored when ref is used)'),
         }),
         execute: async ({ ref, selector, tabId, frameId }) => {
@@ -517,7 +516,6 @@ export class PageInteractMcpServer implements IMcpServer {
         description:
           'Fill form elements. Supports input/textarea (type: "text"), select dropdowns (type: "select"), ' +
           'checkboxes/radios (type: "check"), and batch operations (type: "batch"). ' +
-          'Prefer ref from page_snapshot over CSS selectors. ' +
           'For text inputs: clears existing value, sets new value via native setter (React-compatible), triggers input/change events. ' +
           'For selects: matches by value or visible text. For checkboxes: toggles or sets explicitly.',
         inputSchema: z.object({
@@ -525,7 +523,7 @@ export class PageInteractMcpServer implements IMcpServer {
           value: z.string().optional().describe('[text, select] Value to fill or option to select'),
           ref: z.string().optional().describe('[text, select, check] Element ref from page_snapshot (preferred)'),
           selector: z.string().optional().describe('[text, select, check] CSS selector (fallback)'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
           frameId: z.number().optional().describe('[text] Frame ID (ignored when ref is used)'),
           checked: z.boolean().optional().describe('[check] Target state (omit to toggle)'),
           fields: z.array(z.object({
@@ -641,7 +639,7 @@ export class PageInteractMcpServer implements IMcpServer {
           text: z.string().optional().describe('[type] Text to type character by character'),
           key: z.string().optional().describe('[press] Key to press (e.g., "Enter", "Escape", "Tab", "Space", "ArrowDown")'),
           selector: z.string().optional().describe('CSS selector of element (uses focused element if omitted)'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
           const targetTabId = await this.getTargetTabId(params.tabId);
@@ -702,7 +700,7 @@ export class PageInteractMcpServer implements IMcpServer {
         inputSchema: z.object({
           condition: z.string().describe('JavaScript expression that returns truthy when the condition is met'),
           timeout: z.number().optional().describe('Timeout in milliseconds (default 5000)'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ condition, timeout, tabId }) => {
           const targetTabId = await this.getTargetTabId(tabId);
@@ -762,7 +760,7 @@ export class PageInteractMcpServer implements IMcpServer {
           format: z.enum(['png', 'jpeg', 'webp']).optional().describe('Image format (default png)'),
           quality: z.number().optional().describe('Image quality 0-100 (for jpeg/webp)'),
           selector: z.string().optional().describe('[element] CSS selector of the element to screenshot'),
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
           const targetTabId = await this.getTargetTabId(params.tabId);
@@ -840,7 +838,7 @@ export class PageInteractMcpServer implements IMcpServer {
       page_list_frames: tool({
         description: 'List all frames (iframes) in a tab with their frame IDs, URLs, and type. Use the returned frameId with page_evaluate or page_click to operate on iframe content.',
         inputSchema: z.object({
-          tabId: z.number().optional().describe('Tab ID (optional, defaults to active tab)'),
+          tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ tabId }) => {
           const targetTabId = await this.getTargetTabId(tabId);
