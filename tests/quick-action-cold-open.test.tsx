@@ -17,6 +17,7 @@ import { render, act } from '@testing-library/react';
 import { createRef } from 'react';
 import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
 import type { ContextMenuPendingData } from '@/lib/context-menu';
+import { WindowIdContext } from '@/lib/window-id';
 
 /** How long the stubbed `chrome.storage` takes to answer. */
 const STORAGE_DELAY_MS = 30;
@@ -102,6 +103,13 @@ beforeEach(() => {
         },
         set: async () => {},
       },
+      // Read after the window id resolves; a missing area would reject inside
+      // `useModelSelection` and leave a dangling promise.
+      session: {
+        get: async () => ({}),
+        set: async () => {},
+        remove: async () => {},
+      },
       onChanged: { addListener: vi.fn(), removeListener: vi.fn() },
     },
     runtime: { openOptionsPage: vi.fn() },
@@ -114,14 +122,18 @@ describe('ChatPanel quick action on cold open', () => {
     const ref = createRef<ChatPanelHandle>();
 
     render(
-      <ChatPanel
-        ref={ref}
-        panelIndex={0}
-        showSettings
-        showSplitButton={false}
-        showClose={false}
-        occupiedSessionIds={[]}
-      />,
+      // The side panel document supplies the window id the composer draft is
+      // keyed by; without one the composer would never mount.
+      <WindowIdContext.Provider value={1}>
+        <ChatPanel
+          ref={ref}
+          panelIndex={0}
+          showSettings
+          showSplitButton={false}
+          showClose={false}
+          occupiedSessionIds={[]}
+        />
+      </WindowIdContext.Provider>,
     );
 
     // Dispatch while providers are still in flight — the cold-open timing.
@@ -150,14 +162,18 @@ describe('ChatPanel quick action on cold open', () => {
     const ref = createRef<ChatPanelHandle>();
 
     render(
-      <ChatPanel
-        ref={ref}
-        panelIndex={0}
-        showSettings
-        showSplitButton={false}
-        showClose={false}
-        occupiedSessionIds={[]}
-      />,
+      // The side panel document supplies the window id the composer draft is
+      // keyed by; without one the composer would never mount.
+      <WindowIdContext.Provider value={1}>
+        <ChatPanel
+          ref={ref}
+          panelIndex={0}
+          showSettings
+          showSplitButton={false}
+          showClose={false}
+          occupiedSessionIds={[]}
+        />
+      </WindowIdContext.Provider>,
     );
 
     act(() => {
@@ -178,14 +194,18 @@ describe('ChatPanel quick action on cold open', () => {
     const ref = createRef<ChatPanelHandle>();
 
     render(
-      <ChatPanel
-        ref={ref}
-        panelIndex={0}
-        showSettings
-        showSplitButton={false}
-        showClose={false}
-        occupiedSessionIds={[]}
-      />,
+      // The side panel document supplies the window id the composer draft is
+      // keyed by; without one the composer would never mount.
+      <WindowIdContext.Provider value={1}>
+        <ChatPanel
+          ref={ref}
+          panelIndex={0}
+          showSettings
+          showSplitButton={false}
+          showClose={false}
+          occupiedSessionIds={[]}
+        />
+      </WindowIdContext.Provider>,
     );
 
     // Wait for load first, then dispatch — the already-open-panel path.

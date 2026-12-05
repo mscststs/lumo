@@ -12,6 +12,7 @@ import { LUMO_ATTACHMENT_MIME, LUMO_FILE_REF_MIME, LUMO_IMAGE_DRAG_MIME, LUMO_IN
 import { DEFAULT_PASTE_THRESHOLD, shouldAttachPaste } from '@/lib/paste-threshold';
 import { createTextAttachment } from '@/lib/text-attachment';
 import { setFileRefDragData, parseFileRefContent, skillRefContent } from '@/lib/file-drag';
+import type { ComposerDraftContent } from '@/lib/composer-draft';
 import { findActiveTrigger, type ActiveTrigger } from '@/lib/input-trigger';
 import {
   COMMAND_PREFIX,
@@ -110,17 +111,32 @@ interface ChatInputProps {
   onInternalTextDrop?: (text: string) => void;
   /** Receives a re-attached `TextAttachment` drag that carried a full attachment payload. */
   onInternalAttachmentDrop?: (attachment: TextAttachment) => void;
+  /**
+   * A draft restored from storage, used as the composer's **initial** state.
+   *
+   * Read once, at mount, and never re-applied: the panel only mounts this
+   * component after the stored draft has been read (see `useComposerDraft`), so
+   * a draft can never land on top of something the user or a quick action has
+   * already typed. Changing the prop afterwards has no effect by design.
+   */
+  initialDraft?: ComposerDraftContent;
+  /** Reports every change to the draft so the panel can persist it. */
+  onDraftChange?: (draft: ComposerDraftContent) => void;
 }
 
 export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput(
-  { isStreaming, canAcceptImages, contextUsage, onSend, onStop, queuedInputs = [], onDequeue, onCommand, isInternalDrag, onInternalFileDrop, onInternalTextDrop, onInternalAttachmentDrop },
+  { isStreaming, canAcceptImages, contextUsage, onSend, onStop, queuedInputs = [], onDequeue, onCommand, isInternalDrag, onInternalFileDrop, onInternalTextDrop, onInternalAttachmentDrop, initialDraft, onDraftChange },
   ref,
 ) {
   const { t } = useTranslation();
-  const [input, setInput] = useState('');
-  const [caret, setCaret] = useState(0);
-  const [images, setImages] = useState<string[]>([]);
-  const [textAttachments, setTextAttachments] = useState<TextAttachment[]>([]);
+  const [input, setInput] = useState(() => initialDraft?.text ?? '');
+  // The caret only feeds trigger detection; a restored draft is treated as if
+  // the user were about to continue at the end of what they wrote.
+  const [caret, setCaret] = useState(() => initialDraft?.text.length ?? 0);
+  const [images, setImages] = useState<string[]>(() => initialDraft?.images ?? []);
+  const [textAttachments, setTextAttachments] = useState<TextAttachment[]>(
+    () => initialDraft?.textAttachments ?? [],
+  );
   const [isInternalDragOver, setIsInternalDragOver] = useState(false);
   const [sendKey, setSendKey] = useState<SendKey>('enter');
   const [pasteThreshold, setPasteThreshold] = useState(DEFAULT_PASTE_THRESHOLD);
@@ -165,6 +181,26 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       setPasteThreshold(settings.pasteThreshold);
     });
   }, []);
+
+  /**
+   * Publishes the draft upwards so the panel can persist it.
+   *
+   * The first run is skipped: it carries the *restored* draft, which is already
+   * on disk. Reporting it would only refresh its timestamp and keep a draft the
+   * user has not touched alive past its retention window.
+   *
+   * Every way the draft can change (typing, paste, drop, quick action, queued
+   * message returned to the composer, send clearing it) ends in these three
+   * pieces of state, so there is exactly one place to observe them.
+   */
+  const isFirstDraftReportRef = useRef(true);
+  useEffect(() => {
+    if (isFirstDraftReportRef.current) {
+      isFirstDraftReportRef.current = false;
+      return;
+    }
+    onDraftChange?.({ text: input, images, textAttachments });
+  }, [input, images, textAttachments, onDraftChange]);
 
   // React live to input-behaviour changes made in the options page.
   useStorageWatch<UISettings>('uiSettings', (newVal) => {

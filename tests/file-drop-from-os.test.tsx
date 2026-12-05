@@ -15,6 +15,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, screen, cleanup, fireEvent } from '@testing-library/react';
+import { WindowIdContext } from '@/lib/window-id';
 import type { FileMetadata } from '@/lib/mcp/file-storage';
 import { LUMO_FILE_REF_MIME } from '@/lib/constants';
 
@@ -148,13 +149,17 @@ async function settle() {
 
 function renderPanel() {
   render(
-    <ChatPanel
-      panelIndex={0}
-      showSettings
-      showSplitButton={false}
-      showClose={false}
-      occupiedSessionIds={[]}
-    />,
+    // A panel only exists inside a side panel document, which is where its
+    // window id — and therefore its composer draft — comes from.
+    <WindowIdContext.Provider value={1}>
+      <ChatPanel
+        panelIndex={0}
+        showSettings
+        showSplitButton={false}
+        showClose={false}
+        occupiedSessionIds={[]}
+      />
+    </WindowIdContext.Provider>,
   );
 }
 
@@ -172,6 +177,13 @@ beforeEach(() => {
     },
     storage: {
       local: { get: async () => ({}), set: async () => {} },
+      // Window-scoped panel state (conversation pointer, model choice) reads
+      // here once the panel knows its window id.
+      session: {
+        get: async () => ({}),
+        set: async () => {},
+        remove: async () => {},
+      },
       onChanged: { addListener: vi.fn(), removeListener: vi.fn() },
     },
     tabs: { query: async () => [], create: async () => {}, update: async () => {} },

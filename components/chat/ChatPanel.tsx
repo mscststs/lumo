@@ -10,6 +10,7 @@ import { ConversationFiles } from '@/components/chat/ConversationFiles';
 import { ConversationHistory } from '@/components/chat/ConversationHistory';
 import { useModelSelection } from '@/store/useModelSelection';
 import { useChatStream } from '@/store/useChatStream';
+import { useComposerDraft } from '@/store/useComposerDraft';
 import { LUMO_FILE_REF_MIME } from '@/lib/constants';
 import { classifyDroppedContent } from '@/lib/drop-content';
 import { fileRefContent } from '@/lib/file-drag';
@@ -145,6 +146,42 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   } = useChatStream({ panelId: panelIndex, occupiedSessionIds });
 
   /**
+   * The composer's draft, restored from storage and written back as it changes.
+   *
+   * Read here rather than inside `ChatInput` because the panel has to know
+   * whether the draft is back *before* it renders the composer (a restored draft
+   * must be initial state, never an update racing a quick action or the user),
+   * and because quick-action routing needs the answer even while the composer
+   * is not mounted yet.
+   */
+  const {
+    isReady: isDraftReady,
+    draft: restoredDraft,
+    hasDraft: composerHasDraft,
+    save: saveDraft,
+    flush: flushDraft,
+  } = useComposerDraft({ slot: panelIndex });
+
+  /**
+   * The draft the composer will mount with.
+   *
+   * Memoised so the prop stays identity-stable: `ChatInput` reads it once, as
+   * initial state, and a new object on every render would suggest otherwise to
+   * whoever reads this next.
+   */
+  const initialDraft = useMemo(
+    () =>
+      restoredDraft
+        ? {
+            text: restoredDraft.text,
+            images: restoredDraft.images,
+            textAttachments: restoredDraft.textAttachments,
+          }
+        : undefined,
+    [restoredDraft],
+  );
+
+  /**
    * Context-window occupancy for the composer's ring.
    *
    * Derived from the visible conversation plus the in-flight reply, so the
@@ -257,6 +294,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         // Side panel documents may call `window.close()` (Chrome 116+). There
         // is no `chrome.sidePanel.close`; falling through silently would leave
         // the user staring at a panel that ignored `/exit`.
+        //
+        // Start the draft write before the document starts dying: `pagehide`
+        // also flushes, but only synchronous work is guaranteed by then, while
+        // a transaction already opened here has the best chance of committing.
+        flushDraft();
         try {
           window.close();
         } catch (error) {
@@ -271,7 +313,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     // onNewChat is recreated every render (it closes over handleNewChat); the
     // body only needs a stable call site, which this provides.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [handleNewChat, handleCompact, getSelectedProvider, getSelectedModel],
+    [handleNewChat, handleCompact, getSelectedProvider, getSelectedModel, flushDraft],
   );
 
   /** Resolve a dragged or right-clicked image source (data URL or remote URL) into a data URL. */
@@ -357,7 +399,18 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
           attachments.push(...resolved.textAttachments);
         }
 
-        if (delivery === 'send' && pending.prompt) {
+        /**
+         * `delivery` was decided earlier, from `hasContent()` read through the
+         * panel handle. On a cold open that read can happen before the composer
+         * has mounted with its restored draft, so the decision is re-validated
+         * here: landing a *send* on top of a draft is the one outcome the
+         * routing policy exists to prevent. The action is then a prefill, and
+         * the user's own draft stays in the box for them to merge or discard.
+         */
+        const effectiveDelivery: QuickActionDelivery =
+          delivery === 'send' && chatInputRef.current?.hasContent() ? 'prefill' : delivery;
+
+        if (effectiveDelivery === 'send' && pending.prompt) {
           // Routing only picks `send` for an idle panel with an empty input, so
           // there is no draft to merge and `handleSend`'s own guards cover the
           // race where a stream started in between.
@@ -394,23 +447,26 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
 
   const applyQuickAction = useCallback(
     (pending: ContextMenuPendingData, delivery: QuickActionDelivery) => {
-      if (!isModelLoaded) {
+      // The composer is the target of both deliveries, so it has to exist before
+      // the action can land: prefilled text written through a null ref would be
+      // silently dropped. `isDraftReady` is what mounts it.
+      if (!isModelLoaded || !isDraftReady) {
         // Last one wins: a newer action supersedes a stale parked one.
         deferredQuickActionRef.current = { pending, delivery };
         return;
       }
       runQuickAction(pending, delivery);
     },
-    [isModelLoaded, runQuickAction],
+    [isModelLoaded, isDraftReady, runQuickAction],
   );
 
   useEffect(() => {
-    if (!isModelLoaded) return;
+    if (!isModelLoaded || !isDraftReady) return;
     const deferred = deferredQuickActionRef.current;
     if (!deferred) return;
     deferredQuickActionRef.current = null;
     runQuickAction(deferred.pending, deferred.delivery);
-  }, [isModelLoaded, runQuickAction]);
+  }, [isModelLoaded, isDraftReady, runQuickAction]);
 
   useImperativeHandle(ref, () => ({
     addImages: (urls: string[]) => chatInputRef.current?.addImages(urls),
@@ -420,10 +476,14 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     getCurrentSessionId: () => currentConversation?.id ?? null,
     getRoutingState: () => ({
       isStreaming,
-      hasContent: chatInputRef.current?.hasContent() ?? false,
+      // Before the composer mounts there is no live state to ask, so the
+      // persisted draft answers instead of a blanket `false` — otherwise a
+      // cold-open route would treat a panel that is about to restore a draft as
+      // an empty target. (`applyQuickAction` re-validates the delivery too.)
+      hasContent: chatInputRef.current?.hasContent() ?? composerHasDraft(),
     }),
     applyQuickAction,
-  }), [currentConversation?.id, isStreaming, applyQuickAction]);
+  }), [currentConversation?.id, isStreaming, applyQuickAction, composerHasDraft]);
 
   const onRetry = () => {
     handleRetry(getSelectedProvider, getSelectedModel);
@@ -714,21 +774,34 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
 
       <CompactionNotice notice={compactionNotice} />
 
-      <ChatInput
-        ref={chatInputRef}
-        isStreaming={isStreaming || isCompacting}
-        canAcceptImages={canAcceptImages()}
-        contextUsage={contextUsage}
-        onSend={onSend}
-        onStop={onStop}
-        queuedInputs={queuedInputs}
-        onDequeue={onDequeue}
-        onCommand={onCommand}
-        isInternalDrag={isInternalDrag}
-        onInternalFileDrop={addFileReference}
-        onInternalTextDrop={addInternalTextDrop}
-        onInternalAttachmentDrop={addInternalAttachmentDrop}
-      />
+      {/*
+        The composer mounts only once the stored draft has been read, so the
+        restored text is its *initial* state rather than an update racing the
+        user or a quick action. Until then the slot is empty, which is invisible:
+        the panel is still animating in from width 0 and the read is a single
+        IndexedDB get. Quick actions wait for the same signal
+        (`applyQuickAction`), so nothing can land in a composer that is not
+        there yet.
+      */}
+      {isDraftReady && (
+        <ChatInput
+          ref={chatInputRef}
+          initialDraft={initialDraft}
+          onDraftChange={saveDraft}
+          isStreaming={isStreaming || isCompacting}
+          canAcceptImages={canAcceptImages()}
+          contextUsage={contextUsage}
+          onSend={onSend}
+          onStop={onStop}
+          queuedInputs={queuedInputs}
+          onDequeue={onDequeue}
+          onCommand={onCommand}
+          isInternalDrag={isInternalDrag}
+          onInternalFileDrop={addFileReference}
+          onInternalTextDrop={addInternalTextDrop}
+          onInternalAttachmentDrop={addInternalAttachmentDrop}
+        />
+      )}
     </div>
   );
 });

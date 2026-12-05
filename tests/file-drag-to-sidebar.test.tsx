@@ -14,6 +14,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, screen, cleanup, fireEvent } from '@testing-library/react';
 import { createRef } from 'react';
+import { WindowIdContext } from '@/lib/window-id';
 import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
 import type { FileMetadata } from '@/lib/mcp/file-storage';
 import { LUMO_FILE_REF_MIME } from '@/lib/constants';
@@ -130,6 +131,13 @@ beforeEach(() => {
     },
     storage: {
       local: { get: async () => ({}), set: async () => {} },
+      // Window-scoped panel state (conversation pointer, model choice) reads
+      // here once the panel knows its window id.
+      session: {
+        get: async () => ({}),
+        set: async () => {},
+        remove: async () => {},
+      },
       onChanged: { addListener: vi.fn(), removeListener: vi.fn() },
     },
     tabs: { query: async () => [], create: async () => {}, update: async () => {} },
@@ -212,14 +220,18 @@ describe('side panel receiving a file dragged from another document', () => {
   it('attaches it as a file reference, not as plain text', async () => {
     const ref = createRef<ChatPanelHandle>();
     render(
-      <ChatPanel
-        ref={ref}
-        panelIndex={0}
-        showSettings
-        showSplitButton={false}
-        showClose={false}
-        occupiedSessionIds={[]}
-      />,
+      // The side panel document supplies the window id its composer draft is
+      // keyed by; without it there is nowhere to restore from.
+      <WindowIdContext.Provider value={1}>
+        <ChatPanel
+          ref={ref}
+          panelIndex={0}
+          showSettings
+          showSplitButton={false}
+          showClose={false}
+          occupiedSessionIds={[]}
+        />
+      </WindowIdContext.Provider>,
     );
     await settle();
 

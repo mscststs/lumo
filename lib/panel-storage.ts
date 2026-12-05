@@ -124,6 +124,11 @@ export async function openPanelSlot(
  * Only the conversation is given up, so another panel may claim it; the model
  * choice is preserved to match `openPanelSlot`. No other slot is read or
  * written — sibling panels keep their storage, stay mounted, and keep streaming.
+ *
+ * The composer draft (`lib/draft-store.ts`, keyed by window and slot) is
+ * deliberately left alone for the same reason: closing a panel is a statement
+ * about the panel, not about the text the user was still writing, and a later
+ * split reusing this slot restores it. Nothing here has to know about it.
  */
 export async function releasePanelSlot(
   storageArea: PanelStorageArea,

@@ -17,19 +17,31 @@
  * `storage` area keeps only bounded configuration plus a revision counter used
  * to broadcast changes (IndexedDB has no `onChanged` equivalent).
  *
- * Three stores, deliberately split:
+ * Four stores, deliberately split:
  * - `conversations` — the full record, read only when a conversation is opened.
  * - `meta`          — lightweight summaries, so the history list never touches
  *                     message bodies.
  * - `blobs`         — tool-produced screenshots, kept out of the JSON record.
+ * - `drafts`        — composer state per window/panel slot (see
+ *                     `lib/composer-draft.ts`). Present here rather than in
+ *                     `chrome.storage` because a draft may carry pasted images
+ *                     and long text: exactly the unbounded user data this
+ *                     database exists for. `chrome.storage.session` would be
+ *                     the tempting alternative — it already holds the
+ *                     conversation pointers — but a couple of pasted
+ *                     screenshots would fill its 10 MB budget and start
+ *                     failing unrelated writes (MCP state, pending quick
+ *                     actions).
  */
 
 const DB_NAME = 'lumo-chat';
-const DB_VERSION = 1;
+/** Bumped by 1 when the `drafts` store was added; the upgrade is additive. */
+const DB_VERSION = 2;
 
 export const CONVERSATIONS_STORE = 'conversations';
 export const META_STORE = 'meta';
 export const BLOBS_STORE = 'blobs';
+export const DRAFTS_STORE = 'drafts';
 
 /** Index on `blobs` letting a conversation's screenshots be garbage collected. */
 export const BLOB_CONVERSATION_INDEX = 'conversationId';
@@ -57,6 +69,14 @@ function openDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(BLOBS_STORE)) {
         const blobs = db.createObjectStore(BLOBS_STORE, { keyPath: 'id' });
         blobs.createIndex(BLOB_CONVERSATION_INDEX, 'conversationId', { unique: false });
+      }
+
+      if (!db.objectStoreNames.contains(DRAFTS_STORE)) {
+        // Keyed by `${windowId}:${slot}` rather than by conversation: a draft
+        // belongs to a panel while it is being written, not to the chat it may
+        // eventually be sent to (switching conversations keeps the draft, both
+        // before and after this store existed). See `lib/composer-draft.ts`.
+        db.createObjectStore(DRAFTS_STORE, { keyPath: 'id' });
       }
     };
 
