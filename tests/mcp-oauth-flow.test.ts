@@ -27,7 +27,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 // In-memory stand-ins for the two runtime storage areas the flow touches.
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getMcpProtocolEras: async () => mocks.state.eras,
     setMcpProtocolEras: async (next: Record<string, unknown>) => {

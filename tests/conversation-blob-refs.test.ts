@@ -9,8 +9,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { blobRef, parseBlobRef, BLOB_URL_SCHEME } from '@/lib/blob-ref';
-import { normalizeToolOutput } from '@/lib/tool-output';
+import { blobRef, parseBlobRef, BLOB_URL_SCHEME } from '@/lib/platform/blob-ref';
+import { normalizeToolOutput } from '@/lib/ai/tool-output';
 
 const RED_PNG_DATA =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';

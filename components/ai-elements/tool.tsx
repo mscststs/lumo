@@ -9,7 +9,7 @@ import {
   CircleSlash,
   ShieldQuestion,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import {
   Collapsible,
   CollapsibleContent,
@@ -20,8 +20,8 @@ import {
   normalizeToolOutput,
   safeStringify,
   summarizeToolInput,
-} from '@/lib/tool-output';
-import type { ToolPart } from '@/lib/message-parts';
+} from '@/lib/ai/tool-output';
+import type { ToolPart } from '@/lib/conversation/message-parts';
 import { toolViewFor } from './tool-views';
 import {
   ToolBlobImage,

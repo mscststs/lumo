@@ -4,7 +4,7 @@
  * Kept behind a dynamic import (`lib/shell/tool.ts`) so an install that never
  * enables programmatic tools does not parse ~1.5 MB of interpreter at side-panel
  * startup. Everything here is process-local; nothing in this file may be
- * imported by `lib/ai.ts`, the prompt, or history conversion.
+ * imported by `lib/ai/chat.ts`, the prompt, or history conversion.
  */
 
 import { Bash } from 'just-bash/browser';

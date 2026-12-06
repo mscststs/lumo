@@ -16,7 +16,7 @@
  * content round-trip is one of the behaviours under test.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { onEvent, resetEventBusForTests } from '@/lib/event-bus';
+import { onEvent, resetEventBusForTests } from '@/lib/platform/event-bus';
 
 type Row = Record<string, unknown>;
 
@@ -88,7 +88,7 @@ const {
   normalizeDirPath,
   normalizeFilePath,
   parentDirPath,
-} = await import('@/lib/mcp/file-storage');
+} = await import('@/lib/files/storage');
 
 beforeEach(() => {
   for (const rows of Object.values(stores)) rows.clear();

@@ -6,7 +6,7 @@ import {
   formatContextTokens,
   isContextWindowPreset,
   normalizeContextWindow,
-} from '@/lib/context-window';
+} from '@/lib/ai/context-window';
 
 /**
  * `undefined` is the one meaningful "not declared" value: it is what hides the

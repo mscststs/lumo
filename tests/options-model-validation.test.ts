@@ -110,7 +110,7 @@ describe('draft normalization', () => {
     );
     expect(result.name).toBe('Acme');
     expect(result.apiKey).toBe('sk-1');
-    // `lib/ai.ts` branches on `baseUrl` being undefined to apply its default,
+    // `lib/ai/chat.ts` branches on `baseUrl` being undefined to apply its default,
     // so an empty string must not survive.
     expect(result.baseUrl).toBeUndefined();
   });

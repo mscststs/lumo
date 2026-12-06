@@ -23,7 +23,7 @@ import {
   upsertUserCommand,
   withCommandEnabled,
   type UserCommand,
-} from '@/lib/slash-commands';
+} from '@/lib/prompt/slash-commands';
 import { useCommandSettings } from '@/store/useCommands';
 
 /**

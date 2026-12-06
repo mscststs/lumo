@@ -12,7 +12,7 @@ import {
   countBadgedTurns,
   formatBadgeText,
   normalizeRunningBadge,
-} from '@/lib/running-badge';
+} from '@/lib/settings/running-badge';
 import { BADGE_BACKGROUND_COLOR, BADGE_TEXT_COLOR, applyBadge, badgeTooltip } from '@/lib/turn-host/badge';
 
 describe('running badge policy', () => {

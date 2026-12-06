@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { WEBMCP_SESSION_KEY } from '@/lib/mcp';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 import type { WebMcpTabState } from '@/lib/mcp/types';
 
 /**

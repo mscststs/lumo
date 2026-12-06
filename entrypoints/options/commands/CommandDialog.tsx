@@ -17,7 +17,7 @@ import {
   validateCommandName,
   type CommandSettings,
   type UserCommand,
-} from '@/lib/slash-commands';
+} from '@/lib/prompt/slash-commands';
 
 interface CommandDialogProps {
   /** The draft to edit. `null` closes the dialog. */

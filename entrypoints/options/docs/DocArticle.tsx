@@ -1,7 +1,7 @@
 import { Check, Download, ExternalLink, Info, Puzzle, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { CATALOG_PROVIDERS } from '@/lib/mcp/extension-catalog';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import { InlineText } from './InlineText';
 import { getDoc, type DocBlock, type DocPage, type DocsBundle } from './types';
 

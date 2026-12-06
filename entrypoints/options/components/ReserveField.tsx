@@ -12,7 +12,7 @@ import {
   isReservePreset,
   parseReserveKey,
   reserveKey,
-} from '@/lib/compaction';
+} from '@/lib/ai/compaction';
 import type { ReserveAmount } from '@/types';
 
 interface ReserveFieldProps {

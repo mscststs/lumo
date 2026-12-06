@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { EXPORTABLE_KEYS, STORAGE_FIELDS } from '@/store/storage-schema';
+import { EXPORTABLE_KEYS, STORAGE_FIELDS } from '@/lib/platform/storage-schema';
 import {
   classifyDiscoveryError,
   classifyDiscoveryResponse,

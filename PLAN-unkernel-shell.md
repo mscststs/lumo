@@ -23,7 +23,7 @@
 ### M1 骨架与下拉 ✅
 - [x] `lib/shell/engine.ts`：`ShellEngine`、能力检测（`chrome.offscreen` + JSPI）、设置解析
 - [x] `UISettings.shellEngine`（默认 `'just-bash'`；迁移旧 `unkernelShell: true`）+ 归一化 + 类型
-- [x] 透传：`store/turn/runner.ts` → `lib/ai.ts` → `lib/shell/tool.ts`
+- [x] 透传：`store/turn/runner.ts` → `lib/ai` → `lib/shell/tool.ts`
 - [x] `descriptor.ts` / `prompt.ts` 两套文案；fingerprint 区分引擎（`shell1:<engine>`）
 - [x] 设置页实验组下拉（`just-bash` / `unkernel`；仅编程式工具开启且平台支持时显示）
 - [x] i18n：55 个 locale 补 key，`i18n:check` 通过

@@ -6,9 +6,9 @@
  * already-open sidebar without a reload.
  */
 import { useEffect, useState } from 'react';
-import { storage } from '@/store/storage';
-import { useStorageWatch } from '@/store/useStorageWatch';
-import { DEFAULT_CHAT_SCROLL_MODE, normalizeChatScrollMode } from '@/lib/chat-scroll';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
+import { DEFAULT_CHAT_SCROLL_MODE, normalizeChatScrollMode } from '@/lib/settings/chat-scroll';
 import type { ChatScrollMode, UISettings } from '@/types';
 
 export function useChatScrollMode(): ChatScrollMode {

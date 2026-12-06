@@ -34,22 +34,12 @@ import {
   type BridgeResponse,
   type BrokeredServer,
   type ToolInvokeContext,
-} from '@/lib/runtime-bridge';
-import { storageGet, storageRemove, storageSet } from '@/lib/runtime-storage';
-import { notifyTurnComplete } from '@/lib/turn-notifier';
+} from '@/lib/platform/runtime-bridge';
+import { storageGet, storageRemove, storageSet } from '@/lib/platform/runtime-storage';
+import { notifyTurnComplete } from '@/lib/platform/turn-notifier';
 import { applyBadge } from '@/lib/turn-host/badge';
 import { webMcpFlatToolName } from '@/lib/mcp/webmcp-server';
-
-/**
- * Built-in transports the host cannot execute itself.
- *
- * External (HTTP/SSE) and extension-provider servers are deliberately excluded:
- * the host speaks those protocols directly, and proxying them would add a hop
- * for no privilege gain.
- */
-function isBrokeredTransport(transport: McpServerInfo['transport']): boolean {
-  return transport === 'builtin' || transport === 'webmcp';
-}
+import { mcpExecutionOwner } from '@/lib/mcp/execution-owner';
 
 /** In-flight tool calls, so `tools:cancel` can reach the right one. */
 const inFlight = new Map<string, AbortController>();
@@ -187,7 +177,8 @@ async function buildCatalog(): Promise<BrokeredServer[]> {
   for (const server of mcpRegistry.getAllServers()) {
     const info = server.getInfo();
     if (!info.enabled) continue;
-    if (!isBrokeredTransport(info.transport)) continue;
+    // Only the transports this worker executes; the host opens the rest itself.
+    if (mcpExecutionOwner(info.transport) !== 'worker') continue;
 
     let aiTools: Record<string, AnyTool> = {};
     try {

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { formatContextTokens } from '@/lib/context-window';
-import type { ContextUsage } from '@/lib/context-usage';
+import { formatContextTokens } from '@/lib/ai/context-window';
+import type { ContextUsage } from '@/lib/ai/context-usage';
 
 /** Glyph shown when no provider usage has anchored the number. */
 export const UNKNOWN_GLYPH = '?';

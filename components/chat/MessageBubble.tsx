@@ -2,9 +2,9 @@ import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { Copy, FileText, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, Globe, CircleSlash, Trash2, RefreshCw, Sparkles } from 'lucide-react';
-import { attachmentLabel } from '@/lib/attachment-display';
-import { LUMO_ATTACHMENT_MIME, LUMO_IMAGE_DRAG_MIME } from '@/lib/constants';
-import { parseFileRefContent, setFileRefDragData, skillRefContent } from '@/lib/file-drag';
+import { attachmentLabel } from '@/lib/conversation/attachment-display';
+import { LUMO_ATTACHMENT_MIME, LUMO_IMAGE_DRAG_MIME } from '@/lib/shared/constants';
+import { parseFileRefContent, setFileRefDragData, skillRefContent } from '@/lib/conversation/file-drag';
 import {
   Message,
   MessageContent,
@@ -15,7 +15,7 @@ import { TokenUsageTooltip } from './TokenUsageTooltip';
 import { MessageTimestamp } from './MessageTimestamp';
 import { LiveStepMetrics } from './LiveStepMetrics';
 import { MessagePartList } from './MessagePartList';
-import { extractText, normalizeMessage } from '@/lib/message-parts';
+import { extractText, normalizeMessage } from '@/lib/conversation/message-parts';
 import {
   Dialog,
   DialogContent,
@@ -25,7 +25,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import type { StepMetrics } from '@/lib/step-metrics';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
 import type { ChatMessage, ChatMessagePart, ChatMessageVariant, TextAttachment, MessageToolbarSettings } from '@/types';
 
 interface MessageBubbleProps {

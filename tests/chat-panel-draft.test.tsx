@@ -17,14 +17,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, cleanup } from '@testing-library/react';
 import { createRef } from 'react';
 import { ChatPanel, type ChatPanelHandle } from '@/components/chat/ChatPanel';
-import type { ComposerDraft } from '@/lib/composer-draft';
-import type { ContextMenuPendingData } from '@/lib/context-menu';
+import type { ComposerDraft } from '@/lib/conversation/composer-draft';
+import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: async () => ({ pasteThreshold: 500, sendKey: 'enter' }),
     getMentionSettings: async () => ({ enabled: false, tabsEnabled: false, filesEnabled: false }),
@@ -40,7 +40,7 @@ vi.mock('@/store/useCommands', () => ({
   }),
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({
+vi.mock('@/lib/platform/use-storage-watch', () => ({
   useStorageWatch: () => {},
 }));
 

@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   state: { credentials: {} as Record<string, unknown> },
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getMcpOAuthCredentials: async () => mocks.state.credentials,
     setMcpOAuthCredentials: async (next: Record<string, unknown>) => {

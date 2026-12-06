@@ -26,7 +26,7 @@ const mocks = vi.hoisted(() => ({
   getMcpSettings: vi.fn(),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getMcpSettings: mocks.getMcpSettings,
     setMcpSettings: vi.fn(async () => {}),

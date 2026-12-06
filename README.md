@@ -398,31 +398,37 @@ npm run compile
 
 ## Project Structure
 
+Dependency rules, layer ownership and the tooling that enforces them live in
+[`ARCHITECTURE.md`](ARCHITECTURE.md). The short version:
+
 ```
 ├── entrypoints/
-│   ├── sidepanel/       # Main chat UI (sidebar)
-│   ├── options/         # Settings pages (hash-routed)
+│   ├── sidepanel/       # Chat UI (a view: turns run in the offscreen host)
+│   ├── options/         # Settings (hash-routed, one folder per feature)
 │   ├── preview/         # File preview page
 │   ├── offscreen/       # Background runtime: turn host + Linux VM
 │   ├── background.ts    # Service worker (privileged broker + collectors)
-│   └── content.ts       # Content script
+│   └── content*.ts      # Content scripts (injected on demand)
 ├── components/
-│   ├── ai-elements/     # AI conversation rendering components
-│   ├── chat/            # Chat-specific components
-│   └── ui/              # shadcn base components
+│   ├── ui/              # shadcn atoms
+│   ├── ai-elements/     # AI conversation rendering
+│   └── chat/            # Chat-specific composition
 ├── lib/
-│   ├── turn-host/       # Bridge to the worker, brokered tools, host bootstrap
-│   ├── mcp/             # MCP servers and registry
-│   ├── tools/           # Tool gateway and conversion catalogue (mode-agnostic)
-│   ├── shell/           # Programmatic mode: VFS, sh tool, mcp/node commands
-│   ├── ai.ts            # AI SDK integration layer
-│   ├── theme.ts         # Theme management
-│   └── system-prompt.ts # System prompt configuration
-├── store/
-│   ├── turn/            # Turn slot, runner, host and panel client
-│   └── ...              # Storage and state hooks
-├── i18n/                # Internationalization (en, zh)
-├── types/               # Shared TypeScript types
+│   ├── shared/          # Leaf helpers (no other layer)
+│   ├── platform/        # Runtime adapters: storage, theme, messaging, tabs
+│   ├── settings/        # Persisted preferences as value objects
+│   ├── files/           # File library: storage, edits, preview, zip
+│   ├── ai/              # Providers + the turn pipeline (chat, loop, compaction)
+│   ├── conversation/    # Transcripts, drafts, attachments
+│   ├── prompt/          # System prompt assembly + composer vocabulary
+│   ├── mcp/             # MCP registry, transports, servers, WebMCP, OAuth
+│   ├── shell/           # Programmatic mode: VFS, sh, mcp/node commands
+│   ├── tools/           # Tool-access port + history conversion catalogue
+│   ├── hooks/           # The only React under lib/
+│   └── turn-host/       # Offscreen host ⇄ worker bridge
+├── store/               # React state (hooks) + turn orchestration (turn/)
+├── i18n/                # Internationalization (55 locales)
+├── types/               # Shared types (leaf: type-only imports)
 └── assets/              # Global styles and static assets
 ```
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { FileText, Globe, Sparkles, X } from 'lucide-react';
-import { attachmentLabel } from '@/lib/attachment-display';
+import { attachmentLabel } from '@/lib/conversation/attachment-display';
 import type { TextAttachment } from '@/types';
 
 /**

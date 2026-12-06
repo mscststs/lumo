@@ -22,8 +22,8 @@ import { runAgentLoop } from '@/lib/ai';
 import {
   gatewayReasoningTransform,
   reasoningTextFromRaw,
-} from '@/lib/gateway-reasoning';
-import type { StepMetrics } from '@/lib/step-metrics';
+} from '@/lib/ai/gateway-reasoning';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
 import type { ChatMessagePart } from '@/types';
 
 const BASE = {

@@ -5,7 +5,7 @@ import {
   streamReducer,
   type StreamState,
 } from '@/store/stream-machine';
-import type { AssistantTurn } from '@/lib/conversation-turn';
+import type { AssistantTurn } from '@/lib/conversation/turn';
 import type { ChatMessagePart } from '@/types';
 
 /**

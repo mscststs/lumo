@@ -5,7 +5,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import { getDoc, type DocId } from '../docs/types';
 import { useDocs } from '../docs/useDocs';
 

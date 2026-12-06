@@ -17,7 +17,7 @@ import { createNodeCommand } from '@/lib/shell/node-command';
 import { createArchiveCommands } from '@/lib/shell/archive-command';
 import { createIconvCommand } from '@/lib/shell/iconv-command';
 import { createYqCommand } from '@/lib/shell/yq-command';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { mcpRegistry } from '@/lib/mcp/registry';
 import type { AnyTool, IMcpServer } from '@/lib/mcp/types';
 import { hostTimeZone } from '@/lib/shell/env';

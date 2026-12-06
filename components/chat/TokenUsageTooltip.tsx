@@ -6,11 +6,11 @@ import {
   formatTps,
   formatTtft,
   stepThroughput,
-} from '@/lib/step-metrics';
+} from '@/lib/ai/step-metrics';
 import { Hint } from '@/components/ui/hint';
 import { Button } from '@/components/ui/button';
 import { messageToolbarTriggerClass } from '@/components/ai-elements/message';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import type { TokenUsageStats, TokenUsageStep } from '@/types';
 
 interface TokenUsageTooltipProps {

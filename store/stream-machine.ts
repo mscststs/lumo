@@ -14,12 +14,12 @@
  */
 
 import type { ChatMessage, ChatMessagePart } from '@/types';
-import { hasRenderableParts } from '@/lib/message-parts';
-import type { LiveUsage } from '@/lib/context-usage';
-import type { StepMetrics } from '@/lib/step-metrics';
-import type { ChatErrorInfo } from '@/lib/provider-error';
+import { hasRenderableParts } from '@/lib/conversation/message-parts';
+import type { LiveUsage } from '@/lib/ai/context-usage';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
+import type { ChatErrorInfo } from '@/lib/ai/provider-error';
 
-import type { AssistantTurn } from '@/lib/conversation-turn';
+import type { AssistantTurn } from '@/lib/conversation/turn';
 
 export interface StreamState {
   isStreaming: boolean;

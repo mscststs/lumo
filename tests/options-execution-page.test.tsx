@@ -11,9 +11,9 @@
  */
 import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { DEFAULT_COMPACTION_SETTINGS } from '@/lib/compaction';
-import { DEFAULT_MAX_STEPS } from '@/lib/max-steps';
-import { DEFAULT_TURN_NOTIFICATION } from '@/lib/turn-notification';
+import { DEFAULT_COMPACTION_SETTINGS } from '@/lib/ai/compaction';
+import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
+import { DEFAULT_TURN_NOTIFICATION } from '@/lib/settings/turn-notification';
 import { ExecutionSettingsPage } from '@/entrypoints/options/ExecutionSettings';
 import { UISettingsPage } from '@/entrypoints/options/UISettings';
 
@@ -33,7 +33,7 @@ vi.mock('react-i18next', () => ({
   }),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: async () => h.state,
     setUISettings: h.setUISettings,
@@ -42,7 +42,7 @@ vi.mock('@/store/storage', () => ({
 
 // Personalization's chrome: theme state and language switching both reach for
 // browser-side singletons that have no meaning under jsdom.
-vi.mock('@/lib/theme', () => ({
+vi.mock('@/lib/platform/theme', () => ({
   THEME_OPTIONS: [{ value: 'system', labelKey: 'options.ui.themeSystem' }],
   useTheme: () => ({ theme: 'system', setTheme: vi.fn() }),
 }));

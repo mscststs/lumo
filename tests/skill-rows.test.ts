@@ -10,7 +10,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { buildSkillRows, skillManifestPath, type SkillIndexLike } from '@/lib/skills/rows';
-import type { FileMetadata } from '@/lib/mcp/file-storage';
+import type { FileMetadata } from '@/lib/files/storage';
 import type { Skill } from '@/lib/skills/validate';
 
 function skill(overrides: Partial<Skill> = {}): Skill {

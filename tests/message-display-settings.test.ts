@@ -6,8 +6,8 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('@/store/storage', () => ({ storage: { getUISettings: async () => ({}) } }));
-vi.mock('@/store/useStorageWatch', () => ({ useStorageWatch: () => {} }));
+vi.mock('@/lib/platform/storage', () => ({ storage: { getUISettings: async () => ({}) } }));
+vi.mock('@/lib/platform/use-storage-watch', () => ({ useStorageWatch: () => {} }));
 
 const { resolveMessageDisplaySettings } = await import(
   '@/components/chat/useMessageDisplaySettings'

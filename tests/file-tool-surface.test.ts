@@ -8,7 +8,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { FileMcpServer } from '@/lib/mcp/file-server';
+import { FileMcpServer } from '@/lib/mcp/servers/file';
 
 const server = new FileMcpServer();
 const aiTools = server.getAITools();

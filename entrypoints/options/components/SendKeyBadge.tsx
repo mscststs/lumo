@@ -1,5 +1,5 @@
 import { CornerDownLeft } from 'lucide-react';
-import { cn, isMacPlatform } from '@/lib/utils';
+import { cn, isMacPlatform } from '@/lib/shared/utils';
 import type { SendKey } from '@/types';
 
 function Kbd({ children, className }: { children: React.ReactNode; className?: string }) {

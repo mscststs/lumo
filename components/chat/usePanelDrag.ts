@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useMotionValue, type MotionValue } from 'motion/react';
-import { dragOffsets, dropPosition } from '@/lib/panel-order';
+import { dragOffsets, dropPosition } from '@/lib/platform/panel-order';
 
 /**
  * Pointer distance the drag must cover before it engages, in pixels.

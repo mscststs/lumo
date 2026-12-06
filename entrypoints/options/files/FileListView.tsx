@@ -25,16 +25,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { setFileRefDragData } from '@/lib/file-drag';
+import { setFileRefDragData } from '@/lib/conversation/file-drag';
 import {
   buildFileTree,
   filterFiles,
   type FileNode,
   type FileTreeNode,
   type FolderNode,
-} from '@/lib/file-entries';
+} from '@/lib/conversation/file-entries';
 import { getPreviewCategory, type FileMetadata } from '@/lib/mcp';
-import { cn, formatBytes } from '@/lib/utils';
+import { cn, formatBytes } from '@/lib/shared/utils';
 import { ConfirmDeleteBar } from '@/entrypoints/options/components/ConfirmDeleteBar';
 import { EmptyLibrary } from './EmptyLibrary';
 

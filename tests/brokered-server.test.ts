@@ -9,9 +9,9 @@
  * (`webmcp_tab123_video_info`), so `McpRegistry.getTool` found nothing to invoke.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BRIDGE_MARKER } from '@/lib/runtime-bridge';
-import { BrokeredMcpServer } from '@/lib/turn-host/brokered-server';
-import type { BrokeredServer } from '@/lib/runtime-bridge';
+import { BRIDGE_MARKER } from '@/lib/platform/runtime-bridge';
+import { BrokeredMcpServer } from '@/lib/mcp/brokered-server';
+import type { BrokeredServer } from '@/lib/platform/runtime-bridge';
 
 const sendMessage = vi.fn<(message: Record<string, unknown>) => Promise<unknown>>();
 

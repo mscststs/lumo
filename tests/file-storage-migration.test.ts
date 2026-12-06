@@ -56,7 +56,7 @@ describe('file storage upgrade from v1', () => {
   it('backfills metadata and directories for files written before the upgrade', async () => {
     await seedVersionOne();
 
-    const { fileStorage } = await import('@/lib/mcp/file-storage');
+    const { fileStorage } = await import('@/lib/files/storage');
 
     // Reading a file now goes through the metadata store, so this read is the
     // proof that the backfill ran.

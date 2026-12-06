@@ -6,7 +6,7 @@ import {
   isMaxStepsPreset,
   normalizeMaxSteps,
   stepAllowed,
-} from '@/lib/max-steps';
+} from '@/lib/settings/max-steps';
 
 /**
  * The cap is stored as a plain number with `0` standing for "no cap", so the

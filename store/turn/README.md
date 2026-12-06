@@ -18,8 +18,10 @@ lib/*                    domain policies (compaction, sizing, failure policy, ..
 ```
 
 Dependency direction is one-way. `store/turn` never imports React or a
-component; `lib/*` never imports `store/*` except for the infrastructure modules
-that are explicitly part of the runtime (`lib/turn-host` bootstraps the host).
+component; `lib/*` does not import `store/*` at all — persistence lives in
+`lib/platform/storage`, so the domain layer never needs the state layer. The
+machine-checked version of this rule is in [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
+and runs as `npm run check:deps`.
 
 ## Where a turn runs
 
@@ -39,6 +41,13 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   `chrome.runtime` (measured on Chrome 156), so storage, the built-in MCP tools,
   OAuth and notifications are brokered per call. The worker can be terminated
   between any two calls; `sendMessage` re-creates it.
+- MCP sessions follow the same split, and the split is one predicate
+  (`lib/mcp/execution-owner.ts`): the worker exports `builtin` + `webmcp` as a
+  catalog, and the host opens its own session for every other transport
+  (HTTP/SSE endpoints, extension providers) via `connectOwnedServers()`. A host
+  has no `focus` event, so `TurnRunner.prepare` asks for those sessions at every
+  turn start — that is where a provider installed or approved since the last turn
+  is picked up.
 - Platforms without an offscreen document (Firefox) use `InlineTurnEngine`,
   which drives the *same* `TurnSlot` in the panel document.
 
@@ -61,7 +70,7 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 | `lib/turn-host/bridge.ts` | Host ⇄ worker calls (storage, built-in tools, notifications, badge), tool budgets and cancellation | runtime messaging |
 | `lib/turn-host/service.ts` | The worker's side of that bridge; owns the long-lived `chrome.*` work | `lib/mcp`, chrome APIs |
 | `lib/turn-host/ensure.ts` | Creates (and reuses) the single offscreen document | chrome.offscreen |
-| `lib/turn-host/brokered-server.ts` | The host's stand-in for a worker-executed tool server (catalog + `getTool` by CLI name) | bridge, protocol |
+| `lib/mcp/brokered-server.ts` | The host's stand-in for a worker-executed tool server (catalog + `getTool` by CLI name) | bridge, protocol |
 | `lib/turn-host/badge.ts` | Toolbar badge from the slots that are running and not visible | running-badge |
 | `lib/runtime-storage.ts` / `runtime-identity.ts` | Host-side stand-ins for `chrome.storage` / `chrome.identity` | bridge |
 | `lib/message-merge.ts` | The transcript the reader sees: stored rows + live reply + appended rows, pure | message types |

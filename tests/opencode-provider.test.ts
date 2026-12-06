@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createProvider } from '@/lib/provider-runtime';
+import { createProvider } from '@/lib/ai/provider-runtime';
 import {
   isOpenCodeVendor,
   normalizeProvider,
@@ -8,13 +8,13 @@ import {
   resolveBaseUrl,
   resolveModelsUrl,
   resolveProviderSessionId,
-} from '@/lib/provider-type';
+} from '@/lib/ai/provider-type';
 import {
   OPENCODE_CLIENT,
   deriveOpenCodeSession,
   openCodeBaseUrl,
   openCodeModelsUrl,
-} from '@/lib/opencode';
+} from '@/lib/ai/opencode';
 import type { ModelConfig, ProviderConfig } from '@/types';
 
 /**

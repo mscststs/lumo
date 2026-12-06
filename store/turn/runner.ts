@@ -27,25 +27,25 @@ import {
   projectConversation,
   resolveReserveTokens,
   type CompactionEvent,
-} from '@/lib/compaction';
-import type { AssistantTurn } from '@/lib/conversation-turn';
-import type { LiveUsage } from '@/lib/context-usage';
-import { isOcrAvailable } from '@/lib/image-projection';
-import { toUIMessages } from '@/lib/message-parts';
-import { buildUserMessage } from '@/lib/user-message';
-import { classifyError, toError } from '@/lib/provider-error';
-import { MAX_RETRIES, retryDelay } from '@/lib/retry-policy';
-import { decideStreamFailure } from '@/lib/stream-failure';
-import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/system-prompt';
-import { buildTurnSystemPrompt } from '@/lib/turn-prompt';
+} from '@/lib/ai/compaction';
+import type { AssistantTurn } from '@/lib/conversation/turn';
+import type { LiveUsage } from '@/lib/ai/context-usage';
+import { isOcrAvailable } from '@/lib/ai/image-projection';
+import { toUIMessages } from '@/lib/conversation/message-parts';
+import { buildUserMessage } from '@/lib/conversation/user-message';
+import { classifyError, toError } from '@/lib/ai/provider-error';
+import { MAX_RETRIES, retryDelay } from '@/lib/ai/retry-policy';
+import { decideStreamFailure } from '@/lib/ai/stream-failure';
+import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/prompt/system-prompt';
+import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
 import { resolveShellEngine, type ShellEngine } from '@/lib/shell/engine';
-import { initMcpRegistry } from '@/lib/mcp';
-import { compactTurn, type SummarizeMessages } from '@/lib/turn-compaction';
-import { notifyTurnComplete } from '@/lib/turn-notifier';
+import { initMcpRegistry, startMcpRuntime } from '@/lib/mcp';
+import { compactTurn, type SummarizeMessages } from '@/lib/ai/turn-compaction';
+import { notifyTurnComplete } from '@/lib/platform/turn-notifier';
 import { TurnPersistence } from '@/store/turn/persistence';
 import { TurnSession } from '@/store/turn/session';
 import type { SlotTransition } from '@/store/stream-machine';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 import type {
   ChatMessagePart,
   ChatMessageVariant,
@@ -269,8 +269,15 @@ export class TurnRunner {
     // session read for WebMCP). Awaiting it here closes the first-message race:
     // the capability index would otherwise be built before page-scoped servers
     // exist, which is exactly how a page with tools looked empty on turn one.
-    // Connections stay in the background (`connectAllInBackground`).
     await initMcpRegistry();
+
+    // Connections are not local work and stay in the background, but they must
+    // still be *asked for* by the context that runs the turn: in the offscreen
+    // host nothing else does, and a host has no focus event, so the turn boundary
+    // is where the owed sessions (HTTP/SSE endpoints, extension providers) and a
+    // grant made since the last turn are picked up. Idempotent — connected
+    // servers are skipped.
+    startMcpRuntime();
 
     // Everything derived — capabilities, programmatic rules, skills, runtime
     // context — is rebuilt here every turn; only `base` is snapshotted into the

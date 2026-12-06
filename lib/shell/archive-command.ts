@@ -19,7 +19,7 @@ import {
   unzipSync as fflateUnzipSync,
   zipSync as fflateZipSync,
 } from 'fflate';
-import { bytesFromLatin1, latin1FromBytes } from '@/lib/encoding';
+import { bytesFromLatin1, latin1FromBytes } from '@/lib/shared/encoding';
 
 /**
  * Reject archive entries that do not name a path strictly inside the target.

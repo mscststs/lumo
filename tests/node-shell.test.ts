@@ -14,7 +14,7 @@ import { Bash } from 'just-bash/browser';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { createNodeCommand } from '@/lib/shell/node-command';
 import { NODE_VERSION } from '@/lib/shell/system-facts';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { mcpRegistry } from '@/lib/mcp/registry';
 import type { AnyTool, IMcpServer } from '@/lib/mcp/types';
 

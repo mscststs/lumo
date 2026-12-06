@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
-import { storage } from '@/store/storage';
-import { useStorageWatch } from '@/store/useStorageWatch';
-import { localPanelStorage, pruneStaleModelSelections } from '@/lib/panel-storage';
-import { normalizeProvider } from '@/lib/provider-type';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
+import { localPanelStorage, pruneStaleModelSelections } from '@/lib/platform/panel-storage';
+import { normalizeProvider } from '@/lib/ai/provider-type';
 import type { ModelConfig, ProviderConfig } from '@/types';
 import { isSameOrder, reconcileOrder } from './reorder';
 

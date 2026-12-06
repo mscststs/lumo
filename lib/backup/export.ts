@@ -7,11 +7,11 @@
  * is never offered for download.
  */
 import { zipSync } from 'fflate';
-import { exportConversationData } from '@/lib/conversation-store';
-import { getExtensionVersion } from '@/lib/extension-info';
-import { fileStorage } from '@/lib/mcp/file-storage';
-import { sha256Hex } from '@/lib/hash';
-import { storage } from '@/store/storage';
+import { exportConversationData } from '@/lib/conversation/store';
+import { getExtensionVersion } from '@/lib/platform/extension-info';
+import { fileStorage } from '@/lib/files/storage';
+import { sha256Hex } from '@/lib/shared/hash';
+import { storage } from '@/lib/platform/storage';
 import {
   BACKUP_FORMAT,
   BACKUP_VERSION,

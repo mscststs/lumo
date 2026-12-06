@@ -20,31 +20,31 @@
 
 import { useState, useCallback, useMemo, useEffect, useRef, useSyncExternalStore } from 'react';
 import { v4 as uuidv4 } from 'uuid';
-import type { AssistantTurn } from '@/lib/conversation-turn';
-import type { LiveUsage } from '@/lib/context-usage';
-import type { StepMetrics } from '@/lib/step-metrics';
-import type { ChatErrorInfo } from '@/lib/provider-error';
-import { storage } from '@/store/storage';
+import type { AssistantTurn } from '@/lib/conversation/turn';
+import type { LiveUsage } from '@/lib/ai/context-usage';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
+import type { ChatErrorInfo } from '@/lib/ai/provider-error';
+import { storage } from '@/lib/platform/storage';
 import { useConversations } from '@/store/useConversations';
 import {
   DEFAULT_BUSY_SEND,
   normalizeBusySend,
   type BusySendBehavior,
-} from '@/lib/busy-send';
+} from '@/lib/settings/busy-send';
 import {
   DEFAULT_CLOSE_PANEL_BEHAVIOR,
   normalizeClosePanelBehavior,
   type ClosePanelBehavior,
-} from '@/lib/close-panel';
+} from '@/lib/settings/close-panel';
 import { selectStreamingMessage } from '@/store/stream-machine';
 import { useCompactionNotice } from '@/store/useCompactionNotice';
-import { useStorageWatch } from '@/store/useStorageWatch';
-import { useWindowId } from '@/lib/window-id';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
+import { useWindowId } from '@/lib/platform/window-id';
 import { canHostOffscreenDocument, ensureOffscreenDocument } from '@/lib/turn-host/ensure';
 import { canReachTurnHost, TurnHostClient } from '@/store/turn/host-client';
 import { InlineTurnEngine, type AttachInfo, type TurnEngine } from '@/store/turn/engine';
-import type { ConversationMeta } from '@/lib/conversation-store';
-import { getConversation } from '@/lib/conversation-store';
+import type { ConversationMeta } from '@/lib/conversation/store';
+import { getConversation } from '@/lib/conversation/store';
 import type {
   ChatMessage,
   CompactionNotice,

@@ -7,7 +7,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { TooltipProvider } from '@radix-ui/react-tooltip';
-import { formatMessageTimeTitle } from '@/lib/message-time';
+import { formatMessageTimeTitle } from '@/lib/conversation/message-time';
 import type { ChatMessage, MessageToolbarSettings } from '@/types';
 
 vi.mock('react-i18next', () => ({

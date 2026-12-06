@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import { activeLanguageTag } from '@/i18n/active-language';
 import {
   detectLanguage,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useEvent } from '@/lib/event-bus';
+import { useEvent } from '@/lib/platform/event-bus';
 import {
   affectsSkillIndex,
   refreshSkillIndex,

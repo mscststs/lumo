@@ -18,7 +18,7 @@ import {
   slotAtPosition,
   visualSequence,
   ranksForSequence,
-} from '@/lib/panel-order';
+} from '@/lib/platform/panel-order';
 
 describe('default order', () => {
   it('puts slot 0 rightmost, matching the layout before order existed', () => {

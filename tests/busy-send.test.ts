@@ -10,7 +10,7 @@ import {
   BUSY_SEND_BEHAVIORS,
   DEFAULT_BUSY_SEND,
   normalizeBusySend,
-} from '@/lib/busy-send';
+} from '@/lib/settings/busy-send';
 
 describe('normalizeBusySend', () => {
   it('keeps a known behaviour', () => {

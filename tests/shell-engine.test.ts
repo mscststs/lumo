@@ -11,7 +11,7 @@ import {
   isUnkernelSupported,
   resolveShellEngine,
 } from '@/lib/shell/engine';
-import { STORAGE_FIELDS } from '@/store/storage-schema';
+import { STORAGE_FIELDS } from '@/lib/platform/storage-schema';
 import type { UISettings } from '@/types';
 import { shellToolDescription } from '@/lib/shell/descriptor';
 
@@ -86,7 +86,7 @@ describe('shell engine selection', () => {
       },
     });
 
-    const { storage } = await import('@/store/storage');
+    const { storage } = await import('@/lib/platform/storage');
     expect((await storage.getUISettings()).shellEngine).toBe('unkernel');
 
     const settings = await storage.getUISettings();

@@ -15,7 +15,7 @@ import type { LanguageModelV4StreamPart, LanguageModelV4Usage } from '@ai-sdk/pr
 import { z } from 'zod';
 import type { ModelMessage } from 'ai';
 import { runAgentLoop } from '@/lib/ai';
-import { stepThroughput, type StepMetrics } from '@/lib/step-metrics';
+import { stepThroughput, type StepMetrics } from '@/lib/ai/step-metrics';
 
 function stream(parts: LanguageModelV4StreamPart[], options: { initialDelayInMs?: number; chunkDelayInMs?: number } = {}) {
   return {

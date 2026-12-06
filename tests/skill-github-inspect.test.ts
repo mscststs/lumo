@@ -15,8 +15,8 @@ import { inspectGitHubImport } from '@/lib/skills/import';
 
 const state = vi.hoisted(() => ({ occupied: [] as string[] }));
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {

@@ -58,17 +58,17 @@ vi.mock('@/lib/ai', () => ({
 
     // Read the record before the turn settles: the checkpoint must already be
     // durable, not only written by the final save.
-    const { getConversation } = await import('@/lib/conversation-store');
+    const { getConversation } = await import('@/lib/conversation/store');
     draftAtCompaction = await getConversation(opts.conversationId);
 
     opts.onFinish([{ type: 'text', text: 'second reply', state: 'done' }], 'finished');
   },
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => ({

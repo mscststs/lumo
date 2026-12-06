@@ -8,7 +8,7 @@
  * called the tool waits forever.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BRIDGE_MARKER, BROKERED_TOOL_GRACE_MS, BROKERED_TOOL_TIMEOUT_MS } from '@/lib/runtime-bridge';
+import { BRIDGE_MARKER, BROKERED_TOOL_GRACE_MS, BROKERED_TOOL_TIMEOUT_MS } from '@/lib/platform/runtime-bridge';
 import { brokeredInvocationTrace, invokeBrokeredTool } from '@/lib/turn-host/bridge';
 
 const sendMessage = vi.fn<(message: Record<string, unknown>) => Promise<unknown>>();

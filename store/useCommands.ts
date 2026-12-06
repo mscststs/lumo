@@ -4,9 +4,9 @@ import {
   resolveEnabledCommands,
   type CommandSettings,
   type ResolvedCommand,
-} from '@/lib/slash-commands';
-import { storage } from '@/store/storage';
-import { useStorageWatch } from '@/store/useStorageWatch';
+} from '@/lib/prompt/slash-commands';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 
 /**
  * Live view of slash-command settings.

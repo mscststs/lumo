@@ -10,7 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import type { ModelOption } from '@/store/useModelSelection';
 import type { ProviderConfig } from '@/types';
 

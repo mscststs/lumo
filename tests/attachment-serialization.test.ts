@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { serializeAttachmentForModel } from '@/lib/attachment-serialization';
-import { buildPageContextAttachment, type PageContext } from '@/lib/page-context';
+import { serializeAttachmentForModel } from '@/lib/conversation/attachment-serialization';
+import { buildPageContextAttachment, type PageContext } from '@/lib/conversation/page-context';
 import type { TextAttachment } from '@/types';
 
 const CONTEXT: PageContext = {

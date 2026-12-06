@@ -71,7 +71,7 @@ const setLayout = vi.fn(async (layout: { order: number[] }) => {
   storedOrder = layout.order;
 });
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: async () => ({
       language: 'en',
@@ -85,12 +85,12 @@ vi.mock('@/store/storage', () => ({
   },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({ useStorageWatch: () => {} }));
+vi.mock('@/lib/platform/use-storage-watch', () => ({ useStorageWatch: () => {} }));
 vi.mock('@/store/useContextMenuPending', () => ({ useContextMenuPending: () => {} }));
 
 const releasePanelSlot = vi.fn(async (_area: unknown, _slot: number) => {});
 const openPanelSlot = vi.fn(async (_area: unknown, _slot: number) => {});
-vi.mock('@/lib/panel-storage', () => ({
+vi.mock('@/lib/platform/panel-storage', () => ({
   releasePanelSlot: (area: unknown, slot: number) => releasePanelSlot(area, slot),
   openPanelSlot: (area: unknown, slot: number) => openPanelSlot(area, slot),
 }));

@@ -4,7 +4,7 @@ import { Loader2, Plus } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from '@/components/ui/button';
 import type { ModelConfig, ProviderConfig } from '@/types';
-import { normalizeProviderType, isOpenAIProvider } from '@/lib/provider-type';
+import { normalizeProviderType, isOpenAIProvider } from '@/lib/ai/provider-type';
 import { SettingsHeader } from './components/SettingsHeader';
 import { EmptyProviders } from './models/EmptyProviders';
 import { ModelDialog } from './models/ModelDialog';

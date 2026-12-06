@@ -15,7 +15,7 @@
  * contexts that have it and the bridge inside the offscreen turn host.
  */
 
-import { storageGet, storageSet } from '@/lib/runtime-storage';
+import { storageGet, storageSet } from '@/lib/platform/runtime-storage';
 
 /** Captured network request, as surfaced by the network monitor tools. */
 export interface NetworkRequestRecord {

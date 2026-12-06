@@ -58,8 +58,8 @@ import {
 } from 'fflate';
 import type { NormalizedToolResult, ToolGateway } from '@/lib/tools/gateway';
 import { materializeToolImages, type ShellAttachment } from './images';
-import { base64FromBytes as base64Of, bytesFromBase64 as bytesOfBase64, bytesFromLatin1 } from '@/lib/encoding';
-import { combineAbortSignals as combineSignals } from '@/lib/abort';
+import { base64FromBytes as base64Of, bytesFromBase64 as bytesOfBase64, bytesFromLatin1 } from '@/lib/shared/encoding';
+import { combineAbortSignals as combineSignals } from '@/lib/shared/abort';
 import { TMP_DIR } from './vfs';
 import { MAX_TIMER_DELAY_MS, NO_TIMEOUT_MS } from './runtime/limits';
 import { SyncFileBridge, detectSyncFsUsage, type SyncFsHost } from './runtime/sync-fs';

@@ -9,8 +9,8 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { DEFAULT_COMMAND_SETTINGS } from '@/lib/slash-commands';
-import type { CommandSettings } from '@/lib/slash-commands';
+import { DEFAULT_COMMAND_SETTINGS } from '@/lib/prompt/slash-commands';
+import type { CommandSettings } from '@/lib/prompt/slash-commands';
 
 const settings: CommandSettings = { ...DEFAULT_COMMAND_SETTINGS };
 const setSettings = vi.fn(async () => {});

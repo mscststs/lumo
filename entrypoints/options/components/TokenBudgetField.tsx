@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import { commitOnEnter } from '@/lib/enter-submit';
+import { commitOnEnter } from '@/lib/settings/enter-submit';
 import {
   Select,
   SelectContent,
@@ -9,7 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { formatContextTokens } from '@/lib/context-window';
+import { formatContextTokens } from '@/lib/ai/context-window';
 
 /** Sentinel select value; not a token count, so it cannot collide with one. */
 const CUSTOM = 'custom';

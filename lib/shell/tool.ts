@@ -18,7 +18,7 @@
  *    offscreen document, behind a dynamic import in `./runtime/unkernel-client`.
  *
  * This module is deliberately light: it owns the tool's declaration and result
- * shape, while the interpreter lives behind those dynamic imports. `lib/ai.ts`
+ * shape, while the interpreter lives behind those dynamic imports. `lib/ai/chat.ts`
  * imports this file for the programmatic tool set, so a static import of either
  * runtime would put the whole interpreter in the side panel for users who never
  * enable the feature.

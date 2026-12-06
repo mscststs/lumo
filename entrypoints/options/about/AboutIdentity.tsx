@@ -4,7 +4,7 @@ import {
   getExtensionId,
   getExtensionVersion,
   getReleaseChannel,
-} from '@/lib/extension-info';
+} from '@/lib/platform/extension-info';
 
 /**
  * Which build is running: logo, version, and where it came from.

@@ -17,7 +17,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { en } from '@/i18n/en';
 import { zh } from '@/i18n/zh';
-import { QUICK_ACTIONS, QUICK_ACTION_PARENT_IDS } from '@/lib/quick-actions';
+import { QUICK_ACTIONS, QUICK_ACTION_PARENT_IDS } from '@/lib/prompt/quick-actions';
 
 /** Every item a rebuild is expected to leave behind: one root per scope plus each action. */
 const EXPECTED_ITEM_COUNT = QUICK_ACTIONS.length + Object.keys(QUICK_ACTION_PARENT_IDS).length;
@@ -165,7 +165,7 @@ function installFakeChrome(options: FakeChromeOptions = {}) {
 /** Imports the module under test with fresh rebuild state. */
 async function loadSubject() {
   vi.resetModules();
-  return import('@/lib/context-menu');
+  return import('@/lib/prompt/context-menu');
 }
 
 describe('context menu registration', () => {

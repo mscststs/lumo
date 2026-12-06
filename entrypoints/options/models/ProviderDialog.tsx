@@ -25,7 +25,7 @@ import {
   PROVIDER_VENDORS,
   PROVIDER_VENDOR_I18N_KEY,
   providerBaseUrlPlaceholder,
-} from '@/lib/provider-type';
+} from '@/lib/ai/provider-type';
 import type { ProviderConfig, ProviderType, ProviderVendor } from '@/types';
 import {
   hasErrors,

@@ -21,7 +21,7 @@
 
 import { startVmHost } from '@/lib/shell/unkernel/host';
 import { fetchToolCatalog, installHostBridge, onToolCatalogChanged } from '@/lib/turn-host/bridge';
-import { useBrokeredBuiltins, refreshBrokeredTools } from '@/lib/mcp';
+import { useBrokeredBuiltins, refreshBrokeredTools, startMcpRuntime } from '@/lib/mcp';
 import { startTurnHost } from '@/store/turn/host';
 
 // Ordering matters: the bridge and the brokered tool source must be installed
@@ -33,6 +33,13 @@ onToolCatalogChanged(() => {
     console.error('[Lumo] Failed to refresh the brokered tool catalog:', error);
   });
 });
+
+// The worker owns the built-ins and the page servers and exports them as the
+// catalog above; every other transport — HTTP/SSE endpoints and extension
+// providers — is this document's own session to open (`execution-owner.ts`).
+// Without this pass they were registered from settings and never connected, so
+// they showed up as `disconnected` with zero tools.
+startMcpRuntime();
 
 startTurnHost();
 startVmHost();

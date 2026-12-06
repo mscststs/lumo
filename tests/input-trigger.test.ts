@@ -3,7 +3,7 @@ import {
   findActiveTrigger,
   replaceTriggerToken,
   type TriggerSpec,
-} from '@/lib/input-trigger';
+} from '@/lib/prompt/input-trigger';
 
 const SLASH: TriggerSpec = { char: '/', placement: 'input-start' };
 const AT: TriggerSpec = { char: '@', placement: 'word-start' };

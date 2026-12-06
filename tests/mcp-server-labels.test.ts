@@ -21,11 +21,11 @@ import {
   serverDisplayDescription,
   LOCALIZED_BUILTIN_SERVER_IDS,
 } from '@/lib/mcp/server-labels';
-import { BrowserMcpServer } from '@/lib/mcp/browser-server';
-import { PageInteractMcpServer } from '@/lib/mcp/page-interact-server';
-import { NetworkMonitorMcpServer } from '@/lib/mcp/network-monitor-server';
-import { DevToolsAdvancedMcpServer } from '@/lib/mcp/devtools-advanced-server';
-import { FileMcpServer } from '@/lib/mcp/file-server';
+import { BrowserMcpServer } from '@/lib/mcp/servers/browser';
+import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
+import { NetworkMonitorMcpServer } from '@/lib/mcp/servers/network-monitor';
+import { DevToolsAdvancedMcpServer } from '@/lib/mcp/servers/devtools-advanced';
+import { FileMcpServer } from '@/lib/mcp/servers/file';
 
 beforeAll(async () => {
   await i18next.init({

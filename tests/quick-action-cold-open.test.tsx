@@ -16,8 +16,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import { createRef } from 'react';
 import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
-import type { ContextMenuPendingData } from '@/lib/context-menu';
-import { WindowIdContext } from '@/lib/window-id';
+import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
+import { WindowIdContext } from '@/lib/platform/window-id';
 
 /** How long the stubbed `chrome.storage` takes to answer. */
 const STORAGE_DELAY_MS = 30;
@@ -37,7 +37,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 // Providers resolve slowly, reproducing cold-start latency.
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getProviders: async () => {
       await new Promise((r) => setTimeout(r, STORAGE_DELAY_MS));

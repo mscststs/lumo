@@ -27,9 +27,9 @@
  * system-prompt change of any kind.
  */
 import { v4 as uuidv4 } from 'uuid';
-import { commandKey, COMMAND_PREFIX, type ResolvedCommand } from '@/lib/slash-commands';
-import { fileStorage, parentDirPath } from '@/lib/mcp/file-storage';
-import { parseFrontmatter } from './frontmatter';
+import { commandKey, COMMAND_PREFIX, type ResolvedCommand } from '@/lib/prompt/slash-commands';
+import { fileStorage, parentDirPath } from '@/lib/files/storage';
+import { parseFrontmatter } from '@/lib/shared/frontmatter';
 import type { Skill } from './validate';
 import type { TextAttachment } from '@/types';
 

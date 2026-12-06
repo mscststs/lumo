@@ -25,7 +25,7 @@
  * records a mode for the rest of the execution).
  */
 
-import { bytesFromBase64, textFromBytes } from '@/lib/encoding';
+import { bytesFromBase64, textFromBytes } from '@/lib/shared/encoding';
 import { normalizeVfsPath, resolveVfsPath, type VfsSnapshotEntry } from '../vfs';
 
 /**

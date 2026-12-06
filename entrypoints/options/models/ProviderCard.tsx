@@ -24,7 +24,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PROVIDER_TYPE_I18N_KEY, PROVIDER_VENDOR_I18N_KEY } from '@/lib/provider-type';
+import { PROVIDER_TYPE_I18N_KEY, PROVIDER_VENDOR_I18N_KEY } from '@/lib/ai/provider-type';
 import type { ModelConfig, ProviderConfig } from '@/types';
 import { ConfirmDeleteBar } from '@/entrypoints/options/components/ConfirmDeleteBar';
 import { ModelRow } from './ModelRow';

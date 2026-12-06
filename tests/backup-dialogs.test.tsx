@@ -26,7 +26,7 @@ const buildBackupZip = vi.fn(async () => ({
 const downloadBlob = vi.fn(async () => undefined);
 
 vi.mock('@/lib/backup', () => ({ buildBackupZip }));
-vi.mock('@/lib/zip-download', () => ({ downloadBlob }));
+vi.mock('@/lib/files/zip-download', () => ({ downloadBlob }));
 
 import type { BackupInspection } from '@/lib/backup';
 

@@ -19,7 +19,7 @@ import {
 } from '@/components/ui/dialog';
 import { skillCommandName } from '@/lib/skills/commands';
 import type { SkillCandidate, SkillInspection } from '@/lib/skills/import';
-import { cn, formatBytes } from '@/lib/utils';
+import { cn, formatBytes } from '@/lib/shared/utils';
 
 /**
  * Review step for every skill import.

@@ -6,8 +6,8 @@ import {
   CollapsibleTrigger,
 } from '@/components/ui/collapsible';
 import { MessageResponse } from '@/components/ai-elements/message';
-import { formatContextTokens } from '@/lib/context-window';
-import { cn } from '@/lib/utils';
+import { formatContextTokens } from '@/lib/ai/context-window';
+import { cn } from '@/lib/shared/utils';
 import type { ConversationCompaction } from '@/types';
 
 interface CompactionDividerProps {

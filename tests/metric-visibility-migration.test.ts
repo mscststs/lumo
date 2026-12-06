@@ -5,7 +5,7 @@
  * from it rather than silently re-enabling a metric the user turned off.
  */
 import { describe, it, expect } from 'vitest';
-import { STORAGE_FIELDS } from '@/store/storage-schema';
+import { STORAGE_FIELDS } from '@/lib/platform/storage-schema';
 import type { UISettings } from '@/types';
 
 const normalize = STORAGE_FIELDS.uiSettings.normalize!;

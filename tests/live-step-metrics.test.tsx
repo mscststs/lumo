@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { ChatMessage } from '@/types';
-import type { StepMetrics } from '@/lib/step-metrics';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
 
 vi.mock('react-i18next', () => ({
   // `MessageTimestamp` formats through `Intl` with the active locale, so the

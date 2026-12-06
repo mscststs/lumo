@@ -8,7 +8,7 @@
  * code rendered, or a user with two panels open reopens the sidebar to one.
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { migrateLegacyPanelCount } from '@/store/storage';
+import { migrateLegacyPanelCount } from '@/lib/platform/storage';
 
 let store: Record<string, unknown> = {};
 

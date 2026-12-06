@@ -15,9 +15,9 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, screen, cleanup, fireEvent } from '@testing-library/react';
-import { WindowIdContext } from '@/lib/window-id';
-import type { FileMetadata } from '@/lib/mcp/file-storage';
-import { LUMO_FILE_REF_MIME } from '@/lib/constants';
+import { WindowIdContext } from '@/lib/platform/window-id';
+import type { FileMetadata } from '@/lib/files/storage';
+import { LUMO_FILE_REF_MIME } from '@/lib/shared/constants';
 
 interface Write {
   name: string;
@@ -42,9 +42,9 @@ vi.mock('react-i18next', () => ({
  * The real extension map and preview categories, a recording `fileStorage`.
  * Substituting a simplified classifier here would test the test.
  */
-vi.mock('@/lib/mcp', async () => {
-  const actual = await vi.importActual<typeof import('@/lib/mcp/file-storage')>(
-    '@/lib/mcp/file-storage',
+vi.mock('@/lib/files/storage', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/files/storage')>(
+    '@/lib/files/storage',
   );
   return {
     inferMimeType: actual.inferMimeType,
@@ -63,11 +63,11 @@ vi.mock('@/lib/mcp', async () => {
   };
 });
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   listConversationMeta: async () => [],
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getProviders: async () => [
       {

@@ -18,20 +18,20 @@ import {
   Sigma,
   Zap,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import { Button } from '@/components/ui/button';
-import { useStorageWatch } from '@/store/useStorageWatch';
-import { normalizeMessage, toolPartName } from '@/lib/message-parts';
-import { panelConversationKey } from '@/lib/panel-storage';
-import { primarySlot } from '@/lib/panel-order';
-import { getConversation } from '@/lib/conversation-store';
-import { conversationTitle } from '@/lib/conversation-title';
-import { safeStringify } from '@/lib/tool-output';
-import { storage } from '@/store/storage';
-import type { PanelLayout } from '@/lib/panel-order';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
+import { normalizeMessage, toolPartName } from '@/lib/conversation/message-parts';
+import { panelConversationKey } from '@/lib/platform/panel-storage';
+import { primarySlot } from '@/lib/platform/panel-order';
+import { getConversation } from '@/lib/conversation/store';
+import { conversationTitle } from '@/lib/conversation/title';
+import { safeStringify } from '@/lib/ai/tool-output';
+import { storage } from '@/lib/platform/storage';
+import type { PanelLayout } from '@/lib/platform/panel-order';
 import type { Conversation, ChatMessage, ChatMessagePart, TokenUsageStats } from '@/types';
 import { SettingsHeader } from './components/SettingsHeader';
-import type { ToolPart } from '@/lib/message-parts';
+import type { ToolPart } from '@/lib/conversation/message-parts';
 
 /**
  * Debug entry representing one logical "card" in the timeline.

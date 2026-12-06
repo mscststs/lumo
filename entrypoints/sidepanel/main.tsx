@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import '@/assets/globals.css';
 import '@/i18n';
-import { bootstrapPage } from '@/lib/page-bootstrap';
+import { bootstrapPage } from '@/lib/platform/page-bootstrap';
 import { initBuiltinMcpServers } from '@/lib/mcp';
 import { installExtensionRetry } from '@/lib/mcp/extension-retry';
 

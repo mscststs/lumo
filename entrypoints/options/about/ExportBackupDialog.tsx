@@ -16,9 +16,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { buildBackupZip } from '@/lib/backup';
-import { downloadBlob } from '@/lib/zip-download';
-import { formatBytes } from '@/lib/utils';
-import type { StorageUsageReport } from '@/lib/storage-usage';
+import { downloadBlob } from '@/lib/files/zip-download';
+import { formatBytes } from '@/lib/shared/utils';
+import type { StorageUsageReport } from '@/lib/settings/storage-usage';
 import type { BackupGroup, BackupSelection } from '@/lib/backup';
 import { BackupGroupRow } from './BackupGroupRow';
 

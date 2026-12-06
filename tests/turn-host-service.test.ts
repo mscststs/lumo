@@ -9,7 +9,7 @@
  * it. These pin the two ways out: the deadline, and an explicit cancel.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BRIDGE_MARKER } from '@/lib/runtime-bridge';
+import { BRIDGE_MARKER } from '@/lib/platform/runtime-bridge';
 
 const hanging = vi.fn(() => new Promise(() => {}));
 const quick = vi.fn(async () => ({ content: [{ type: 'text', text: 'ok' }] }));
@@ -30,10 +30,10 @@ vi.mock('@/lib/mcp/registry', () => ({
     getAllStates: () => [],
   },
 }));
-vi.mock('@/lib/turn-notifier', () => ({ notifyTurnComplete: async () => {} }));
+vi.mock('@/lib/platform/turn-notifier', () => ({ notifyTurnComplete: async () => {} }));
 vi.mock('@/lib/mcp/webmcp-server', () => ({ webMcpFlatToolName: () => 'flat' }));
 vi.mock('@/lib/turn-host/badge', () => ({ applyBadge: () => {} }));
-vi.mock('@/lib/runtime-storage', () => ({
+vi.mock('@/lib/platform/runtime-storage', () => ({
   storageGet: async () => ({}),
   storageSet: async () => {},
   storageRemove: async () => {},

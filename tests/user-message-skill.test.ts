@@ -10,7 +10,7 @@
  * attachment the transcript no longer shows.
  */
 import { describe, expect, it } from 'vitest';
-import { buildUserMessage, buildUserParts } from '@/lib/user-message';
+import { buildUserMessage, buildUserParts } from '@/lib/conversation/user-message';
 import type { QueuedUserInput, TextAttachment } from '@/types';
 
 const SKILL_BLOCK = '<skill name="pdf-tools" location="skills/pdf-tools/SKILL.md">\nBody\n</skill>';

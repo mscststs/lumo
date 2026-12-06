@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { appendAssistantTurn, closeSteeredSegment } from '@/lib/conversation-turn';
+import { appendAssistantTurn, closeSteeredSegment } from '@/lib/conversation/turn';
 import type { ChatMessagePart, Conversation, TokenUsageStats } from '@/types';
 
 /**

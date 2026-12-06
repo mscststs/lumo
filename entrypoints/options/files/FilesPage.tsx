@@ -20,12 +20,12 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fileStorage, type FileMetadata } from '@/lib/mcp';
-import { hasOsFiles, importFileEntries, importTextFiles } from '@/lib/file-import';
-import { useSidePanelPresence } from '@/lib/side-panel-presence';
-import { useEvent } from '@/lib/event-bus';
-import { listConversationMeta, type ConversationMeta } from '@/lib/conversation-store';
-import { downloadAsZip } from '@/lib/zip-download';
-import { openFilePreview } from '@/lib/file-preview-tab';
+import { hasOsFiles, importFileEntries, importTextFiles } from '@/lib/conversation/file-import';
+import { useSidePanelPresence } from '@/lib/platform/side-panel-presence';
+import { useEvent } from '@/lib/platform/event-bus';
+import { listConversationMeta, type ConversationMeta } from '@/lib/conversation/store';
+import { downloadAsZip } from '@/lib/files/zip-download';
+import { openFilePreview } from '@/lib/files/preview-tab';
 import {
   directoryEntriesFromFiles,
   directoryPackageSource,
@@ -38,7 +38,7 @@ import {
   type SkillInspection,
   type SkillPackageSource,
 } from '@/lib/skills/import';
-import { baseName } from '@/lib/mcp/file-storage';
+import { baseName } from '@/lib/files/storage';
 import { buildSkillRows, skillManifestPath, type SkillRow } from '@/lib/skills/rows';
 import { SKILL_FILE_NAME } from '@/lib/skills/constants';
 import { useSkillIndex } from '@/store/useSkills';

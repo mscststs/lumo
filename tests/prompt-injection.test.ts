@@ -11,13 +11,13 @@
 
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { BrowserMcpServer } from '@/lib/mcp/browser-server';
-import { PageInteractMcpServer } from '@/lib/mcp/page-interact-server';
-import { FileMcpServer } from '@/lib/mcp/file-server';
-import { NetworkMonitorMcpServer } from '@/lib/mcp/network-monitor-server';
-import { DevToolsAdvancedMcpServer } from '@/lib/mcp/devtools-advanced-server';
+import { BrowserMcpServer } from '@/lib/mcp/servers/browser';
+import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
+import { FileMcpServer } from '@/lib/mcp/servers/file';
+import { NetworkMonitorMcpServer } from '@/lib/mcp/servers/network-monitor';
+import { DevToolsAdvancedMcpServer } from '@/lib/mcp/servers/devtools-advanced';
 import { formatCapabilityIndex, CAPABILITY_INDEX_SKELETON, BUILTIN_SKELETON_TOOLS } from '@/lib/mcp/capability-index';
-import { buildTurnSystemPrompt } from '@/lib/turn-prompt';
+import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
 import type { McpServerState } from '@/lib/mcp/types';
 import { PROGRAMMATIC_TOOLS_PROMPT } from '@/lib/shell/prompt';
 import { SHELL_TOOL_DESCRIPTION } from '@/lib/shell/descriptor';
@@ -27,10 +27,10 @@ import {
   stripLegacyTimestamp,
   DEFAULT_SYSTEM_PROMPT,
   DEFAULT_SYSTEM_PROMPT_SETTINGS,
-} from '@/lib/system-prompt';
-import { PROMPT_SECTIONS } from '@/lib/prompt-sections';
-import { CORE_RULES_PROMPT } from '@/lib/prompt-rules';
-import { formatRuntimeContext, formatTimestamp } from '@/lib/runtime-context';
+} from '@/lib/prompt/system-prompt';
+import { PROMPT_SECTIONS } from '@/lib/prompt/sections';
+import { CORE_RULES_PROMPT } from '@/lib/prompt/rules';
+import { formatRuntimeContext, formatTimestamp } from '@/lib/prompt/runtime-context';
 
 /**
  * Programmatic mode adds this much text to every request (system sections plus

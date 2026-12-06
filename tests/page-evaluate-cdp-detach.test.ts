@@ -9,7 +9,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PageInteractMcpServer } from '@/lib/mcp/page-interact-server';
+import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
 import { attachedTabs } from '@/lib/mcp/session-store';
 
 function runWithDebugger(host: PageInteractMcpServer, tabId: number, fn: () => Promise<unknown>): Promise<unknown> {

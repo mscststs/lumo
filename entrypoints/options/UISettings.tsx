@@ -7,24 +7,24 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useTheme, THEME_OPTIONS } from '@/lib/theme';
-import { DEFAULT_FONT_SIZE, FONT_SIZE_OPTIONS } from '@/lib/font-size';
-import { DEFAULT_PASTE_THRESHOLD } from '@/lib/paste-threshold';
+import { useTheme, THEME_OPTIONS } from '@/lib/platform/theme';
+import { DEFAULT_FONT_SIZE, FONT_SIZE_OPTIONS } from '@/lib/platform/font-size';
+import { DEFAULT_PASTE_THRESHOLD } from '@/lib/settings/paste-threshold';
 import {
   BUSY_SEND_BEHAVIORS,
   DEFAULT_BUSY_SEND,
   normalizeBusySend,
   type BusySendBehavior,
-} from '@/lib/busy-send';
-import { DEFAULT_MESSAGE_TOOLBAR, normalizeMessageToolbar } from '@/lib/message-toolbar';
+} from '@/lib/settings/busy-send';
+import { DEFAULT_MESSAGE_TOOLBAR, normalizeMessageToolbar } from '@/lib/conversation/message-toolbar';
 import {
   CHAT_SCROLL_MODES,
   DEFAULT_CHAT_SCROLL_MODE,
   normalizeChatScrollMode,
   type ChatScrollMode,
-} from '@/lib/chat-scroll';
+} from '@/lib/settings/chat-scroll';
 import { Switch } from '@/components/ui/switch';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 import { PasteThresholdField } from './components/PasteThresholdField';
 import { SendKeyBadge } from './components/SendKeyBadge';
 import { LanguagePicker } from '@/components/ui/language-picker';

@@ -6,7 +6,7 @@ import {
   measureModelMessagesChars,
   measureToolOutputChars,
   measureUIPartsChars,
-} from '@/lib/prompt-size';
+} from '@/lib/prompt/size';
 import type { ChatMessagePart } from '@/types';
 
 /**

@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Loader2 } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { useBlobImageUrl } from '@/lib/use-blob-image-url';
+import { cn } from '@/lib/shared/utils';
+import { useBlobImageUrl } from '@/lib/hooks/use-blob-image-url';
 
 /**
  * Small display primitives shared by the generic tool card and the specialised

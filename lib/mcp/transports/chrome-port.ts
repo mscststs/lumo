@@ -1,6 +1,6 @@
 import type { JSONRPCMessage, MCPTransport } from '@ai-sdk/mcp';
 import { MCP_PORT_NAME } from '@/lib/mcp/extension-protocol';
-import { consumePortError } from '@/lib/runtime-errors';
+import { consumePortError } from '@/lib/platform/runtime-errors';
 
 /**
  * MCP transport over a `chrome.runtime.Port`.

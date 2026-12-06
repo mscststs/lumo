@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Download, Loader2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { applyLanguage } from '@/i18n';
-import { applyTheme } from '@/lib/theme';
-import { storage } from '@/store/storage';
+import { applyTheme } from '@/lib/platform/theme';
+import { storage } from '@/lib/platform/storage';
 import {
   applyBackup,
   inspectBackup,
@@ -14,7 +14,7 @@ import {
   type BackupSelection,
   type LoadedBackup,
 } from '@/lib/backup';
-import type { StorageUsageReport } from '@/lib/storage-usage';
+import type { StorageUsageReport } from '@/lib/settings/storage-usage';
 import { ExportBackupDialog } from './ExportBackupDialog';
 import { ImportBackupDialog } from './ImportBackupDialog';
 

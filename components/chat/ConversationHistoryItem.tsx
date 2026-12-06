@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Trash2, Check, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { conversationTitle } from '@/lib/conversation-title';
-import { useRelativeTime } from '@/lib/use-relative-time';
-import type { ConversationMeta } from '@/lib/conversation-store';
+import { cn } from '@/lib/shared/utils';
+import { conversationTitle } from '@/lib/conversation/title';
+import { useRelativeTime } from '@/lib/hooks/use-relative-time';
+import type { ConversationMeta } from '@/lib/conversation/store';
 
 interface ConversationHistoryItemProps {
   conversation: ConversationMeta;

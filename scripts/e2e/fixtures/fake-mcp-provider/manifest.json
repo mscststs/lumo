@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "Fake MCP provider (e2e)",
+  "version": "1.0.0",
+  "description": "Test double for Lumo's extension provider transport. Not shipped.",
+  "background": { "service_worker": "sw.js" },
+  "permissions": ["storage"],
+  "externally_connectable": { "ids": ["__LUMO_ID__"] }
+}

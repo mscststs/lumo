@@ -12,9 +12,9 @@ function registryId(extensionId: string): string {
 /**
  * Register every configured extension provider.
  *
- * Registration only; `mcpRegistry.connectAll()` opens the sessions. Called from
- * `initBuiltinMcpServers`, which runs once per trusted context (background,
- * side panel, options).
+ * Registration only; `startMcpRuntime()` / `connectOwnedServers()` opens the
+ * sessions afterwards, per context, exactly as `registerAll()` does for every
+ * other transport.
  */
 export function initExtensionProviders(settings: McpSettings): void {
   for (const config of settings.extensionProviders) {

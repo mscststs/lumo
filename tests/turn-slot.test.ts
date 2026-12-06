@@ -87,7 +87,7 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
 
@@ -95,7 +95,7 @@ const uiSettings = {
   maxSteps: 0,
   compaction: { enabled: false, reserve: { unit: 'tokens', value: 100 }, keepRecentTokens: 1 },
 };
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => uiSettings,
@@ -105,6 +105,7 @@ vi.mock('@/store/storage', () => ({
 
 vi.mock('@/lib/mcp', () => ({
   initMcpRegistry: async () => {},
+  startMcpRuntime: () => {},
 }));
 
 const { TurnSlot } = await import('@/store/turn/slot');

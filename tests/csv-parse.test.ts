@@ -14,7 +14,7 @@ import {
   isNumericColumn,
   parseCsv,
   parseCsvTable,
-} from '@/lib/csv';
+} from '@/lib/shared/csv';
 
 describe('parseCsv records', () => {
   it('splits plain records and keeps the trailing newline out of the table', () => {

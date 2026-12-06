@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, join } from 'node:path';
-import { commitOnEnter, isImeConfirming } from '@/lib/enter-submit';
+import { commitOnEnter, isImeConfirming } from '@/lib/settings/enter-submit';
 
 /**
  * Two "same fact, many places" guards.

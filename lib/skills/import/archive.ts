@@ -15,7 +15,7 @@
  *   frozen tab, and a large-but-honest package still installs.
  */
 import { unzipSync } from 'fflate';
-import { normalizeFilePath } from '@/lib/mcp/file-storage';
+import { normalizeFilePath } from '@/lib/files/storage';
 import type { PackageFile } from './types';
 
 /**

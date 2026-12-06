@@ -13,7 +13,7 @@ import {
   resumeFingerprint,
   type AgentLoopCheckpoint,
 } from '@/lib/ai';
-import { STEPS_NEVER } from '@/lib/max-steps';
+import { STEPS_NEVER } from '@/lib/settings/max-steps';
 import type { ProviderConfig, ModelConfig } from '@/types';
 
 /** Wraps provider stream parts into the shape `doStream` must return. */

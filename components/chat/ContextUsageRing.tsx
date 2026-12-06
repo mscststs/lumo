@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Hint } from '@/components/ui/hint';
-import type { ContextUsage } from '@/lib/context-usage';
-import { cn } from '@/lib/utils';
+import type { ContextUsage } from '@/lib/ai/context-usage';
+import { cn } from '@/lib/shared/utils';
 import { ContextUsagePanel } from '@/components/chat/ContextUsagePanel';
 
 const SIZE = 18;

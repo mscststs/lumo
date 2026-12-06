@@ -12,7 +12,7 @@
 
 import { defineCommand } from './define-command';
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
-import { bytesFromLatin1 } from '@/lib/encoding';
+import { bytesFromLatin1 } from '@/lib/shared/encoding';
 
 /** Common labels, in the order they are most likely to be needed here. */
 const KNOWN_ENCODINGS = [

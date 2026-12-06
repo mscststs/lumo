@@ -11,17 +11,17 @@ import { ConversationHistory } from '@/components/chat/ConversationHistory';
 import { useModelSelection } from '@/store/useModelSelection';
 import { useChatStream } from '@/store/useChatStream';
 import { useComposerDraft } from '@/store/useComposerDraft';
-import { LUMO_FILE_REF_MIME } from '@/lib/constants';
-import { classifyDroppedContent } from '@/lib/drop-content';
-import { fileRefContent } from '@/lib/file-drag';
-import { classifyDroppedFile, importTextFiles } from '@/lib/file-import';
-import { buildPageContextAttachment } from '@/lib/page-context';
-import { createTextAttachment } from '@/lib/text-attachment';
-import { computeConversationContextUsage } from '@/lib/context-usage';
-import type { QuickActionDelivery } from '@/lib/quick-action-routing';
-import type { BuiltinCommandAction } from '@/lib/slash-commands';
+import { LUMO_FILE_REF_MIME } from '@/lib/shared/constants';
+import { classifyDroppedContent } from '@/lib/conversation/drop-content';
+import { fileRefContent } from '@/lib/conversation/file-drag';
+import { classifyDroppedFile, importTextFiles } from '@/lib/conversation/file-import';
+import { buildPageContextAttachment } from '@/lib/conversation/page-context';
+import { createTextAttachment } from '@/lib/conversation/text-attachment';
+import { computeConversationContextUsage } from '@/lib/ai/context-usage';
+import type { QuickActionDelivery } from '@/lib/prompt/quick-action-routing';
+import type { BuiltinCommandAction } from '@/lib/prompt/slash-commands';
 import type { TextAttachment, QueuedUserInput } from '@/types';
-import type { ContextMenuPendingData } from '@/lib/context-menu';
+import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
 
 export interface ChatPanelProps {
   /**

@@ -6,12 +6,12 @@
  * text; otherwise it is removed from the tool set.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { filterToolsByVision, isOcrAvailable, VISION_ONLY_TOOLS } from '@/lib/image-projection';
-import { storage } from '@/store/storage';
+import { filterToolsByVision, isOcrAvailable, VISION_ONLY_TOOLS } from '@/lib/ai/image-projection';
+import { storage } from '@/lib/platform/storage';
 import type { OcrSettings, ProviderConfig } from '@/types';
 
 // `isOcrAvailable` reads through `storage`, mocked below and adjusted per test.
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getOcrSettings: vi.fn(async () => ocrSettings),
     getProviders: vi.fn(async () => providers),

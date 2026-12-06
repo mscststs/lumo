@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ExternalLink, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { CHROME_STORE_URL, EDGE_STORE_URL, GITHUB_REPO_URL } from '@/lib/extension-info';
+import { CHROME_STORE_URL, EDGE_STORE_URL, GITHUB_REPO_URL } from '@/lib/platform/extension-info';
 import { GithubIcon } from './GithubIcon';
 
 /**

@@ -5,7 +5,7 @@ import {
   TITLE_MAX_CHARS,
   conversationTitle,
   deriveConversationTitle,
-} from '@/lib/conversation-title';
+} from '@/lib/conversation/title';
 
 /**
  * The regression these lock down: the placeholder title used to be the literal

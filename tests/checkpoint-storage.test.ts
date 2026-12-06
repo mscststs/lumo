@@ -16,14 +16,14 @@
 
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { saveConversation, getConversation } from '@/lib/conversation-store';
+import { saveConversation, getConversation } from '@/lib/conversation/store';
 import {
   getChatDB,
   request,
   BLOBS_STORE,
   CONVERSATIONS_STORE,
   META_STORE,
-} from '@/lib/chat-db';
+} from '@/lib/conversation/chat-db';
 import type { ChatMessage, ChatMessagePart, Conversation } from '@/types';
 
 const RED_PNG_DATA =

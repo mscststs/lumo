@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { classifyDroppedContent } from '@/lib/drop-content';
+import { classifyDroppedContent } from '@/lib/conversation/drop-content';
 
 const PNG_DATA_URL = 'data:image/png;base64,AAA';
 

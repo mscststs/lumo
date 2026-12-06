@@ -15,15 +15,15 @@ import {
   type ChatScrollApi,
 } from '@/components/chat/useChatScroll';
 import { useChatScrollMode } from '@/components/chat/useChatScrollMode';
-import { MAX_RETRIES } from '@/lib/retry-policy';
+import { MAX_RETRIES } from '@/lib/ai/retry-policy';
 import { useMessageDisplaySettings } from '@/components/chat/useMessageDisplaySettings';
-import type { ChatErrorInfo } from '@/lib/provider-error';
+import type { ChatErrorInfo } from '@/lib/ai/provider-error';
 import {
   holdUnpersistedReply,
   mergeTranscript,
   type HeldReply,
-} from '@/lib/message-merge';
-import type { StepMetrics } from '@/lib/step-metrics';
+} from '@/lib/conversation/message-merge';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
 import type { ChatMessage, Conversation } from '@/types';
 
 interface ChatMessageListProps {

@@ -14,12 +14,12 @@
  * Plain data only. Every field crosses a structured clone.
  */
 
-import type { AssistantTurn } from '@/lib/conversation-turn';
-import type { LiveUsage } from '@/lib/context-usage';
-import type { StepMetrics } from '@/lib/step-metrics';
-import type { ChatErrorInfo } from '@/lib/provider-error';
-import type { BusySendBehavior } from '@/lib/busy-send';
-import type { ClosePanelBehavior } from '@/lib/close-panel';
+import type { AssistantTurn } from '@/lib/conversation/turn';
+import type { LiveUsage } from '@/lib/ai/context-usage';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
+import type { ChatErrorInfo } from '@/lib/ai/provider-error';
+import type { BusySendBehavior } from '@/lib/settings/busy-send';
+import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
 import type {
   ChatMessage,
   ChatMessagePart,

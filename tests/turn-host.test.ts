@@ -72,11 +72,11 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => ({
@@ -89,6 +89,7 @@ vi.mock('@/store/storage', () => ({
 
 vi.mock('@/lib/mcp', () => ({
   initMcpRegistry: async () => {},
+  startMcpRuntime: () => {},
 }));
 
 const { TurnHost } = await import('@/store/turn/host');
@@ -108,8 +109,8 @@ function createHost() {
   return host;
 }
 const { TurnHostClient } = await import('@/store/turn/host-client');
-const { installRemoteStorage } = await import('@/lib/runtime-storage');
-const { getConversation } = await import('@/lib/conversation-store');
+const { installRemoteStorage } = await import('@/lib/platform/runtime-storage');
+const { getConversation } = await import('@/lib/conversation/store');
 
 /** Minimal `chrome.runtime.Port` pair. */
 class FakePort {

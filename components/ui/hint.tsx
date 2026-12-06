@@ -7,8 +7,8 @@ import {
   tooltipSurfaceClass,
 } from '@/components/ui/tooltip';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { usePointerMode, type PointerMode } from '@/lib/use-pointer-mode';
-import { cn } from '@/lib/utils';
+import { usePointerMode, type PointerMode } from '@/lib/hooks/use-pointer-mode';
+import { cn } from '@/lib/shared/utils';
 
 /**
  * One supplemental surface, reachable by both kinds of pointer.

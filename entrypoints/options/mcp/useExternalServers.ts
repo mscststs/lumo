@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { mcpRegistry, registerExternalServer, unregisterExternalServer } from '@/lib/mcp';
 import type { IMcpServer, McpHttpServerConfig } from '@/lib/mcp/types';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 
 /**
  * Whether a server takes its configuration at runtime.

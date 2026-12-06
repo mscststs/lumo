@@ -18,7 +18,7 @@
 
 import type { ByteString } from 'just-bash';
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
-import { latin1FromBytes } from '@/lib/encoding';
+import { latin1FromBytes } from '@/lib/shared/encoding';
 import type { LumoFileSystem } from '../vfs';
 import type { HostCommandContext } from './types';
 

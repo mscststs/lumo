@@ -9,7 +9,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { PageInteractMcpServer } from '@/lib/mcp/page-interact-server';
+import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
 
 const server = new PageInteractMcpServer();
 const aiTools = server.getAITools();

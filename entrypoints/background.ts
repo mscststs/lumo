@@ -1,9 +1,9 @@
 import { mcpRegistry, initBuiltinMcpServers, registerMcpCollectors } from '@/lib/mcp';
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
-import { registerContextMenus } from '@/lib/context-menu';
+import { registerContextMenus } from '@/lib/prompt/context-menu';
 import { registerTurnHostService } from '@/lib/turn-host/service';
-import { TURN_NOTIFICATION_ID } from '@/lib/constants';
-import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/store/storage';
+import { TURN_NOTIFICATION_ID } from '@/lib/shared/constants';
+import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/lib/platform/storage';
 
 /**
  * Brings the browser back to the front when the user acts on a completion

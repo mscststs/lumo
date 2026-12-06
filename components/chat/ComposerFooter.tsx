@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { ImagePlus, Send, Square } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ContextUsageRing } from '@/components/chat/ContextUsageRing';
-import type { ContextUsage } from '@/lib/context-usage';
+import type { ContextUsage } from '@/lib/ai/context-usage';
 
 /**
  * The composer's action row: add an image, see the context ring, send or stop.

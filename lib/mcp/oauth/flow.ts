@@ -22,7 +22,7 @@
  */
 
 import { auth, MCPClientOAuthError, UnauthorizedError } from '@ai-sdk/mcp';
-import { getExtensionRedirectUrl, launchWebAuthFlow } from '@/lib/runtime-identity';
+import { getExtensionRedirectUrl, launchWebAuthFlow } from '@/lib/platform/runtime-identity';
 import {
   McpAuthorizationRequiredError,
   type AuthorizationChallenge,

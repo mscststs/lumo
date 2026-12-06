@@ -5,8 +5,8 @@ import {
   estimateDraftTokens,
   estimatePartsTokens,
   estimateTextTokens,
-} from '@/lib/context-usage';
-import { IMAGE_CHARS } from '@/lib/prompt-size';
+} from '@/lib/ai/context-usage';
+import { IMAGE_CHARS } from '@/lib/prompt/size';
 import type { ChatMessage, ChatMessagePart, TokenUsageStats } from '@/types';
 
 /**

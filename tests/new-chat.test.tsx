@@ -45,8 +45,8 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({ buildTurnSystemPrompt: async () => undefined }));
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({ buildTurnSystemPrompt: async () => undefined }));
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => ({
@@ -56,10 +56,13 @@ vi.mock('@/store/storage', () => ({
     bumpConversationsRevision: async () => {},
   },
 }));
-vi.mock('@/lib/mcp', () => ({ initMcpRegistry: async () => {} }));
+vi.mock('@/lib/mcp', () => ({
+  initMcpRegistry: async () => {},
+  startMcpRuntime: () => {},
+}));
 
 const { useChatStream } = await import('@/store/useChatStream');
-const { WindowIdContext } = await import('@/lib/window-id');
+const { WindowIdContext } = await import('@/lib/platform/window-id');
 const React = await import('react');
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>

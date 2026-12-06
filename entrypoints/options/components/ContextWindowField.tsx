@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import { commitOnEnter } from '@/lib/enter-submit';
+import { commitOnEnter } from '@/lib/settings/enter-submit';
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import {
   formatContextTokens,
   isContextWindowPreset,
   normalizeContextWindow,
-} from '@/lib/context-window';
+} from '@/lib/ai/context-window';
 import type { FieldControlProps } from '@/components/ui/field';
 
 /** Sentinel select values; not token counts, so they cannot collide with one. */

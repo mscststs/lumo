@@ -7,9 +7,9 @@
  */
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
-import { FileMcpServer } from '@/lib/mcp/file-server';
+import { FileMcpServer } from '@/lib/mcp/servers/file';
 import { normalizeToCallToolResult } from '@/lib/mcp/registry';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 
 afterEach(async () => {
   await fileStorage.clearFiles();

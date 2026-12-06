@@ -8,29 +8,29 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { DEFAULT_MAX_STEPS } from '@/lib/max-steps';
+import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
 import {
   DEFAULT_COMPACTION_SETTINGS,
   KEEP_RECENT_TOKEN_PRESETS,
   MAX_COMPACTION_TOKENS,
   MIN_KEEP_RECENT_TOKENS,
-} from '@/lib/compaction';
+} from '@/lib/ai/compaction';
 import {
   DEFAULT_TURN_NOTIFICATION,
   TURN_NOTIFICATION_MODES,
   type TurnNotificationMode,
-} from '@/lib/turn-notification';
+} from '@/lib/settings/turn-notification';
 import {
   CLOSE_PANEL_BEHAVIORS,
   DEFAULT_CLOSE_PANEL_BEHAVIOR,
   type ClosePanelBehavior,
-} from '@/lib/close-panel';
+} from '@/lib/settings/close-panel';
 import {
   DEFAULT_RUNNING_BADGE,
   RUNNING_BADGE_MODES,
   type RunningBadgeMode,
-} from '@/lib/running-badge';
-import { storage } from '@/store/storage';
+} from '@/lib/settings/running-badge';
+import { storage } from '@/lib/platform/storage';
 import { isUnkernelSupported, type ShellEngine } from '@/lib/shell/engine';
 import { MaxStepsField } from './components/MaxStepsField';
 import { ReserveField } from './components/ReserveField';

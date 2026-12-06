@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { cn } from '@/lib/utils';
-import type { SuggestionItem } from '@/lib/use-suggestion-menu';
+import { cn } from '@/lib/shared/utils';
+import type { SuggestionItem } from '@/lib/hooks/use-suggestion-menu';
 
 // The data shape lives with the headless hook that produces it; this module only
 // renders it. Re-exported so callers that think of a row as "a popup item" keep

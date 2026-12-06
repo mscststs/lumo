@@ -16,7 +16,7 @@
 
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
 import TurndownService from 'turndown';
-import { latin1FromBytes, textFromBytes } from '@/lib/encoding';
+import { latin1FromBytes, textFromBytes } from '@/lib/shared/encoding';
 
 // ---------------------------------------------------------------------------
 // file(1)

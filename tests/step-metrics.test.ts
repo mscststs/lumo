@@ -9,7 +9,7 @@ import {
   stepThroughput,
   tokensPerSecond,
   type StepMetrics,
-} from '@/lib/step-metrics';
+} from '@/lib/ai/step-metrics';
 import type { ChatMessagePart } from '@/types';
 
 function text(value: string): ChatMessagePart {

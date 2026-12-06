@@ -2,13 +2,13 @@ import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo
 import { useTranslation } from 'react-i18next';
 import { Textarea } from '@/components/ui/textarea';
 import { SuggestionPopup } from '@/components/ui/suggestion-popup';
-import { estimateDraftTokens, type ContextUsage } from '@/lib/context-usage';
-import { LUMO_ATTACHMENT_MIME, LUMO_FILE_REF_MIME, LUMO_IMAGE_DRAG_MIME, LUMO_INPUT_CHIP_MIME } from '@/lib/constants';
-import { DEFAULT_PASTE_THRESHOLD, shouldAttachPaste } from '@/lib/paste-threshold';
-import { createTextAttachment } from '@/lib/text-attachment';
-import { setFileRefDragData, parseFileRefContent, skillRefContent } from '@/lib/file-drag';
-import type { ComposerDraftContent } from '@/lib/composer-draft';
-import { findActiveTrigger, type ActiveTrigger } from '@/lib/input-trigger';
+import { estimateDraftTokens, type ContextUsage } from '@/lib/ai/context-usage';
+import { LUMO_ATTACHMENT_MIME, LUMO_FILE_REF_MIME, LUMO_IMAGE_DRAG_MIME, LUMO_INPUT_CHIP_MIME } from '@/lib/shared/constants';
+import { DEFAULT_PASTE_THRESHOLD, shouldAttachPaste } from '@/lib/settings/paste-threshold';
+import { createTextAttachment } from '@/lib/conversation/text-attachment';
+import { setFileRefDragData, parseFileRefContent, skillRefContent } from '@/lib/conversation/file-drag';
+import type { ComposerDraftContent } from '@/lib/conversation/composer-draft';
+import { findActiveTrigger, type ActiveTrigger } from '@/lib/prompt/input-trigger';
 import {
   COMMAND_PREFIX,
   builtinCommandDescriptionPath,
@@ -16,20 +16,20 @@ import {
   filterCommands,
   matchCommandInput,
   type BuiltinCommandAction,
-} from '@/lib/slash-commands';
-import { MENTION_PREFIX } from '@/lib/mention-commands';
+} from '@/lib/prompt/slash-commands';
+import { MENTION_PREFIX } from '@/lib/prompt/mention-commands';
 import { loadSkillAttachment, skillCommandFallback, withSkillCommands } from '@/lib/skills/commands';
-import { useSuggestionMenu, type SuggestionOption } from '@/lib/use-suggestion-menu';
-import { useMentionResolver } from '@/lib/use-mention-resolver';
-import { isImeConfirming } from '@/lib/enter-submit';
-import { storage } from '@/store/storage';
+import { useSuggestionMenu, type SuggestionOption } from '@/lib/hooks/use-suggestion-menu';
+import { useMentionResolver } from '@/lib/hooks/use-mention-resolver';
+import { isImeConfirming } from '@/lib/settings/enter-submit';
+import { storage } from '@/lib/platform/storage';
 import { useEnabledCommands, useCommandSettings } from '@/store/useCommands';
 import { useSkills } from '@/store/useSkills';
 import { QueuedMessages } from '@/components/chat/QueuedMessages';
 import { ComposerFooter } from '@/components/chat/ComposerFooter';
 import { AttachmentPreviews } from '@/components/chat/AttachmentPreviews';
 import { useMentionSettings } from '@/store/useMentions';
-import { useStorageWatch } from '@/store/useStorageWatch';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import type { SendKey, TextAttachment, UISettings, QueuedUserInput } from '@/types';
 
 /** Slash commands open only at the very start of the draft. */

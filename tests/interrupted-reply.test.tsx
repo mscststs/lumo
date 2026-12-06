@@ -51,7 +51,7 @@ vi.mock('@/lib/ai', () => ({
         settle();
       },
     };
-    // Mirrors the real abort path in `lib/ai.ts`, which routes whatever was
+    // Mirrors the real abort path in `lib/ai/chat.ts`, which routes whatever was
     // streamed into `onFinish` instead of `onError`.
     opts.signal?.addEventListener('abort', () => {
       if (active) active.finish(lastEmitted, 'aborted');
@@ -60,14 +60,14 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
 // Read by the hook at mount and per turn; mutable so a test can choose what
 // closing the panel should do.
 const settings = vi.hoisted(() => ({ closePanelBehavior: 'continue' as 'continue' | 'stop' }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     // Read per turn to pick up the tool step cap; the default is "no cap".
@@ -84,7 +84,7 @@ vi.mock('@/store/storage', () => ({
 let lastEmitted: ChatMessagePart[] = [];
 
 const { useChatStream } = await import('@/store/useChatStream');
-const { getConversation, listConversationMeta } = await import('@/lib/conversation-store');
+const { getConversation, listConversationMeta } = await import('@/lib/conversation/store');
 
 function text(t: string, state: 'streaming' | 'done' = 'streaming'): ChatMessagePart[] {
   return [{ type: 'text', text: t, state }] as ChatMessagePart[];

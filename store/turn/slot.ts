@@ -19,12 +19,12 @@
 
 import { v4 as uuidv4 } from 'uuid';
 import { generateCompactionSummary, type ResumeState } from '@/lib/ai';
-import { compactTurn } from '@/lib/turn-compaction';
-import { deriveConversationTitle } from '@/lib/conversation-title';
-import { buildUserMessage } from '@/lib/user-message';
-import { upsertMessages, type AssistantTurn } from '@/lib/conversation-turn';
-import { classifyError, toError } from '@/lib/provider-error';
-import type { BusySendBehavior } from '@/lib/busy-send';
+import { compactTurn } from '@/lib/ai/turn-compaction';
+import { deriveConversationTitle } from '@/lib/conversation/title';
+import { buildUserMessage } from '@/lib/conversation/user-message';
+import { upsertMessages, type AssistantTurn } from '@/lib/conversation/turn';
+import { classifyError, toError } from '@/lib/ai/provider-error';
+import type { BusySendBehavior } from '@/lib/settings/busy-send';
 import type { SlotSnapshot, TurnModelSelection } from '@/lib/turn-host/protocol';
 import {
   initialStreamState,
@@ -33,7 +33,7 @@ import {
   type StreamState,
 } from '@/store/stream-machine';
 import { TurnRunner, type TurnRunnerInput } from '@/store/turn/runner';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 import type {
   ChatMessage,
   ChatMessageVariant,

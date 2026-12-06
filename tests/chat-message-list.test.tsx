@@ -27,7 +27,7 @@ vi.mock('@/components/chat/ChatError', () => ({
   classifyError: () => ({ category: 'unknown', message: '' }),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: () => Promise.resolve({
       language: 'auto',
@@ -42,7 +42,7 @@ vi.mock('@/store/storage', () => ({
   },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({
+vi.mock('@/lib/platform/use-storage-watch', () => ({
   useStorageWatch: () => {},
 }));
 

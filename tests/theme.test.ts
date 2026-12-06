@@ -7,7 +7,7 @@ import {
   THEMES,
   THEME_OPTIONS,
   normalizeTheme,
-} from '@/lib/theme-registry';
+} from '@/lib/platform/theme-registry';
 import { themePreloadPlugin } from '@/lib/build/theme-preload-plugin';
 
 const CSS = readFileSync(resolve(__dirname, '../assets/globals.css'), 'utf8');
@@ -233,7 +233,7 @@ describe('first-paint theming', () => {
     });
 
     it('writes the mirror it reads, keyed identically', () => {
-      const theme = readFileSync(resolve(__dirname, '../lib/theme.ts'), 'utf8');
+      const theme = readFileSync(resolve(__dirname, '../lib/platform/theme.ts'), 'utf8');
       const key = PRELOAD.match(/var STORAGE_KEY = '([^']+)'/);
       expect(key, 'STORAGE_KEY not found in preload').not.toBeNull();
       // Reader and writer must name the same key or the mirror is never hit.
@@ -384,7 +384,7 @@ describe('first-paint theming', () => {
 
   describe('render gate', () => {
     it('paints the theme before mounting React', () => {
-      const bootstrap = readFileSync(resolve(__dirname, '../lib/page-bootstrap.ts'), 'utf8');
+      const bootstrap = readFileSync(resolve(__dirname, '../lib/platform/page-bootstrap.ts'), 'utf8');
       expect(bootstrap).toContain('applyTheme');
       // One read feeding both concerns: language and theme share `uiSettings`,
       // and reading it twice made cold start the sum of two round trips.

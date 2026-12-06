@@ -10,7 +10,7 @@
  * importer share these types so a field cannot be added to one side and silently
  * forgotten on the other.
  */
-import type { AppConfig } from '@/store/storage';
+import type { AppConfig } from '@/lib/platform/storage';
 
 /** The three independently selectable groups of data. */
 export type BackupGroup = 'conversations' | 'files' | 'config';

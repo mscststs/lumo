@@ -15,7 +15,7 @@
 import type { WebMcpTabState, WebMcpToolInfo } from './types';
 import type { WebMcpContentMessage } from './webmcp-messages';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 
 // ============================================================================
 // State

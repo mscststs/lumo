@@ -5,7 +5,7 @@ import {
   formatPageContextForModel,
   isPageContextAttachment,
   type PageContext,
-} from '@/lib/page-context';
+} from '@/lib/conversation/page-context';
 
 const CONTEXT: PageContext = {
   tabId: 42,

@@ -13,8 +13,8 @@
  * ourselves over a Port is not possible.
  */
 
-import { onEvent } from '@/lib/event-bus-core';
-import { consumePortError } from '@/lib/runtime-errors';
+import { onEvent } from '@/lib/platform/event-bus-core';
+import { consumePortError } from '@/lib/platform/runtime-errors';
 import { runExec } from './exec';
 import { vmLog } from './log';
 import { VM_PORT_NAME, type ClientMessage, type ToolResultMessage } from './protocol';

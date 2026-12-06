@@ -1,5 +1,5 @@
 import type { ModelConfig, ProviderConfig } from '@/types';
-import { normalizeContextWindow } from '@/lib/context-window';
+import { normalizeContextWindow } from '@/lib/ai/context-window';
 
 /**
  * Field-level validation for the provider and model forms.
@@ -52,7 +52,7 @@ export function validateProvider(
   }
 
   // `baseUrl` is optional — an empty value falls back to the provider default
-  // in `lib/ai.ts` — but a non-empty one must actually be fetchable.
+  // in `lib/ai/chat.ts` — but a non-empty one must actually be fetchable.
   const baseUrl = draft.baseUrl?.trim();
   if (baseUrl && !isValidHttpUrl(baseUrl)) {
     errors.baseUrl = `${ERROR_KEY}.baseUrlInvalid`;
@@ -92,7 +92,7 @@ export function normalizeProviderDraft(draft: ProviderConfig): ProviderConfig {
   return {
     ...draft,
     name: draft.name.trim(),
-    // Normalise "" to undefined so `lib/ai.ts` takes its default-URL branch.
+    // Normalise "" to undefined so `lib/ai/chat.ts` takes its default-URL branch.
     baseUrl: baseUrl || undefined,
     apiKey: draft.apiKey.trim(),
   };

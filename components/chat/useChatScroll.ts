@@ -37,7 +37,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate } from 'motion/react';
 import { useStickToBottom } from 'use-stick-to-bottom';
-import { computeAnchorLayout } from '@/lib/chat-scroll';
+import { computeAnchorLayout } from '@/lib/settings/chat-scroll';
 
 export interface ChatScrollApi {
   /** Ref for the scrolling viewport (`ConversationContent`'s scroll element). */

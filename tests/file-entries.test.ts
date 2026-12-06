@@ -10,8 +10,8 @@
  * is where capabilities are managed.
  */
 import { describe, expect, it } from 'vitest';
-import { buildFileTree, filterFiles, type FileTreeNode } from '@/lib/file-entries';
-import type { FileMetadata } from '@/lib/mcp/file-storage';
+import { buildFileTree, filterFiles, type FileTreeNode } from '@/lib/conversation/file-entries';
+import type { FileMetadata } from '@/lib/files/storage';
 
 function meta(name: string, overrides: Partial<FileMetadata> = {}): FileMetadata {
   return {

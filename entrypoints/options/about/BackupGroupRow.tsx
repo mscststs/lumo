@@ -1,4 +1,4 @@
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 
 /** One selectable data source in the export and import dialogs. */
 export function BackupGroupRow({

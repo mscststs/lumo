@@ -51,8 +51,8 @@ import {
   inferMimeType,
   type DirectoryRecord,
   type FileMetadata,
-} from '@/lib/mcp/file-storage';
-import { onEvent } from '@/lib/event-bus-core';
+} from '@/lib/files/storage';
+import { onEvent } from '@/lib/platform/event-bus-core';
 import {
   bytesFromAscii,
   bytesFromBase64,
@@ -61,7 +61,7 @@ import {
   bytesFromText,
   latin1FromBytes,
   textFromBytes,
-} from '@/lib/encoding';
+} from '@/lib/shared/encoding';
 import { osRelease, procVersion } from './system-facts';
 
 const ROOT = '/';

@@ -15,7 +15,7 @@
  * for a reason unrelated to the write.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { emitEvent, onEvent, resetEventBusForTests } from '@/lib/event-bus';
+import { emitEvent, onEvent, resetEventBusForTests } from '@/lib/platform/event-bus';
 
 type Listener = (message: unknown, sender: unknown, respond: unknown) => boolean | void;
 

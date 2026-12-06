@@ -10,12 +10,12 @@
  * `memo` shallow comparison effective.
  */
 import { useEffect, useState } from 'react';
-import { storage } from '@/store/storage';
-import { useStorageWatch } from '@/store/useStorageWatch';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import {
   DEFAULT_MESSAGE_TOOLBAR,
   normalizeMessageToolbar,
-} from '@/lib/message-toolbar';
+} from '@/lib/conversation/message-toolbar';
 import type { MessageToolbarSettings, UISettings } from '@/types';
 
 export interface MessageDisplaySettings {

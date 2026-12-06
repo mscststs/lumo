@@ -18,7 +18,7 @@
  * how deeply the manifest was nested.
  */
 import { strFromU8 } from 'fflate';
-import { baseName, parentDirPath } from '@/lib/mcp/file-storage';
+import { baseName, parentDirPath } from '@/lib/files/storage';
 import { SKILL_FILE_NAME } from '../constants';
 import { isIgnoredPackagePath } from './archive';
 import type { PackageFile } from './types';

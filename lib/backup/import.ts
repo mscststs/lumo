@@ -6,15 +6,15 @@
  * the user commits to writing anything. `readBackupZip` never touches storage;
  * `inspectBackup` only reads; `applyBackup` is the single write entry point.
  */
-import { listConversationMeta, importConversationData } from '@/lib/conversation-store';
+import { listConversationMeta, importConversationData } from '@/lib/conversation/store';
 import {
   fileStorage,
   normalizeDirPath,
   normalizeFilePath,
   type RestoreDirectoryEntry,
   type RestoreFileEntry,
-} from '@/lib/mcp/file-storage';
-import { storage } from '@/store/storage';
+} from '@/lib/files/storage';
+import { storage } from '@/lib/platform/storage';
 import {
   BackupError,
   CONFIG_PATH,

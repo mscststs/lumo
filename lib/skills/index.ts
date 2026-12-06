@@ -20,19 +20,19 @@
  * is derived from storage each turn, cached in memory, and invalidated by the
  * `files:changed` event.
  */
-import { onEvent } from '@/lib/event-bus';
-import { composeSystemPrompt } from '@/lib/system-prompt';
+import { onEvent } from '@/lib/platform/event-bus';
+import { composeSystemPrompt } from '@/lib/prompt/system-prompt';
 import {
   baseName,
   fileStorage,
   parentDirPath,
   type FileMetadata,
-} from '@/lib/mcp/file-storage';
+} from '@/lib/files/storage';
 import { SKILL_FILE_NAME, SKILLS_DIR } from './constants';
-import { parseFrontmatter } from './frontmatter';
+import { parseFrontmatter } from '@/lib/shared/frontmatter';
 import { validateSkill, type Skill, type SkillDiagnostic } from './validate';
 
-export { parseFrontmatter } from './frontmatter';
+export { parseFrontmatter } from '@/lib/shared/frontmatter';
 export {
   MAX_COMPATIBILITY_LENGTH,
   MAX_DESCRIPTION_LENGTH,

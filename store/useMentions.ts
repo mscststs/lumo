@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import {
   DEFAULT_MENTION_SETTINGS,
   type MentionSettings,
-} from '@/lib/mention-commands';
-import { storage } from '@/store/storage';
-import { useStorageWatch } from '@/store/useStorageWatch';
+} from '@/lib/prompt/mention-commands';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 
 /**
  * Live view of mention settings.

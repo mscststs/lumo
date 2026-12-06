@@ -30,7 +30,7 @@ import type {
 } from './types';
 import { mcpRegistry } from './registry';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
-import { onStorageChange, storageGet } from '@/lib/runtime-storage';
+import { onStorageChange, storageGet } from '@/lib/platform/runtime-storage';
 import {
   WEBMCP_TIMEOUT_FIELD,
   resolveWebMcpTimeoutMs,

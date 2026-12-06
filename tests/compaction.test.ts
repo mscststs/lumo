@@ -13,8 +13,8 @@ import {
   serializeConversationForSummary,
   shouldCompact,
   COMPACTION_SUMMARY_PREFIX,
-} from '@/lib/compaction';
-import { computeContextUsage } from '@/lib/context-usage';
+} from '@/lib/ai/compaction';
+import { computeContextUsage } from '@/lib/ai/context-usage';
 import type { ChatMessage, ChatMessagePart, Conversation } from '@/types';
 
 let seq = 0;

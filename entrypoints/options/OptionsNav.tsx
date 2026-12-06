@@ -19,8 +19,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { useMediaQuery } from '@/lib/use-media-query';
-import { cn } from '@/lib/utils';
+import { useMediaQuery } from '@/lib/hooks/use-media-query';
+import { cn } from '@/lib/shared/utils';
 import { useDocs } from './docs/useDocs';
 
 export const NAV_ITEMS = [

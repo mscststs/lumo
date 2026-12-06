@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { dragOffsets, dropPosition } from '@/lib/panel-order';
+import { dragOffsets, dropPosition } from '@/lib/platform/panel-order';
 
 /**
  * Drag geometry for panel reordering.

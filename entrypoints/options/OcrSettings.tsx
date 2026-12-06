@@ -14,12 +14,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { storage } from '@/store/storage';
-import { useStorageWatch } from '@/store/useStorageWatch';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import { SettingsHeader } from './components/SettingsHeader';
 import { SettingRow } from './components/SettingRow';
 import type { OcrSettings, ProviderConfig } from '@/types';
-import { DEFAULT_OCR_PROMPT } from '@/types';
+import { DEFAULT_OCR_PROMPT } from '@/lib/ai/ocr-types';
 
 export function OcrSettingsPage() {
   const { t } = useTranslation();

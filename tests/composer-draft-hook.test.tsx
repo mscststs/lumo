@@ -12,9 +12,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { SAVE_DEBOUNCE_MS, useComposerDraft } from '@/store/useComposerDraft';
-import type { ComposerDraft, ComposerDraftContent } from '@/lib/composer-draft';
+import type { ComposerDraft, ComposerDraftContent } from '@/lib/conversation/composer-draft';
 
-vi.mock('@/lib/window-id', () => ({ useWindowId: () => 7 }));
+vi.mock('@/lib/platform/window-id', () => ({ useWindowId: () => 7 }));
 
 const mocks = vi.hoisted(() => ({
   load: vi.fn<(id: string) => Promise<ComposerDraft | null>>(),
@@ -23,7 +23,7 @@ const mocks = vi.hoisted(() => ({
   prune: vi.fn(async () => 0),
 }));
 
-vi.mock('@/lib/draft-store', () => ({
+vi.mock('@/lib/conversation/draft-store', () => ({
   loadComposerDraft: (id: string) => mocks.load(id),
   saveComposerDraft: (id: string, content: ComposerDraftContent) => mocks.save(id, content),
   removeComposerDraft: (id: string) => mocks.remove(id),

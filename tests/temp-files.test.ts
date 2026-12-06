@@ -9,7 +9,7 @@
 import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { executeShell } from '@/lib/shell/runtime/execute';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 
 afterEach(async () => {
   await fileStorage.clearFiles();

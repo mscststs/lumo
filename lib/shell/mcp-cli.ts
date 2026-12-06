@@ -33,8 +33,8 @@ import {
   type ToolServerSummary,
   type ToolSummary,
 } from '@/lib/tools/gateway';
-import { bytesFromBase64 } from '@/lib/encoding';
-import { IMAGE_EXTENSIONS } from '@/lib/mcp/image-types';
+import { bytesFromBase64 } from '@/lib/shared/encoding';
+import { IMAGE_EXTENSIONS } from '@/lib/files/image-types';
 import {
   materializeToolImages,
   textOfContent,
@@ -512,6 +512,10 @@ export async function runMcpCli(args: string[], io: McpCliIo): Promise<ExecResul
       rows.push(
         `${server.id.padEnd(20)} ${server.status.padEnd(14)} ${String(server.toolCount).padStart(3)}  ${server.name}`,
       );
+      // Status alone cannot tell "not connected yet" from "cannot connect, and
+      // here is why". A real report of a missing extension stalled on that
+      // ambiguity, so the reason travels with the row instead of only in --json.
+      if (server.error && server.status !== 'connected') rows.push(`  ${firstLine(server.error)}`);
       const page = pageLine(server);
       if (!page) continue;
       rows.push(page);

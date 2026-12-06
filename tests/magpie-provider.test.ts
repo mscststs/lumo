@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createProvider } from '@/lib/provider-runtime';
+import { createProvider } from '@/lib/ai/provider-runtime';
 import {
   canFetchModels,
   normalizeProviderVendor,
@@ -7,9 +7,9 @@ import {
   resolveBaseUrl,
   resolveModelsUrl,
   resolveProviderSessionId,
-} from '@/lib/provider-type';
-import { MAGPIE_ORIGIN, magpieBaseUrl } from '@/lib/magpie';
-import { parseModelList } from '@/lib/provider-models';
+} from '@/lib/ai/provider-type';
+import { MAGPIE_ORIGIN, magpieBaseUrl } from '@/lib/ai/magpie';
+import { parseModelList } from '@/lib/ai/provider-models';
 import type { ModelConfig, ProviderConfig } from '@/types';
 
 /**

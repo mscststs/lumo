@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { Hint } from '@/components/ui/hint';
 import { messageToolbarTriggerClass } from '@/components/ai-elements/message';
-import { cn } from '@/lib/utils';
-import { formatMessageTime, formatMessageTimeTitle } from '@/lib/message-time';
-import { useNow } from '@/lib/use-now';
+import { cn } from '@/lib/shared/utils';
+import { formatMessageTime, formatMessageTimeTitle } from '@/lib/conversation/message-time';
+import { useNow } from '@/lib/hooks/use-now';
 
 interface MessageTimestampProps {
   /** Epoch milliseconds — the active variant's start time for a reply. */

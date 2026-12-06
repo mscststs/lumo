@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { filePreviewUrl, openFilePreview } from '@/lib/file-preview-tab';
+import { filePreviewUrl, openFilePreview } from '@/lib/files/preview-tab';
 
 describe('file preview tabs', () => {
   const tabsQuery = vi.fn();

@@ -18,8 +18,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const files = new Map<string, string>();
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {
@@ -44,7 +44,7 @@ vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
   };
 });
 
-const { FileMcpServer } = await import('@/lib/mcp/file-server');
+const { FileMcpServer } = await import('@/lib/mcp/servers/file');
 const server = new FileMcpServer();
 
 function toolFn(name: string) {

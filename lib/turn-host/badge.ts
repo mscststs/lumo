@@ -11,7 +11,7 @@
  * must never surface as a chat failure.
  */
 
-import { formatBadgeText } from '@/lib/running-badge';
+import { formatBadgeText } from '@/lib/settings/running-badge';
 
 /**
  * The extension accent (the same hsl(221.2 83.2% 53.3%) the UI calls primary).

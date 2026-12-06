@@ -39,6 +39,7 @@
 | offscreen 能力 | DOM、IndexedDB、WebAssembly、Worker、OPFS、`fetch` 长流均可用 |
 | 面板→offscreen Port | SW 已死时仍可用 |
 | offscreen→其它扩展 | `sendMessage`/`connect` 可用（extension provider 直接可用） |
+| offscreen 的 `chrome.runtime` | 不是完整面：有 `id`/`getURL`/`sendMessage`/`connect`/事件，**没有 `getManifest()`**；读版本号必须走 `lib/extension-version.ts` |
 
 ## 3. 架构
 
@@ -49,7 +50,7 @@
         ▼
 offscreen document（Turn Host，常驻，与 VM 同文档）
   TurnHost ─ TurnSlot(每 window:panel 一槽) ─ TurnRunner（原样复用）
-         ├ lib/ai.ts 流循环、压缩、重试、OCR
+         ├ lib/ai/ 流循环、压缩、重试、OCR
          ├ MCP registry：外部 MCP / extension provider 原生；内置工具=B craft 代理
          └ lib/runtime-storage（本地 or 桥接）
         │  runtime.sendMessage（短调用）
@@ -105,7 +106,7 @@ service worker（特权代理）
 | `lib/turn-host/host.ts` | offscreen 侧：Port 服务、槽表、快照合并广播、detach 策略 |
 | `lib/turn-host/client.ts` | 面板侧：连接、重连、`seq` 丢弃、命令请求 |
 | `lib/turn-host/bridge.ts` | 宿主 → SW 的 RPC 客户端 + 宿主 storage 适配器 |
-| `lib/turn-host/brokered-server.ts` | `IMcpServer` 代理实现（目录 → AI SDK tool，execute → RPC） |
+| `lib/mcp/brokered-server.ts` | `IMcpServer` 代理实现（目录 → AI SDK tool，execute → RPC） |
 | `lib/turn-host/service.ts` | SW 侧处理器（storage/tools/identity/notify + 变更广播） |
 | `lib/turn-host/ensure.ts` | 幂等创建 offscreen 文档（面板与 VM 共用） |
 | `lib/shell/unkernel/local.ts` | VM 在本进程内的执行入口（宿主即 VM 宿主时走这条） |

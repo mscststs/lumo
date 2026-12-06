@@ -17,8 +17,8 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, screen, cleanup } from '@testing-library/react';
-import { emitEvent, resetEventBusForTests } from '@/lib/event-bus';
-import type { FileMetadata } from '@/lib/mcp/file-storage';
+import { emitEvent, resetEventBusForTests } from '@/lib/platform/event-bus';
+import type { FileMetadata } from '@/lib/files/storage';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: Record<string, unknown>) => `${key}:${opts?.count ?? ''}` }),
@@ -33,7 +33,12 @@ function meta(name: string): FileMetadata {
   return { name, mimeType: 'text/markdown', size: 10, createdAt: 1, updatedAt: 1, conversationId: 'c1' };
 }
 
-vi.mock('@/lib/mcp', () => ({
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  // The pure helpers stay real: only the IndexedDB-backed store is
+  // substituted, so a missing export here cannot make the test lie.
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
+  return {
+    ...actual,
   fileStorage: {
     listFiles: async () => {
       listCalls++;
@@ -48,9 +53,10 @@ vi.mock('@/lib/mcp', () => ({
   },
   getPreviewCategory: () => 'text',
   isSystemPath: (path: string) => path.startsWith('skills/'),
-}));
+  };
+});
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   listConversationMeta: async () => [],
 }));
 

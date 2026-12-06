@@ -22,7 +22,7 @@ vi.mock('react-i18next', () => ({
 
 const uiSettings = { pasteThreshold: 500, sendKey: 'enter' } as UISettings;
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: async () => uiSettings,
     getCommandSettings: async () => ({
@@ -35,7 +35,7 @@ vi.mock('@/store/storage', () => ({
   },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({
+vi.mock('@/lib/platform/use-storage-watch', () => ({
   useStorageWatch: () => {},
 }));
 

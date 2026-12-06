@@ -16,14 +16,14 @@ import {
   isComposerDraftEmpty,
   normalizeComposerDraft,
   parseComposerDraftKey,
-} from '@/lib/composer-draft';
+} from '@/lib/conversation/composer-draft';
 import {
   loadComposerDraft,
   pruneComposerDrafts,
   removeComposerDraft,
   saveComposerDraft,
-} from '@/lib/draft-store';
-import { CONVERSATIONS_STORE, DRAFTS_STORE, getChatDB, request, withStores } from '@/lib/chat-db';
+} from '@/lib/conversation/draft-store';
+import { CONVERSATIONS_STORE, DRAFTS_STORE, getChatDB, request, withStores } from '@/lib/conversation/chat-db';
 import type { TextAttachment } from '@/types';
 
 const ATTACHMENT: TextAttachment = {

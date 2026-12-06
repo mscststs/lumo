@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { classifyError, isRetryableCategory } from '@/lib/provider-error';
+import { classifyError, isRetryableCategory } from '@/lib/ai/provider-error';
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import type { LanguageModelV4StreamPart } from '@ai-sdk/provider';
 import { runAgentLoop } from '@/lib/ai';

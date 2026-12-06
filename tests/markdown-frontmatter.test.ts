@@ -8,7 +8,7 @@
  * be wrong (no block, malformed block).
  */
 import { describe, expect, it } from 'vitest';
-import { splitMarkdownFrontmatter } from '@/lib/markdown-frontmatter';
+import { splitMarkdownFrontmatter } from '@/lib/shared/markdown-frontmatter';
 
 describe('splitMarkdownFrontmatter', () => {
   it('separates a skill manifest from its body', () => {

@@ -21,7 +21,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Bash } from 'just-bash/browser';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { createNodeCommand } from '@/lib/shell/node-command';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 
 const originalFetch = globalThis.fetch;
 

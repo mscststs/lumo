@@ -10,7 +10,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { wrapCodeForCdp } from '@/lib/mcp/page-interact-server';
+import { wrapCodeForCdp } from '@/lib/mcp/servers/page-interact';
 
 /** Compile-only check: does the wrapped form parse as a script? */
 function isSyntaxValid(wrapped: string): boolean {

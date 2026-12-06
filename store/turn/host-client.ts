@@ -15,7 +15,7 @@
  */
 
 import { TURN_HOST_PORT, type HostCommand, type HostEvent, type SlotSnapshot } from '@/lib/turn-host/protocol';
-import { consumePortError } from '@/lib/runtime-errors';
+import { consumePortError } from '@/lib/platform/runtime-errors';
 import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
 import type { AttachInfo, SlotSendInput, TurnEngine } from './engine';
 

@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
-import { storage } from '@/store/storage';
-import { useStorageWatch, useStorageWatchMultiple } from '@/store/useStorageWatch';
-import { panelModelKey, windowModelKey, sessionPanelStorage } from '@/lib/panel-storage';
-import { useWindowId } from '@/lib/window-id';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch, useStorageWatchMultiple } from '@/lib/platform/use-storage-watch';
+import { panelModelKey, windowModelKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
+import { useWindowId } from '@/lib/platform/window-id';
 import type { ProviderConfig, ModelConfig, OcrSettings } from '@/types';
 
 export interface ModelOption {

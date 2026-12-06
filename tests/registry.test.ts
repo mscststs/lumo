@@ -37,7 +37,7 @@ describe('normalizeToCallToolResult', () => {
     expect(normalized.content).toEqual([
       { type: 'text', text: JSON.stringify({ success: true, dataUrl: DATA_URL, format: 'png' }) },
     ]);
-    // `lib/ai.ts` still keeps the base64 out of the model prompt; see
+    // `lib/ai/chat.ts` still keeps the base64 out of the model prompt; see
     // tests/image-pipeline.test.ts.
     expect(normalized.content[0]!.text).toContain(RED_PNG_DATA);
   });

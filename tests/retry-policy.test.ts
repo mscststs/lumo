@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { MAX_RETRIES, RETRY_BASE_DELAY, retryDelay } from '@/lib/retry-policy';
+import { MAX_RETRIES, RETRY_BASE_DELAY, retryDelay } from '@/lib/ai/retry-policy';
 
 /**
  * The policy lived in `useChatStream` while the error card's "Retrying 1/3" copy

@@ -19,7 +19,7 @@ import {
   formatTps,
   formatTtft,
   type StepMetrics,
-} from '@/lib/step-metrics';
+} from '@/lib/ai/step-metrics';
 
 interface LiveStepMetricsProps {
   metrics: StepMetrics | null;

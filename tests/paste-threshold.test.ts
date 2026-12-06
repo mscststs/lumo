@@ -14,8 +14,8 @@ import {
   isPasteThresholdPreset,
   normalizePasteThreshold,
   shouldAttachPaste,
-} from '@/lib/paste-threshold';
-import { attachmentPreview, createTextAttachment } from '@/lib/text-attachment';
+} from '@/lib/settings/paste-threshold';
+import { attachmentPreview, createTextAttachment } from '@/lib/conversation/text-attachment';
 
 describe('normalizePasteThreshold', () => {
   it('falls back to the default for a value that was never stored', () => {

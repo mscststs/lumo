@@ -20,8 +20,8 @@ interface StoredSkillFile {
 const files = new Map<string, StoredSkillFile>();
 let failListing = false;
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {
@@ -231,7 +231,7 @@ describe('loadSkillIndex', () => {
     // keep advertising a skill that is gone.
     files.delete('skills/one/SKILL.md');
     putSkill('two', '---\nname: two\ndescription: second\n---\n');
-    const { emitEvent } = await import('@/lib/event-bus');
+    const { emitEvent } = await import('@/lib/platform/event-bus');
     emitEvent('files:changed', { names: ['skills/two/SKILL.md'], reason: 'write' });
 
     const second = await getSkillIndex();

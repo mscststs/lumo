@@ -22,7 +22,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { skillCommandName } from '@/lib/skills/commands';
 import { skillManifestPath, type SkillRow } from '@/lib/skills/rows';
-import { cn, formatBytes } from '@/lib/utils';
+import { cn, formatBytes } from '@/lib/shared/utils';
 import { ConfirmDeleteBar } from '@/entrypoints/options/components/ConfirmDeleteBar';
 import { EmptyLibrary } from './EmptyLibrary';
 

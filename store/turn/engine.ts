@@ -16,7 +16,7 @@
  * semantics and the same retry/compaction behaviour.
  */
 
-import type { ClosePanelBehavior } from '@/lib/close-panel';
+import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
 import type { SlotSnapshot, TurnModelSelection } from '@/lib/turn-host/protocol';
 import { TurnSlot } from './slot';
 import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';

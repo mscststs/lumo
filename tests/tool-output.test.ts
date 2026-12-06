@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { describeToolCall, normalizeToolOutput } from '@/lib/tool-output';
+import { describeToolCall, normalizeToolOutput } from '@/lib/ai/tool-output';
 
 const RED_PNG_DATA =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';

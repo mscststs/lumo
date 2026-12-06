@@ -5,7 +5,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { consumePortError } from '@/lib/runtime-errors';
+import { consumePortError } from '@/lib/platform/runtime-errors';
 
 afterEach(() => {
   vi.unstubAllGlobals();

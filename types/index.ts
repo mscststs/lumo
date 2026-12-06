@@ -1,11 +1,11 @@
 import type { UIMessagePart, UIDataTypes, UITools } from 'ai';
 import type { LanguagePreference } from '@/i18n/locales';
-import type { ReasoningEffort } from '@/lib/reasoning-effort';
-import type { TurnNotificationMode } from '@/lib/turn-notification';
-import type { BusySendBehavior } from '@/lib/busy-send';
-import type { ChatScrollMode } from '@/lib/chat-scroll';
-import type { ClosePanelBehavior } from '@/lib/close-panel';
-import type { RunningBadgeMode } from '@/lib/running-badge';
+import type { ReasoningEffort } from '@/lib/ai/reasoning-effort';
+import type { TurnNotificationMode } from '@/lib/settings/turn-notification';
+import type { BusySendBehavior } from '@/lib/settings/busy-send';
+import type { ChatScrollMode } from '@/lib/settings/chat-scroll';
+import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
+import type { RunningBadgeMode } from '@/lib/settings/running-badge';
 
 /**
  * Which wire protocol to talk to the provider with.
@@ -331,23 +331,24 @@ export type {
   CommandSettings,
   UserCommand,
   ResolvedCommand,
-} from '@/lib/slash-commands';
+} from '@/lib/prompt/slash-commands';
 
 // Mention settings re-exported for the same reason.
-export type { MentionSettings } from '@/lib/mention-commands';
+export type { MentionSettings } from '@/lib/prompt/mention-commands';
 
 // Turn-completion notification mode, shared by storage, options and the stream.
-export type { TurnNotificationMode } from '@/lib/turn-notification';
+export type { TurnNotificationMode } from '@/lib/settings/turn-notification';
 
 // Busy-send behaviour, shared by storage, options and the streaming hook.
-export type { BusySendBehavior } from '@/lib/busy-send';
+export type { BusySendBehavior } from '@/lib/settings/busy-send';
 
 // Transcript scroll mode, shared by storage, options and the chat list.
-export type { ChatScrollMode } from '@/lib/chat-scroll';
+export type { ChatScrollMode } from '@/lib/settings/chat-scroll';
 
-// OCR settings re-exported so storage, options and the AI layer share one path.
-export type { OcrSettings } from '@/lib/ocr-types';
-export { DEFAULT_OCR_SETTINGS, DEFAULT_OCR_PROMPT } from '@/lib/ocr-types';
+// OCR settings are owned by `lib/ai/ocr-types`; only the *type* is re-exported
+// here. The defaults are values, and a value import would make `types/` depend on
+// the domain layer at runtime — the one thing this folder is not allowed to do.
+export type { OcrSettings } from '@/lib/ai/ocr-types';
 
 /**
  * A text attachment dragged from external sources (web pages, etc.).

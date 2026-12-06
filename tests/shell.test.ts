@@ -10,7 +10,7 @@ import 'fake-indexeddb/auto';
 import { readFile } from 'node:fs/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Bash } from 'just-bash/browser';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { mcpRegistry } from '@/lib/mcp/registry';
 import type { IMcpServer, McpServerStatus, AnyTool } from '@/lib/mcp/types';
 import { LumoFileSystem } from '@/lib/shell/vfs';

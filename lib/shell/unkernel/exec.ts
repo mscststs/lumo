@@ -14,7 +14,7 @@
  */
 
 import { LumoFileSystem } from '../vfs';
-import { consumePortError } from '@/lib/runtime-errors';
+import { consumePortError } from '@/lib/platform/runtime-errors';
 import type { CommandSnapshot } from './commands';
 import { vmLog } from './log';
 import type { ExecErrorMessage, ExecResultMessage, VmExecRequest } from './protocol';

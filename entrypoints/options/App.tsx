@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
-import { ThemeInit } from '@/lib/theme';
+import { ThemeInit } from '@/lib/platform/theme';
 import { AppDirection } from '@/components/direction-provider';
-import { FontSizeInit } from '@/lib/font-size';
+import { FontSizeInit } from '@/lib/platform/font-size';
 import { OptionsNav, isValidNav, type NavItem } from './OptionsNav';
 import { ModelSettings } from './ModelSettings';
 import { UISettingsPage } from './UISettings';

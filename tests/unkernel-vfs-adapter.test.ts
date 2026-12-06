@@ -8,7 +8,7 @@
 
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { UnkernelVfs } from '@/lib/shell/unkernel/vfs-adapter';
 

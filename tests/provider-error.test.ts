@@ -7,7 +7,7 @@ import {
   toError,
   providerErrorInfo,
   ProviderError,
-} from '@/lib/provider-error';
+} from '@/lib/ai/provider-error';
 
 
 const QUOTA_MESSAGE =

@@ -43,19 +43,19 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useWindowId } from '@/lib/window-id';
+import { useWindowId } from '@/lib/platform/window-id';
 import {
   composerDraftKey,
   isComposerDraftEmpty,
   type ComposerDraft,
   type ComposerDraftContent,
-} from '@/lib/composer-draft';
+} from '@/lib/conversation/composer-draft';
 import {
   loadComposerDraft,
   pruneComposerDrafts,
   removeComposerDraft,
   saveComposerDraft,
-} from '@/lib/draft-store';
+} from '@/lib/conversation/draft-store';
 
 /**
  * How long typing has to pause before the draft is written.

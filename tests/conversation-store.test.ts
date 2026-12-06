@@ -25,9 +25,9 @@ import {
   listConversationMeta,
   saveConversation,
   resolveBlobUrl,
-} from '@/lib/conversation-store';
-import { getChatDB, request, BLOBS_STORE } from '@/lib/chat-db';
-import { parseBlobRef } from '@/lib/blob-ref';
+} from '@/lib/conversation/store';
+import { getChatDB, request, BLOBS_STORE } from '@/lib/conversation/chat-db';
+import { parseBlobRef } from '@/lib/platform/blob-ref';
 import type { ChatMessagePart, Conversation } from '@/types';
 
 const RED_PNG_DATA =

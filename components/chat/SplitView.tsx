@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ChatPanel, type ChatPanelHandle } from '@/components/chat/ChatPanel';
-import { useStorageWatch } from '@/store/useStorageWatch';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import { useContextMenuPending } from '@/store/useContextMenuPending';
-import { storage } from '@/store/storage';
-import { openPanelSlot, releasePanelSlot, windowVisibleLayoutKey, sessionPanelStorage } from '@/lib/panel-storage';
+import { storage } from '@/lib/platform/storage';
+import { openPanelSlot, releasePanelSlot, windowVisibleLayoutKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
 import {
   addPanel,
   equalRatios,
@@ -14,10 +14,10 @@ import {
   ratiosForOrder,
   removePanel,
   visualSequence,
-} from '@/lib/panel-order';
-import { routeQuickAction, type PanelRoutingState } from '@/lib/quick-action-routing';
+} from '@/lib/platform/panel-order';
+import { routeQuickAction, type PanelRoutingState } from '@/lib/prompt/quick-action-routing';
 import { usePanelDrag } from '@/components/chat/usePanelDrag';
-import { useWindowId } from '@/lib/window-id';
+import { useWindowId } from '@/lib/platform/window-id';
 import type { UISettings } from '@/types';
 
 /** Minimum width for each panel in pixels */

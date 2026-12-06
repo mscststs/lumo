@@ -20,16 +20,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { canFetchModels, resolveModelListRequest } from '@/lib/provider-type';
-import { parseModelList, type FetchedModel } from '@/lib/provider-models';
+import { canFetchModels, resolveModelListRequest } from '@/lib/ai/provider-type';
+import { parseModelList, type FetchedModel } from '@/lib/ai/provider-models';
 import type { ModelConfig, ProviderType, ProviderVendor } from '@/types';
 import { ContextWindowField } from '@/entrypoints/options/components/ContextWindowField';
 import {
   isWireEffort,
   normalizeReasoningEffort,
   reasoningEffortsFor,
-} from '@/lib/reasoning-effort';
-import { cn } from '@/lib/utils';
+} from '@/lib/ai/reasoning-effort';
+import { cn } from '@/lib/shared/utils';
 import {
   hasErrors,
   normalizeModelDraft,

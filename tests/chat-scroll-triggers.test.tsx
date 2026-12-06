@@ -29,11 +29,11 @@ vi.mock('@/components/chat/ChatError', () => ({
   classifyError: () => ({ category: 'unknown', message: '' }),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: { getUISettings: async () => ({}) },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({ useStorageWatch: () => {} }));
+vi.mock('@/lib/platform/use-storage-watch', () => ({ useStorageWatch: () => {} }));
 
 const state = vi.hoisted(() => ({
   mode: 'anchor' as 'anchor' | 'auto',

@@ -3,7 +3,7 @@
  * message shows immediately and disappears once it is stored.
  */
 import { describe, expect, it } from 'vitest';
-import { holdUnpersistedReply, mergeTranscript } from '@/lib/message-merge';
+import { holdUnpersistedReply, mergeTranscript } from '@/lib/conversation/message-merge';
 import type { ChatMessage } from '@/types';
 
 const user = (id: string, text: string): ChatMessage => ({

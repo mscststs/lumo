@@ -2,8 +2,8 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import { AlertCircle, RotateCcw, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import type { ChatErrorCategory, ChatErrorInfo } from '@/lib/provider-error';
+import { cn } from '@/lib/shared/utils';
+import type { ChatErrorCategory, ChatErrorInfo } from '@/lib/ai/provider-error';
 
 interface ChatErrorProps {
   error: ChatErrorInfo;

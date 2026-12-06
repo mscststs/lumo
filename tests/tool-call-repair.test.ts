@@ -26,7 +26,7 @@ import {
   repairToolCall,
   repairToolInput,
   takesNoInput,
-} from '@/lib/tool-call-repair';
+} from '@/lib/ai/tool-call-repair';
 
 /** What `z.object({})` becomes on the wire, `additionalProperties` and all. */
 const NO_ARGS: JSONSchema7 = {

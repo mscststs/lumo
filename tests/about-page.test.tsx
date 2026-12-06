@@ -15,8 +15,8 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, cleanup, act } from '@testing-library/react';
-import { CHROME_STORE_ID, EDGE_STORE_ID } from '@/lib/extension-info';
-import type { StorageUsageReport } from '@/lib/storage-usage';
+import { CHROME_STORE_ID, EDGE_STORE_ID } from '@/lib/platform/extension-info';
+import type { StorageUsageReport } from '@/lib/settings/storage-usage';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -30,17 +30,17 @@ const clearFiles = vi.fn(async () => 2);
 const resetPanelConversations = vi.fn(async () => ['currentConversationId']);
 const bumpConversationsRevision = vi.fn(async () => {});
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   clearConversations: () => clearConversations(),
 }));
-vi.mock('@/lib/mcp/file-storage', () => ({
+vi.mock('@/lib/files/storage', () => ({
   fileStorage: { clearFiles: () => clearFiles() },
 }));
-vi.mock('@/lib/panel-storage', () => ({
+vi.mock('@/lib/platform/panel-storage', () => ({
   localPanelStorage: { get: vi.fn(), set: vi.fn(), remove: vi.fn() },
   resetPanelConversations: () => resetPanelConversations(),
 }));
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: { bumpConversationsRevision: () => bumpConversationsRevision() },
 }));
 

@@ -10,7 +10,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { CsvPreview } from '@/entrypoints/preview/CsvPreview';
-import { SELECT_ALL_ROOT_ATTR } from '@/lib/use-select-all-scope';
+import { SELECT_ALL_ROOT_ATTR } from '@/lib/hooks/use-select-all-scope';
 
 afterEach(() => {
   cleanup();

@@ -62,11 +62,11 @@ vi.mock('@/lib/ai', () => ({
   chatStream: (opts: NonNullable<typeof streamOpts>) => chatStream(opts),
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => ({

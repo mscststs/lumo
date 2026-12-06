@@ -1,7 +1,7 @@
 import { Fragment, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Copy, EyeOff } from 'lucide-react';
-import { baseName } from '@/lib/mcp/file-storage';
+import { baseName } from '@/lib/files/storage';
 import { skillCommandName } from '@/lib/skills/commands';
 import { SKILL_FILE_NAME, SKILLS_DIR } from '@/lib/skills/constants';
 

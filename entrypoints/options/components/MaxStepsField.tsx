@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import { commitOnEnter } from '@/lib/enter-submit';
+import { commitOnEnter } from '@/lib/settings/enter-submit';
 import {
   Select,
   SelectContent,
@@ -14,7 +14,7 @@ import {
   MIN_MAX_STEPS,
   STEPS_NEVER,
   isMaxStepsPreset,
-} from '@/lib/max-steps';
+} from '@/lib/settings/max-steps';
 
 /** Sentinel select value; not a step count, so it cannot collide with one. */
 const CUSTOM = 'custom';

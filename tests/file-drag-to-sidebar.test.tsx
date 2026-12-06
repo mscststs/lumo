@@ -14,10 +14,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, act, screen, cleanup, fireEvent } from '@testing-library/react';
 import { createRef } from 'react';
-import { WindowIdContext } from '@/lib/window-id';
+import { WindowIdContext } from '@/lib/platform/window-id';
 import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
-import type { FileMetadata } from '@/lib/mcp/file-storage';
-import { LUMO_FILE_REF_MIME } from '@/lib/constants';
+import type { FileMetadata } from '@/lib/files/storage';
+import { LUMO_FILE_REF_MIME } from '@/lib/shared/constants';
 
 const FILE_NAME = 'notes/report.md';
 
@@ -25,7 +25,12 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: Record<string, unknown>) => (opts?.count == null ? key : `${key}:${opts.count}`) }),
 }));
 
-vi.mock('@/lib/mcp', () => ({
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  // The pure helpers stay real: only the IndexedDB-backed store is
+  // substituted, so a missing export here cannot make the test lie.
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
+  return {
+    ...actual,
   fileStorage: {
     listFiles: async (): Promise<FileMetadata[]> => [
       { name: FILE_NAME, mimeType: 'text/markdown', size: 10, createdAt: 1, updatedAt: 1, conversationId: 'c1' },
@@ -36,13 +41,14 @@ vi.mock('@/lib/mcp', () => ({
   },
   getPreviewCategory: () => 'text',
   isSystemPath: (path: string) => path.startsWith('skills/'),
-}));
+  };
+});
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   listConversationMeta: async () => [],
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getProviders: async () => [
       {

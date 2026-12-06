@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { AlertCircle } from 'lucide-react';
 import { Label } from '@/components/ui/label';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 
 /**
  * Form field wrapper: label + control + hint + validation message.

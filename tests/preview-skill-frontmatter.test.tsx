@@ -47,12 +47,12 @@ vi.mock('@/entrypoints/preview/EditorView', () => ({
     <textarea data-testid="source" readOnly value={content} />
   ),
 }));
-vi.mock('@/lib/theme', () => ({ ThemeInit: () => null }));
-vi.mock('@/lib/font-size', () => ({ FontSizeInit: () => null }));
+vi.mock('@/lib/platform/theme', () => ({ ThemeInit: () => null }));
+vi.mock('@/lib/platform/font-size', () => ({ FontSizeInit: () => null }));
 vi.mock('@/components/direction-provider', () => ({
   AppDirection: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-vi.mock('@/lib/event-bus', () => ({ useEvent: () => {} }));
+vi.mock('@/lib/platform/event-bus', () => ({ useEvent: () => {} }));
 vi.mock('@/lib/mcp', () => ({
   fileStorage: {
     getMetadata: async () => ({

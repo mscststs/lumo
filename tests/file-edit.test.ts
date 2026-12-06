@@ -15,7 +15,7 @@ import {
   applyEdits,
   parseUnifiedDiff,
   applyUnifiedDiff,
-} from '@/lib/mcp/file-edit';
+} from '@/lib/files/edit';
 
 const lines = (...l: string[]) => l.join('\n');
 

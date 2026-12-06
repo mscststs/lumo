@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { routeQuickAction, type PanelRoutingState } from '@/lib/quick-action-routing';
+import { routeQuickAction, type PanelRoutingState } from '@/lib/prompt/quick-action-routing';
 
 /**
  * Terse panel builder: `p(slot, streaming, hasContent, logicalIndex?)`.

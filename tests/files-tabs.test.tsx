@@ -64,7 +64,12 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('@/lib/mcp', () => ({
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  // The pure helpers stay real: only the IndexedDB-backed store is
+  // substituted, so a missing export here cannot make the test lie.
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
+  return {
+    ...actual,
   fileStorage: {
     listFiles: async () => FILES,
     readFileAsBlob: async () => null,
@@ -72,17 +77,18 @@ vi.mock('@/lib/mcp', () => ({
   },
   getPreviewCategory: (mimeType: string) => (mimeType.startsWith('text/') ? 'text' : 'unsupported'),
   inferMimeType: () => 'text/markdown',
-}));
+  };
+});
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   listConversationMeta: async () => [{ id: 'c1', title: 'Quarterly planning' }],
 }));
 
-vi.mock('@/lib/side-panel-presence', () => ({
+vi.mock('@/lib/platform/side-panel-presence', () => ({
   useSidePanelPresence: () => false,
 }));
 
-vi.mock('@/lib/event-bus', () => ({
+vi.mock('@/lib/platform/event-bus', () => ({
   useEvent: () => {},
   onEvent: () => () => {},
 }));

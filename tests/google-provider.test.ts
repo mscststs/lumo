@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { generateCompactionSummary } from '@/lib/ai';
-import { createProvider } from '@/lib/provider-runtime';
+import { createProvider } from '@/lib/ai/provider-runtime';
 import {
   PROVIDER_TYPES,
   canFetchModels,
@@ -9,8 +9,8 @@ import {
   resolveBaseUrl,
   resolveModelListRequest,
   resolveModelsUrl,
-} from '@/lib/provider-type';
-import { parseModelList } from '@/lib/provider-models';
+} from '@/lib/ai/provider-type';
+import { parseModelList } from '@/lib/ai/provider-models';
 import type { ChatMessage, ModelConfig, ProviderConfig } from '@/types';
 
 /**

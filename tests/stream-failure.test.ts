@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { decideStreamFailure, type StreamFailureInput } from '@/lib/stream-failure';
+import { decideStreamFailure, type StreamFailureInput } from '@/lib/ai/stream-failure';
 
 /**
  * Priority order matters: overflow is deterministic and must be answered by a

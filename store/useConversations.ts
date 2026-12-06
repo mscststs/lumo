@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { storage } from './storage';
-import { useStorageWatch } from './useStorageWatch';
-import { windowConversationKey, sessionPanelStorage } from '@/lib/panel-storage';
-import { useWindowId } from '@/lib/window-id';
+import { storage } from '@/lib/platform/storage';
+import { useStorageWatch } from '@/lib/platform/use-storage-watch';
+import { windowConversationKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
+import { useWindowId } from '@/lib/platform/window-id';
 import {
   clearConversations,
   deleteConversation,
@@ -10,7 +10,7 @@ import {
   listConversationMeta,
   saveConversation as persistConversation,
   type ConversationMeta,
-} from '@/lib/conversation-store';
+} from '@/lib/conversation/store';
 import type { Conversation } from '@/types';
 
 interface UseConversationsOptions {

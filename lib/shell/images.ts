@@ -9,8 +9,8 @@
  * on which formats are attached to the model, and on what the model sees.
  */
 
-import { bytesFromBase64 } from '@/lib/encoding';
-import { IMAGE_EXTENSIONS, isVisionImageType } from '@/lib/mcp/image-types';
+import { bytesFromBase64 } from '@/lib/shared/encoding';
+import { IMAGE_EXTENSIONS, isVisionImageType } from '@/lib/files/image-types';
 import { isImagePart, isTextPart, type ToolContentPart } from '@/lib/tools/gateway';
 import { TMP_DIR } from './vfs';
 

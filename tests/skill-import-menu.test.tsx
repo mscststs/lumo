@@ -17,7 +17,7 @@ vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
 }));
 
-vi.mock('@/lib/mcp', () => ({
+vi.mock('@/lib/files/storage', () => ({
   fileStorage: {
     listFiles: async () => [],
     deleteFile: async () => {},
@@ -26,15 +26,15 @@ vi.mock('@/lib/mcp', () => ({
   getPreviewCategory: () => 'other',
 }));
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   listConversationMeta: async () => [],
 }));
 
-vi.mock('@/lib/side-panel-presence', () => ({
+vi.mock('@/lib/platform/side-panel-presence', () => ({
   useSidePanelPresence: () => false,
 }));
 
-vi.mock('@/lib/event-bus', () => ({
+vi.mock('@/lib/platform/event-bus', () => ({
   useEvent: () => {},
   onEvent: () => () => {},
 }));
@@ -42,8 +42,8 @@ vi.mock('@/lib/event-bus', () => ({
 // The review step asks storage what is already installed. Keeping the pure path
 // helpers real and stubbing only the store means discovery and validation run for
 // real, which is the point of an end-to-end channel test.
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {

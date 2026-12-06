@@ -13,7 +13,7 @@
  * failed write must not lose the tokens that were just issued.
  */
 
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 import {
   normalizeOAuthCredentials,
   ownsServerUrl,

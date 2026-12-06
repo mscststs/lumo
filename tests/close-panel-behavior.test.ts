@@ -12,14 +12,14 @@ import {
   CLOSE_PANEL_BEHAVIORS,
   DEFAULT_CLOSE_PANEL_BEHAVIOR,
   normalizeClosePanelBehavior,
-} from '@/lib/close-panel';
+} from '@/lib/settings/close-panel';
 import {
   DEFAULT_RUNNING_BADGE,
   countBadgedTurns,
   normalizeRunningBadge,
-} from '@/lib/running-badge';
+} from '@/lib/settings/running-badge';
 
-const { storage } = await import('@/store/storage');
+const { storage } = await import('@/lib/platform/storage');
 
 let storedUiSettings: Record<string, unknown> | undefined;
 

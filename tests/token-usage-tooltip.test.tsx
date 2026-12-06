@@ -11,7 +11,7 @@ const { UsagePanel } = await import('@/components/chat/TokenUsageTooltip');
 
 afterEach(cleanup);
 
-/** A turn with `count` steps, mirroring the shape `lib/ai.ts` accumulates. */
+/** A turn with `count` steps, mirroring the shape `lib/ai/chat.ts` accumulates. */
 function usageWithSteps(count: number): TokenUsageStats {
   const steps = Array.from({ length: count }, (_, step) => ({
     step,

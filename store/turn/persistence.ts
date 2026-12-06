@@ -16,9 +16,9 @@ import {
   closeSteeredSegment,
   type AssistantTurn,
   type SteeredSegment,
-} from '@/lib/conversation-turn';
-import { hasRenderableParts } from '@/lib/message-parts';
-import { toError } from '@/lib/provider-error';
+} from '@/lib/conversation/turn';
+import { hasRenderableParts } from '@/lib/conversation/message-parts';
+import { toError } from '@/lib/ai/provider-error';
 import type {
   ChatMessage,
   ChatMessagePart,

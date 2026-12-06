@@ -13,7 +13,7 @@
  * a folder of files that the Skills tab does not mention is a folder the user
  * cannot reach from the place that claims to manage skills.
  */
-import { isSystemPath, parentDirPath, type FileMetadata } from '@/lib/mcp/file-storage';
+import { isSystemPath, parentDirPath, type FileMetadata } from '@/lib/files/storage';
 import { SKILLS_DIR, SKILL_FILE_NAME } from './constants';
 import type { Skill, SkillDiagnostic } from './validate';
 

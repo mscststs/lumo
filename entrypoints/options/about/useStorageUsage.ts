@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useEvent } from '@/lib/event-bus';
-import { collectStorageUsage, type StorageUsageReport } from '@/lib/storage-usage';
+import { useEvent } from '@/lib/platform/event-bus';
+import { collectStorageUsage, type StorageUsageReport } from '@/lib/settings/storage-usage';
 
 export interface UseStorageUsageReturn {
   /** `null` until the first collection resolves. */

@@ -17,7 +17,7 @@ import {
   type GitHubPhase,
   type SkillInspection,
 } from '@/lib/skills/import';
-import { formatBytes } from '@/lib/utils';
+import { formatBytes } from '@/lib/shared/utils';
 
 const FAILURE_KEYS: Record<GitHubFailureReason, string> = {
   'invalid-url': 'skills.github.invalidUrl',

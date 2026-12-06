@@ -2,7 +2,7 @@ import { isToolUIPart } from 'ai';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Tool } from '@/components/ai-elements/tool';
 import { Reasoning } from '@/components/ai-elements/reasoning';
-import { partKey, toolPartName, type ToolPart } from '@/lib/message-parts';
+import { partKey, toolPartName, type ToolPart } from '@/lib/conversation/message-parts';
 import type { ChatMessagePart } from '@/types';
 
 interface MessagePartListProps {

@@ -5,8 +5,8 @@ import { X, Search, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ConversationHistoryItem } from './ConversationHistoryItem';
-import { conversationTitle } from '@/lib/conversation-title';
-import type { ConversationMeta } from '@/lib/conversation-store';
+import { conversationTitle } from '@/lib/conversation/title';
+import type { ConversationMeta } from '@/lib/conversation/store';
 
 interface ConversationHistoryProps {
   conversations: ConversationMeta[];

@@ -54,11 +54,11 @@ vi.mock('@/lib/ai', () => ({
   chatStream: (opts: Parameters<typeof chatStream>[0]) => chatStream(opts),
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => ({
@@ -75,8 +75,8 @@ vi.mock('@/store/storage', () => ({
 
 // Only `saveConversation` is gated: it is the one write `handleSend` waits on
 // before the runner starts, i.e. the window where Stop has nothing to abort.
-vi.mock('@/lib/conversation-store', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/conversation-store')>();
+vi.mock('@/lib/conversation/store', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/conversation/store')>();
   return {
     ...actual,
     saveConversation: async (...args: Parameters<typeof actual.saveConversation>) => {

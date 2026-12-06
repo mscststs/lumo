@@ -9,6 +9,7 @@ import type {
   McpServerStatus,
   McpToolDefinition,
 } from './types';
+import { getExtensionVersion } from '@/lib/platform/extension-info';
 import { authorizeExtension, probeExtension } from './extension-probe';
 import type { ExtensionServiceInfo, ExtensionStatus } from './extension-protocol';
 import { ChromePortTransport } from './transports/chrome-port';
@@ -147,7 +148,18 @@ export class ExtensionMcpServer implements IMcpServer {
     this.error = undefined;
     this.authError = undefined;
 
-    const outcome = await probeExtension(this.config.id);
+    let outcome: Awaited<ReturnType<typeof probeExtension>>;
+    try {
+      outcome = await probeExtension(this.config.id);
+    } catch (error) {
+      // A probe that *throws* used to leave the card on "connecting" forever,
+      // because the rejection escaped `connect()` and nothing recorded a reason.
+      // That is precisely how a missing `chrome.runtime.getManifest()` in the
+      // offscreen host hid itself. Any failure is a failed connection.
+      this.fail(error instanceof Error ? error.message : String(error));
+      return;
+    }
+
     const response = outcome.response;
     if (!outcome.ok || !response) {
       this.fail(
@@ -254,10 +266,11 @@ export class ExtensionMcpServer implements IMcpServer {
       // transports that preserve a server-side session (e.g. Streamable HTTP).
       // Cached tools stay in place until the new list arrives, so the model
       // never sees the tool surface flicker during a reconnect.
+      const version = getExtensionVersion();
       const client = await createMCPClient({
         transport,
         clientName: 'lumo',
-        version: chrome.runtime.getManifest().version,
+        ...(version ? { version } : {}),
         onUncaughtError: (error) => {
           // A transport-level failure leaves the cached client unusable. Keep
           // the logical session, but force a reconnect on the next call.

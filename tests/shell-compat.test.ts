@@ -20,7 +20,7 @@ import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Bash } from 'just-bash/browser';
 import type { SecureFetch } from 'just-bash';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { createCompatCommands } from '@/lib/shell/compat';
 import { createNodeCommand } from '@/lib/shell/node-command';

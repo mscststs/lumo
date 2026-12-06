@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { ThemeInit } from '@/lib/theme';
-import { FontSizeInit } from '@/lib/font-size';
-import { emitEvent } from '@/lib/event-bus';
-import { WindowIdContext, useWindowIdInit } from '@/lib/window-id';
+import { ThemeInit } from '@/lib/platform/theme';
+import { FontSizeInit } from '@/lib/platform/font-size';
+import { emitEvent } from '@/lib/platform/event-bus';
+import { WindowIdContext, useWindowIdInit } from '@/lib/platform/window-id';
 import { SplitView } from '@/components/chat/SplitView';
 import { AppDirection } from '@/components/direction-provider';
 

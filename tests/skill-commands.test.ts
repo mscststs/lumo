@@ -11,12 +11,12 @@
  *   text the user typed instead of sending an empty message.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ResolvedCommand } from '@/lib/slash-commands';
+import type { ResolvedCommand } from '@/lib/prompt/slash-commands';
 
 const stored = new Map<string, string>();
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {
@@ -33,7 +33,7 @@ const {
   withSkillCommands,
 } = await import('@/lib/skills/commands');
 const { filterCommands, matchCommandInput, matchCommandInput: match } = await import(
-  '@/lib/slash-commands'
+  '@/lib/prompt/slash-commands'
 );
 type Skill = import('@/lib/skills/validate').Skill;
 

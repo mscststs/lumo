@@ -1,0 +1,397 @@
+/**
+ * The streaming entry point: one assistant turn, from UI messages to parts.
+ *
+ * This module is orchestration only. The loop lives in `./agent-loop`, image
+ * handling in `./model-images`, summary arithmetic in `./compaction-summary`.
+ */
+
+import { streamText, convertToModelMessages, type ModelMessage, type ToolSet, type UIMessage } from 'ai';
+import type {
+  ModelConfig,
+  ProviderConfig,
+  ChatMessagePart,
+  QueuedUserInput,
+  TokenUsageStats,
+} from '@/types';
+import { createProvider } from '@/lib/ai/provider-runtime';
+import { resolveReasoningEffort } from '@/lib/ai/reasoning-effort';
+import { toError } from '@/lib/ai/provider-error';
+import type { CompactionEvent } from '@/lib/ai/compaction';
+import type { StepMetrics } from '@/lib/ai/step-metrics';
+import {
+  compactifyImageData,
+  estimateCharsToTokens,
+  measureModelMessagesChars,
+} from '@/lib/prompt/size';
+import { normalizeProviderType, resolveBaseUrl, resolveProviderSessionId } from '@/lib/ai/provider-type';
+import { projectImagesForNonVision, filterToolsByVision, isOcrAvailable } from '@/lib/ai/image-projection';
+import { buildUserParts } from '@/lib/conversation/user-message';
+import { mcpRegistry } from '@/lib/mcp';
+import { buildProgrammaticToolSet } from '@/lib/shell/tool';
+import type { ShellEngine } from '@/lib/shell/engine';
+import { buildConversionToolSet } from '@/lib/tools/catalog';
+import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
+import { sanitizeToolResultImages } from './model-images';
+import { runAgentLoop, isAbort, type AgentLoopCheckpoint, type StopReason } from './agent-loop';
+import type { StepCompactionRequest, StepCompactionResult } from './compaction-summary';
+
+
+/**
+ * A resumable snapshot of an interrupted `chatStream` run.
+ *
+ * `modelMessages` bypasses `convertToModelMessages`, so it is only valid for the
+ * exact conversation and provider/model that produced it — the wire shape of
+ * tool calls differs per provider. `fingerprint` carries that identity so a
+ * stale snapshot (e.g. the user switched models before retrying) is discarded
+ * rather than sent to an incompatible endpoint.
+ */
+export interface ResumeState extends AgentLoopCheckpoint {
+  fingerprint: string;
+}
+
+/**
+ * Identity a `ResumeState` must match to be safely replayed.
+ */
+export function resumeFingerprint({
+  conversationId,
+  provider,
+  model,
+  messageCount,
+  ocrAvailable = false,
+  programmaticTools = false,
+  shellEngine = 'just-bash',
+  compaction,
+}: {
+  conversationId: string;
+  provider: ProviderConfig;
+  model: ModelConfig;
+  /** Guards against replaying onto a conversation that has since grown. */
+  messageCount: number;
+  /**
+   * Whether OCR is available (enabled + configured). Part of the identity for
+   * the same reason vision is: it decides whether image-producing tools such as
+   * `page_screenshot` are in the tool set, so a checkpoint taken with OCR on
+   * must not be resumed after it is turned off (and vice versa).
+   */
+  ocrAvailable?: boolean;
+  /**
+   * Whether the turn was started in programmatic mode. It replaces the whole
+   * advertised tool list, so a checkpoint taken under one mode must not be
+   * resumed under the other.
+   */
+  programmaticTools?: boolean;
+  /** Which backend executes `sh`; part of the identity for the same reason. */
+  shellEngine?: ShellEngine;
+  /**
+   * Durable compaction boundary, if one exists. A checkpoint's `modelMessages`
+   * were shaped by whether a summary was prepended and where the transcript was
+   * cut, so a boundary change must invalidate the snapshot even when the stored
+   * message count is unchanged.
+   */
+  compaction?: { firstKeptMessageId: string; createdAt: number };
+}): string {
+  return [
+    conversationId,
+    provider.id,
+    normalizeProviderType(provider.type),
+    // The *resolved* URL, so a vendor whose URL is derived (OpenCode) is still
+    // distinguishable from one left on its SDK default.
+    resolveBaseUrl(provider) ?? '',
+    model.modelId,
+    // Part of the identity for the same reason `modelId` is: the effort changes
+    // the request a checkpoint would be replayed into, and on Anthropic it even
+    // decides whether thinking blocks are present at all — so a snapshot taken
+    // under one level must not be resumed under another.
+    resolveReasoningEffort(model.reasoningEffort) ?? '',
+    // Vision capability changes how images are projected into the prompt, so a
+    // checkpoint taken under a vision model must not be resumed under a non-vision
+    // one (which would carry raw image data the model cannot parse).
+    model.isVision ? 'v1' : 'v0',
+    // OCR availability changes which tools are exposed, so a checkpoint taken
+    // under one OCR state must not be replayed under another.
+    ocrAvailable ? 'ocr1' : 'ocr0',
+    // Same reasoning: the mode decides the entire tool surface, and the
+    // backend decides what that surface actually runs on.
+    programmaticTools ? `shell1:${shellEngine}` : 'shell0',
+    messageCount,
+    compaction ? `c:${compaction.firstKeptMessageId}:${compaction.createdAt}` : 'c:none',
+  ].join('\u0000');
+}
+
+// ---------------------------------------------------------------------------
+// Context compaction
+// ---------------------------------------------------------------------------
+
+/**
+ * Automatic compaction configuration for a single `chatStream` run.
+ *
+ * `priorSummary` / `summaryMessageCount` describe a durable checkpoint that is
+ * already part of `messages` (produced by `projectConversation`), so an
+ * in-loop compaction merges new history into it instead of re-summarizing it.
+ */
+export interface ChatCompactionOptions {
+  enabled: boolean;
+  reserveTokens: number;
+  keepRecentTokens: number;
+  /** Durable summary already prepended to `messages`, when one exists. */
+  priorSummary?: string;
+  /** Leading UI messages occupied by the injected summary (0 or 1). */
+  summaryMessageCount?: number;
+}
+
+export interface ChatStreamOptions {
+  provider: ProviderConfig;
+  model: ModelConfig;
+  /** Whether the model supports vision (image inputs). */
+  isVision?: boolean;
+  /**
+   * Conversation history as UI messages. Converted to the model prompt inside
+   * `chatStream` so the exact same tool set drives both the conversion and the
+   * request (see `enableTools`).
+   */
+  messages: UIMessage[];
+  /** Optional system instructions prepended to the prompt. */
+  system?: string;
+  /**
+   * Called on every stream update with the full, ordered part list of the
+   * assistant message. Text and tool parts arrive interleaved in the order the
+   * model produced them.
+   */
+  onUpdate: (parts: ChatMessagePart[]) => void;
+  onFinish: (parts: ChatMessagePart[], stoppedReason: StopReason, usage?: TokenUsageStats) => void;
+  onError: (error: Error) => void;
+  signal?: AbortSignal;
+  /** Whether to include MCP tools in this request */
+  enableTools?: boolean;
+  /** Conversation ID for the current stream (passed to tools for file association) */
+  conversationId?: string;
+  /**
+   * Cap on tool-loop steps for this turn. `0` (the default) means no cap. Read
+   * from the user's UI settings per turn, so changing it takes effect on the
+   * next message rather than on the next reload. See `lib/max-steps.ts`.
+   */
+  maxSteps?: number;
+  /**
+   * Experimental shell mode: expose `file_read`, `file_write`, `file_edit` and
+   * `sh`, with every MCP server reachable through the `mcp` shell command.
+   */
+  programmaticTools?: boolean;
+  /**
+   * Which backend executes `sh` (programmatic mode only). Defaults to the
+   * shipped in-process interpreter.
+   */
+  shellEngine?: ShellEngine;
+  /**
+   * Resume an interrupted run from its last completed step instead of replaying
+   * the whole conversation. Ignored when the fingerprint does not match.
+   */
+  resume?: ResumeState;
+  /** Emits a resume checkpoint after every completed step. */
+  onStepComplete?: (checkpoint: AgentLoopCheckpoint) => void;
+  /** Called after each step with the cumulative token usage so far. */
+  onUsage?: (usage: TokenUsageStats, processedPartCount: number) => void;
+  /**
+   * Live timing of the step currently streaming, emitted on the first output
+   * chunk and then at most every {@link LIVE_METRICS_INTERVAL_MS}, plus once
+   * with the provider-exact value when the step ends. See `lib/step-metrics.ts`
+   * for why the live value is an estimate over cumulative characters.
+   */
+  onMetrics?: (metrics: StepMetrics) => void;
+  /**
+   * Automatic compaction between tool steps. When omitted (or disabled) the
+   * loop keeps whatever prompt it was given, which is the historical behaviour.
+   */
+  compaction?: ChatCompactionOptions;
+  /**
+   * Raised while the loop folds history into a summary between steps. Lets the
+   * UI show the call instead of appearing to stall mid-tool-loop.
+   */
+  onCompaction?: (event: CompactionEvent) => void;
+  /**
+   * Take the user messages composed while this run was streaming.
+   *
+   * Called at every step boundary the loop is going to continue past — after
+   * the step's tool results are folded into the prompt, before the next model
+   * request — so a message lands exactly where the user meant it: after the
+   * tools it was reacting to. Whatever is returned is delivered immediately.
+   *
+   * Nothing is pulled once the model has stopped calling tools (the turn is
+   * over) or the step cap is reached: the turn owner sends the queue as its own
+   * turn in the first case, and keeps it for one in the second.
+   */
+  pullQueuedInput?: () => QueuedUserInput[];
+  /**
+   * Called once per delivered message, after it was appended to the prompt and
+   * before the segments are advanced.
+   *
+   * This is the durability hook: everything streamed so far belongs to an
+   * assistant message that is now closed, and the caller is the only place that
+   * can write that to the transcript. Awaiting it keeps storage ahead of the
+   * next request.
+   */
+  onInputInjected?: (input: QueuedUserInput) => Promise<void> | void;
+  /**
+   * Durable between-step compaction. When provided, the store folds the stored
+   * transcript and hands back the projection; the loop keeps the current turn's
+   * wire messages as a tail. Resumed runs pass nothing: their prompt is a
+   * snapshot, not a projection that can be rebuilt.
+   */
+  onCompactBeforeStep?: (request: StepCompactionRequest) => Promise<StepCompactionResult | null>;
+}
+
+export async function chatStream({
+  provider,
+  model,
+  messages,
+  system,
+  onUpdate,
+  onFinish,
+  onError,
+  signal,
+  enableTools = true,
+  isVision = true,
+  conversationId,
+  maxSteps = DEFAULT_MAX_STEPS,
+  programmaticTools = false,
+  shellEngine = 'just-bash',
+  resume,
+  onStepComplete,
+  onUsage,
+  onMetrics,
+  compaction,
+  onCompaction,
+  onCompactBeforeStep,
+  pullQueuedInput,
+  onInputInjected,
+}: ChatStreamOptions) {
+  // Seed with the resumed parts so an abort or a second failure still reports
+  // everything streamed across attempts, not just the current one.
+  let latestParts: ChatMessagePart[] = resume ? [...resume.parts] : [];
+  // `readUIMessageStream` reports errors via its `onError` callback and then
+  // closes the stream normally, so guard the terminal callbacks to make sure
+  // exactly one of onFinish/onError runs (otherwise the message is saved twice).
+  let settled = false;
+
+  const finishOnce = (parts: ChatMessagePart[], stoppedReason: StopReason, usage?: TokenUsageStats) => {
+    if (settled) return;
+    settled = true;
+    onFinish(parts, stoppedReason, usage);
+  };
+
+  const failOnce = (error: unknown) => {
+    if (settled) return;
+    settled = true;
+    onError(toError(error));
+  };
+
+  try {
+    // A session id the vendor can route on must be derived before the model is
+    // built, because it rides the transport headers rather than the body.
+    const sessionId = await resolveProviderSessionId(provider, conversationId);
+    const {
+      model: aiModel,
+      providerOptions,
+      reasoning,
+      rawReasoning,
+    } = createProvider(provider, model, {
+      sessionId,
+    });
+
+    // Gather tools from all connected MCP servers (with stream-specific context).
+    // A non-vision model still gets image-producing tools (e.g. page_screenshot)
+    // when OCR is enabled: the loop OCRs their output before it reaches the model.
+    const allTools: ToolSet = enableTools
+      ? filterToolsByVision(
+          mcpRegistry.getAllAITools({ conversationId }),
+          isVision || (await isOcrAvailable()),
+        )
+      : {};
+
+    // Programmatic mode replaces the flat tool list with four tools.
+    const programmatic = programmaticTools && enableTools;
+    const tools: ToolSet = programmatic
+      ? buildProgrammaticToolSet(
+          allTools,
+          { ...(conversationId ? { conversationId } : {}) },
+          shellEngine,
+        )
+      : allTools;
+
+    // History conversion is a different dependency: it needs every tool's
+    // declaration so a call written under one mode (or by a server that is now
+    // disconnected) still converts instead of collapsing to "tool no longer
+    // available". Descriptors carry no executor, so this neither loads the shell
+    // runtime nor advertises a tool to the model.
+    const conversionTools: ToolSet = buildConversionToolSet();
+    const trimmedSystem = system?.trim();
+
+    // Resuming replays the checkpoint verbatim: it is already a model prompt
+    // with sanitized tool results, so re-deriving it from history would both
+    // waste work and lose the synthetic image messages the loop injected.
+    let modelMessages = resume
+      ? resume.modelMessages
+      : sanitizeToolResultImages(
+          await convertToModelMessages(messages, {
+            tools: conversionTools,
+            // A tool call left dangling by an aborted stream would otherwise throw.
+            ignoreIncompleteToolCalls: true,
+          }),
+        );
+
+    // For non-vision models, project images to text (OCR or placeholder).
+    if (!isVision && !resume) {
+      modelMessages = await projectImagesForNonVision(modelMessages, signal);
+    }
+
+    const { parts, stoppedReason, usage } = await runAgentLoop({
+      model: aiModel,
+      providerOptions,
+      reasoning,
+      gatewayReasoning: rawReasoning,
+      tools,
+      system: trimmedSystem,
+      messages: modelMessages,
+      initialParts: resume?.parts,
+      maxSteps,
+      conversionTools,
+      isVision,
+      signal,
+      compaction:
+        compaction?.enabled && (model.contextWindow ?? 0) > 0
+          ? {
+              contextWindow: model.contextWindow!,
+              reserveTokens: compaction.reserveTokens,
+              keepRecentTokens: compaction.keepRecentTokens,
+              ...(compaction.priorSummary ? { priorSummary: compaction.priorSummary } : {}),
+              summaryMessageCount: compaction.summaryMessageCount ?? 0,
+            }
+          : undefined,
+      onUpdate: (updatedParts) => {
+        latestParts = updatedParts;
+        onUpdate(updatedParts);
+      },
+      onError: failOnce,
+      onStepComplete,
+      onUsage,
+      onMetrics,
+      onCompaction,
+      pullQueuedInput,
+      onInputInjected,
+      // A resume prompt is a one-off snapshot, not a projection that can be
+      // rebuilt from the stored transcript, so durable folding is disabled and
+      // the in-memory fold takes over.
+      ...(resume ? {} : { onCompactBeforeStep }),
+    });
+    latestParts = parts;
+
+    finishOnce(latestParts, stoppedReason, usage);
+  } catch (error) {
+    if (isAbort(error)) {
+      // Keep whatever was streamed before the user hit stop.
+      finishOnce(latestParts, 'aborted');
+      return;
+    }
+    failOnce(error);
+  }
+}
+

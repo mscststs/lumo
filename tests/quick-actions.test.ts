@@ -8,7 +8,7 @@ import {
   quickActionPromptPath,
   quickActionTitlePath,
   quickActionsForScope,
-} from '@/lib/quick-actions';
+} from '@/lib/prompt/quick-actions';
 
 /** Resolves a dotted path against a locale object, mirroring `context-menu.ts`. */
 function resolve(locale: unknown, path: string): unknown {

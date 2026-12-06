@@ -11,7 +11,7 @@
  * and `file_patch` are three of them; the options page deletes files too.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { onEvent, resetEventBusForTests, type LumoEventMap } from '@/lib/event-bus';
+import { onEvent, resetEventBusForTests, type LumoEventMap } from '@/lib/platform/event-bus';
 
 /**
  * Minimal three-store IndexedDB stand-in: `files` (content), `meta` (metadata),
@@ -88,7 +88,7 @@ vi.stubGlobal('indexedDB', {
   },
 });
 
-const { fileStorage } = await import('@/lib/mcp/file-storage');
+const { fileStorage } = await import('@/lib/files/storage');
 
 let events: LumoEventMap['files:changed'][] = [];
 let off: (() => void) | null = null;

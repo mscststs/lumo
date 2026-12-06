@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { compactTurn, type SummarizeMessages } from '@/lib/turn-compaction';
+import { compactTurn, type SummarizeMessages } from '@/lib/ai/turn-compaction';
 import type { ChatMessage, CompactionSettings, Conversation } from '@/types';
 
 /**

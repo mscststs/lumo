@@ -17,9 +17,9 @@
 
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { clearConversations, saveConversation } from '@/lib/conversation-store';
-import { fileStorage } from '@/lib/mcp/file-storage';
-import { collectStorageUsage } from '@/lib/storage-usage';
+import { clearConversations, saveConversation } from '@/lib/conversation/store';
+import { fileStorage } from '@/lib/files/storage';
+import { collectStorageUsage } from '@/lib/settings/storage-usage';
 import type { ChatMessagePart, Conversation } from '@/types';
 
 const RED_PNG_DATA =

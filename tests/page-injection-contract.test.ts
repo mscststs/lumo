@@ -31,13 +31,13 @@ describe('content script injection contract', () => {
   });
 
   it('injects the exact path WXT emits the script to', () => {
-    const server = read('lib/mcp/page-interact-server.ts');
+    const server = read('lib/mcp/servers/page-interact.ts');
     // WXT names content script output after the entrypoint file.
     expect(server).toContain("const CONTENT_SCRIPT_FILE = 'content-scripts/content.js'");
   });
 
   it('retries the message after injecting rather than failing outright', () => {
-    const server = read('lib/mcp/page-interact-server.ts');
+    const server = read('lib/mcp/servers/page-interact.ts');
     const sendToContent = server.slice(
       server.indexOf('private async sendToContent'),
       server.indexOf('private async requestPage'),
@@ -50,7 +50,7 @@ describe('content script injection contract', () => {
   });
 
   it('keys injection off an absent response, not a thrown error', () => {
-    const server = read('lib/mcp/page-interact-server.ts');
+    const server = read('lib/mcp/servers/page-interact.ts');
     const sendToContent = server.slice(
       server.indexOf('private async sendToContent'),
       server.indexOf('private async requestPage'),

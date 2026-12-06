@@ -68,7 +68,7 @@ const defaultChatStream = async (opts: StreamOptions) => {
 const chatStream = vi.fn(defaultChatStream);
 
 // The real backoff is 1.5s, 3s, 6s — irrelevant to what this suite pins.
-vi.mock('@/lib/retry-policy', () => ({
+vi.mock('@/lib/ai/retry-policy', () => ({
   MAX_RETRIES: 3,
   RETRY_BASE_DELAY: 1,
   retryDelay: () => 1,
@@ -80,11 +80,11 @@ vi.mock('@/lib/ai', () => ({
   chatStream: (opts: StreamOptions) => chatStream(opts),
 }));
 
-vi.mock('@/lib/turn-prompt', () => ({
+vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
     getUISettings: async () => ({

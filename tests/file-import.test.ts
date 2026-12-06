@@ -24,9 +24,9 @@ const stored = new Map<string, Written>();
  * through unchanged: the extension map and the preview categories under test are
  * the real ones, so this test fails if either of them stops covering a case.
  */
-vi.mock('@/lib/mcp', async () => {
-  const actual = await vi.importActual<typeof import('@/lib/mcp/file-storage')>(
-    '@/lib/mcp/file-storage',
+vi.mock('@/lib/files/storage', async () => {
+  const actual = await vi.importActual<typeof import('@/lib/files/storage')>(
+    '@/lib/files/storage',
   );
   return {
     inferMimeType: actual.inferMimeType,
@@ -42,7 +42,7 @@ vi.mock('@/lib/mcp', async () => {
 });
 
 const { classifyDroppedFile, importTextFiles, resolveDroppedMimeType, uniqueFileName } =
-  await import('@/lib/file-import');
+  await import('@/lib/conversation/file-import');
 
 /** A dropped file, with the MIME type the browser would have reported. */
 function droppedFile(name: string, browserType: string, content = 'x'): File {

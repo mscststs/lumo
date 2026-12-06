@@ -1,9 +1,9 @@
 import * as React from 'react';
 import { useTranslation } from 'react-i18next';
-import { parseBlobRef } from '@/lib/blob-ref';
-import { openFilePreview } from '@/lib/file-preview-tab';
+import { parseBlobRef } from '@/lib/platform/blob-ref';
+import { openFilePreview } from '@/lib/files/preview-tab';
 import { parseShellResult, shellCommandOf, type ShellOutputView } from '@/lib/shell/result';
-import type { ToolPart } from '@/lib/message-parts';
+import type { ToolPart } from '@/lib/conversation/message-parts';
 import { ToolBlobImage, ToolCodeBlock, ToolInlineImage, ToolSectionLabel } from './tool-primitives';
 
 /**

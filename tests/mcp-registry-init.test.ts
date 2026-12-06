@@ -34,7 +34,7 @@ const mocks = vi.hoisted(() => ({
   disconnect: vi.fn(),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getMcpSettings: mocks.getMcpSettings,
     setMcpSettings: async () => {},
@@ -91,7 +91,7 @@ vi.mock('@/lib/mcp/extension-registry', () => ({
   getExtensionProvider: () => undefined,
 }));
 
-vi.mock('@/lib/mcp/file-storage', () => ({
+vi.mock('@/lib/files/storage', () => ({
   fileStorage: {
     migrateLegacyShellArtifacts: async () => {},
     pruneTempFiles: async () => {},

@@ -17,7 +17,7 @@ import {
   withCommandEnabled,
   type CommandSettings,
   type UserCommand,
-} from '@/lib/slash-commands';
+} from '@/lib/prompt/slash-commands';
 
 const user = (overrides: Partial<UserCommand> & Pick<UserCommand, 'name'>): UserCommand => ({
   id: overrides.id ?? `u-${overrides.name}`,

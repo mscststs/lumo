@@ -6,7 +6,7 @@
  * minute boundary.
  */
 import { describe, it, expect } from 'vitest';
-import { formatMessageTime, formatMessageTimeTitle } from '@/lib/message-time';
+import { formatMessageTime, formatMessageTimeTitle } from '@/lib/conversation/message-time';
 
 // Local wall clock on purpose: the absolute fallback renders in the user's
 // timezone, so a UTC literal would put the expected date off by one in TZs

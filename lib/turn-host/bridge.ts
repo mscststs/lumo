@@ -22,14 +22,14 @@ import {
   type BridgeResponse,
   type BrokeredServer,
   type ToolInvokeContext,
-} from '@/lib/runtime-bridge';
+} from '@/lib/platform/runtime-bridge';
 import {
   emitRemoteStorageChange,
   installRemoteStorage,
   type RemoteStorageAdapter,
   type StorageAreaName,
-} from '@/lib/runtime-storage';
-import { installRemoteIdentity } from '@/lib/runtime-identity';
+} from '@/lib/platform/runtime-storage';
+import { installRemoteIdentity } from '@/lib/platform/runtime-identity';
 
 /** Default wait for a bridge call. Tool invocations get their own, longer one. */
 const CALL_TIMEOUT_MS = 60_000;

@@ -4,8 +4,8 @@ import { Brain, GripVertical, Image, Pencil, Trash2 } from 'lucide-react';
 import { Reorder, useDragControls } from 'motion/react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
-import { resolveReasoningEffort } from '@/lib/reasoning-effort';
+import { cn } from '@/lib/shared/utils';
+import { resolveReasoningEffort } from '@/lib/ai/reasoning-effort';
 import type { ModelConfig } from '@/types';
 import { ConfirmDeleteBar } from '@/entrypoints/options/components/ConfirmDeleteBar';
 

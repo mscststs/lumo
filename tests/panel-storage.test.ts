@@ -7,7 +7,7 @@ import {
   releasePanelSlot,
   resetPanelConversations,
   type PanelStorageArea,
-} from '@/lib/panel-storage';
+} from '@/lib/platform/panel-storage';
 
 /** In-memory stand-in for `chrome.storage.local`. */
 function createStorage(initial: Record<string, unknown> = {}) {

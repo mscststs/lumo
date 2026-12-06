@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Database, File, Loader2, MessageSquare, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { clearConversations } from '@/lib/conversation-store';
-import { fileStorage } from '@/lib/mcp/file-storage';
-import { localPanelStorage, resetPanelConversations } from '@/lib/panel-storage';
-import { formatBytes } from '@/lib/utils';
-import { storage } from '@/store/storage';
-import type { StorageUsageReport } from '@/lib/storage-usage';
+import { clearConversations } from '@/lib/conversation/store';
+import { fileStorage } from '@/lib/files/storage';
+import { localPanelStorage, resetPanelConversations } from '@/lib/platform/panel-storage';
+import { formatBytes } from '@/lib/shared/utils';
+import { storage } from '@/lib/platform/storage';
+import type { StorageUsageReport } from '@/lib/settings/storage-usage';
 import type { UseStorageUsageReturn } from './useStorageUsage';
 
 /** Which clear action is in flight, if any. */

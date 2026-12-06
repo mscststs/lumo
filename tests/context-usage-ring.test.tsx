@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import type { ContextUsage } from '@/lib/context-usage';
+import type { ContextUsage } from '@/lib/ai/context-usage';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({

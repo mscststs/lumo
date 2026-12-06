@@ -3,7 +3,7 @@ import { Streamdown } from 'streamdown';
 import { code } from '@streamdown/code';
 import { math } from '@streamdown/math';
 import { cjk } from '@streamdown/cjk';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import {
   Tooltip,
   TooltipContent,

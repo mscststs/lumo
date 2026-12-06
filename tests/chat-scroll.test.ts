@@ -12,7 +12,7 @@ import {
   DEFAULT_CHAT_SCROLL_MODE,
   computeAnchorLayout,
   normalizeChatScrollMode,
-} from '@/lib/chat-scroll';
+} from '@/lib/settings/chat-scroll';
 
 describe('normalizeChatScrollMode', () => {
   it('keeps a known mode', () => {

@@ -26,7 +26,9 @@
     "e2e:unkernel:turn": "node scripts/e2e/unkernel-turn.mjs",
     "e2e:fake-model": "node scripts/e2e/fake-model.mjs",
     "e2e:turn-host": "node scripts/e2e/turn-host.mjs",
-    "e2e:turn-host:model": "node scripts/e2e/turn-host-model.mjs"
+    "e2e:turn-host:model": "node scripts/e2e/turn-host-model.mjs",
+    "e2e:mcp-provider": "node scripts/e2e/mcp-extension-provider.mjs",
+    "check:deps": "node scripts/check-deps.mjs"
   },
   "overrides": {
     "vite": "$vite",

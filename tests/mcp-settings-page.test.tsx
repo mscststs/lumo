@@ -30,7 +30,7 @@ const listeners = new Set<() => void>();
 /** Server the page asks the registry for when a card's action is pressed. */
 const getServer = vi.fn((_id: string) => undefined as undefined | { authorize: () => void });
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getMcpSettings: async () => structuredClone(settings),
     setMcpSettings: (next: McpSettingsRecord) => setMcpSettings(next),

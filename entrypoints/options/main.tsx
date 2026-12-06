@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import '@/assets/globals.css';
-import { bootstrapPage } from '@/lib/page-bootstrap';
+import { bootstrapPage } from '@/lib/platform/page-bootstrap';
 import { registerLanguagePreloader } from '@/i18n';
 import { loadDocsBundle } from './docs/locale';
 import { installExtensionRetry } from '@/lib/mcp/extension-retry';

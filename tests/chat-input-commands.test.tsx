@@ -8,7 +8,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, waitFor, act } from '@testing-library/react';
 import { ChatInput } from '@/components/chat/ChatInput';
 import type { CommandSettings, UISettings } from '@/types';
-import { DEFAULT_COMMAND_SETTINGS } from '@/lib/slash-commands';
+import { DEFAULT_COMMAND_SETTINGS } from '@/lib/prompt/slash-commands';
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -19,7 +19,7 @@ vi.mock('react-i18next', () => ({
 const uiSettings = { pasteThreshold: 500, sendKey: 'enter' } as UISettings;
 let commandSettings: CommandSettings = { ...DEFAULT_COMMAND_SETTINGS };
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: async () => uiSettings,
     getCommandSettings: async () => commandSettings,
@@ -27,7 +27,7 @@ vi.mock('@/store/storage', () => ({
   },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({
+vi.mock('@/lib/platform/use-storage-watch', () => ({
   useStorageWatch: () => {},
 }));
 
@@ -51,8 +51,8 @@ vi.mock('@/store/useSkills', () => ({
 
 const skillFiles = new Map<string, string>();
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {

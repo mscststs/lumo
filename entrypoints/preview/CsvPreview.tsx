@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { cn } from '@/lib/utils';
-import { selectAllRootProps } from '@/lib/use-select-all-scope';
-import { isNumericColumn, parseCsvTable } from '@/lib/csv';
+import { cn } from '@/lib/shared/utils';
+import { selectAllRootProps } from '@/lib/hooks/use-select-all-scope';
+import { isNumericColumn, parseCsvTable } from '@/lib/shared/csv';
 
 /**
  * CSV/TSV as a table.

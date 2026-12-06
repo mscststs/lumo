@@ -6,7 +6,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PageInteractMcpServer } from '@/lib/mcp/page-interact-server';
+import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
 
 interface InjectedCall {
   args: unknown[];

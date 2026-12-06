@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { BookOpen, ChevronRight } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/shared/utils';
 import { SettingsHeader } from '../components/SettingsHeader';
 import { DocArticle } from './DocArticle';
 import { groupArticles } from './groups';

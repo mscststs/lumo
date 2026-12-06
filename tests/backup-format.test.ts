@@ -78,7 +78,7 @@ const mocks = vi.hoisted(() => {
   });
 });
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   exportConversationData: async () => ({
     conversations: mocks.conversations,
     blobs: mocks.blobs,
@@ -87,8 +87,8 @@ vi.mock('@/lib/conversation-store', () => ({
   importConversationData: mocks.importConversations,
 }));
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   return {
     ...actual,
     fileStorage: {
@@ -103,14 +103,14 @@ vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
   };
 });
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     exportConfig: async () => ({ uiSettings: { language: 'en' } }),
     importConfig: mocks.importConfig,
   },
 }));
 
-vi.mock('@/lib/extension-info', () => ({
+vi.mock('@/lib/platform/extension-info', () => ({
   getExtensionVersion: () => '1.0.22',
 }));
 

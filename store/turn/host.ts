@@ -39,11 +39,11 @@ import {
   countBadgedTurns,
   normalizeRunningBadge,
   type RunningBadgeMode,
-} from '@/lib/running-badge';
+} from '@/lib/settings/running-badge';
 import { brokeredInvocationTrace, setBadge } from '@/lib/turn-host/bridge';
-import { consumePortError } from '@/lib/runtime-errors';
-import { onStorageChange } from '@/lib/runtime-storage';
-import { storage } from '@/store/storage';
+import { consumePortError } from '@/lib/platform/runtime-errors';
+import { onStorageChange } from '@/lib/platform/runtime-storage';
+import { storage } from '@/lib/platform/storage';
 import {
   TURN_HOST_PORT,
   expectsReply,

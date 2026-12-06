@@ -96,3 +96,52 @@ describe('mcp list with page-scoped servers', () => {
     expect(result.stdout).toContain('video_info');
   });
 });
+
+/**
+ * A row the model cannot act on must say why.
+ *
+ * A real support report stalled here: `ext:obkobbon… disconnected 0` was the
+ * whole story in `mcp list`, because the reason only existed in `--json`. The
+ * read that would have fixed it in one step — "the provider never answered the
+ * probe" — was invisible.
+ */
+describe('mcp list diagnostics', () => {
+  const brokenStates: McpServerState[] = [
+    {
+      info: {
+        id: 'ext:obkobbonakfdjloobfkkamfpdmeifaga',
+        name: 'Extension obkobbon',
+        description: 'Extension provider over the runtime MCP transport',
+        transport: 'extension',
+        builtin: false,
+        enabled: true,
+      },
+      status: 'error',
+      tools: [],
+      error: 'Extension is not installed, or it does not expose an agent endpoint.',
+    },
+    {
+      info: {
+        id: 'external-1',
+        name: 'ScriptHub',
+        description: '',
+        transport: 'http-stream',
+        builtin: false,
+        enabled: true,
+      },
+      status: 'connected',
+      tools: [{ name: 'run_script', description: 'Run', inputSchema: { type: 'object' } }],
+      // A stale reason from an earlier attempt must not outlive the connection.
+      error: 'connect ECONNREFUSED',
+    },
+  ];
+
+  it('prints the failure reason next to a server that is not connected', async () => {
+    const result = await cli(new McpToolGateway(brokenStates), ['list']);
+
+    expect(result.stdout).toContain('ext:obkobbonakfdjloobfkkamfpdmeifaga');
+    expect(result.stdout).toContain('not installed');
+    // The connected row keeps its compact single line.
+    expect(result.stdout).not.toContain('ECONNREFUSED');
+  });
+});

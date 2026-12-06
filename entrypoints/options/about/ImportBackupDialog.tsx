@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Switch } from '@/components/ui/switch';
-import { formatBytes } from '@/lib/utils';
+import { formatBytes } from '@/lib/shared/utils';
 import type {
   BackupGroup,
   BackupImportResult,

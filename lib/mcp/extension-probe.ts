@@ -1,3 +1,4 @@
+import { getExtensionVersion } from '@/lib/platform/extension-info';
 import {
   AUTHORIZE_CHANNEL,
   PROBE_CHANNEL,
@@ -43,7 +44,8 @@ function clientInfo() {
   return {
     id: chrome.runtime.id,
     name: 'Lumo',
-    version: chrome.runtime.getManifest().version,
+    // Display-only, and absent in the offscreen host — see `lib/extension-info.ts`.
+    version: getExtensionVersion(),
   };
 }
 
@@ -57,9 +59,17 @@ function clientInfo() {
  * same way — the caller distinguishes that by which message it sent.
  */
 async function send(extensionId: string, channel: string): Promise<ProbeOutcome> {
-  const request = { channel, version: PROBE_VERSION, id: crypto.randomUUID(), client: clientInfo() };
-
   try {
+    // Request construction is inside the `try` on purpose: a context where one
+    // of these calls is missing (`crypto`, `getManifest`, a torn-down runtime)
+    // must come back as a failed probe with a reason, not as a rejected promise.
+    // That rejection is what used to leave the server parked at `connecting`.
+    const request = {
+      channel,
+      version: PROBE_VERSION,
+      id: crypto.randomUUID(),
+      client: clientInfo(),
+    };
     const response = await withTimeout(
       chrome.runtime.sendMessage(extensionId, request) as Promise<unknown>,
       PROBE_TIMEOUT_MS,

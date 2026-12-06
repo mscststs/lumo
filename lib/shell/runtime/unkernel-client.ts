@@ -8,7 +8,7 @@
  */
 
 import { createToolGateway } from '@/lib/tools/gateway';
-import { consumePortError } from '@/lib/runtime-errors';
+import { consumePortError } from '@/lib/platform/runtime-errors';
 import { ensureOffscreenDocument, isOffscreenHost } from '@/lib/turn-host/ensure';
 import type { ShellToolContext } from '../descriptor';
 import type { ShellResult } from '../result';

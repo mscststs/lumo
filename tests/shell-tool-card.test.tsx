@@ -10,7 +10,7 @@
  */
 import { describe, it, expect, vi } from 'vitest';
 import { fireEvent, render } from '@testing-library/react';
-import type { ToolPart } from '@/lib/message-parts';
+import type { ToolPart } from '@/lib/conversation/message-parts';
 
 // Labels are asserted through their i18n keys, so the test does not restate the
 // copy and stays valid when the wording changes. `{{code}}` is expanded to keep
@@ -25,7 +25,7 @@ vi.mock('react-i18next', () => ({
 // The preview tab API is browser-only; the card only needs to know which file
 // path it hands over when the spill path is clicked.
 const openPreview = vi.hoisted(() => vi.fn(async () => ({})));
-vi.mock('@/lib/file-preview-tab', () => ({ openFilePreview: openPreview }));
+vi.mock('@/lib/files/preview-tab', () => ({ openFilePreview: openPreview }));
 
 const { Tool } = await import('@/components/ai-elements/tool');
 

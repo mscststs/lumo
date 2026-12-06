@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { Info } from 'lucide-react';
-import { formatContextTokens } from '@/lib/context-window';
+import { formatContextTokens } from '@/lib/ai/context-window';
 import type { CompactionNotice as CompactionNoticeData } from '@/types';
 
 interface CompactionNoticeProps {

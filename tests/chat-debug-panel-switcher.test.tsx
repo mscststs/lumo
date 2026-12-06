@@ -35,14 +35,14 @@ vi.mock('react-i18next', () => ({
 /** The visible layout the side panel has published. */
 let visibleOrder: number[] = [0];
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSplitViewVisible: async () => ({ order: visibleOrder }),
   },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({ useStorageWatch: () => {} }));
-vi.mock('@/lib/conversation-store', () => ({ getConversation: async () => null }));
+vi.mock('@/lib/platform/use-storage-watch', () => ({ useStorageWatch: () => {} }));
+vi.mock('@/lib/conversation/store', () => ({ getConversation: async () => null }));
 
 vi.mock('@/entrypoints/options/components/SettingsHeader', () => ({
   SettingsHeader: () => null,

@@ -16,8 +16,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, act } from '@testing-library/react';
 import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
-import type { ContextMenuPendingData } from '@/lib/context-menu';
-import { CONTEXT_MENU_PENDING_KEY } from '@/lib/context-menu';
+import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
+import { CONTEXT_MENU_PENDING_KEY } from '@/lib/prompt/context-menu';
 
 /** Per-panel state the stubbed panels report to routing. */
 const panelState = new Map<number, { isStreaming: boolean; hasContent: boolean }>();
@@ -51,7 +51,7 @@ vi.mock('@/components/chat/ChatPanel', async () => {
 /** The panel layout SplitView will read back from storage. */
 let savedPanelCount = 1;
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getUISettings: async () => ({
       language: 'en',
@@ -70,8 +70,8 @@ vi.mock('@/store/storage', () => ({
   },
 }));
 
-vi.mock('@/store/useStorageWatch', () => ({ useStorageWatch: () => {} }));
-vi.mock('@/lib/panel-storage', () => ({
+vi.mock('@/lib/platform/use-storage-watch', () => ({ useStorageWatch: () => {} }));
+vi.mock('@/lib/platform/panel-storage', () => ({
   releasePanelSlot: vi.fn(),
   openPanelSlot: vi.fn(),
 }));

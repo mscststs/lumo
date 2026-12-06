@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Input } from '@/components/ui/input';
-import { commitOnEnter } from '@/lib/enter-submit';
+import { commitOnEnter } from '@/lib/settings/enter-submit';
 import {
   Select,
   SelectContent,
@@ -15,7 +15,7 @@ import {
   PASTE_NEVER,
   PASTE_THRESHOLD_PRESETS,
   isPasteThresholdPreset,
-} from '@/lib/paste-threshold';
+} from '@/lib/settings/paste-threshold';
 
 /** Sentinel select value; not a threshold, so it cannot collide with one. */
 const CUSTOM = 'custom';

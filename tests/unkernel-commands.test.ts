@@ -12,7 +12,7 @@ import 'fake-indexeddb/auto';
 import { createServer, type Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import type { ToolGateway } from '@/lib/tools/gateway';
 import { createHostCommands, type CommandSnapshot } from '@/lib/shell/unkernel/commands';

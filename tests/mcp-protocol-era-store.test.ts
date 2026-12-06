@@ -6,7 +6,7 @@ const mocks = vi.hoisted(() => ({
   probeProtocolEra: vi.fn(),
 }));
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getMcpProtocolEras: mocks.getMcpProtocolEras,
     setMcpProtocolEras: mocks.setMcpProtocolEras,

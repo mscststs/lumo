@@ -4,9 +4,9 @@ import { AnimatePresence, motion } from 'motion/react';
 import { ChevronUp, Download, Eye, FileText, Image, FileCode, File, CornerDownLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { fileStorage, type FileMetadata, getPreviewCategory } from '@/lib/mcp';
-import { useEvent } from '@/lib/event-bus';
-import { setFileRefDragData } from '@/lib/file-drag';
-import { openFilePreview } from '@/lib/file-preview-tab';
+import { useEvent } from '@/lib/platform/event-bus';
+import { setFileRefDragData } from '@/lib/conversation/file-drag';
+import { openFilePreview } from '@/lib/files/preview-tab';
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 

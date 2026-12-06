@@ -19,7 +19,7 @@
  */
 
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
-import { bytesFromLatin1, textFromBytes } from '@/lib/encoding';
+import { bytesFromLatin1, textFromBytes } from '@/lib/shared/encoding';
 import type { ToolGateway } from '@/lib/tools/gateway';
 import type { ShellAttachment } from '../images';
 import type { LumoFileSystem } from '../vfs';

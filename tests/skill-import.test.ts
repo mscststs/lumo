@@ -17,8 +17,8 @@ import { strToU8, zipSync } from 'fflate';
 
 const fs = new Map<string, string>();
 
-vi.mock('@/lib/mcp/file-storage', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@/lib/mcp/file-storage')>();
+vi.mock('@/lib/files/storage', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/files/storage')>();
   const metadata = (name: string) => ({
     name,
     mimeType: actual.inferMimeType(name),

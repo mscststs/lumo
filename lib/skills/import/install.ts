@@ -11,9 +11,9 @@
  * first and deletes it only after the new one is in place, so the operation
  * fails towards the old copy rather than towards nothing.
  */
-import { baseName, fileStorage, inferMimeType } from '@/lib/mcp/file-storage';
+import { baseName, fileStorage, inferMimeType } from '@/lib/files/storage';
 import { SKILL_FILE_NAME, SKILLS_DIR, STAGING_PREFIX, TRASH_PREFIX } from '../constants';
-import { parseFrontmatter } from '../frontmatter';
+import { parseFrontmatter } from '@/lib/shared/frontmatter';
 import { validateSkill, type Skill, type SkillDiagnostic } from '../validate';
 import type { DiscoveredSkill } from './discover';
 import type {

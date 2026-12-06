@@ -19,7 +19,7 @@ import {
   getExtensionId,
   getExtensionVersion,
   getReleaseChannel,
-} from '@/lib/extension-info';
+} from '@/lib/platform/extension-info';
 
 /** Install a `chrome` global exposing just what extension-info reads. */
 function stubRuntime(runtime: unknown) {
@@ -62,6 +62,24 @@ describe('getReleaseChannel', () => {
     stubRuntime({ id: CHROME_STORE_ID });
     expect(getExtensionVersion()).toBe('');
     expect(getReleaseChannel()).toBe('chrome');
+  });
+
+  it('honours the caller’s fallback when the API is missing', () => {
+    // The offscreen host has `id`/`getURL`/`sendMessage`/`connect` and nothing
+    // else (Chrome 156), which is exactly this shape.
+    stubRuntime({ id: 'abcdefghijklmnopabcdefghijklmnop', getURL: () => '', sendMessage: async () => {} });
+    expect(getExtensionVersion()).toBe('');
+    expect(getExtensionVersion('0.0.0')).toBe('0.0.0');
+  });
+
+  it('honours the caller’s fallback when the manifest read throws', () => {
+    stubRuntime({
+      id: CHROME_STORE_ID,
+      getManifest: () => {
+        throw new Error('Extension context invalidated.');
+      },
+    });
+    expect(getExtensionVersion('0.0.0')).toBe('0.0.0');
   });
 });
 

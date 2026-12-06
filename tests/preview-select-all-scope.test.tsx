@@ -14,7 +14,7 @@ import { renderHook } from '@testing-library/react';
 import {
   selectAllRootProps,
   useSelectAllScope,
-} from '@/lib/use-select-all-scope';
+} from '@/lib/hooks/use-select-all-scope';
 
 afterEach(() => {
   cleanup();

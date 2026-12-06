@@ -12,8 +12,8 @@
  */
 
 import { useEffect, useRef } from 'react';
-import { CONTEXT_MENU_PENDING_KEY, type ContextMenuPendingData } from '@/lib/context-menu';
-import { useWindowId } from '@/lib/window-id';
+import { CONTEXT_MENU_PENDING_KEY, type ContextMenuPendingData } from '@/lib/prompt/context-menu';
+import { useWindowId } from '@/lib/platform/window-id';
 
 /**
  * How long a pending action stays valid. A payload older than this was left by a

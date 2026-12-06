@@ -35,7 +35,7 @@ vi.mock('react-i18next', () => ({
 /** The visible layout the side panel has published at mount time. */
 let visibleOrder: number[] = [1, 0];
 
-vi.mock('@/store/storage', () => ({
+vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSplitViewVisible: async () => ({ order: visibleOrder }),
   },
@@ -48,7 +48,7 @@ vi.mock('@/entrypoints/options/components/SettingsHeader', () => ({
 /** Conversations keyed by id, as the database would hold them. */
 const database: Record<string, Conversation> = {};
 
-vi.mock('@/lib/conversation-store', () => ({
+vi.mock('@/lib/conversation/store', () => ({
   getConversation: async (id: string) => database[id] ?? null,
 }));
 

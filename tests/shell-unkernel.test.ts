@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Bash, getCommandNames, InMemoryFs } from 'just-bash/browser';
-import { fileStorage } from '@/lib/mcp/file-storage';
+import { fileStorage } from '@/lib/files/storage';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import type { ToolGateway } from '@/lib/tools/gateway';
 import { createHostCommands, type CommandSnapshot } from '@/lib/shell/unkernel/commands';

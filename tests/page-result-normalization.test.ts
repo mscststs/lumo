@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { normalizeToCallToolResult } from '@/lib/mcp/registry';
-import { normalizeToolOutput } from '@/lib/tool-output';
+import { normalizeToolOutput } from '@/lib/ai/tool-output';
 
 const readResult = {
   url: 'https://example.com/a',

@@ -8,6 +8,8 @@
  * pulling in the other.
  */
 
+import { getExtensionVersion } from '@/lib/platform/extension-info';
+
 export const SYSNAME = 'Linux';
 export const NODENAME = 'lumo';
 export const RELEASE = '6.1.0-lumo';
@@ -33,16 +35,15 @@ export const OPERATING_SYSTEM = 'GNU/Linux';
 export const NODE_VERSION = 'v22.0.0-lumo';
 export const NODE_SEMVER = '22.0.0';
 
-/** The installed extension version, or `0.0.0` outside the extension. */
+/**
+ * The installed extension version, or `0.0.0` outside the extension.
+ *
+ * Delegates to the one reader (`lib/extension-info.ts`), which also answers in
+ * the offscreen host — the context where `getManifest` does not exist. The
+ * fallback is spelled here because `os-release` must stay parseable.
+ */
 export function extensionVersion(): string {
-  try {
-    const runtime = (globalThis as {
-      chrome?: { runtime?: { getManifest?: () => { version?: string } } };
-    }).chrome;
-    return runtime?.runtime?.getManifest?.().version ?? '0.0.0';
-  } catch {
-    return '0.0.0';
-  }
+  return getExtensionVersion('0.0.0');
 }
 
 /** `/etc/os-release`, in the shape `source` and `grep '^ID='` expect. */

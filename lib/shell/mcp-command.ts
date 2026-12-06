@@ -22,7 +22,7 @@ import { defineCommand } from './define-command';
 import type { ExecResult } from 'just-bash/browser';
 import type { ByteString } from 'just-bash';
 import { createToolGateway, type ToolGateway } from '@/lib/tools/gateway';
-import { bytesFromLatin1 } from '@/lib/encoding';
+import { bytesFromLatin1 } from '@/lib/shared/encoding';
 import type { ShellAttachment } from './images';
 import { runMcpCli } from './mcp-cli';
 

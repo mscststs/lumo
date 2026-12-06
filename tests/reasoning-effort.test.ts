@@ -8,8 +8,8 @@ import type {
 import { en } from '@/i18n/en';
 import { zh } from '@/i18n/zh';
 import { resumeFingerprint, runAgentLoop } from '@/lib/ai';
-import { createProvider } from '@/lib/provider-runtime';
-import { normalizeProvider } from '@/lib/provider-type';
+import { createProvider } from '@/lib/ai/provider-runtime';
+import { normalizeProvider } from '@/lib/ai/provider-type';
 import {
   REASONING_EFFORTS,
   REASONING_EFFORTS_BY_PROVIDER,
@@ -18,7 +18,7 @@ import {
   normalizeReasoningEffort,
   reasoningEffortsFor,
   resolveReasoningEffort,
-} from '@/lib/reasoning-effort';
+} from '@/lib/ai/reasoning-effort';
 import type { ModelConfig, ProviderConfig, ProviderType } from '@/types';
 
 /**

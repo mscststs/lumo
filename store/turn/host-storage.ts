@@ -11,9 +11,9 @@
  * without a Port, a slot or a window.
  */
 
-import { getConversation, saveConversation } from '@/lib/conversation-store';
-import { sessionPanelStorage, windowConversationKey } from '@/lib/panel-storage';
-import { storage } from '@/store/storage';
+import { getConversation, saveConversation } from '@/lib/conversation/store';
+import { sessionPanelStorage, windowConversationKey } from '@/lib/platform/panel-storage';
+import { storage } from '@/lib/platform/storage';
 import type { Conversation } from '@/types';
 
 export class TurnHostStorage {

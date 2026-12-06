@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { storage } from '@/store/storage';
+import { storage } from '@/lib/platform/storage';
 import type { McpSettings as McpSettingsRecord } from '@/lib/mcp/types';
 
 /**

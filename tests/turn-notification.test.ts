@@ -13,9 +13,9 @@ import {
   TURN_NOTIFICATION_MODES,
   normalizeTurnNotification,
   shouldNotifyTurnComplete,
-} from '@/lib/turn-notification';
-import { notifyTurnComplete } from '@/lib/turn-notifier';
-import { TURN_NOTIFICATION_ID } from '@/lib/constants';
+} from '@/lib/settings/turn-notification';
+import { notifyTurnComplete } from '@/lib/platform/turn-notifier';
+import { TURN_NOTIFICATION_ID } from '@/lib/shared/constants';
 
 function setVisibility(value: 'visible' | 'hidden') {
   Object.defineProperty(document, 'visibilityState', {
