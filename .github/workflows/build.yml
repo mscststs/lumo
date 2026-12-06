@@ -41,6 +41,13 @@ jobs:
       - run: npm run i18n:check
       - run: npm run i18n:manifest -- --check
 
+      # The layering contract is a gate, not a document: `check:deps` holds the
+      # rules, `test` runs the whole suite (including `tests/architecture.test.ts`),
+      # and `compile` catches type errors that no test happens to exercise.
+      - run: npm run check:deps
+      - run: npm run compile
+      - run: npm test
+
       - run: npm run build
 
       - uses: actions/upload-artifact@v6
