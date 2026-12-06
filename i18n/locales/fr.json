@@ -416,7 +416,7 @@
       "groupExperimental": "Expérimental",
       "programmaticTools": "Outils programmatiques",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
       "closePanel": "À la fermeture du panneau latéral",
       "closePanelDesc": "Une tâche longue continue après la fermeture du panneau ; rouvrez-le pour voir la réponse. « Interrompre » arrête la réponse.",
       "closePanel_continue": "Continuer en arrière-plan",

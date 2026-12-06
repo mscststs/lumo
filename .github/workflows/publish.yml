@@ -53,15 +53,15 @@ jobs:
 
       - run: npm ci
 
-      # 与 build.yml 相同的发布资产准备（裁剪镜像）与前置检查。
+      # 与 build.yml 相同的发布资产准备（组装镜像）与前置检查。
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq erofs-utils
       - uses: actions/cache@v4
         with:
           path: |
             public/unkernel
             node_modules/.cache/unkernel
-          key: unkernel-${{ hashFiles('scripts/vendor/unkernel.pins.json', 'scripts/trim-unkernel-image.mjs') }}
-      - run: npm run vendor:unkernel:trim
+          key: unkernel-${{ hashFiles('scripts/vendor/unkernel.pins.json', 'scripts/vendor/unkernel-image.mjs', 'scripts/vendor-unkernel.mjs', 'scripts/vendor/asset-io.mjs') }}
+      - run: npm run vendor:unkernel
       - run: npm run vendor:unkernel:check
       - run: npm run test:unkernel
 

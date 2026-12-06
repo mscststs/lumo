@@ -1,34 +1,49 @@
 #!/usr/bin/env node
 /**
- * Vendor the unkernel browser bundle and its Debian image into `public/unkernel`.
+ * Vendor the unkernel browser bundle and the distro image into `public/unkernel`.
  *
- * Nothing here is committed: the wasm (12.8 MB), the distro image (78 MB) and the
- * static `jq` (1.7 MB) are release assets, so the build fetches them once, checks
- * the pinned SHA-256, and copies them into the extension package.
+ * Nothing here is committed. The wasm (12.8 MB) and the base distro image
+ * (3.9 MB) are release assets: the build fetches them once, checks their pinned
+ * SHA-256, and assembles the folder. The image the extension actually ships is
+ * *built*, not downloaded — Alpine plus the packages a bash userland needs — by
+ * `vendor/unkernel-image.mjs`; see that file for why Debian was dropped.
  *
- * The only transform is a rename: the SDK's `_chunks/` directory is reserved by
- * Chrome in an unpacked extension ("Filenames starting with \"_\" are reserved"),
- * so it becomes `chunks/` and `web.mjs`'s one import is rewritten.
+ * What lands in `public/unkernel`:
+ * - `unkernel.wasm`, `web.mjs`, `chunks/`, `virgl*`, `kwvk-naga.wasm` — the
+ *   kernel and its SDK, copied verbatim. `_chunks/` is renamed because Chrome
+ *   reserves leading-underscore paths in an unpacked extension, and `web.mjs`'s
+ *   one import is rewritten to match.
+ * - `distro/alpine.erofs` — the built image (≈ 9 MB, was 43 MB of trimmed
+ *   Debian). `tools/jq` and `tools/rg` used to live here as static glibc
+ *   binaries; Alpine ships both as musl packages inside the image, which is also
+ *   why they are no longer mounted at `/opt/tools`.
+ * - `version.json` — the pinned SDK version plus the resolved Alpine release and
+ *   package versions, so an image can be identified after the fact. Alpine's
+ *   repositories move inside a release, so the *output* is not byte-pinned; the
+ *   pinned inputs and this record are what make a build auditable.
+ * - The license notices, because the kernel is GPL-2.0 and the Alpine packages
+ *   carry their own licenses.
  *
  * Usage:
- *   node scripts/vendor-unkernel.mjs            # fetch/copy what is missing
- *   node scripts/vendor-unkernel.mjs --check    # verify only (CI/build guard)
- *   node scripts/vendor-unkernel.mjs --force    # re-copy/re-fetch everything
+ *   node scripts/vendor-unkernel.mjs               # assemble what is missing
+ *   node scripts/vendor-unkernel.mjs --check       # verify only (CI/build guard)
+ *   node scripts/vendor-unkernel.mjs --force       # rebuild everything
+ *   node scripts/vendor-unkernel.mjs --skip-image  # SDK assets only (fast)
  */
+
 import { createHash } from 'node:crypto';
-import { spawnSync } from 'node:child_process';
 import {
-  chmodSync,
   copyFileSync,
   existsSync,
   mkdirSync,
   readFileSync,
   readdirSync,
-  rmSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildAlpineImage } from './vendor/unkernel-image.mjs';
+import { AssetError, verifyFile } from './vendor/asset-io.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pins = JSON.parse(readFileSync(join(root, 'scripts/vendor/unkernel.pins.json'), 'utf8'));
@@ -38,22 +53,11 @@ const sdkDir = join(root, 'node_modules/unkernel/dist');
 const args = new Set(process.argv.slice(2));
 const checkOnly = args.has('--check');
 const force = args.has('--force');
-const trim = args.has('--trim');
+const skipImage = args.has('--skip-image');
 
 function fail(message) {
   console.error(`vendor-unkernel: ${message}`);
   process.exit(1);
-}
-
-function sha256(path) {
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
-}
-
-function verify(path, expected, label) {
-  if (!existsSync(path)) return false;
-  const actual = sha256(path);
-  if (actual !== expected) fail(`${label} sha256 mismatch\n  expected ${expected}\n  actual   ${actual}`);
-  return true;
 }
 
 function copy(src, dest) {
@@ -61,95 +65,61 @@ function copy(src, dest) {
   copyFileSync(src, dest);
 }
 
-function fetchTo(url, dest) {
-  mkdirSync(dirname(dest), { recursive: true });
-  if (process.env.HTTPS_PROXY || process.env.https_proxy) {
-    // `fetch` (undici) ignores the conventional proxy variables; curl does not.
-    const result = spawnSync('curl', ['-fL', '--retry', '2', '--max-time', '1800', '-o', dest, url], {
-      stdio: 'inherit',
-    });
-    if (result.status !== 0) fail(`download failed: ${url}`);
-    return;
-  }
-  return fetch(url, { redirect: 'follow' })
-    .then(async (response) => {
-      if (!response.ok) fail(`download failed: ${url} (HTTP ${response.status})`);
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      writeFileSync(dest, bytes);
-    })
-    .catch((error) => fail(`download failed: ${url} — ${error.message}`));
-}
-
 function sdkFile(name) {
   const path = join(sdkDir, name);
   if (!existsSync(path)) {
-    fail(`missing ${path}. Run \`npm install\` first (unkernel is a devDependency).`);
+    fail(`missing ${path}. Run \`npm install\` first (unkernel is a dependency).`);
   }
   return path;
 }
 
-async function main() {
-  if (checkOnly) {
-    // `web.mjs` is rewritten (the `_chunks` rename), so its output hash differs
-    // from the pinned source; the binary assets are the ones worth hashing.
-    const versionFile = join(outDir, 'version.json');
-    const version = existsSync(versionFile) ? JSON.parse(readFileSync(versionFile, 'utf8')) : null;
-    if (version?.trimmed) {
-      // A trimmed image is built from the pinned upstream, not downloaded, so
-      // its bytes are not pinned; the upstream cache and this build's report are.
-      if (!existsSync(join(outDir, 'distro', pins.image))) {
-        fail(`missing public/unkernel/distro/${pins.image}`);
-      }
-      if (version.version !== pins.version) fail('version.json does not match the pins');
-    } else if (!verify(join(outDir, 'distro', pins.image), pins.files[pins.image], pins.image)) {
-      fail(`missing public/unkernel/distro/${pins.image}`);
-    }
-    for (const [rel, hash] of [
-      ['unkernel.wasm', pins.files['unkernel.wasm']],
-      ['tools/jq', pins.files['jq-linux-arm64']],
-      ['tools/rg', pins.rg.binarySha256],
-    ]) {
-      if (!verify(join(outDir, rel), hash, rel)) fail(`missing public/unkernel/${rel}`);
-    }
-    for (const rel of ['web.mjs', 'chunks/core.mjs']) {
-      if (!existsSync(join(outDir, rel))) fail(`missing public/unkernel/${rel}`);
-    }
-    const web = readFileSync(join(outDir, 'web.mjs'), 'utf8');
-    if (web.includes('./_chunks/') || !web.includes('./chunks/')) {
-      fail('public/unkernel/web.mjs was not rewritten for the chunks/ rename');
-    }
-    console.log(`vendor-unkernel: ok (${pins.version})`);
-    return;
-  }
+function readVersion() {
+  const path = join(outDir, 'version.json');
+  return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : null;
+}
 
-  mkdirSync(outDir, { recursive: true });
-  mkdirSync(join(outDir, 'chunks'), { recursive: true });
-  mkdirSync(join(outDir, 'distro'), { recursive: true });
-  mkdirSync(join(outDir, 'tools'), { recursive: true });
-  mkdirSync(cacheDir, { recursive: true });
+/**
+ * Fingerprint of what the image is made of.
+ *
+ * Comparing only the SDK version and the file name is not enough: editing
+ * `pins.alpine` (a package, a removed path, a repository) has to rebuild the
+ * image, or the extension keeps shipping the previous root file system while
+ * `version.json` claims the new one.
+ */
+function imageSpec() {
+  return createHash('sha256').update(JSON.stringify(pins.alpine)).digest('hex').slice(0, 16);
+}
 
-  const existingVersionPath = join(outDir, 'version.json');
-  const existingVersion = existsSync(existingVersionPath)
-    ? JSON.parse(readFileSync(existingVersionPath, 'utf8'))
-    : null;
-  const alreadyTrimmed =
-    trim &&
-    !force &&
-    existingVersion?.trimmed === true &&
-    existingVersion.version === pins.version &&
-    existsSync(join(outDir, 'distro', pins.image));
+function imageUpToDate(version) {
+  return (
+    version?.version === pins.version &&
+    version?.image === pins.image &&
+    version?.distro?.spec === imageSpec() &&
+    existsSync(join(outDir, 'distro', pins.image))
+  );
+}
 
-  // 1. The SDK's browser bundle. `web.mjs` is imported by URL at runtime.
+/**
+ * The SDK bundle: hash-checked against the pinned `node_modules/unkernel`, then
+ * copied with the `chunks/` rename applied to `web.mjs`.
+ */
+async function vendorSdk() {
   const web = sdkFile('web.mjs');
-  if (force || !verify(web, pins.files['web.mjs'], 'web.mjs')) {
-    fail('node_modules/unkernel does not match the pinned version; run `npm install`');
-  }
+  // A mismatch is a hard failure, not something `--force` may paper over: the
+  // bundle and `unkernel.wasm` have to come from the version the pins name, or
+  // the image and the kernel could be from different releases.
+  await verifyFile(web, pins.files['web.mjs'], 'web.mjs').catch((error) => {
+    fail(`${error.message}\nnode_modules/unkernel does not match the pinned version; run \`npm install\``);
+  });
   const rewritten = readFileSync(web, 'utf8').replaceAll('./_chunks/', './chunks/');
   if (rewritten === readFileSync(web, 'utf8')) {
     fail('web.mjs no longer imports ./_chunks/; update this vendor script');
   }
   writeFileSync(join(outDir, 'web.mjs'), rewritten);
   copy(sdkFile('unkernel.wasm'), join(outDir, 'unkernel.wasm'));
+  // Lazy GL/Vulkan backends. `ShellEngine` never boots with `gl` or `vk`; they
+  // stay because the SDK resolves them by relative URL and a future feature (or
+  // an SDK bump) may load them without warning.
   copy(sdkFile('virgl.mjs'), join(outDir, 'virgl.mjs'));
   copy(sdkFile('virgl.wasm'), join(outDir, 'virgl.wasm'));
   copy(sdkFile('kwvk-naga.wasm'), join(outDir, 'kwvk-naga.wasm'));
@@ -161,89 +131,78 @@ async function main() {
     const from = join(root, 'node_modules/unkernel', file);
     if (existsSync(from)) copy(from, join(outDir, file));
   }
+}
 
-  // 2. The distro image. Cached by hash; a release asset, never committed.
-  // When a trimmed image from the same pins is already present (the CI cache),
-  // do not re-download 78 MB and re-trim just to get the same result.
-  if (!alreadyTrimmed) {
-    const imageHash = pins.files[pins.image];
-    const cached = join(cacheDir, pins.image);
-    if (force || !verify(cached, imageHash, pins.image)) {
-      if (existsSync(cached)) rmSync(cached);
-      console.log(`downloading ${pins.image} (${pins.urls[pins.image]})`);
-      await fetchTo(pins.urls[pins.image], cached);
-      if (!verify(cached, imageHash, pins.image)) fail(`${pins.image} checksum`);
+async function main() {
+  if (checkOnly) {
+    const version = readVersion();
+    if (!version) fail('public/unkernel/version.json is missing; run `npm run vendor:unkernel`');
+    if (version.version !== pins.version) fail('version.json does not match the pins');
+    if (version.image !== pins.image) fail(`version.json does not describe ${pins.image}`);
+    if (!existsSync(join(outDir, 'distro', pins.image))) {
+      fail(`missing public/unkernel/distro/${pins.image}`);
     }
-    copy(cached, join(outDir, 'distro', pins.image));
+    if (!version.distro?.packages || Object.keys(version.distro.packages).length === 0) {
+      fail('version.json records no installed packages');
+    }
+    if (version.distro.spec !== imageSpec()) {
+      fail('version.json was written from a different pins.alpine; rerun `npm run vendor:unkernel`');
+    }
+    if (!(await verifyFile(join(outDir, 'unkernel.wasm'), pins.files['unkernel.wasm'], 'unkernel.wasm'))) {
+      fail('missing public/unkernel/unkernel.wasm');
+    }
+    if (!existsSync(join(outDir, 'web.mjs'))) fail('missing public/unkernel/web.mjs');
+    const web = readFileSync(join(outDir, 'web.mjs'), 'utf8');
+    if (web.includes('./_chunks/') || !web.includes('./chunks/')) {
+      fail('public/unkernel/web.mjs was not rewritten for the chunks/ rename');
+    }
+    for (const rel of ['chunks/core.mjs', 'virgl.wasm', 'kwvk-naga.wasm']) {
+      if (!existsSync(join(outDir, rel))) fail(`missing public/unkernel/${rel}`);
+    }
+    // `tools/` is gone with the Debian image: jq and rg come from Alpine now.
+    if (existsSync(join(outDir, 'tools'))) {
+      fail('public/unkernel/tools is stale; delete it (the image provides jq and rg)');
+    }
+    console.log(`vendor-unkernel: ok (${pins.version}, ${version.distro.name} ${version.distro.release})`);
+    return;
+  }
+
+  mkdirSync(join(outDir, 'chunks'), { recursive: true });
+  mkdirSync(join(outDir, 'distro'), { recursive: true });
+  mkdirSync(cacheDir, { recursive: true });
+
+  await vendorSdk();
+
+  const version = readVersion();
+  let distro = version?.distro ?? null;
+  if (skipImage) {
+    if (!imageUpToDate(version)) {
+      fail('--skip-image was passed but public/unkernel has no up-to-date image; run without it once');
+    }
+    console.log('vendor-unkernel: skipped the image');
+  } else if (!force && imageUpToDate(version)) {
+    console.log('vendor-unkernel: reused the image already in public/unkernel');
   } else {
-    console.log('vendor-unkernel: reused the trimmed image already in public/unkernel');
-  }
-
-  // 3. jq for the guest. Static aarch64, so it runs on Debian unchanged.
-  const jqHash = pins.files['jq-linux-arm64'];
-  const jqCache = join(cacheDir, 'jq-linux-arm64');
-  if (force || !verify(jqCache, jqHash, 'jq-linux-arm64')) {
-    if (existsSync(jqCache)) rmSync(jqCache);
-    console.log(`downloading jq (${pins.urls['jq-linux-arm64']})`);
-    await fetchTo(pins.urls['jq-linux-arm64'], jqCache);
-    if (!verify(jqCache, jqHash, 'jq-linux-arm64')) fail('jq checksum');
-  }
-  copy(jqCache, join(outDir, 'tools/jq'));
-
-  // 4. ripgrep for the guest (just-bash ships `rg`; Debian does not).
-  const rgHash = pins.rg.tarballSha256;
-  const rgCache = join(cacheDir, 'rg.tar.gz');
-  if (force || !verify(rgCache, rgHash, 'rg.tar.gz')) {
-    if (existsSync(rgCache)) rmSync(rgCache);
-    console.log(`downloading ripgrep (${pins.rg.url})`);
-    await fetchTo(pins.rg.url, rgCache);
-    if (!verify(rgCache, rgHash, 'rg.tar.gz')) fail('ripgrep checksum');
-  }
-  const rgExtract = join(cacheDir, 'rg-extract');
-  rmSync(rgExtract, { recursive: true, force: true });
-  mkdirSync(rgExtract, { recursive: true });
-  const untar = spawnSync('tar', ['-xzf', rgCache, '-C', rgExtract], { stdio: 'inherit' });
-  if (untar.status !== 0) fail('could not extract ripgrep');
-  const rgDir = readdirSync(rgExtract).find((name) => name.startsWith('ripgrep-'));
-  if (!rgDir) fail('ripgrep archive has no top-level directory');
-  const rgBinary = join(rgExtract, rgDir, 'rg');
-  if (!verify(rgBinary, pins.rg.binarySha256, 'rg')) fail('ripgrep binary checksum');
-  copy(rgBinary, join(outDir, 'tools/rg'));
-  chmodSync(join(outDir, 'tools/rg'), 0o755);
-
-  let trimmed = null;
-  if (trim && !alreadyTrimmed) {
-    const { trimImage } = await import('./trim-unkernel-image.mjs');
-    trimmed = trimImage({
-      input: join(outDir, 'distro', pins.image),
+    const built = await buildAlpineImage({
+      pins,
       output: join(outDir, 'distro', pins.image),
+      cacheDir: join(cacheDir, 'build-cache'),
     });
-  } else if (alreadyTrimmed) {
-    trimmed = {
-      removedPackages: existingVersion.removedPackages,
-      removedInstalledMiB: existingVersion.removedInstalledMiB,
-      inputBytes: existingVersion.inputBytes,
-      outputBytes: existingVersion.outputBytes,
-    };
+    distro = { ...built, spec: imageSpec() };
   }
 
   writeFileSync(
     join(outDir, 'version.json'),
-    `${JSON.stringify(
-      {
-        version: pins.version,
-        image: pins.image,
-        jq: '1.7.1',
-        rg: pins.rg.version,
-        ...(trimmed ? { trimmed: true, ...trimmed } : {}),
-      },
-      null,
-      2,
-    )}\n`,
+    `${JSON.stringify({ version: pins.version, image: pins.image, distro }, null, 2)}\n`,
   );
   console.log(
-    `vendor-unkernel: wrote public/unkernel (${pins.version}, ${pins.image}${trimmed ? ', trimmed' : ''})`,
+    `vendor-unkernel: wrote public/unkernel (${pins.version}, ${pins.image}${
+      distro ? `, ${Object.keys(distro.packages).length} packages, ${distro.outputBytes} bytes` : ''
+    })`,
   );
 }
 
-main().catch((error) => fail(error.stack ?? String(error)));
+main().catch((error) => {
+  if (error instanceof AssetError) fail(error.message);
+  fail(error instanceof Error ? error.stack ?? error.message : String(error));
+});

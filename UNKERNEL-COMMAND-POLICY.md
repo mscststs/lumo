@@ -1,99 +1,139 @@
-# Linux shell：命令面与镜像裁剪
+# Linux shell：命令面与镜像组装
 
-> just-bash 的 81 个命令全部有对应实现；Debian 里其余的 CLI 按“保留 / 宿主提供 /
-> 策略拦截 / 从镜像移除”分类。裁剪只删除**没有保留包依赖**的包，镜像在真实内核里
-> 启动并通过 `tests/shell-unkernel.test.ts`。
+> `sh` 的 unkernel 后端在 **Alpine 3.24（aarch64）** 上运行：基础镜像 3.9 MB，
+> 构建时交叉安装 bash 与 GNU 工具，总镜像 **9.5 MB**。just-bash 的 81 个命令全部
+> 有对应实现，且与 just-bash 的 47 条差分语料逐字节一致。
 
-## 1. 与 just-bash 的逐项覆盖
+## 1. 为什么是 Alpine + GNU 叠加
 
-`just-bash` 浏览器构建暴露 81 个命令（`getCommandNames()`）。unkernel 后端的覆盖：
+第一版走的是相反的路：下载 unkernel 的 Debian 13 镜像（74 MiB），再删掉 63 MiB
+（apt 缓存、编辑器、字体、文档、TLS/网络库），得到 41 MiB。但 unkernel 的**默认**
+发行版是 Alpine，其官方镜像只有 3.9 MB，而且已经带好了启动所需的
+`kw-init`、`user` 账号（免密 `doas`/`sudo`）与 `kwroot` 布局。
+
+于是把顺序倒过来：**以 Alpine 为基础，安装脚本真正需要的几个包**。实测（同一台机器、
+真实内核启动、同一套 47 条差分语料）：
+
+| 变体 | 内容 | 镜像 | 解出 | 差分 |
+| --- | --- | ---: | ---: | ---: |
+| 旧：Debian + 裁剪 | GNU 全家桶 | 42.97 MB | 119 MB | 0 |
+| Alpine-A | + bash/coreutils/grep/sed/find/diff/gawk/jq/rg | 9.80 MB | 23 MB | 0 |
+| **Alpine-C（当前）** | 再去掉 bash 的 loadable builtins 与文档 | **9.53 MB** | 20 MB | **0** |
+| Alpine-E | 只加 bash/jq/rg/diffutils，其余 busybox | 4.89 MB | 9.7 MB | 0 |
+
+E 的体积更小，但 47 条语料覆盖不到 busybox 的边界：29 条 GNU 选项探针里，E 有 7 条
+静默失败或语义不同，C 全部通过。
+
+| 探针 | busybox（E） | GNU（C） |
+| --- | --- | --- |
+| `grep -P '\\d'` | `unrecognized option: P` | ok |
+| `grep -r --include='*.txt'` | `unrecognized option: include` | ok |
+| `grep -r --exclude-dir=…` | `unrecognized option: exclude-dir` | ok |
+| `find -printf '%s\\n'` | `unrecognized: -printf` | ok |
+| `ls -l --time-style=long-iso` | `unrecognized option: time-style` | ok |
+| `du --max-depth=0` | `unrecognized option: max-depth` | ok |
+| `join` | `command not found` | ok |
+| `split --numeric-suffixes=1` | 静默无输出 | ok |
+| `timeout 1 sleep 5` | exit 143 | exit 124 |
+
+“静默”是决定性的一条：模型写的脚本里 `grep --include`、`find -printf`、`ls
+--time-style` 都不罕见，失败要么变成空结果、要么变成一段难以归因的 stderr。多花
+4.4 MB 换 GNU 语义，比省下来更值。
+
+`timeout` 的差别单独说：脚本整体的执行期限由**宿主**的计时器实现（`runner.ts`，
+超时返回 124 并写入 `bash: script exceeded its execution deadline`），不依赖 guest 的
+`timeout(1)`；后者只是镜像里可用的一条普通命令。
+
+## 2. 与 just-bash 的逐项覆盖
+
+just-bash 浏览器构建暴露 81 个命令（`getCommandNames()`）。
 
 | 来源 | 数量 | 命令 |
 | --- | ---: | --- |
-| Debian 原生 | 69 | `bash sh cat ls cp mv rm mkdir rmdir ln chmod touch stat dd df du echo printf seq sort uniq head tail cut paste join comm tr fold expand unexpand nl od split tee wc yes true false pwd basename dirname readlink realpath mktemp date sleep timeout env printenv hostname uname whoami id which grep egrep fgrep sed awk find xargs diff cmp tar gzip gunzip zcat base64 md5sum sha1sum sha256sum clear …` |
-| 宿主命令 | 5 | `file`、`column`、`tree`、`html-to-markdown`、`strings` |
-| `/opt/tools` 静态二进制 | 2 | `jq`（1.7.1）、`rg`（14.1.1） |
+| 镜像原生（GNU 叠加） | 69 | `bash sh cat ls cp mv rm mkdir rmdir ln chmod touch stat dd df du echo printf seq sort uniq head tail cut paste join comm tr fold expand unexpand nl od split tee wc yes true false pwd basename dirname readlink realpath mktemp date sleep timeout env printenv hostname uname whoami id which grep egrep fgrep sed awk find xargs diff cmp tar gzip gunzip zcat base64 md5sum sha1sum sha256sum clear …` |
+| 宿主命令（`/run/kw/bin`） | 5 | `file`、`column`、`tree`、`html-to-markdown`、`strings` |
+| 镜像包（Alpine `jq`/`ripgrep`） | 2 | `jq`（1.8.2）、`rg`（15.1.0） |
 | bash 内建 | 5 | `alias unalias history time help` |
 
-Lumo 额外的命令（不在 just-bash 81 个里）：`curl`、`wget`、`node`、`mcp`、`yq`、
-`zip`、`dpkg`（查询）由宿主提供；`tar`、`unzip`、`iconv` 用 Debian 原生。
+宿主命令的路径空间是**库**（与 just-bash 的 VFS 同语义）：`file notes.md`、`file /notes.md`
+都可用，而 `file /etc/hostname` 报 ENOENT —— guest 的 `/etc` 不属于库。这不是缺口，是与
+just-bash 一致的行为；镜像里的命令才看得到 guest 的真实 `/etc`。
 
-唯一的“差异”是 `history`（非交互 shell 没有历史）与 `time`/`help`（bash 关键字/内建），
-语义与真实 bash 一致，不再单独实现。
+Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`node`、`mcp`、`yq`、
+`zip` 由宿主实现；`tar`、`unzip`、`iconv` 用镜像原生。
 
-## 2. Debian 命令的分类
+`history`（非交互 shell 无历史）与 `time`/`help`（bash 关键字/内建）的语义与真实 bash
+一致，不再单独实现。
 
-原始镜像约 437 个命令名；裁剪后约 408 个。分类规则：
+## 3. 包清单与理由
 
-### 保留（功能覆盖 + 启动所需）
+`scripts/vendor/unkernel.pins.json` 的 `alpine.packages` 就是规格说明：
 
-- 文本/文件/进程：coreutils、grep、sed、mawk、findutils、diffutils、tar、gzip、
-  bzip2、xz、unzip、procps、util-linux、bash、ncurses（`clear`/terminfo）。
-- 启动/系统：`kw-init` 依赖的 `mount`、`setsid`、`ip`（`/usr/lib/kw/net`）、
-  `update-rc.d`/`service`、`ldconfig`、`login`/`passwd`/PAM。
-- 查询：`dpkg`（仅查询；host wrapper 禁止 install/remove）。
-- 兼容：`/etc/os-release`、`/proc`、`/dev` 由 guest 原生提供。
-
-### 宿主命令（保留能力，但不在镜像里执行）
-
-`curl`、`wget`（浏览器 fetch）、`node`（QuickJS）、`mcp`、`yq`、`zip`、`file`、
-`column`、`tree`、`html-to-markdown`、`strings`、`dpkg`（查询）。
-`/usr/bin/curl`、`/usr/bin/wget` 在启动时指向 `/run/kw/bin/...`，绝对路径也走宿主封装。
-
-### 策略拦截（即使存在也不可用）
-
-- 包管理：`apt`、`apt-get`、`aptitude`、`apk`、`yum`、`dnf`、`pacman`、`pip`、
-  `npm`、`yarn`、`pnpm`、`bun`、`uv`、`gem`、`go`、`cargo` …
-- 直连客户端：`ssh`、`scp`、`sftp`、`telnet`、`nc`、`socat`、`rsync`、`ftp`、
-  `ping`、`dig`、`nslookup`、`whois` …
-- `dpkg` 只允许 `-l/-L/-s` 等查询；`-i/--install/--unpack/--configure/--remove/--purge` 拒绝。
-
-### 从镜像移除（43 个包，63 MiB installed，1010 个文件）
-
-| 组 | 包 |
+| 包 | 为什么在 |
 | --- | --- |
-| 包管理 | `apt`、`libapt-pkg7.0`、`curl`、`libcurl4t64`、`wget` |
-| 编辑器/终端 | `vim-tiny`、`vim-common`、`tmux` |
-| 字体/显示 | `fonts-dejavu-core`、`fonts-dejavu-mono`、`fontconfig`、`fontconfig-config`、`libfontconfig1`、`libfreetype6`、`libpng16-16t64` |
-| 权限/脚本 | `sudo`、`perl-base` |
-| TLS/网络库 | `openssl`、`openssl-provider-legacy`、`ca-certificates`、`sqv`、`libgnutls30t64`、`libp11-kit0`、`libtasn1-6`、`libhogweed6t64`、`libnettle8t64`、`libidn2-0`、`libnghttp2-14`、`libnghttp3-9`、`libpsl5t64`、`libssh2-1t64`、`librtmp1`、`libsasl2-2`、`libsasl2-modules-db`、`libldap2`、`liblber2`、`libcom-err2`、`libkeyutils1`、`libkrb5-3`、`libk5crypto3`、`libkrb5support0`、`libgssapi-krb5-2`、`libbrotli1`、`libunistring5`、`libffi8` |
-| 其他 | `libstdc++6`、`libjemalloc2`、`zstd`（二进制；`libzstd` 保留给 dpkg/tar）、`dbus-bin`、`dbus-daemon`、`libexpat1`、`libapparmor1` |
+| `bash` | 脚本由 `bash` 执行（`runner.ts`）；busybox 的 `ash` 不支持数组、`<<<`、`[[ ]]` 的完整语义 |
+| `coreutils` | `stat -c`、`wc` 列宽、`sort -h`/`-V`、`split --numeric-suffixes`、`join`、`od -An -tu1` 等；也是差分语料里 `uniq`/`wc` 唯一需要 allowlist 的来源（GNU 与 JS 的列宽不同） |
+| `grep` | `-P`、`--include`、`--exclude-dir`、`-A/-B/-C` |
+| `sed` | `-i[SUFFIX]`、`-E`、GNU 扩展语法 |
+| `findutils` | `-printf`、`-newer`、`-exec {} +` |
+| `diffutils` | `diff` 的默认 normal 格式（busybox 输出 unified） |
+| `gawk` | POSIX awk 之外的 `ENVIRON`、`asort`、多行记录；busybox awk 缺这些 |
+| `jq` | just-bash 有 `jq`；Alpine 的 musl 版本取代了旧的 `/opt/tools/jq`（glibc 静态二进制在 musl 上无法运行） |
+| `ripgrep` | 同上，取代 `/opt/tools/rg` |
 
-**依赖保护**：`libssl3`/`libgmp10` 因 coreutils 依赖而保留；`libsqlite3` 因
-`liblastlog2`（login/passwd）保留；`libdb` 因 `iproute2`/PAM 保留；`libaudit`/
-`libcap-ng` 因 PAM/util-linux 保留。裁剪脚本在删除前检查“是否仍有保留包依赖”，
-有依赖就拒绝删除。
+`alpine.remove` 是安装后的裁剪：
 
-## 3. 镜像裁剪方法
+- `usr/lib/bash` —— bash 的 loadable builtins（`enable -f`），2.7 MB，脚本不用；
+- `usr/share/man`、`usr/share/doc` —— 没有 `man` 可读；
+- `usr/lib/ossl-modules`、`usr/lib/engines-3` —— `libcrypto` 的可选 provider/engine。
 
-`npm run vendor:unkernel:trim`：
+**刻意保留**：`apk` 二进制与 `/lib/apk/db`（约 0.5 MB）。Alpine 的包管理器是
+`apk info` / `apk list --installed` 的来源，一个 `dpkg -l` 式的“机器上装了什么”
+才对模型有意义。它同时带来 `libssl`/`libcrypto`（`coreutils` 的 `sha*sum` 本来就需要
+`libcrypto`，所以这笔开销不算重复）。
 
-1. `fsck.erofs --extract=<tmp> --force --path=/` 解出上游镜像（无需 root）。
-2. 读 `var/lib/dpkg/status`，计算可移除包：先移除显式 root 集，再迭代删除
-   所有“依赖者都已被移除”的候选库。
-3. 按 `var/lib/dpkg/info/<pkg>.list` 删除文件；**共享路径**（仍属于保留包）跳过；
-   删除对应 dpkg info/status，使 `dpkg -l` 反映裁剪后的系统。
-4. 删除 apt 缓存/lists、文档、字体、man/info 等运行时无用数据。
-5. `mkfs.erofs -zzstd,9 -L kwroot --all-root -T 0` 重新打包（zstd，标签 `kwroot`）。
+## 4. 镜像组装（`scripts/vendor/unkernel-image.mjs`）
 
-结果：
+`npm run vendor:unkernel` 会拉到 `public/unkernel/`（都不入库）：
 
-| | 上游 | 裁剪后 |
-| --- | ---: | ---: |
-| 根文件系统 | 216 MiB | 119 MiB |
-| 镜像 | 77,791,232 B（74.2 MiB） | 42,971,136 B（41.0 MiB） |
-| `public/unkernel` 全部资产 | 约 93 MiB | 约 65 MiB |
+1. 按 `pins.files` 校验并缓存三个输入：`alpine.erofs`（unkernel 发行资产）、
+   `apk-tools-static`（x86-64）、`alpine-keys`。
+2. `fsck.erofs --extract` 解开基础镜像。
+3. `apk.static --root <rootfs> --arch aarch64 --initdb --no-scripts --no-cache
+   --keys-dir <keys>/usr/share/apk/keys -X main -X community add <清单>`。
+   - 这是**交叉安装**：x86-64 的 apk 解析 aarch64 包并解包，不需要 qemu，也不需要 root。
+   - 签名校验用 pin 的 `alpine-keys` 包里的公钥（apk v3 放在 `usr/share/apk/keys`，
+     不是 `etc/apk/keys`），所以从不传 `--allow-untrusted`。
+   - `--no-scripts` 跳过 post-install：它们是 aarch64 的，本机无法执行。当前清单
+     都不需要（集成测试会启动并逐项验证）。**需要 post-install 的包（例如
+     `ncurses-terminfo-base` 会跑 `tic`）不能直接加入清单**，必须单独处理。
+   - `--usermode` 让整个构建不需要 root；所有权在打包时由 `--all-root` 恢复。
+4. 按 `alpine.remove` 删除路径。
+5. `mkfs.erofs -zzstd,9 -L kwroot --all-root -T 0` 打包（`kwroot` 是 unkernel 挂载
+   根文件系统用的标签）。
 
-## 4. 硬边界与残余风险
+输出**不是字节可复现**的：同一个 Alpine 发行版里的仓库会继续更新。因此不 pin 输出
+哈希，而是把解析出的每个包版本与输出哈希写进 `public/unkernel/version.json`；被 pin 的
+是输入（基础镜像、apk-tools、keys）与包清单。
+
+改动面：`boot.ts` 的 `IMAGE_NAME` 同时是 OPFS 缓存键，换镜像名会重新拷贝一次，并删除
+上一个镜像文件（`STALE_IMAGES`），否则旧的 41 MB Debian 镜像会永久占着存储。
+
+## 5. 硬边界与残余风险
 
 - **硬边界**：`createKernel()` 不传 `net`，guest 只有 `lo`、没有默认路由。任何
   二进制都无法联网；这不是靠命令过滤实现的。
-- **策略层**：PATH 上的 host command、绝对路径 stub、`curl/wget` 符号链接，用于
-  防止误用、避免 `apt` 等 11 秒 DNS 卡顿，并让报错可读。
+- **策略层**：PATH 上的 host command（`apk` 为查询转发、其余包管理器直接拒绝）、
+  绝对路径 stub（`/sbin/apk` 被移走并换成拒绝脚本，真实二进制在 `.lumo-real`，
+  查询经它转发）、`curl`/`wget` 符号链接，用于防止误用、避免 11 秒 DNS 卡顿，并让
+  报错可读。`apk` 的查询子命令是**白名单**（`info`/`list`/`search`/`policy`/`stats`/
+  `version`/`dot`/`audit`），新出现的写子命令默认被拒绝。
 - **不是 root 安全边界**：guest 内是 root，理论上可以把 `*.lumo-real` 改回来；
   但仍然没有网络设备，装包/联网不会成功。要防 root 篡改，需要非 root 运行、
   只读 bind mount 等更强隔离，属于后续设计。
-- **可继续裁剪但未做**：`iproute2`（4.2 MiB，启动的 net 脚本可能需要）、
-  `passwd`（5.3 MiB，`/etc/passwd` 归属）、`libssl`/`libgmp`（coreutils）、
-  `libsqlite3`（lastlog）、`libdb`（ip/PAM）、`libaudit`（PAM）。删除前必须
-  重跑启动与集成测试。
+- **musl 与 glibc 的残余差异**：`LC_ALL`/locale 行为、部分错误信息文本与 Debian 不同；
+  47 条差分语料与 29 条探针已覆盖命令输出，未覆盖 locale 相关的排序/格式化。
+- **`setsid` 的差别**：busybox 的 `setsid` 没有 `-w`，Alpine 把带 `-w` 的 util-linux
+  版本放在 6 MB 的 `util-linux-misc` 里。`runner.ts` 因此用
+  `setsid bash <script> & wait $!`（busybox `setsid` 是 exec 而不是 fork，`$!` 就是
+  脚本自己的 pid），新 session 与退出码语义不变。

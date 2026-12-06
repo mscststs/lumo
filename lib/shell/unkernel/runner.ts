@@ -17,6 +17,7 @@ import {
   BASH_ENV_SCRIPT,
   CLEANUP_TIMEOUT_MS,
   GUEST_HOME,
+  GUEST_PACKAGE_MANAGER,
   GUEST_PATH,
   GUEST_RUN,
   MAX_OUTPUT_BYTES,
@@ -100,13 +101,32 @@ export async function runGuestScript(
       ...options.env,
     };
 
-    const result = await kernel.exec('setsid', ['-w', 'bash', scriptPath], {
-      user: 'root',
-      cwd: toGuestCwd(options.cwd),
-      env,
-      signal: controller.signal,
-      maxBuffer: MAX_OUTPUT_BYTES,
-    });
+    // `setsid ... & wait` rather than `setsid -w ...`: busybox's `setsid` has no
+    // `-w` (Debian's util-linux does), and Alpine only ships the flagged one in
+    // `util-linux-misc`, a 6 MB grab bag. busybox `setsid` execs instead of
+    // forking, so `$pid` *is* the script's pid and `wait` returns its status
+    // through the same pty; the new session keeps the script and its background
+    // children out of the host's process group (see `killGroup`).
+    //
+    // The trap is what makes an abort immediate: the SDK cancels by signalling
+    // the pty's foreground group, which is this `sh` and not the detached script.
+    // Forwarding TERM/INT to the script's group means the stop does not have to
+    // wait for `killGroup` — and does not depend on the pgid file having been
+    // written yet, which is the race that made the abort test flaky.
+    const result = await kernel.exec(
+      'sh',
+      [
+        '-c',
+        `setsid bash ${scriptPath} & pid=$!; trap 'kill -TERM -$pid 2>/dev/null' TERM INT; wait $pid`,
+      ],
+      {
+        user: 'root',
+        cwd: toGuestCwd(options.cwd),
+        env,
+        signal: controller.signal,
+        maxBuffer: MAX_OUTPUT_BYTES,
+      },
+    );
     stdout = result.stdout;
     stderr = result.stderr;
     exitCode = result.exitCode ?? (result.signal ? 128 + result.signal : 1);
@@ -160,11 +180,14 @@ export async function prepareGuest(kernel: GuestKernel): Promise<void> {
     // `/skills`: the real directory is $HOME/skills. Relative paths and ~ are
     // still the documented form; this only stops an absolute path from failing.
     `ln -sfn ${GUEST_HOME}/skills /skills`,
-    // Package managers are policy-blocked: the guest has no network device, so
-    // they cannot reach a registry, but apt waits on DNS for ~11s before saying
-    // so. Replace the entry points so even `/usr/bin/apt-get` fails at once with
-    // the policy message. The original is kept for diagnostics only.
-    `for bin in /usr/bin/apt /usr/bin/apt-get /usr/bin/aptitude /usr/sbin/apt-get /usr/bin/dpkg; do`,
+    // `apk` is the image's own package manager and the only one present: the
+    // host command of the same name answers queries, so an absolute `/sbin/apk`
+    // must not be a way around it. Move the binary aside and leave a stub that
+    // refuses; the query path reads the moved binary (`.lumo-real`). `[ -e ] ||
+    // continue` matters here — Alpine has no `apt`/`dpkg`, and inventing stubs
+    // for commands that do not exist would claim the machine has them.
+    `for bin in ${GUEST_PACKAGE_MANAGER.path}; do`,
+    `  [ -e "$bin" ] || continue`,
     `  [ -e "$bin.lumo-stub" ] && continue`,
     `  if [ -e "$bin" ] && [ ! -e "$bin.lumo-real" ]; then mv "$bin" "$bin.lumo-real"; fi`,
     `  name=$(basename "$bin")`,

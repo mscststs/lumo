@@ -261,13 +261,19 @@ describe('Linux host commands', () => {
     expect(ssh.stderr()).toContain('direct network clients are disabled');
   });
 
-  it('allows dpkg queries but refuses installs', async () => {
-    const query = await run('dpkg', ['-l']);
-    expect(lastExec).toContain('/usr/bin/dpkg.lumo-real');
-    expect(lastExec).toContain("'-l'");
+  it('answers apk queries but refuses installs', async () => {
+    const query = await run('apk', ['info']);
+    expect(lastExec).toContain('/sbin/apk.lumo-real');
+    expect(lastExec).toContain("'info'");
     expect(query.stdout()).toBe('ok\n');
-    const install = await run('dpkg', ['-i', 'x.deb']);
+    // `add` is not on the query allow list, so it never reaches the guest.
+    const install = await run('apk', ['add', 'zsh']);
     expect(install.stderr()).toContain('package installation is disabled');
+    expect(install.ctx.name).toBe('apk');
+    // An unknown subcommand is refused too: the list is an allow list, so a new
+    // apk subcommand cannot become a write path by default.
+    const unknown = await run('apk', ['mkpkg', 'x']);
+    expect(unknown.stderr()).toContain('package installation is disabled');
   });
 
   it('answers curl --version without a network round trip', async () => {

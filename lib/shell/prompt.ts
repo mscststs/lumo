@@ -39,7 +39,7 @@ You have four tools: ${TOOL_LIST}. The shell is a real Linux VM; the shared file
 
 - Reach for one pipeline before writing a program: it keeps the answer inside the result you read instead of asking you to relay it.
 - Node is the fallback, not the default: \`node -e '<js>'\` runs in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (sync and async), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Use it for loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
-- The VM is shared by every Lumo window and has no guest network: \`curl\`/\`wget\` use the browser, and \`apt\`/\`pip\`/\`npm\` cannot reach a registry. Background processes are stopped when the script ends.
+- The VM is shared by every Lumo window and has no guest network: \`curl\`/\`wget\` use the browser, and \`apk add\` is refused: the image already ships what a script needs. Background processes are stopped when the script ends.
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
 - Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`) instead of printing everything into the transcript.`;
 

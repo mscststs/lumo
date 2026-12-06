@@ -9,10 +9,14 @@
 export const GUEST_HOME = '/home/lumo';
 export const GUEST_TMP = '/tmp';
 export const GUEST_RUN = '/run/lumo';
-export const TOOLS_PATH = '/opt/tools';
 
+/**
+ * No `/opt/tools` and no extra mount: `jq` and `rg` are Alpine packages inside the
+ * image now. The earlier Debian image had neither, so they were vendored as
+ * static aarch64 binaries and mounted read-only at `/opt/tools`, which also had
+ * to sit first on `PATH`. The image owning them keeps `PATH` the stock one.
+ */
 export const GUEST_PATH = [
-  TOOLS_PATH,
   '/run/kw/bin',
   '/usr/local/sbin',
   '/usr/local/bin',
@@ -22,6 +26,16 @@ export const GUEST_PATH = [
   '/bin',
   '/usr/lib/kw/bin',
 ].join(':');
+
+/**
+ * The image's package manager, in one place.
+ *
+ * Two things need this path and must not drift: the boot stub that moves the
+ * binary aside (so an absolute path cannot bypass the policy) and the host
+ * command that forwards read-only queries to the moved binary. `apk` is the only
+ * package manager the image has; `apt`/`dpkg` do not exist there.
+ */
+export const GUEST_PACKAGE_MANAGER = { name: 'apk', path: '/sbin/apk' } as const;
 
 /** `bash` reads this before the script; it records the process-group leader. */
 export const BASH_ENV_SCRIPT = '[ -e "$LUMO_PGID_FILE" ] || echo $$ > "$LUMO_PGID_FILE"';

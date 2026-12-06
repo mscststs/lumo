@@ -153,6 +153,6 @@ const ok =
   parsed.first.exitCode === 0 &&
   parsed.first.stdout.includes('port-ok') &&
   parsed.first.stdout.includes('aarch64') &&
-  parsed.first.stdout.includes('jq-1.7.1') &&
+  parsed.first.stdout.includes('jq-1.8.2') &&
   parsed.second.exitCode === 0;
 process.exit(ok ? 0 : 1);

@@ -6,9 +6,12 @@
  * fast and asset-free; CI (which already runs Node 24) opts in.
  *
  * What it proves, in order: the kernel boots; the 9p adapter and Lumo's real
- * file library agree; host commands (`node`, `mcp`, `curl`, `file`, `jq`) reach
- * the guest; the host's write -> guest read path is fresh after the cache drop;
- * and a script's process group (plus an aborted one) leaves nothing behind.
+ * file library agree; host commands (`node`, `mcp`, `curl`, `file`) reach the
+ * guest; the host's write -> guest read path is fresh after the cache drop; and a
+ * script's process group (plus an aborted one) leaves nothing behind.
+ *
+ * `jq` and `rg` are image packages here (Alpine), not `/opt/tools` binaries, so
+ * they are exercised as ordinary guest commands rather than host commands.
  */
 
 import 'fake-indexeddb/auto';
@@ -18,7 +21,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Bash, InMemoryFs } from 'just-bash/browser';
+import { Bash, getCommandNames, InMemoryFs } from 'just-bash/browser';
 import { fileStorage } from '@/lib/mcp/file-storage';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import type { ToolGateway } from '@/lib/tools/gateway';
@@ -30,7 +33,7 @@ import { UnkernelVfs } from '@/lib/shell/unkernel/vfs-adapter';
 
 const root = join(__dirname, '..');
 const assets = join(root, 'public/unkernel');
-const distroPath = process.env.LUMO_UNKERNEL_IMAGE ?? join(assets, 'distro/debian.erofs');
+const distroPath = process.env.LUMO_UNKERNEL_IMAGE ?? join(assets, 'distro/alpine.erofs');
 const nodeMajor = Number(process.versions.node.split('.')[0]);
 const supported =
   typeof (WebAssembly as { Suspending?: unknown }).Suspending === 'function' && nodeMajor >= 24;
@@ -101,10 +104,6 @@ describe.skipIf(!enabled)('unkernel backend (integration)', () => {
     await fs.refresh();
     vfs = new UnkernelVfs(fs);
 
-    const tools = new module.MemoryFs();
-    tools.writeFile('/jq', new Uint8Array(await readFile(join(assets, 'tools/jq'))), { mode: 0o755 });
-    tools.writeFile('/rg', new Uint8Array(await readFile(join(assets, 'tools/rg'))), { mode: 0o755 });
-
     let booted: GuestKernel | null = null;
     const commands = createHostCommands({
       current: (): CommandSnapshot | null =>
@@ -140,10 +139,7 @@ describe.skipIf(!enabled)('unkernel backend (integration)', () => {
     kernel = await module.createKernel({
       distro: distroPath,
       memoryMiB: 512,
-      mounts: {
-        [GUEST_HOME]: vfs,
-        '/opt/tools': { fs: tools, readOnly: true },
-      },
+      mounts: { [GUEST_HOME]: vfs },
       commands,
     });
     booted = kernel;
@@ -171,13 +167,55 @@ describe.skipIf(!enabled)('unkernel backend (integration)', () => {
   const run = (script: string, options: { timeoutMs?: number; signal?: AbortSignal } = {}) =>
     runGuestScript(kernel, script, { cwd: GUEST_HOME, ...options });
 
-  it('boots a real Debian userland as root', async () => {
-    const result = await run('uname -m; id -u; bash --version | head -1; cat /etc/os-release | head -1');
+  it('exposes every command the shipped interpreter exposes', async () => {
+    // The command surface is a compatibility promise: a script written for the
+    // default backend (`just-bash`) must not hit "command not found" after the
+    // user switches engines. The names come from just-bash itself, so an upgrade
+    // that adds a command fails here instead of on a user's machine.
+    //
+    // The sources differ: image packages, host commands under `/run/kw/bin`, and
+    // bash's own builtins/keywords. `type -t` reports which, and a missing name
+    // reports `missing`.
+    const names = getCommandNames();
+    expect(names.length).toBeGreaterThan(50);
+    const probe = names.map(
+      (name) => `printf '%s:%s\\n' ${name} "$(type -t ${name} 2>/dev/null || echo missing)"`,
+    );
+    const result = await run(probe.join('\n'));
+    expect(result.exitCode).toBe(0);
+    const lines = result.stdout.split('\n').filter(Boolean);
+    expect(lines).toHaveLength(names.length);
+    const missing = lines
+      .filter((line) => line.endsWith(':missing'))
+      .map((line) => line.slice(0, -':missing'.length));
+    expect(missing).toEqual([]);
+    // The three sources are all represented; a backend that somehow answered
+    // everything from one place would still pass the check above.
+    const kinds = new Set(lines.map((line) => line.split(':')[1]));
+    expect(kinds).toContain('file');
+    expect(kinds).toContain('builtin');
+  });
+
+  it('boots a real Alpine userland with GNU tools as root', async () => {
+    const result = await run(
+      [
+        'uname -m',
+        'id -u',
+        'bash --version | head -1',
+        'head -1 /etc/os-release',
+        'sort --version | head -1',
+        'grep --version | head -1',
+      ].join('; '),
+    );
     expect(result.exitCode).toBe(0);
     expect(result.stdout).toContain('aarch64');
     expect(result.stdout).toContain('0');
     expect(result.stdout).toContain('GNU bash');
-    expect(result.stdout).toContain('Debian GNU/Linux');
+    // Alpine is the base, GNU coreutils and grep are layered on top of busybox;
+    // this is the difference that made the image worth building.
+    expect(result.stdout).toContain('NAME="Alpine Linux"');
+    expect(result.stdout).toContain('sort (GNU coreutils)');
+    expect(result.stdout).toContain('grep (GNU grep)');
   });
 
   it('shares the library: read, write, append, sed -i, mv, rm, cp -r, find', async () => {
@@ -274,9 +312,12 @@ describe.skipIf(!enabled)('unkernel backend (integration)', () => {
     expect(aptPath.exitCode).toBe(1);
     expect(aptPath.stderr).toContain('package installation is disabled');
 
-    const aptAbsolute = await run('/usr/bin/apt-get update');
-    expect(aptAbsolute.exitCode).toBe(1);
-    expect(aptAbsolute.stderr).toContain('package installation is disabled');
+    // The absolute path is what a script reaches for after `/run/kw/bin` failed;
+    // `prepareGuest` moves the real binary aside, so the stub answers instead of
+    // an `apk` that would sit on DNS for eleven seconds.
+    const apkAbsolute = await run('/sbin/apk add jq');
+    expect(apkAbsolute.exitCode).toBe(1);
+    expect(apkAbsolute.stderr).toContain('package installation is disabled');
 
     const npm = await run('npm install left-pad');
     expect(npm.stderr).toContain('package installation is disabled');
@@ -284,14 +325,13 @@ describe.skipIf(!enabled)('unkernel backend (integration)', () => {
     const ssh = await run('ssh example.com');
     expect(ssh.stderr).toContain('direct network clients are disabled');
 
-    const dpkgQuery = await run('dpkg -l | wc -l');
-    expect(Number(dpkgQuery.stdout.trim())).toBeGreaterThan(100);
+    // Alpine keeps its package manager so the image can describe itself; queries
+    // are allowed, writes are refused.
+    const apkQuery = await run('apk info | wc -l');
+    expect(Number(apkQuery.stdout.trim())).toBeGreaterThan(10);
 
-    const dpkgInstall = await run('dpkg -i /tmp/does-not-exist.deb');
-    expect(dpkgInstall.stderr).toContain('package installation is disabled');
-    const dpkgAbsolute = await run('/usr/bin/dpkg -i /tmp/does-not-exist.deb');
-    expect(dpkgAbsolute.exitCode).toBe(1);
-    expect(dpkgAbsolute.stderr).toContain('package installation is disabled');
+    const apkInstall = await run('apk add zsh');
+    expect(apkInstall.stderr).toContain('package installation is disabled');
 
     const absoluteCurl = await run(`/usr/bin/curl -s ${baseUrl}/hello`);
     expect(absoluteCurl.stdout).toBe('hello from server');

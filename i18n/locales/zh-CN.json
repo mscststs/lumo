@@ -415,7 +415,7 @@
       "groupExperimental": "实验性",
       "programmaticTools": "编程式工具",
       "shellEngine": "内核实现",
-      "shellEngineDesc": "just-bash：基于 JS 的 bash 模拟器（默认）；unkernel：基于 wasm 的 Debian Linux 虚拟机。",
+      "shellEngineDesc": "just-bash：基于 JS 的 bash 模拟器（默认）；unkernel：基于 wasm 的 Alpine Linux 虚拟机。",
       "closePanel": "关闭侧边栏时",
       "closePanelDesc": "长任务可以在侧边栏关闭后继续执行，重新打开即可看到回复。选择「中断」则在关闭侧边栏时停止回复。",
       "closePanel_continue": "后台继续",

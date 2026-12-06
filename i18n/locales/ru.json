@@ -417,7 +417,7 @@
       "groupExperimental": "Экспериментально",
       "programmaticTools": "Программные инструменты",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
       "closePanel": "При закрытии боковой панели",
       "closePanelDesc": "Долгая задача продолжает выполняться после закрытия панели — откройте её снова, чтобы увидеть ответ. «Прервать» останавливает ответ.",
       "closePanel_continue": "Продолжать в фоне",

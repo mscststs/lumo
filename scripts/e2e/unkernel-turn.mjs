@@ -7,7 +7,7 @@
  * sends one message in the side panel, and reads the fake model's request log:
  *
  *  - with the experiment on, the `sh` description/result must be the Linux VM's
- *    (`aarch64`, `jq-1.7.1`) and the file must land in the shared library;
+ *    (`aarch64`, `jq-1.8.2`) and the file must land in the shared library;
  *  - after selecting just-bash in the engine select, the next turn must use it
  *    (`x86_64`, `jq-1.7.1-lumo`).
  *
@@ -261,10 +261,10 @@ const linuxResult = linuxRequests.find((entry) => lastToolOf(entry).includes('FR
 if (!linuxFirst) fail('the Linux turn did not advertise the Linux description');
 if (!linuxResult) fail('the Linux turn returned no tool result');
 const linuxTool = lastToolOf(linuxResult);
-if (!linuxTool.includes('aarch64') || !linuxTool.includes('jq-1.7.1')) {
+if (!linuxTool.includes('aarch64') || !linuxTool.includes('jq-1.8.2')) {
   fail(`unexpected Linux tool result: ${linuxTool.slice(0, 200)}`);
 }
-console.log('linux turn ok: aarch64 / jq-1.7.1');
+console.log('linux turn ok: aarch64 / jq-1.8.2');
 
 const check = await evaluate(side, `(async () => {
   const port = chrome.runtime.connect({ name: 'lumo:vm' });

@@ -55,8 +55,5 @@ export type CreateKernel = (options: Record<string, unknown>) => Promise<GuestKe
 /** The vendored browser module, as much of it as the host touches. */
 export interface UnkernelModule {
   createKernel: CreateKernel;
-  MemoryFs: new (tree?: Record<string, string | Uint8Array>) => {
-    writeFile(path: string, content: string | Uint8Array, opts?: { mode?: number }): void;
-  };
   checkSupport(): Promise<{ ok: boolean; jspi: boolean; problems?: string[] }>;
 }

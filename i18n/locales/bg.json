@@ -415,7 +415,7 @@
       "groupExperimental": "Експериментални",
       "programmaticTools": "Програмни инструменти",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
       "closePanel": "When the Side Panel Closes",
       "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
       "closePanel_continue": "Keep Running",

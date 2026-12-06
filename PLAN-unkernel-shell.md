@@ -12,7 +12,7 @@
 | VM 宿主 | 扩展级唯一 **offscreen document**，内核跑在其内部 worker（`transport: messages`） |
 | 共享 | 所有窗口/侧边栏/多开 chat panel 共享同一个 Linux 实例 |
 | 网络 | guest **完全不启用网络**；`curl`/`wget`/`node`/`mcp` 走宿主 `fetch` / 现有 JS 实现；包管理器与直连客户端在 PATH 和绝对路径均被拦截 |
-| 发行版 | **Debian 13（GNU userland + bash）**，构建时下载、校验并裁剪（77.8MB → 43.0MB） |
+| 发行版 | **Alpine 3.24 + GNU 叠加**：以 unkernel 的 4 MB `alpine.erofs` 为基底，`apk --root` 交叉安装 bash/coreutils/grep/sed/findutils/diffutils/gawk/jq/ripgrep（43.0MB → **9.5MB**，见 §「换到 Alpine」） |
 | 文件系统 | 现有 IndexedDB 文件库挂载到 `/home/lumo`；`/tmp` bind 到库的 `tmp/` |
 | 命令 | 镜像原生 + host command（mcp/node/yq/zip/curl/wget/file/column/tree/html-to-markdown）+ `/opt/tools/jq` 静态二进制 |
 | 并发 | v1 **全局串行 exec**（归属/缓存/会话标签确定）；并发留到 v2 |
@@ -29,9 +29,9 @@
 - [x] i18n：55 个 locale 补 key，`i18n:check` 通过
 
 ### M2 资源与启动 ✅
-- [x] `scripts/vendor-unkernel.mjs` + pins：wasm、web 产物（`_chunks`→`chunks`）、Debian 镜像、jq/rg、许可证；`--trim` 裁剪镜像
-- [x] `scripts/trim-unkernel-image.mjs`：解包、依赖感知删包、zstd 重打包（`kwroot`）
-- [x] `UNKERNEL-COMMAND-POLICY.md`：just-bash 81 命令逐项覆盖、Debian 命令分类、移除清单与残余风险
+- [x] `scripts/vendor-unkernel.mjs` + pins：wasm、web 产物（`_chunks`→`chunks`）、基础镜像、许可证
+- [x] `scripts/vendor/unkernel-image.mjs`：`apk --root` 交叉安装 + 裁剪 + zstd 重打包（`kwroot`）；`scripts/vendor/asset-io.mjs` 共用下载/校验/erofs 调用
+- [x] `UNKERNEL-COMMAND-POLICY.md`：just-bash 81 命令逐项覆盖、包清单与理由、镜像组装方法、残余风险
 - [x] `public/unkernel/`（gitignore；`vendor:unkernel:check` 校验 SHA-256）
 - [x] `entrypoints/offscreen/`（WXT 页面）+ manifest `offscreen`/`unlimitedStorage`
 - [x] `boot.ts`：OPFS 镜像 → `blob:` URL → worker → 挂载 → `/tmp` bind → `BASH_ENV`
@@ -76,8 +76,8 @@
 | `npx tsc --noEmit` | 通过 |
 | `npm test`（Node 22） | 209 文件通过；unkernel 集成套件按设计 skip |
 | `LUMO_UNKERNEL_TEST=1` + Node 24 | 11 个集成/差分用例通过 |
-| 差分语料 | 48 条中仅 `uniq`/`wc` 的列宽差异（已 allowlist），其余逐字节一致；`subshell` 的绝对路径按设计不同 |
-| 构建 | 裁剪后 `public/unkernel` 约 65 MB；扩展包约 92 MB；含 `offscreen.html`、`unkernel/*`、权限正确 |
+| 差分语料 | 47 条中仅 `uniq`/`wc` 的列宽差异（已 allowlist），其余逐字节一致；`subshell` 的绝对路径按设计不同 |
+| 构建 | `public/unkernel` 约 27 MB（镜像 9.5 MB）；扩展包约 52 MB；含 `offscreen.html`、`unkernel/*`、权限正确 |
 | 真实 Chrome 自检 | `ok:selftest aarch64 jq-1.7.1 data.txt`（生产 boot/OPFS/worker/mount/tools 路径） |
 | 产品端口 E2E | `port-ok / aarch64 / jq-1.7.1`；同一 offscreen host 连续两次 exec |
 | 真实 AI turn E2E | 下拉 unkernel / just-bash / unkernel 持久化；Linux turn `aarch64 / jq-1.7.1`；fallback turn `x86_64 / jq-1.7.1-lumo`；`from-turn.txt` 在共享库中 |
@@ -92,7 +92,7 @@
 - v1 全局串行；一个窗口的长脚本会让另一个窗口排队。
 - 依赖 JSPI：Chrome/Edge 137+；Firefox/Safari 未达标时下拉隐藏并继续使用 just-bash。
 - 下拉仅在编程式工具开启时出现（`sh` 本身只存在于该模式）；关闭编程式工具不会重置已选引擎。
-- 镜像已从 77.8MB 裁剪到 43.0MB（根文件系统 216→119MB）；`iproute2`、`passwd` 等进一步候选见 `UNKERNEL-COMMAND-POLICY.md`。
+- 镜像 9.5 MB（根文件系统约 20 MB）；Alpine 的 musl 与 glibc 在 locale/错误文本上的差异未完全覆盖，见 `UNKERNEL-COMMAND-POLICY.md`。
 
 ## 回归修复（2026-12-05）：切换到 just-bash 后刷新又变回 unkernel
 
@@ -165,3 +165,40 @@ shell Promise，而内层 `pending` 条目被泄漏。
 的两个登记函数与 `handleMessage`（保持原导出名）。验证：`unkernel-turn` E2E（aarch64 / 共享
 文件库 / just-bash 回退）通过，`unkernel-local-port` 单测通过。
 
+
+## 换到 Alpine（2026-12-06）：从「裁剪 Debian」改为「组装 Alpine」
+
+**动机**：Debian 镜像裁到 41 MB 之后，剩下的都是启动与 coreutils 的硬依赖（`libcrypto`
+4.5 MB、`iproute2`、PAM/login），边际收益极低；而 unkernel 自己的默认发行版是 Alpine，
+其官方镜像 3.9 MB 且已带 `kw-init`/`user`/`kwroot` 布局。
+
+**做法**：以 `alpine.erofs` 为基底，`apk --root` 交叉安装 bash、GNU coreutils、grep、sed、
+findutils、diffutils、gawk、jq、ripgrep（`--no-scripts`，签名用 pin 的 `alpine-keys`），
+删除 bash 的 loadable builtins/文档/openssl 模块，`mkfs.erofs` 重打包。DEB 裁剪脚本
+删除，`vendor-unkernel.mjs` 改为调用 `vendor/unkernel-image.mjs`；jq/rg 不再 vendored，
+也不再挂 `/opt/tools`（`PATH` 回到发行版默认）。见 `UNKERNEL-COMMAND-POLICY.md`。
+
+**实测**（真实内核启动 + 47 条差分语料 + 29 条 GNU 选项探针）：
+
+| | 旧 Debian | Alpine 纯 busybox | **Alpine + GNU** |
+| --- | ---: | ---: | ---: |
+| 镜像 | 42.97 MB | 4.89 MB | **9.53 MB** |
+| 差分 | 0 | 0 | 0 |
+| GNU 探针 | 29/29 | 22/29 | 29/29 |
+
+纯 busybox 版本的 7 条差距里，`split --numeric-suffixes` 是**静默**失败，这类问题在模型
+写的脚本里最难定位，所以没有选它。
+
+**踩到的两个坑**：
+
+1. **busybox `setsid` 没有 `-w`**：`runner.ts` 原来用 `setsid -w bash <script>`（util-linux
+   语义）拿退出码，在 Alpine 上每条脚本都返回 1，集成测试 13 条全红。带 `-w` 的
+   util-linux 版本在 6.2 MB 的 `util-linux-misc` 里，不值得；改为
+   `setsid bash <script> & wait $!`（busybox `setsid` 是 exec 不是 fork，`$!` 即脚本 pid）。
+2. **集成测试在 CI 里一直是 skip**：`WebAssembly.Suspending` 需要
+   `--experimental-wasm-jspi`，而 vitest 的 fork 子进程不继承父进程的 CLI 参数，所以
+   `test:unkernel` 在 CI 上永远是 13 skipped。新增 `vitest.unkernel.config.ts` 给 fork
+   传该参数，CI 的这一步现在会真正启动内核。
+
+**验证**：`tests/shell-unkernel.test.ts` 13/13（含差分语料、包策略、进程组与超时），
+`npm test` 2405 通过，`vitest.unkernel.config.ts` 下真实内核启动 ~0.1 s。

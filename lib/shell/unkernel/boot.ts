@@ -16,17 +16,29 @@
 
 import type { LumoFileSystem } from '../vfs';
 import { createHostCommands, type CommandHostDeps, type CommandSnapshot } from './commands';
-import { GUEST_HOME, TOOLS_PATH } from './constants';
+import { GUEST_HOME } from './constants';
 import { prepareGuest } from './runner';
 import type { GuestKernel, UnkernelModule } from './types';
 import { UnkernelVfs } from './vfs-adapter';
 
 /**
- * Debian is the shipped image: real bash and GNU userland are the point of the
- * experiment (`date -d`, `stat -c`, `grep -P`, arrays, `find -printf` all work),
- * and it needs no custom image build.
+ * Alpine is the base, with GNU tools layered on top (`scripts/build-unkernel-image.mjs`).
+ *
+ * Alpine is unkernel's own default distro and its image is 3.9 MB, against 74 MB
+ * for Debian: the first version of this backend shipped Debian and then deleted
+ * 63 MiB of it to reach 41 MB, which was still an order of magnitude more image
+ * than the shell needs. The layering keeps what Debian gave us for free — bash,
+ * `coreutils`, `grep -P`, `--include`, `find -printf`, `diff`'s normal format
+ * (busybox alone is missing all of those) — for about 5 MB.
+ *
+ * The name is also the OPFS cache key: switching images re-copies on first use,
+ * and `imageUrl()` deletes the previous file so a 41 MB Debian image does not sit
+ * in storage forever.
  */
-export const IMAGE_NAME = 'debian.erofs';
+export const IMAGE_NAME = 'alpine.erofs';
+
+/** Image names this extension used to cache in OPFS; see `imageUrl()`. */
+const STALE_IMAGES = ['debian.erofs'];
 
 interface BootState {
   kernel: GuestKernel;
@@ -68,6 +80,12 @@ async function imageUrl(): Promise<string> {
   try {
     const root = await navigator.storage.getDirectory();
     const dir = await root.getDirectoryHandle('lumo-unkernel', { create: true });
+    // One image at a time: the extension shipped `debian.erofs` (41 MB) before the
+    // switch to Alpine, and after the name changed nothing would ever read or
+    // delete those bytes again. `entries()` is not in this tsconfig's DOM lib, so
+    // the stale names are listed rather than enumerated; add one when the image
+    // name changes again.
+    for (const stale of STALE_IMAGES) await dir.removeEntry(stale).catch(() => {});
     let file: File | null = null;
     try {
       file = await (await dir.getFileHandle(IMAGE_NAME)).getFile();
@@ -91,27 +109,6 @@ async function imageUrl(): Promise<string> {
     if (!response.ok) throw new Error(`image fetch failed: HTTP ${response.status}`);
     return URL.createObjectURL(await response.blob());
   }
-}
-
-/**
- * Real tools mounted read-only at `/opt/tools`: `jq` for JSON and `rg` because
- * just-bash ships ripgrep and the Debian image does not. Missing assets are
- * skipped rather than failing the boot.
- */
-async function toolsFs(module: UnkernelModule): Promise<unknown | null> {
-  const fs = new module.MemoryFs();
-  let present = false;
-  for (const name of ['jq', 'rg']) {
-    try {
-      const response = await fetch(runtimeUrl(`tools/${name}`));
-      if (!response.ok) continue;
-      fs.writeFile(`/${name}`, new Uint8Array(await response.arrayBuffer()), { mode: 0o755 });
-      present = true;
-    } catch {
-      // A missing optional tool only narrows the command set.
-    }
-  }
-  return present ? fs : null;
 }
 
 /**
@@ -142,7 +139,6 @@ export async function ensureKernel(
 
     const vfs = new UnkernelVfs(makeFs());
     const blobUrl = await imageUrl();
-    const tools = await toolsFs(module);
     const commands = createHostCommands(deps);
 
     const kernel = await module.createKernel({
@@ -150,10 +146,7 @@ export async function ensureKernel(
       memoryMiB: 256,
       memoryFallbackMiB: [192, 128],
       worker: true,
-      mounts: {
-        [GUEST_HOME]: vfs,
-        ...(tools ? { [TOOLS_PATH]: { fs: tools, readOnly: true } } : {}),
-      },
+      mounts: { [GUEST_HOME]: vfs },
       commands,
       log: (...args: unknown[]) => console.warn('[unkernel]', ...args),
     });

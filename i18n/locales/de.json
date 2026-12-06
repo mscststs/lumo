@@ -415,7 +415,7 @@
       "groupExperimental": "Experimentell",
       "programmaticTools": "Programmatische Werkzeuge",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
       "closePanel": "Wenn die Seitenleiste geschlossen wird",
       "closePanelDesc": "Eine lange Aufgabe läuft nach dem Schließen weiter; beim erneuten Öffnen ist die Antwort da. „Abbrechen“ stoppt die Antwort.",
       "closePanel_continue": "Weiterlaufen",

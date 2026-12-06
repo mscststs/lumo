@@ -1,21 +1,45 @@
 {
   "version": "0.3.0-261202-b033dc7",
   "releaseTag": "v0.3.0-261202-b033dc7",
-  "image": "debian.erofs",
+  "image": "alpine.erofs",
   "files": {
     "unkernel.wasm": "afc466ff6a95373c20806ca3f78def37481f80556c396cddfec0cf6cd9e80fae",
     "web.mjs": "aa68156463de6b3194b1372832d2265bd064e8767d5bd80c14e2a57e953d47c7",
-    "debian.erofs": "3287d779063081d036e1e616ef0b41c601736ad46ad778ad048644a26eaa7450",
-    "jq-linux-arm64": "4dd2d8a0661df0b22f1bb9a1f9830f06b6f3b8f7d91211a1ef5d7c4f06a8b4a5"
+    "alpine.erofs": "2826402c876e22d1ac0fa07d9324eb66273234aaaf8e81b8b8521db517e3c395",
+    "apk-tools-static": "4723d45bde5855ed0981547e92c17f4f0328f79fbdfda4aa47d769b9e03ff397",
+    "alpine-keys": "dd211936d544f4050924ce8aec078d24e7b1b036ae70b30bd07867349587c708"
   },
   "urls": {
-    "debian.erofs": "https://github.com/pithings/unkernel/releases/download/v0.3.0-261202-b033dc7/debian.erofs",
-    "jq-linux-arm64": "https://github.com/jqlang/jq/releases/download/jq-1.7.1/jq-linux-arm64"
+    "alpine.erofs": "https://github.com/pithings/unkernel/releases/download/v0.3.0-261202-b033dc7/alpine.erofs",
+    "apk-tools-static": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/apk-tools-static-3.0.11-r0.apk",
+    "alpine-keys": "https://dl-cdn.alpinelinux.org/alpine/v3.24/main/x86_64/alpine-keys-2.6-r0.apk"
   },
-  "rg": {
-    "version": "14.1.1",
-    "url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-aarch64-unknown-linux-gnu.tar.gz",
-    "tarballSha256": "c827481c4ff4ea10c9dc7a4022c8de5db34a5737cb74484d62eb94a95841ab2f",
-    "binarySha256": "e07d5c85fa9ca740ff4ab8bbac60a1e11c7a5ce242435f7820a03f7c20ef6276"
+  "alpine": {
+    "name": "alpine",
+    "release": "3.24",
+    "arch": "aarch64",
+    "repositories": [
+      "https://dl-cdn.alpinelinux.org/alpine/v3.24/main",
+      "https://dl-cdn.alpinelinux.org/alpine/v3.24/community"
+    ],
+    "packages": [
+      "bash",
+      "coreutils",
+      "grep",
+      "sed",
+      "findutils",
+      "diffutils",
+      "gawk",
+      "jq",
+      "ripgrep"
+    ],
+    "remove": [
+      "etc/apk/repositories",
+      "usr/lib/bash",
+      "usr/share/man",
+      "usr/share/doc",
+      "usr/lib/ossl-modules",
+      "usr/lib/engines-3"
+    ]
   }
 }

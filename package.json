@@ -21,11 +21,10 @@
     "postinstall": "wxt prepare",
     "vendor:unkernel": "node scripts/vendor-unkernel.mjs",
     "vendor:unkernel:check": "node scripts/vendor-unkernel.mjs --check",
-    "test:unkernel": "LUMO_UNKERNEL_TEST=1 vitest run tests/shell-unkernel.test.ts",
+    "test:unkernel": "LUMO_UNKERNEL_TEST=1 vitest run --config vitest.unkernel.config.ts tests/shell-unkernel.test.ts",
     "e2e:unkernel": "node scripts/e2e/unkernel-host.mjs .output/chrome-mv3",
     "e2e:unkernel:turn": "node scripts/e2e/unkernel-turn.mjs",
     "e2e:fake-model": "node scripts/e2e/fake-model.mjs",
-    "vendor:unkernel:trim": "node scripts/vendor-unkernel.mjs --trim",
     "e2e:turn-host": "node scripts/e2e/turn-host.mjs",
     "e2e:turn-host:model": "node scripts/e2e/turn-host-model.mjs"
   },

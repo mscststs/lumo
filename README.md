@@ -235,7 +235,7 @@ from both modes stays readable.
 
 With **Programmatic tools** enabled, Settings → Execution → Experimental →
 **Shell engine** (`内核实现`) selects how `sh` runs: the default `just-bash`
-interpreter, or the shared Debian VM `unkernel`. It is opt-in and parallel: with
+interpreter, or the shared Alpine VM `unkernel`. It is opt-in and parallel: with
 `just-bash` selected, every path above is unchanged.
 
 - **One VM, shared.** The kernel runs in a single offscreen document per browser
@@ -253,18 +253,21 @@ interpreter, or the shared Debian VM `unkernel`. It is opt-in and parallel: with
   `zip`/`unzip`, `jq`, `yq` and `iconv`; `node -e` still runs in QuickJS and
   `mcp` still reaches every server.
 - **Network policy.** Only `curl`/`wget` and JavaScript `fetch` reach the
-  network, through the extension's host fetch. Package managers (`apt`,
-  `apt-get`, `npm`, `pip`, …) and direct network clients (`ssh`, `nc`, …) are
-  blocked on `PATH`; the package-manager entry points and `dpkg` are also
-  stubbed at their absolute paths, so nothing can install or open a socket by
-  accident.
+  network, through the extension's host fetch. Package managers (`apk`, `apt`,
+  `npm`, `pip`, …) and direct network clients (`ssh`, `nc`, …) are blocked on
+  `PATH`; `apk` still answers queries (`apk info`, `apk list --installed`), and
+  the entry points are stubbed at their absolute paths, so nothing can install or
+  open a socket by accident.
 - **Requirements.** Chrome/Edge 137+ (offscreen document + JSPI). The select
   only appears while Programmatic tools is on, and only where the host can run
   the VM.
-- **Build.** The kernel, a trimmed Debian image and static `jq`/`rg` are vendored
-  assets: `npm run vendor:unkernel:trim` (about 65 MB, not committed). The trim
-  removes apt's cache, editors, fonts, docs and unused TLS/network libraries; see
-  `UNKERNEL-COMMAND-POLICY.md` for the full command classification.
+- **Build.** The kernel and the base Alpine image are vendored assets, and the
+  image the extension ships is assembled from them: `npm run vendor:unkernel`
+  (about 27 MB, not committed — 43 MB of the old layout was a trimmed Debian
+  image alone). The build cross-installs bash, GNU coreutils/grep/sed/find/diff,
+  gawk, jq and ripgrep into Alpine with `apk --root`, then removes what a script
+  cannot use; see `UNKERNEL-COMMAND-POLICY.md` for the package list and the
+  busybox-versus-GNU evidence behind it.
 - **Test.** `npm run e2e:unkernel` boots the offscreen host in a real Chrome;
   `scripts/e2e/unkernel-turn.mjs` drives a real turn against a local fake model
   and asserts both backends (see the script header for the two launch commands).
