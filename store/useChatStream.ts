@@ -13,7 +13,7 @@
  *
  * The history of this file is worth knowing before editing: it used to hold the
  * whole turn lifecycle — eight `useState`s, a runner, its abort controller, the
- * queue and the retry snapshot. `store/turn/README.md` describes how that was
+ * queue and the retry snapshot. `doc/turn-orchestration.md` describes how that was
  * split out; this is the last step of that split, and it is why the hook is now
  * mostly subscriptions and forwarding.
  */

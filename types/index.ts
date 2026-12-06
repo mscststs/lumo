@@ -303,7 +303,7 @@ export interface UISettings {
    * Which backend executes `sh`: the shipped in-process interpreter
    * (`just-bash`) or the experimental shared Linux VM (`unkernel`). Only
    * meaningful with `programmaticTools`, and `unkernel` needs chrome.offscreen
-   * + JSPI. See `PLAN-unkernel-shell.md`.
+   * + JSPI. See `doc/shell-unkernel.md`.
    */
   shellEngine: ShellEngine;
   /**

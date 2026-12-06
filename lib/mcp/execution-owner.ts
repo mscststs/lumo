@@ -8,7 +8,7 @@
  * there too. The host — which is where a turn actually runs — speaks the
  * remaining transports itself: HTTP/SSE endpoints, and the runtime-Port
  * transport of an extension provider (both measured available inside an
- * offscreen document; see `PLAN-turn-host.md`).
+ * offscreen document; see `doc/turn-orchestration.md`).
  *
  * Hence one rule, read from both sides:
  *

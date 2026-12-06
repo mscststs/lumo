@@ -25,6 +25,9 @@ web-ext.config.ts
 *.sln
 *.sw?
 
-spec
 # vendored unkernel assets (scripts/vendor-unkernel.mjs)
 public/unkernel/
+
+# Agent scratch space: plans, TODOs, one-off notes and scripts. See AGENTS.md.
+.plan/
+.tmp/

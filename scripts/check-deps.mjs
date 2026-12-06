@@ -145,7 +145,7 @@ for (const [file, edges] of graph) {
  * The exception is the settings schema: it is the one place that knows every
  * domain's persisted shape and defaults, because that is what a storage schema
  * is. Inverting it (each domain registering its own key + normalizer) is the
- * documented next step — see ARCHITECTURE.md — and until then the hub is named
+ * documented next step — see doc/architecture.md — and until then the hub is named
  * here instead of loosening the rule for the whole folder.
  */
 const PLATFORM_SETTINGS_HUB = new Set(['lib/platform/storage.ts', 'lib/platform/storage-schema.ts']);

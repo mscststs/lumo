@@ -2,8 +2,8 @@
 
 Where code lives, which direction dependencies may point, and the two rules that
 are enforced by tooling rather than by review. The runtime design (panel / offscreen
-host / service worker) has its own documents: [`store/turn/README.md`](store/turn/README.md),
-[`PLAN-turn-host.md`](PLAN-turn-host.md) and [`PLAN-unkernel-shell.md`](PLAN-unkernel-shell.md).
+host / service worker) has its own documents: [`turn-orchestration.md`](turn-orchestration.md)
+and [`shell-unkernel.md`](shell-unkernel.md).
 
 ## 1. Runtime shape (why the folders are split the way they are)
 

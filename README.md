@@ -266,13 +266,14 @@ interpreter, or the shared Alpine VM `unkernel`. It is opt-in and parallel: with
   (about 27 MB, not committed — 43 MB of the old layout was a trimmed Debian
   image alone). The build cross-installs bash, GNU coreutils/grep/sed/find/diff,
   gawk, jq and ripgrep into Alpine with `apk --root`, then removes what a script
-  cannot use; see `UNKERNEL-COMMAND-POLICY.md` for the package list and the
-  busybox-versus-GNU evidence behind it.
+  cannot use; see [`doc/shell-unkernel.md`](doc/shell-unkernel.md) for the
+  package list and the busybox-versus-GNU evidence behind it.
 - **Test.** `npm run e2e:unkernel` boots the offscreen host in a real Chrome;
   `scripts/e2e/unkernel-turn.mjs` drives a real turn against a local fake model
   and asserts both backends (see the script header for the two launch commands).
 
-See `PLAN-unkernel-shell.md` for the design and the acceptance criteria.
+See [`doc/shell-unkernel.md`](doc/shell-unkernel.md) for the runtime shape, the
+command surface and the known limits.
 
 ### Multi-Provider Model Support
 - OpenAI-compatible API (Chat Completions)
@@ -399,7 +400,7 @@ npm run compile
 ## Project Structure
 
 Dependency rules, layer ownership and the tooling that enforces them live in
-[`ARCHITECTURE.md`](ARCHITECTURE.md). The short version:
+[`doc/architecture.md`](doc/architecture.md). The short version:
 
 ```
 ├── entrypoints/
@@ -457,7 +458,7 @@ extension's offscreen document, not in the side panel:
 Measured constraints behind that choice: a service worker is terminated after
 ~30s idle and a single message handler is cut at ~6 minutes, while an offscreen
 document stays alive indefinitely with normal timers. See
-[`PLAN-turn-host.md`](PLAN-turn-host.md) and [`store/turn/README.md`](store/turn/README.md).
+[`doc/turn-orchestration.md`](doc/turn-orchestration.md).
 
 ## License
 

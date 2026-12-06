@@ -20,7 +20,7 @@ lib/*                    domain policies (compaction, sizing, failure policy, ..
 Dependency direction is one-way. `store/turn` never imports React or a
 component; `lib/*` does not import `store/*` at all — persistence lives in
 `lib/platform/storage`, so the domain layer never needs the state layer. The
-machine-checked version of this rule is in [`ARCHITECTURE.md`](../../ARCHITECTURE.md)
+machine-checked version of this rule is in [`architecture.md`](architecture.md)
 and runs as `npm run check:deps`.
 
 ## Where a turn runs

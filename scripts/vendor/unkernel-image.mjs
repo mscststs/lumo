@@ -13,7 +13,7 @@
  * `kwroot`-compatible layout) and *add* the few packages a bash userland needs.
  * One rule follows from that inversion: the package list is the specification,
  * so every entry has to earn its bytes — see `pins.alpine.packages` and the notes
- * on each group in `UNKERNEL-COMMAND-POLICY.md`.
+ * on each group in `doc/shell-unkernel.md`.
  *
  * Cross-arch install, not a VM:
  * - `apk.static` (x86-64) resolves aarch64 packages and unpacks them into

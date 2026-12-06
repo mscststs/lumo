@@ -4,7 +4,18 @@
 > 构建时交叉安装 bash 与 GNU 工具，总镜像 **9.5 MB**。just-bash 的 81 个命令全部
 > 有对应实现，且与 just-bash 的 47 条差分语料逐字节一致。
 
-## 1. 为什么是 Alpine + GNU 叠加
+## 1. 运行形态
+
+| 维度 | 现状 |
+| --- | --- |
+| 宿主 | 扩展级唯一的 **offscreen document**，内核跑在它内部的 worker（`transport: messages`）；面板与选项页通过 `lumo:vm` 端口调用 |
+| 共享 | 所有窗口、侧边栏与多开面板共享同一个 Linux 实例（同一份文件、进程与 page cache） |
+| 文件系统 | 现有 IndexedDB 文件库挂载到 `/home/lumo`（`$HOME`）；`/tmp` bind 到库的 `tmp/`；`/` 是机器自身的根，不是文件库 |
+| 网络 | guest 不挂载网络设备（只有 `lo`，无默认路由）；`curl`/`wget`/`node`/`mcp` 由宿主实现 |
+| 并发 | 全局串行 exec：归属、缓存与会话标签因此确定；一个窗口的长脚本会让其它窗口排队 |
+| 回退 | 未选择 `unkernel`、或平台缺少 offscreen / JSPI 时，完全走 just-bash |
+
+## 2. 为什么是 Alpine + GNU 叠加
 
 第一版走的是相反的路：下载 unkernel 的 Debian 13 镜像（74 MiB），再删掉 63 MiB
 （apt 缓存、编辑器、字体、文档、TLS/网络库），得到 41 MiB。但 unkernel 的**默认**
@@ -44,7 +55,7 @@ E 的体积更小，但 47 条语料覆盖不到 busybox 的边界：29 条 GNU 
 超时返回 124 并写入 `bash: script exceeded its execution deadline`），不依赖 guest 的
 `timeout(1)`；后者只是镜像里可用的一条普通命令。
 
-## 2. 与 just-bash 的逐项覆盖
+## 3. 与 just-bash 的逐项覆盖
 
 just-bash 浏览器构建暴露 81 个命令（`getCommandNames()`）。
 
@@ -65,7 +76,7 @@ Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`
 `history`（非交互 shell 无历史）与 `time`/`help`（bash 关键字/内建）的语义与真实 bash
 一致，不再单独实现。
 
-## 3. 包清单与理由
+## 4. 包清单与理由
 
 `scripts/vendor/unkernel.pins.json` 的 `alpine.packages` 就是规格说明：
 
@@ -92,7 +103,7 @@ Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`
 才对模型有意义。它同时带来 `libssl`/`libcrypto`（`coreutils` 的 `sha*sum` 本来就需要
 `libcrypto`，所以这笔开销不算重复）。
 
-## 4. 镜像组装（`scripts/vendor/unkernel-image.mjs`）
+## 5. 镜像组装（`scripts/vendor/unkernel-image.mjs`）
 
 `npm run vendor:unkernel` 会拉到 `public/unkernel/`（都不入库）：
 
@@ -119,7 +130,7 @@ Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`
 改动面：`boot.ts` 的 `IMAGE_NAME` 同时是 OPFS 缓存键，换镜像名会重新拷贝一次，并删除
 上一个镜像文件（`STALE_IMAGES`），否则旧的 41 MB Debian 镜像会永久占着存储。
 
-## 5. 硬边界与残余风险
+## 6. 硬边界与残余风险
 
 - **硬边界**：`createKernel()` 不传 `net`，guest 只有 `lo`、没有默认路由。任何
   二进制都无法联网；这不是靠命令过滤实现的。
@@ -137,3 +148,10 @@ Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`
   版本放在 6 MB 的 `util-linux-misc` 里。`runner.ts` 因此用
   `setsid bash <script> & wait $!`（busybox `setsid` 是 exec 而不是 fork，`$!` 就是
   脚本自己的 pid），新 session 与退出码语义不变。
+
+## 7. 能力边界
+
+- guest 无网络、无包管理器；`python3`、`sqlite3`、`xan` 与 just-bash 一致地不提供。
+- 文件库不支持符号链接与硬链接；`/` 不是文件库，`$HOME` 才是。
+- 依赖 JSPI：Chrome/Edge 137+ 可用；Firefox / Safari 未达标时设置项隐藏，`sh` 继续走 just-bash。
+- 设置项仅在**编程式工具**开启时出现（`sh` 只存在于该模式）；关闭编程式工具不会重置已选引擎。

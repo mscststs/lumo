@@ -2,7 +2,7 @@
  * Which shell backend a turn uses.
  *
  * `just-bash` is the shipped, in-process interpreter. `unkernel` is the
- * experimental Linux VM (see `PLAN-unkernel-shell.md`). The two are parallel:
+ * experimental Linux VM (see `doc/shell-unkernel.md`). The two are parallel:
  * disabling the experiment leaves every just-bash code path untouched.
  *
  * The capability probe is deliberately cheap and DOM-free: it runs while the

@@ -60,6 +60,20 @@
 
 4. 你必须先根据用户的意图进行分析、总结，并查到关键的模块、功能和流程，然后再根据分析结果给出解决方案。你必须让用户确认方案后才可以实施，禁止直接开始编码。
 
+### 文档与过程文件
+
+1. 根目录只允许 `AGENTS.md` 这类 agent 入口文档、构建与工具入口（`package.json`、`package-lock.json`、`tsconfig.json`、`wxt.config.ts`、`vitest*.config.ts`、`.gitignore`、`.github/`、`.githooks/`）以及项目必备的特殊文件（`README.md`、`LICENSE`、`PRIVACY.md`）。
+
+2. 其余文档一律放 `doc/`，文件名用 kebab-case（如 `doc/architecture.md`、`doc/turn-orchestration.md`）。模块内不再新增 README；测试夹具目录内的说明文件随夹具保留。
+
+3. `doc/` 只描述**现状**：架构分层、运行时形态、命令面、已知边界。实施里程碑、决策过程、验收记录、回归复盘属于过程文件，不进 `doc/`。
+
+4. 单次实施的计划、TODO、分析笔记、调试记录与一次性脚本写入 `.plan/`（已 gitignore），不提交；其中长期有效的事实先提炼，再写进 `doc/`。
+
+5. `doc/` 不得出现个人开发环境信息：本机绝对路径、私有地址、凭据、个人目录布局。只写对任何克隆者都成立的事实。
+
+6. 提交前 `git status` 自查：草稿、生成物（`.output`、`public/unkernel`）与二进制索引不得进入暂存区。
+
 ### 输出
 
 你的执行过程、分析与思考，必须使用 “简体中文” 来输出，除非是专用的名词。
