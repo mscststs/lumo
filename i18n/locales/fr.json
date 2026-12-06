@@ -416,7 +416,16 @@
       "groupExperimental": "Expérimental",
       "programmaticTools": "Outils programmatiques",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "closePanel": "À la fermeture du panneau latéral",
+      "closePanelDesc": "Une tâche longue continue après la fermeture du panneau ; rouvrez-le pour voir la réponse. « Interrompre » arrête la réponse.",
+      "closePanel_continue": "Continuer en arrière-plan",
+      "closePanel_stop": "Interrompre",
+      "runningBadge": "Badge de la barre d’outils",
+      "runningBadgeDesc": "Affiche sur l’icône de l’extension le nombre de réponses en cours, pour que le travail en arrière-plan reste visible après la fermeture du panneau.",
+      "runningBadge_background": "Arrière-plan uniquement",
+      "runningBadge_always": "Toujours",
+      "runningBadge_never": "Désactivé"
     },
     "chatDebug": {
       "title": "Débogage",

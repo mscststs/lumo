@@ -1,7 +1,7 @@
 import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
-import { Copy, FileText, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, Globe, CircleSlash, Trash2, Activity, RefreshCw, Sparkles } from 'lucide-react';
+import { Copy, FileText, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, Globe, CircleSlash, Trash2, RefreshCw, Sparkles } from 'lucide-react';
 import { attachmentLabel } from '@/lib/attachment-display';
 import { LUMO_ATTACHMENT_MIME, LUMO_IMAGE_DRAG_MIME } from '@/lib/constants';
 import { parseFileRefContent, setFileRefDragData, skillRefContent } from '@/lib/file-drag';

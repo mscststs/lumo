@@ -93,6 +93,16 @@ export interface UseComposerDraftReturn {
    * the best chance to commit, which `pagehide` alone cannot promise.
    */
   flush: () => void;
+  /**
+   * Adds messages that never reached the model to the stored draft.
+   *
+   * Used from teardown paths: a panel leaving the screen with messages still
+   * queued behind its turn has nowhere else to put them — the composer is already
+   * unmounting — and dropping the user's text because the window got narrower
+   * would be a silent loss. Requires the stored draft to have been read, so the
+   * merged result cannot overwrite it with a partial value.
+   */
+  append: (items: readonly ComposerDraftContent[]) => void;
 }
 
 /**
@@ -217,6 +227,32 @@ export function useComposerDraft(options: UseComposerDraftOptions): UseComposerD
 
   const hasDraft = useCallback(() => latestRef.current !== null, []);
 
+  const append = useCallback(
+    (items: readonly ComposerDraftContent[]) => {
+      if (!readyRef.current || items.length === 0) return;
+
+      const base = latestRef.current;
+      const texts = [
+        ...(base?.text ? [base.text] : []),
+        ...items.map((item) => item.text).filter((text) => text.length > 0),
+      ];
+      const merged: ComposerDraftContent = {
+        text: texts.join('\n\n'),
+        images: [...(base?.images ?? []), ...items.flatMap((item) => item.images)],
+        textAttachments: [
+          ...(base?.textAttachments ?? []),
+          ...items.flatMap((item) => item.textAttachments),
+        ],
+      };
+
+      latestRef.current = isComposerDraftEmpty(merged) ? null : merged;
+      // Written through immediately: the caller is unmounting, so there is no
+      // later keystroke that would carry this value to disk.
+      flush();
+    },
+    [flush],
+  );
+
   // ─── Read (once per panel lifetime) ───────────────────────────────────────
 
   useEffect(() => {
@@ -280,5 +316,5 @@ export function useComposerDraft(options: UseComposerDraftOptions): UseComposerD
     };
   }, [flush]);
 
-  return { isReady, draft, hasDraft, save, flush };
+  return { isReady, draft, hasDraft, save, flush, append };
 }

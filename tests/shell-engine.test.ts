@@ -6,7 +6,7 @@
  * just-bash's `/` is the library, the Linux guest's `/home/lumo` is.
  */
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   isUnkernelSupported,
   resolveShellEngine,
@@ -20,6 +20,7 @@ const globals = globalThis as unknown as { chrome?: unknown };
 afterEach(() => {
   delete globals.chrome;
   delete (WebAssembly as unknown as { Suspending?: unknown }).Suspending;
+  vi.unstubAllGlobals();
 });
 
 describe('shell engine selection', () => {
@@ -31,12 +32,28 @@ describe('shell engine selection', () => {
     expect(isUnkernelSupported()).toBe(true);
   });
 
-  it('migrates the old unkernelShell boolean to shellEngine', () => {
+  it('migrates the old unkernelShell boolean, without letting it outlive the choice', () => {
     const normalize = STORAGE_FIELDS.uiSettings.normalize!;
     const base = STORAGE_FIELDS.uiSettings.defaultValue as UISettings;
-    const legacy = { ...base, unkernelShell: true } as unknown as UISettings;
+
+    // A config written before the field existed has no `shellEngine` at all, so
+    // the retired boolean is the only signal and still opts into the VM.
+    const { shellEngine: _omitted, ...withoutField } = base as UISettings & { shellEngine?: unknown };
+    void _omitted;
+    const legacy = { ...withoutField, unkernelShell: true } as unknown as UISettings;
     expect(normalize(legacy).shellEngine).toBe('unkernel');
-    expect(normalize({ ...base, shellEngine: 'just-bash' }).shellEngine).toBe('just-bash');
+
+    // The reported bug: the stale boolean sat next to an explicit `just-bash`
+    // (normalisation used to spread `raw`, so every save carried it forward) and
+    // won the OR, so the switch reverted on reload.
+    const stale = { ...base, shellEngine: 'just-bash', unkernelShell: true } as unknown as UISettings;
+    expect(normalize(stale).shellEngine).toBe('just-bash');
+
+    // ...and the retired key is dropped, so a later save cannot resurrect it.
+    expect(normalize(stale)).not.toHaveProperty('unkernelShell');
+    expect(normalize(legacy)).not.toHaveProperty('unkernelShell');
+
+    expect(normalize({ ...base, shellEngine: 'unkernel' }).shellEngine).toBe('unkernel');
     expect(normalize(base).shellEngine).toBe('just-bash');
   });
 
@@ -49,6 +66,35 @@ describe('shell engine selection', () => {
     expect(resolveShellEngine({ programmaticTools: true })).toBe('just-bash');
     expect(resolveShellEngine({ programmaticTools: true, shellEngine: 'unkernel' })).toBe('unkernel');
     expect(resolveShellEngine({ programmaticTools: true, shellEngine: 'just-bash' })).toBe('just-bash');
+  });
+
+  it('keeps a switch through a reload even when the retired boolean is still stored', async () => {
+    // The reported symptom: choosing just-bash looked applied, then a reload
+    // showed unkernel again — the stale `unkernelShell: true` was written back on
+    // every save and won the read.
+    const base = STORAGE_FIELDS.uiSettings.defaultValue as UISettings;
+    const store: Record<string, unknown> = {
+      uiSettings: { ...base, shellEngine: 'unkernel', unkernelShell: true },
+    };
+    vi.stubGlobal('chrome', {
+      storage: {
+        local: {
+          get: async (key: string) => ({ [key]: store[key] }),
+          set: async (values: Record<string, unknown>) => Object.assign(store, values),
+        },
+        onChanged: { addListener: () => {}, removeListener: () => {} },
+      },
+    });
+
+    const { storage } = await import('@/store/storage');
+    expect((await storage.getUISettings()).shellEngine).toBe('unkernel');
+
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, shellEngine: 'just-bash' });
+
+    // Simulates the reload.
+    expect((await storage.getUISettings()).shellEngine).toBe('just-bash');
+    expect(store.uiSettings).not.toHaveProperty('unkernelShell');
   });
 
   it('describes the library path of each backend', () => {

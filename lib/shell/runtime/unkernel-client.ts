@@ -8,6 +8,7 @@
  */
 
 import { createToolGateway } from '@/lib/tools/gateway';
+import { ensureOffscreenDocument, isOffscreenHost } from '@/lib/turn-host/ensure';
 import type { ShellToolContext } from '../descriptor';
 import type { ShellResult } from '../result';
 import {
@@ -20,25 +21,10 @@ import {
   type ToolSurface,
 } from '@/lib/shell/unkernel/protocol';
 
-const OFFSCREEN_PAGE = 'offscreen.html';
-
 async function ensureOffscreen(): Promise<void> {
-  const offscreen = chrome.offscreen;
-  if (!offscreen) {
-    throw new Error('The Linux shell needs the offscreen document API (Chrome/Edge 137+).');
-  }
-  if (await offscreen.hasDocument()) return;
-  try {
-    await offscreen.createDocument({
-      url: OFFSCREEN_PAGE,
-      reasons: [offscreen.Reason.WORKERS],
-      justification: 'Run the sandboxed Linux VM that executes shell tools.',
-    });
-  } catch (error) {
-    // Two panels can race to create the one allowed document; the loser sees an
-    // "already exists" rejection and can simply continue.
-    if (!(await offscreen.hasDocument())) throw error;
-  }
+  // Shared with the turn host: Chrome allows exactly one offscreen document per
+  // extension, and both runtimes live in it.
+  await ensureOffscreenDocument();
 }
 
 /**
@@ -61,6 +47,14 @@ export async function executeUnkernel(
   input: { command: string; cwd?: string; timeoutMs?: number },
   signal?: AbortSignal,
 ): Promise<ShellResult> {
+  if (isOffscreenHost()) {
+    // The caller already is the VM's host document (turns execute there now):
+    // dialling ourselves over `lumo:vm` cannot work — a context never receives
+    // its own connection — so run through the in-process path instead.
+    const { executeUnkernelLocally } = await import('../unkernel/local');
+    return executeUnkernelLocally(context, input, signal);
+  }
+
   await ensureOffscreen();
   if (signal?.aborted) {
     throw Object.assign(new Error('aborted'), { name: 'AbortError' });

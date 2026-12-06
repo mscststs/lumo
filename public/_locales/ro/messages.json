@@ -10,5 +10,14 @@
   "actionTitle": {
     "message": "Deschide bara laterală Lumo",
     "description": "Tooltip shown when hovering the extension's toolbar icon."
+  },
+  "actionRunningTitle": {
+    "message": "Lumo — $COUNT$ running · click to open",
+    "description": "Tooltip for the toolbar icon while replies are running. $COUNT$ is the number of running replies.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

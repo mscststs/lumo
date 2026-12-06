@@ -20,7 +20,7 @@ import { createTextAttachment } from '@/lib/text-attachment';
 import { computeConversationContextUsage } from '@/lib/context-usage';
 import type { QuickActionDelivery } from '@/lib/quick-action-routing';
 import type { BuiltinCommandAction } from '@/lib/slash-commands';
-import type { TextAttachment, Conversation, QueuedUserInput } from '@/types';
+import type { TextAttachment, QueuedUserInput } from '@/types';
 import type { ContextMenuPendingData } from '@/lib/context-menu';
 
 export interface ChatPanelProps {
@@ -66,6 +66,14 @@ export interface ChatPanelHandle {
   /** Get the current conversation ID */
   getCurrentSessionId: () => string | null;
   /**
+   * Stop this panel's turn and drop its host slot, before it leaves the screen.
+   *
+   * Called by the layout on a real close (X). Narrowing does not need it: the
+   * unmount itself releases the turn (see `useChatStream`'s teardown), and by
+   * then this handle has already been detached.
+   */
+  closePanel: () => void;
+  /**
    * Routing state for quick actions: whether this panel is mid-stream and
    * whether its input already holds something the user would lose.
    */
@@ -108,7 +116,6 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     isLoaded: isModelLoaded,
     getSelectedProvider,
     getSelectedModel,
-    isVisionModel,
     canAcceptImages,
     handleModelChange,
     loadData,
@@ -131,6 +138,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     liveUsage,
     liveMetrics,
     queuedInputs,
+    appendedMessages,
+    streamConversationId,
     handleSend,
     handleRetry,
     handleCompact,
@@ -143,6 +152,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     handleRegenerateMessage,
     handleSwitchVariant,
     handleClearAllConversations,
+    handleClosePanel,
   } = useChatStream({ panelId: panelIndex, occupiedSessionIds });
 
   /**
@@ -160,7 +170,40 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     hasDraft: composerHasDraft,
     save: saveDraft,
     flush: flushDraft,
+    append: appendToDraft,
   } = useComposerDraft({ slot: panelIndex });
+
+  /**
+   * Messages still waiting behind the turn, mirrored into a ref.
+   *
+   * Teardown has no access to the current render, and a queue that was handed
+   * back by the turn that is ending must not be lost because the panel went away
+   * first.
+   */
+  const queuedInputsRef = useRef(queuedInputs);
+  queuedInputsRef.current = queuedInputs;
+
+  /**
+   * A panel leaving the screen with messages still queued puts them in the draft.
+   *
+   * Both ways a panel disappears land here: closed with X, or taken off screen
+   * because the window got too narrow. The queue never reached the model, so its
+   * text belongs to the user; the slot's draft is where it will still be when the
+   * same slot is opened again.
+   */
+  useEffect(() => {
+    return () => {
+      const pending = queuedInputsRef.current;
+      if (pending.length === 0) return;
+      appendToDraft(
+        pending.map((item) => ({
+          text: item.text,
+          images: item.images,
+          textAttachments: item.textAttachments,
+        })),
+      );
+    };
+  }, [appendToDraft]);
 
   /**
    * The draft the composer will mount with.
@@ -191,8 +234,16 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
    */
   const contextUsage = useMemo(() => {
     if (!currentConversation) return null;
+    // A panel that attached mid-turn loads the conversation including the last
+    // checkpoint of the very message that is still streaming. Counting both
+    // would double the in-flight reply in the estimate, so the pending copy
+    // stands in for its persisted twin.
+    const messages =
+      isStreaming && streamingMessage
+        ? currentConversation.messages.filter((message) => message.id !== streamingMessage.id)
+        : currentConversation.messages;
     return computeConversationContextUsage({
-      conversation: currentConversation,
+      conversation: { ...currentConversation, messages },
       model: getSelectedModel(),
       ...(isStreaming && streamingMessage ? { pendingParts: streamingMessage.parts } : {}),
       ...(liveUsage ? { liveUsage } : {}),
@@ -248,15 +299,18 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   }, []);
 
   const onStop = useCallback(() => {
-    restoreQueued(handleStop());
+    // The turn lives in the background host now, so the queue it hands back
+    // arrives asynchronously.
+    void handleStop().then((items) => restoreQueued(items));
   }, [handleStop, restoreQueued]);
 
   const onDequeue = useCallback(
     (id: string) => {
-      const withdrawn = handleDequeue(id);
-      if (!withdrawn) return;
-      restoreQueued([withdrawn]);
-      chatInputRef.current?.focus();
+      void handleDequeue(id).then((withdrawn) => {
+        if (!withdrawn) return;
+        restoreQueued([withdrawn]);
+        chatInputRef.current?.focus();
+      });
     },
     [handleDequeue, restoreQueued],
   );
@@ -264,7 +318,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   const onNewChat = () => {
     // Queued messages come back to the composer: they were written for the
     // conversation being left, and dropping them would lose the user's text.
-    restoreQueued(handleNewChat());
+    void handleNewChat().then((items) => restoreQueued(items));
     requestAnimationFrame(() => {
       chatInputRef.current?.focus();
     });
@@ -474,6 +528,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       chatInputRef.current?.addTextAttachment(attachment),
     focus: () => chatInputRef.current?.focus(),
     getCurrentSessionId: () => currentConversation?.id ?? null,
+    // Closing a column is not just an unmount: the turn has to stop and the slot
+    // has to leave the host, because the layout reuses slot ids.
+    closePanel: () => {
+      void handleClosePanel();
+    },
     getRoutingState: () => ({
       isStreaming,
       // Before the composer mounts there is no live state to ask, so the
@@ -483,7 +542,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       hasContent: chatInputRef.current?.hasContent() ?? composerHasDraft(),
     }),
     applyQuickAction,
-  }), [currentConversation?.id, isStreaming, applyQuickAction, composerHasDraft]);
+  }), [currentConversation?.id, isStreaming, applyQuickAction, composerHasDraft, handleClosePanel]);
 
   const onRetry = () => {
     handleRetry(getSelectedProvider, getSelectedModel);
@@ -756,6 +815,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         isStreaming={isStreaming}
         isCompacting={isCompacting}
         streamingMessage={streamingMessage}
+        appendedMessages={appendedMessages}
+        streamConversationId={streamConversationId}
         liveMetrics={liveMetrics}
         chatError={chatError}
         isRetrying={isRetrying}

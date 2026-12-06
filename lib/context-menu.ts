@@ -297,7 +297,10 @@ function handleContextMenuClick(
   // Open the panel first and unconditionally: the payload write is async, and
   // the panel listens for the storage change, so opening early shortens the
   // perceived latency without risking a missed payload.
-  void chrome.sidePanel.open({ tabId });
+  // `sidePanel.open` rejects when the call is no longer inside the user gesture
+  // (a slow click handler) or the window is gone. Nothing to recover, but an
+  // uncaught rejection would surface as console noise on a perfectly fine click.
+  void chrome.sidePanel.open({ tabId }).catch(() => {});
   void storePendingAction(info, tab, tabId, action);
 }
 

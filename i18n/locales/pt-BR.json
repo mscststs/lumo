@@ -416,7 +416,16 @@
       "groupExperimental": "Experimental",
       "programmaticTools": "Ferramentas programáticas",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "closePanel": "Ao fechar o painel lateral",
+      "closePanelDesc": "Uma tarefa longa continua após fechar o painel; reabra para ver a resposta. \"Interromper\" encerra a resposta como nas versões anteriores.",
+      "closePanel_continue": "Continuar em segundo plano",
+      "closePanel_stop": "Interromper",
+      "runningBadge": "Selo da barra de ferramentas",
+      "runningBadgeDesc": "Mostra no ícone da extensão quantas respostas estão em execução, para que o trabalho em segundo plano continue visível ao fechar o painel.",
+      "runningBadge_background": "Somente em segundo plano",
+      "runningBadge_always": "Sempre",
+      "runningBadge_never": "Desativado"
     },
     "chatDebug": {
       "title": "Depuração",

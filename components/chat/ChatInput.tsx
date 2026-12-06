@@ -1,13 +1,8 @@
 import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Send, Square, ImagePlus, X, FileText, Globe, Clock, Sparkles } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
-import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { SuggestionPopup } from '@/components/ui/suggestion-popup';
-import { ContextUsageRing } from '@/components/chat/ContextUsageRing';
 import { estimateDraftTokens, type ContextUsage } from '@/lib/context-usage';
-import { attachmentLabel } from '@/lib/attachment-display';
 import { LUMO_ATTACHMENT_MIME, LUMO_FILE_REF_MIME, LUMO_IMAGE_DRAG_MIME, LUMO_INPUT_CHIP_MIME } from '@/lib/constants';
 import { DEFAULT_PASTE_THRESHOLD, shouldAttachPaste } from '@/lib/paste-threshold';
 import { createTextAttachment } from '@/lib/text-attachment';
@@ -30,6 +25,9 @@ import { isImeConfirming } from '@/lib/enter-submit';
 import { storage } from '@/store/storage';
 import { useEnabledCommands, useCommandSettings } from '@/store/useCommands';
 import { useSkills } from '@/store/useSkills';
+import { QueuedMessages } from '@/components/chat/QueuedMessages';
+import { ComposerFooter } from '@/components/chat/ComposerFooter';
+import { AttachmentPreviews } from '@/components/chat/AttachmentPreviews';
 import { useMentionSettings } from '@/store/useMentions';
 import { useStorageWatch } from '@/store/useStorageWatch';
 import type { SendKey, TextAttachment, UISettings, QueuedUserInput } from '@/types';
@@ -619,17 +617,6 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
    */
   const hasDraft = hasAttachments || input.trim().length > 0;
 
-  const queueScrollRef = useRef<HTMLDivElement>(null);
-  /**
-   * The newest row lands at the bottom of the strip, which may be scrolled out of
-   * view once the queue exceeds its cap. Follow it, so the message the user just
-   * wrote is always the one they can see.
-   */
-  useEffect(() => {
-    const el = queueScrollRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
-  }, [queuedInputs.length]);
-
   // ─── Drag sources (attachment chips → another panel's input) ─────────────
   // A chip picked up here can land in any visible panel's input box (or the
   // same one), mirroring the payloads `MessageBubble` writes so the receiving
@@ -768,78 +755,9 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       onDragOver={handleInputDragOver}
       onDrop={handleInputDrop}
     >
-      {/*
-        Queued messages rest on the composer the way a tab rests on a folder:
-        flush against the box (no gap), a few pixels narrower than it, and open
-        at the bottom so the composer's own border closes the shape.
-
-        Rows read oldest → newest top → bottom, which is also the order they are
-        delivered in, so the list never has to explain itself. The strip is
-        capped and scrolls instead of growing: a long queue must not eat the
-        transcript, and the newest entries are the ones the user just wrote.
-      */}
-      <AnimatePresence initial={false}>
-        {queuedInputs.length > 0 && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-0 overflow-hidden"
-          >
-            <div className="mx-2 overflow-hidden rounded-t-lg border border-b-0 border-border bg-muted">
-              <div ref={queueScrollRef} className="max-h-[5.5rem] overflow-y-auto scrollbar-lumo">
-                <AnimatePresence initial={false}>
-                  {queuedInputs.map((item, index) => {
-                    // Attachments-only messages have no text to show; the label
-                    // names what will be sent so the row is never blank. A skill
-                    // chip is named after its skill ("PDF tools"), not "Text".
-                    const label =
-                      item.text ||
-                      (item.images.length > 0
-                        ? t('sidebar.imageAttachment')
-                        : item.textAttachments[0]
-                          ? attachmentLabel(item.textAttachments[0], t)
-                          : t('sidebar.textAttachment'));
-                    return (
-                      <motion.button
-                        key={item.id}
-                        type="button"
-                        layout
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                        onClick={() => onDequeue?.(item.id)}
-                        // The tooltip carries the full message, because the row
-                        // truncates; the action is announced by the visually
-                        // hidden text below so the name stays the content.
-                        title={label}
-                        className={`group flex w-full items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground text-start transition-colors hover:bg-background/60 hover:text-foreground focus-visible:outline-none focus-visible:bg-background/60 focus-visible:text-foreground ${
-                          index > 0 ? 'border-t border-border/60' : ''
-                        }`}
-                      >
-                        {/* Waiting its turn — the fact the list order alone does not
-                            spell out for the row the model is not looking at yet. */}
-                        <Clock
-                          aria-hidden
-                          className="h-3 w-3 shrink-0 opacity-40 group-hover:opacity-70 transition-opacity"
-                        />
-                        <span className="truncate flex-1 min-w-0">{label}</span>
-                        <span className="sr-only">{t('sidebar.withdrawQueued')}</span>
-                        <X
-                          aria-hidden
-                          className="h-3 w-3 shrink-0 -me-0.5 reveal-faint-on-hover group-hover:opacity-60 group-focus-visible:opacity-60"
-                        />
-                      </motion.button>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* The queue rests on the composer: a message waiting for the running turn
+          is accepted, not delivered, so it lives here and not in the transcript. */}
+      <QueuedMessages items={queuedInputs} onWithdraw={onDequeue} />
 
       {/*
         Relative wrapper so the suggestion popup can sit above the composer
@@ -865,85 +783,16 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
                 : 'border-border bg-muted/50 border'
           }`}
         >
-        {/* Attachment previews inside the input box */}
-        <AnimatePresence>
-          {hasAttachments && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="px-3 pt-3 flex gap-2 overflow-x-auto scrollbar-lumo"
-            >
-              {/* Image attachments */}
-              {images.map((img, i) => (
-                <div
-                  key={`img-${i}`}
-                  className="relative shrink-0 group cursor-grab active:cursor-grabbing"
-                  draggable
-                  onDragStart={(e) => handleImageDragStart(e, img)}
-                  onDragEnd={(e) => handleChipDragEnd(e, () => removeImage(i))}
-                >
-                  <img
-                    src={img}
-                    width={56}
-                    height={56}
-                    decoding="async"
-                    className="h-14 w-14 object-cover rounded-lg"
-                    alt=""
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(i)}
-                    aria-label={t('common.delete')}
-                    // `reveal-on-hover` defaults to visible where hovering is not a
-                    // thing (touch) and gives way to the three real triggers: the
-                    // chip is hovered, its subtree holds focus, or this button is
-                    // itself focus-visible. A bare `opacity-0 group-hover:*` made
-                    // the control unreachable without a mouse.
-                    className="reveal-on-hover group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 absolute -top-1.5 -end-1.5 bg-foreground/80 text-background rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-              {/* Text attachments */}
-              {textAttachments.map((attachment) => (
-                <div
-                  key={attachment.id}
-                  className="relative shrink-0 group flex items-center gap-1.5 h-14 px-2.5 rounded-lg bg-muted border border-border max-w-[180px] cursor-grab active:cursor-grabbing"
-                  title={attachment.preview}
-                  draggable
-                  onDragStart={(e) => handleAttachmentDragStart(e, attachment)}
-                  onDragEnd={(e) =>
-                    handleChipDragEnd(e, () => removeTextAttachment(attachment.id))
-                  }
-                >
-                  {attachment.kind === 'page-context' ? (
-                    <Globe className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  ) : attachment.kind === 'skill' ? (
-                    <Sparkles className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  ) : (
-                    <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  )}
-                  <div className="flex flex-col overflow-hidden min-w-0">
-                    <span className="text-[0.625rem] text-muted-foreground leading-tight">
-                      {attachmentLabel(attachment, t)}
-                    </span>
-                    <span className="text-xs truncate leading-tight">{attachment.preview}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeTextAttachment(attachment.id)}
-                    aria-label={t('common.delete')}
-                    className="reveal-on-hover group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 absolute -top-1.5 -end-1.5 bg-foreground/80 text-background rounded-full p-0.5"
-                  >
-                    <X className="h-3 w-3" />
-                  </button>
-                </div>
-              ))}
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {/* Draft attachments, inside the composer's chrome. */}
+        <AttachmentPreviews
+          images={images}
+          textAttachments={textAttachments}
+          onRemoveImage={removeImage}
+          onRemoveAttachment={removeTextAttachment}
+          onImageDragStart={handleImageDragStart}
+          onAttachmentDragStart={handleAttachmentDragStart}
+          onDragEnd={handleChipDragEnd}
+        />
  
         {/* Textarea body */}
         <div className="px-3 pt-3 pb-1">
@@ -974,58 +823,21 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           />
         </div>
  
-        {/* Footer toolbar */}
-        <div className="flex items-center justify-between px-2 pb-2">
-          <div className="flex items-center gap-0.5">
-            {canAcceptImages && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground"
-                onClick={handleImageUpload}
-                title={t('sidebar.pasteImage')}
-              >
-                <ImagePlus className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-          <div className="flex items-center gap-1">
-            {contextUsage && (
-              <ContextUsageRing
-                usage={contextUsage}
-                pendingTokens={estimateDraftTokens({
-                  text: input,
-                  images,
-                  attachments: textAttachments,
-                })}
-              />
-            )}
-            {isStreaming && !hasDraft ? (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-lg text-destructive hover:text-destructive"
-                onClick={onStop}
-                aria-label={t('sidebar.stop')}
-                title={t('sidebar.stop')}
-              >
-                <Square className="h-4 w-4" />
-              </Button>
-            ) : (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-lg text-muted-foreground hover:text-foreground disabled:opacity-30"
-                onClick={handleSend}
-                disabled={!hasDraft}
-                aria-label={t('sidebar.send')}
-                title={t('sidebar.send')}
-              >
-                <Send className="h-4 w-4" />
-              </Button>
-            )}
-          </div>
-        </div>
+        {/* Action row: image upload, context ring, send/stop. */}
+        <ComposerFooter
+          canAcceptImages={canAcceptImages}
+          onImageUpload={handleImageUpload}
+          contextUsage={contextUsage ?? null}
+          pendingTokens={estimateDraftTokens({
+            text: input,
+            images,
+            attachments: textAttachments,
+          })}
+          isStreaming={isStreaming}
+          canSend={hasDraft}
+          onStop={onStop}
+          onSend={handleSend}
+        />
         </div>
       </div>
     </div>

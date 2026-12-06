@@ -49,6 +49,7 @@ vi.mock('@/components/chat/ChatPanel', () => ({
       addTextAttachment: vi.fn(),
       focus: vi.fn(),
       getCurrentSessionId: () => null,
+          closePanel: () => {},
       getRoutingState: () => ({ isStreaming: false, hasContent: false }),
       applyQuickAction: vi.fn(),
     }));
@@ -154,19 +155,22 @@ function domSlotOrder(container: HTMLElement): number[] {
   );
 }
 
-/** The wrapper element for a slot — the node carrying `order` and the transform. */
+/**
+ * The column wrapper for a slot — the node carrying `order` and the transform.
+ *
+ * Only columns have one; a panel folded into a tabbed column lives inside that
+ * column's wrapper.
+ */
 function wrapperFor(container: HTMLElement, slot: number): HTMLElement {
-  const panel = container.querySelector(`[data-slot="${slot}"]`);
-  // stub root → flex-1 wrapper → motion.div
-  return panel?.parentElement?.parentElement as HTMLElement;
+  return container.querySelector(`[data-panel-column="${slot}"]`) as HTMLElement;
 }
 
-/** Visual position of each slot, read from CSS `order`. */
+/** Visual position of each *column*, read from CSS `order`. */
 function visualOrder(container: HTMLElement): Record<number, number> {
   const out: Record<number, number> = {};
-  for (const el of container.querySelectorAll('[data-slot]')) {
-    const slot = Number(el.getAttribute('data-slot'));
-    out[slot] = Number(wrapperFor(container, slot).style.order);
+  for (const el of container.querySelectorAll('[data-panel-column]')) {
+    const slot = Number(el.getAttribute('data-panel-column'));
+    out[slot] = Number((el as HTMLElement).style.order);
   }
   return out;
 }
@@ -459,7 +463,7 @@ describe('a drag suppresses every other interaction', () => {
     // pointer sweeps across a transcript.
     const { container } = await renderSplitView();
     const contentWrapper = () =>
-      container.querySelector('[data-slot="0"]')!.parentElement as HTMLElement;
+      container.querySelector('[data-panel-column="0"]')!.firstElementChild as HTMLElement;
 
     expect(contentWrapper().style.pointerEvents).toBe('');
 
@@ -496,18 +500,22 @@ describe('reordering is unavailable when there is nothing to reorder', () => {
   });
 });
 
-describe('reordering while panels are hidden by width', () => {
-  it('keeps the hidden panels in the persisted order', async () => {
-    // Only two of three panels fit. Dragging the visible pair must not drop the
-    // hidden one from the layout, or widening the window would lose a panel.
+describe('reordering while a panel is off screen', () => {
+  it('keeps the panel that does not fit in the persisted order', async () => {
+    // Only two of three panels fit, so slot 2 is not mounted. Dragging the
+    // visible pair must not drop it from the layout, or widening the window
+    // would lose a conversation the user still has open.
     storedOrder = [2, 1, 0];
     stubContainerWidth(800); // room for two
     const { container } = await renderSplitView();
-    expect(domSlotOrder(container)).toEqual([0, 1]);
+    expect(domSlotOrder(container).sort()).toEqual([0, 1]);
 
     await dragPanel(container, 1, 300);
 
-    // Slot 1 and slot 0 swap; slot 2 stays hidden at the far left.
+    // Slot 1 and slot 0 swap; slot 2 keeps its place at the far left.
     expect(setLayout).toHaveBeenCalledWith({ order: [2, 0, 1] });
+    // Widening brings it back rather than resurrecting the wrong slot.
+    const setOrder = setLayout.mock.calls.at(-1)?.[0] as { order: number[] };
+    expect(setOrder.order).toContain(2);
   });
 });

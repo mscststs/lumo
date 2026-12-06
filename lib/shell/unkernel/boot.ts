@@ -114,12 +114,23 @@ async function toolsFs(module: UnkernelModule): Promise<unknown | null> {
   return present ? fs : null;
 }
 
+/**
+ * Generation of the current boot.
+ *
+ * Booting cannot be interrupted (the wasm worker takes as long as it takes), so
+ * `stopKernel()` bumps this instead: a boot that completes after a reset sees a
+ * stale generation and shuts its own kernel down rather than installing a zombie
+ * that nobody can reach.
+ */
+let generation = 0;
+
 export async function ensureKernel(
   makeFs: () => LumoFileSystem,
   deps: CommandHostDeps & { current: () => CommandSnapshot | null },
 ): Promise<{ kernel: GuestKernel; vfs: UnkernelVfs }> {
   if (state) return state;
   if (booting) return booting;
+  const bootedFor = ++generation;
   booting = (async () => {
     const module = await loadModule();
     const support = await module.checkSupport().catch(() => null);
@@ -148,6 +159,12 @@ export async function ensureKernel(
     });
 
     await prepareGuest(kernel);
+    if (generation !== bootedFor) {
+      // A reset happened while this boot was in flight: hand the kernel back to
+      // the runtime instead of publishing it.
+      await kernel.stop().catch(() => {});
+      throw new Error('Linux VM boot was cancelled');
+    }
     state = { kernel, module, vfs, blobUrl };
     usage = Date.now();
     booting = null;
@@ -169,6 +186,8 @@ export function idleSince(): number {
 }
 
 export async function stopKernel(): Promise<void> {
+  // Invalidate any in-flight boot, so its kernel cannot become the live one.
+  generation += 1;
   const current = state;
   state = null;
   booting = null;

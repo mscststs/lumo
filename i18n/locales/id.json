@@ -415,7 +415,16 @@
       "groupExperimental": "Eksperimental",
       "programmaticTools": "Alat programatik",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "closePanel": "When the Side Panel Closes",
+      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
+      "closePanel_continue": "Keep Running",
+      "closePanel_stop": "Interrupt",
+      "runningBadge": "Toolbar Badge",
+      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
+      "runningBadge_background": "Background Only",
+      "runningBadge_always": "Always",
+      "runningBadge_never": "Off"
     },
     "chatDebug": {
       "title": "Debug",

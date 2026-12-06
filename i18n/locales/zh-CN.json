@@ -400,7 +400,7 @@
       "maxStepsCount": "{{steps}} 步",
       "maxStepsCustom": "自定义",
       "turnNotification": "完成时通知",
-      "turnNotificationDesc": "回复结束时发送系统通知，便于长任务在后台运行时及时获知。",
+      "turnNotificationDesc": "回复结束时发送系统通知，便于长任务在后台运行时及时获知。「离开时」包含侧边栏已关闭、任务仍在后台完成的回复。",
       "turnNotification_never": "从不",
       "turnNotification_away": "离开时",
       "turnNotification_long": "大于 3 分钟时",
@@ -415,7 +415,16 @@
       "groupExperimental": "实验性",
       "programmaticTools": "编程式工具",
       "shellEngine": "内核实现",
-      "shellEngineDesc": "just-bash：基于 JS 的 bash 模拟器（默认）；unkernel：基于 wasm 的 Debian Linux 虚拟机。"
+      "shellEngineDesc": "just-bash：基于 JS 的 bash 模拟器（默认）；unkernel：基于 wasm 的 Debian Linux 虚拟机。",
+      "closePanel": "关闭侧边栏时",
+      "closePanelDesc": "长任务可以在侧边栏关闭后继续执行，重新打开即可看到回复。选择「中断」则在关闭侧边栏时停止回复。",
+      "closePanel_continue": "后台继续",
+      "closePanel_stop": "中断回合",
+      "runningBadge": "工具栏徽标",
+      "runningBadgeDesc": "在扩展图标上显示正在运行的回复数量，让关闭侧边栏后的后台任务依然可见。",
+      "runningBadge_background": "仅后台",
+      "runningBadge_always": "始终显示",
+      "runningBadge_never": "关闭"
     },
     "chatDebug": {
       "title": "调试",

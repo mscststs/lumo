@@ -158,7 +158,9 @@ export class PageInteractMcpServer implements IMcpServer {
 
   private async getTargetTabId(tabId?: number): Promise<number> {
     if (tabId) return tabId;
-    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    // `lastFocusedWindow` instead of `currentWindow`: tool calls can execute in the
+    // service worker (the turn host's privileged broker), which has no window.
+    const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     if (!activeTab?.id) throw new Error('No active tab found');
     return activeTab.id;
   }

@@ -25,6 +25,34 @@ import {
   type TurnNotificationMode,
 } from '@/lib/turn-notification';
 
+/**
+ * Ask the service worker to show the notification.
+ *
+ * Only reached where `chrome.notifications` is absent (the offscreen host). The
+ * worker owns both the create call and the click handler, exactly as it did when
+ * the side panel created the notification itself.
+ */
+async function relayTurnComplete(
+  title: string | undefined,
+  options: TurnNotificationOptions,
+): Promise<void> {
+  const runtime = typeof chrome !== 'undefined' ? chrome.runtime : undefined;
+  if (!runtime?.sendMessage) return;
+  try {
+    await runtime.sendMessage({
+      lumoBridge: 'notify:turn-complete',
+      mode: 'always',
+      options: {
+        ...(title ? { title } : {}),
+        ...(options.failed ? { failed: true } : {}),
+        elapsedMs: options.elapsedMs ?? 0,
+      },
+    });
+  } catch (error) {
+    console.error('[Lumo] Failed to relay the completion notification:', error);
+  }
+}
+
 /** Absolute URL of the notification icon, or `undefined` when unavailable. */
 function resolveIconUrl(): string | undefined {
   const runtime = typeof chrome !== 'undefined' ? chrome.runtime : undefined;
@@ -54,6 +82,12 @@ export interface TurnNotificationOptions {
   failed?: boolean;
   /** Total wall-clock duration of the turn, for the `'long'` mode. */
   elapsedMs?: number;
+  /**
+   * Whether the side panel is on screen. Supplied by the turn host, which runs
+   * in an always-visible offscreen document and therefore cannot read the
+   * panel's own visibility. Absent means "read this document's visibility".
+   */
+  panelVisible?: boolean;
 }
 
 /**
@@ -64,13 +98,18 @@ export async function notifyTurnComplete(
   mode: TurnNotificationMode,
   options: TurnNotificationOptions = {},
 ): Promise<void> {
-  if (!shouldNotifyTurnComplete(mode, options.elapsedMs ?? 0)) return;
-
-  const notifications =
-    typeof chrome !== 'undefined' ? chrome.notifications : undefined;
-  if (!notifications?.create) return;
+  if (!shouldNotifyTurnComplete(mode, options.elapsedMs ?? 0, options.panelVisible)) return;
 
   const title = options.title?.trim();
+  const notifications =
+    typeof chrome !== 'undefined' ? chrome.notifications : undefined;
+  if (!notifications?.create) {
+    // The offscreen turn host has no notifications API: ask the worker, which
+    // does. Delivery is fire-and-forget — the reply is already stored.
+    if (mode !== 'never') void relayTurnComplete(title, options);
+    return;
+  }
+
   const iconUrl = resolveIconUrl();
   // `iconUrl` is required by `chrome.notifications.create`; without it there is
   // nothing to draw and the call would reject anyway.

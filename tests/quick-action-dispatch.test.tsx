@@ -36,6 +36,7 @@ vi.mock('@/components/chat/ChatPanel', async () => {
         addTextAttachment: vi.fn(),
         focus: vi.fn(),
         getCurrentSessionId: () => null,
+          closePanel: () => {},
         getRoutingState: () =>
           panelState.get(panelIndex) ?? { isStreaming: false, hasContent: false },
         applyQuickAction: (_pending, delivery) => {

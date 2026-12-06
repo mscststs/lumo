@@ -102,6 +102,8 @@ vi.mock('@/store/useChatStream', () => ({
     isRetrying: false,
     retryAttempt: 0,
     handleSend: vi.fn(),
+    queuedInputs: [],
+    handleClosePanel: vi.fn(async () => []),
     handleRetry: vi.fn(),
     handleStop: vi.fn(),
     handleNewChat: vi.fn(),

@@ -11,7 +11,12 @@
  * and decides which state transition accompanies a successful write.
  */
 
-import { appendAssistantTurn, appendSteeredSegment, type AssistantTurn } from '@/lib/conversation-turn';
+import {
+  appendAssistantTurn,
+  closeSteeredSegment,
+  type AssistantTurn,
+  type SteeredSegment,
+} from '@/lib/conversation-turn';
 import { hasRenderableParts } from '@/lib/message-parts';
 import { toError } from '@/lib/provider-error';
 import type {
@@ -91,18 +96,24 @@ export class TurnPersistence {
    * {@link setTurn}) — the closed one now belongs to the transcript, and the
    * streaming bubble must not be keyed to it.
    */
-  closeSegment(parts: ChatMessagePart[], userMessage: ChatMessage): Conversation {
-    this.conversation = appendSteeredSegment(
+  closeSegment(
+    parts: ChatMessagePart[],
+    userMessage: ChatMessage,
+    options: { usage?: TokenUsageStats } = {},
+  ): SteeredSegment {
+    const segment = closeSteeredSegment(
       this.conversation,
       this.turn,
       parts,
       userMessage,
+      options,
     );
+    this.conversation = segment.conversation;
     this.latestParts = [];
     // A segment boundary is a checkpoint: the closed segment and the user
     // message are written together, so the clock starts now.
     this.lastCheckpointAt = Date.now();
-    return this.conversation;
+    return segment;
   }
 
   /** Adopt the identity of the segment that is now streaming. */

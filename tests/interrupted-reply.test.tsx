@@ -63,6 +63,10 @@ vi.mock('@/lib/ai', () => ({
 vi.mock('@/lib/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
 }));
+// Read by the hook at mount and per turn; mutable so a test can choose what
+// closing the panel should do.
+const settings = vi.hoisted(() => ({ closePanelBehavior: 'continue' as 'continue' | 'stop' }));
+
 vi.mock('@/store/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
@@ -71,6 +75,7 @@ vi.mock('@/store/storage', () => ({
     getUISettings: async () => ({
       maxSteps: 0,
       compaction: { enabled: false, reserve: { unit: 'tokens', value: 16384 }, keepRecentTokens: 20000 },
+      closePanelBehavior: settings.closePanelBehavior,
     }),
     bumpConversationsRevision: async () => {},
   },
@@ -88,6 +93,7 @@ function text(t: string, state: 'streaming' | 'done' = 'streaming'): ChatMessage
 beforeEach(() => {
   active = null;
   lastEmitted = [];
+  settings.closePanelBehavior = 'continue';
   const store: Record<string, unknown> = {};
   vi.stubGlobal('chrome', {
     storage: {
@@ -155,8 +161,13 @@ describe('interrupted reply persistence', () => {
     expect(conv.messages[1]!.interrupted).toBe(true);
   });
 
-  it('keeps a partial reply when the panel unmounts mid-stream', async () => {
+  it('persists the partial reply when the panel unmounts and the policy is stop', async () => {
+    settings.closePanelBehavior = 'stop';
     const hook = renderHook(() => useChatStream());
+    // The behaviour is read from settings after mount.
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
     await startStreamingReply(hook.result, 'partial');
 
     // A split panel being closed, or collapsed by a width change.
@@ -170,8 +181,55 @@ describe('interrupted reply persistence', () => {
     expect(conv.messages[1]!.interrupted).toBe(true);
   });
 
-  it('aborts the request on unmount so it cannot keep running', async () => {
+  it('keeps the request running when the whole side panel closes', async () => {
+    // The whole point of the background turn host: a closed panel is a detached
+    // view, not a cancelled answer. The document announces the close with
+    // `pagehide` before React tears the tree down, and that is the signal that
+    // separates "the panel was closed" from "the layout dropped this panel".
     const hook = renderHook(() => useChatStream());
+    await startStreamingReply(hook.result, 'partial');
+    const signal = active!.signal;
+
+    expect(signal.aborted).toBe(false);
+    await act(async () => {
+      window.dispatchEvent(new Event('pagehide'));
+      hook.unmount();
+    });
+    expect(signal.aborted).toBe(false);
+
+    // Finishing from the host still persists the reply.
+    await act(async () => {
+      active!.finish(text('partial and finished', 'done'));
+      await new Promise((r) => setTimeout(r, 50));
+    });
+    const conv = await storedConversation();
+    expect(conv.messages).toHaveLength(2);
+    expect((conv.messages[1]!.parts![0] as { text: string }).text).toBe('partial and finished');
+  });
+
+  it('stops a turn whose panel is unmounted while the document is alive', async () => {
+    // Narrowing the window unmounts the panels that no longer fit. Nothing can
+    // show that turn and nothing can stop it from the UI, so it is released —
+    // `closePanelBehavior` is a statement about the side panel, not about a
+    // column the user squeezed out of the layout.
+    const hook = renderHook(() => useChatStream());
+    await startStreamingReply(hook.result, 'partial');
+    const signal = active!.signal;
+
+    await act(async () => { hook.unmount(); });
+    await settleWrites();
+
+    expect(signal.aborted).toBe(true);
+    const conv = await storedConversation();
+    expect(conv.messages[1]!.interrupted).toBe(true);
+  });
+
+  it('aborts the request on unmount when the policy is stop', async () => {
+    settings.closePanelBehavior = 'stop';
+    const hook = renderHook(() => useChatStream());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
     await startStreamingReply(hook.result, 'partial');
     const signal = active!.signal;
 

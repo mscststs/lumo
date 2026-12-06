@@ -56,6 +56,9 @@ import { storage } from '@/store/storage';
 import { fileStorage } from './file-storage';
 import { initExtensionProviders, syncExtensionProviders } from './extension-registry';
 import { normalizeMcpSettings } from './settings';
+import { applyBrokeredCatalog } from '@/lib/turn-host/brokered-server';
+import type { BrokeredServer } from '@/lib/runtime-bridge';
+import { onStorageChange } from '@/lib/runtime-storage';
 import { deleteCredentials, normalizeOAuthCredentials } from './oauth';
 import type { IMcpServer, McpHttpServerConfig, McpExternalServerConfig, McpSettings } from './types';
 
@@ -78,8 +81,13 @@ const BUILTIN_SERVERS: ReadonlyArray<readonly [string, () => IMcpServer]> = [
 
 /** The one registration pass per context, so concurrent callers share it. */
 let registration: Promise<void> | undefined;
-/** `chrome.storage.onChanged` listeners are installed exactly once. */
+/** `onStorageChange` listeners are installed exactly once. */
 let storageSyncInstalled = false;
+/**
+ * When set, this context cannot execute the built-in servers itself and mirrors
+ * the worker's catalog instead (the offscreen turn host).
+ */
+let brokeredCatalogSource: (() => Promise<BrokeredServer[]>) | null = null;
 
 /** Owns the per-page WebMCP servers for this context. */
 const webMcpServers = new WebMcpServerManager();
@@ -108,9 +116,36 @@ export function initMcpRegistry(): Promise<void> {
   return registration;
 }
 
+/**
+ * Switch the built-in tool surface to worker-backed mirrors.
+ *
+ * Called by the offscreen turn host before its first registration pass. Passing
+ * `null` restores the local servers (tests, and any context that has `chrome.*`).
+ */
+export function useBrokeredBuiltins(
+  source: (() => Promise<BrokeredServer[]>) | null,
+): void {
+  brokeredCatalogSource = source;
+  // The next `initMcpRegistry` must run again with the new source.
+  registration = undefined;
+}
+
+/** Re-mirror the worker's catalog after it announced a change. */
+export async function refreshBrokeredTools(): Promise<void> {
+  const source = brokeredCatalogSource;
+  if (!source) return;
+  applyBrokeredCatalog(mcpRegistry, await source());
+}
+
 async function registerAll(): Promise<void> {
-  for (const [id, create] of BUILTIN_SERVERS) {
-    if (!mcpRegistry.getServer(id)) mcpRegistry.register(create());
+  if (brokeredCatalogSource) {
+    // The worker owns these servers; mirror its declarations so the prompt,
+    // stored tool calls and the capability index see the identical surface.
+    applyBrokeredCatalog(mcpRegistry, await brokeredCatalogSource());
+  } else {
+    for (const [id, create] of BUILTIN_SERVERS) {
+      if (!mcpRegistry.getServer(id)) mcpRegistry.register(create());
+    }
   }
 
   let settings: McpSettings | undefined;
@@ -126,7 +161,13 @@ async function registerAll(): Promise<void> {
     // One page-scoped server per tab that reports tools. The manager reads
     // session storage, so WebMCP's tool surface is always attributable to a
     // page rather than aggregated into a single opaque server.
-    await syncWebMcpServers(settings.webmcpEnabled);
+    //
+    // Skipped in brokered mode: the worker's registry already owns those page
+    // servers (it is the context that talks to content scripts), and mirroring
+    // its catalog is what brings them here.
+    if (!brokeredCatalogSource) {
+      await syncWebMcpServers(settings.webmcpEnabled);
+    }
 
     // Load and register external MCP servers from storage
     initExternalMcpServers(settings);
@@ -238,8 +279,8 @@ export function unregisterExternalServer(id: string): void {
  * - OAuth credentials arriving from another context's consent flow
  */
 function setupMcpStorageSync(): void {
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== 'local') return;
+  onStorageChange((area, changes) => {
+    if (area !== 'local') return;
     if (!changes.mcpSettings) return;
 
     const newSettings = changes.mcpSettings.newValue as
@@ -250,7 +291,7 @@ function setupMcpStorageSync(): void {
 
     const settings = normalizeMcpSettings(newSettings);
     syncExternalServers(settings.servers);
-    void syncWebMcpServers(settings.webmcpEnabled);
+    if (!brokeredCatalogSource) void syncWebMcpServers(settings.webmcpEnabled);
     syncExtensionProviders(settings);
   });
 
@@ -258,8 +299,8 @@ function setupMcpStorageSync(): void {
   // every other context holds a server instance stuck in `unauthorized`. Tokens
   // landing is the signal to retry there, so the side panel connects without a
   // reload after the options page authorizes.
-  chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName !== 'local') return;
+  onStorageChange((area, changes) => {
+    if (area !== 'local') return;
     const credentials = changes.mcpOAuthCredentials;
     if (!credentials) return;
     void reconnectAuthorizedServers(credentials.newValue);

@@ -93,7 +93,8 @@ describe('pointer-driven split-view divider', () => {
 
 describe('faint hover reveals', () => {
   it('keeps the queued-message withdraw glyph visible off hover', () => {
-    expect(code('components/chat/ChatInput.tsx')).toMatch(
+    // The queue strip moved into its own component; the glyph belongs to it.
+    expect(code('components/chat/QueuedMessages.tsx')).toMatch(
       /reveal-faint-on-hover group-hover:opacity-60/,
     );
   });

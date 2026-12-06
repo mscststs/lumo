@@ -10,7 +10,12 @@
  * `chrome.storage.session` fixes both halves: it survives service worker
  * restarts, clears on browser restart (right lifetime for a debug log), and is
  * readable from every trusted context, so no message plumbing is needed.
+ *
+ * Reads and writes go through `lib/runtime-storage`, which is the native area in
+ * contexts that have it and the bridge inside the offscreen turn host.
  */
+
+import { storageGet, storageSet } from '@/lib/runtime-storage';
 
 /** Captured network request, as surfaced by the network monitor tools. */
 export interface NetworkRequestRecord {
@@ -48,14 +53,8 @@ const ATTACHED_TABS_KEY = 'mcp:debuggerAttachedTabs';
 const MAX_NETWORK_REQUESTS = 500;
 const MAX_CONSOLE_MESSAGES = 200;
 
-function sessionArea(): chrome.storage.StorageArea | undefined {
-  return typeof chrome !== 'undefined' ? chrome.storage?.session : undefined;
-}
-
 async function readArray<T>(key: string): Promise<T[]> {
-  const area = sessionArea();
-  if (!area) return [];
-  const result = await area.get(key);
+  const result = await storageGet('session', key);
   const value = result[key];
   return Array.isArray(value) ? (value as T[]) : [];
 }
@@ -69,13 +68,10 @@ async function readArray<T>(key: string): Promise<T[]> {
  * the caller can surface it instead of the log going quietly stale.
  */
 async function writeArray<T>(key: string, items: T[]): Promise<void> {
-  const area = sessionArea();
-  if (!area) return;
-
   let payload = items;
   for (;;) {
     try {
-      await area.set({ [key]: payload });
+      await storageSet('session', { [key]: payload });
       return;
     } catch (error) {
       if (payload.length <= 1) throw error;

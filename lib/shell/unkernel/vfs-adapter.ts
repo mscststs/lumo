@@ -55,8 +55,6 @@ export interface GuestFileHandle {
   close?(): Promise<void>;
 }
 
-const FILE_MODE = 0o644;
-const DIR_MODE = 0o755;
 const BLOCK_SIZE = 4096;
 /** A fixed, generous view of the quota; the browser enforces the real one. */
 const VIRTUAL_BLOCKS = 262_144;

@@ -1,6 +1,7 @@
 import { mcpRegistry, initBuiltinMcpServers, registerMcpCollectors } from '@/lib/mcp';
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
 import { registerContextMenus } from '@/lib/context-menu';
+import { registerTurnHostService } from '@/lib/turn-host/service';
 import { TURN_NOTIFICATION_ID } from '@/lib/constants';
 import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/store/storage';
 
@@ -65,6 +66,12 @@ export default defineBackground(() => {
 
   // Register right-click context menu items (synchronous listener registration)
   registerContextMenus();
+
+  // The offscreen turn host's privileged half: settings, the built-in MCP tools,
+  // the OAuth window and completion notifications. Registered synchronously here
+  // because the worker is re-created on demand and must answer on the first
+  // message after a restart.
+  registerTurnHostService();
 
   // Bring the user back when they act on a completion notification.
   //

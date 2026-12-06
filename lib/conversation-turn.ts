@@ -45,6 +45,55 @@ export interface AssistantTurnOptions {
   variants?: ChatMessageVariant[];
 }
 
+/** One assistant message in the shape the transcript stores. */
+function assistantMessage(
+  turn: AssistantTurn,
+  parts: ChatMessagePart[],
+  options: AssistantTurnOptions,
+): ChatMessage {
+  return {
+    ...turn,
+    role: 'assistant',
+    parts,
+    ...(options.interrupted ? { interrupted: true } : {}),
+    ...(options.stopReason ? { stopReason: options.stopReason } : {}),
+    ...(options.usage ? { usage: options.usage } : {}),
+    ...(options.variants ? { variants: options.variants } : {}),
+  };
+}
+
+/**
+ * Put a message in the transcript: replace the one with the same id in place, or
+ * append it.
+ *
+ * A turn owns exactly one stored message per identity. A mid-stream checkpoint
+ * and the copy that supersedes it (settled, or closed at a steering boundary)
+ * carry the same id, so a view that adopted the checkpoint has to see the
+ * replacement where it already sits — appending instead would leave a second
+ * bubble with a duplicate React key at the end of the list.
+ */
+/** Upsert a batch into a transcript in order, keeping one message per id. */
+export function upsertMessages(
+  base: readonly ChatMessage[],
+  added: readonly ChatMessage[],
+): ChatMessage[] {
+  const messages = [...base];
+  for (const message of added) {
+    const index = messages.findIndex((candidate) => candidate.id === message.id);
+    if (index < 0) messages.push(message);
+    else messages[index] = message;
+  }
+  return messages;
+}
+
+export function upsertMessage(conversation: Conversation, message: ChatMessage): Conversation {
+  return {
+    ...conversation,
+    messages: upsertMessages(conversation.messages, [message]),
+    updatedAt: Date.now(),
+  };
+}
+
 /**
  * Append the in-flight assistant turn to `conversation`, or return `null` when
  * it produced nothing worth storing.
@@ -59,22 +108,21 @@ export function appendAssistantTurn(
   options: AssistantTurnOptions,
 ): Conversation | null {
   if (!hasRenderableParts(parts)) return null;
+  return upsertMessage(conversation, assistantMessage(turn, parts, options));
+}
 
-  const message: ChatMessage = {
-    ...turn,
-    role: 'assistant',
-    parts,
-    ...(options.interrupted ? { interrupted: true } : {}),
-    ...(options.stopReason ? { stopReason: options.stopReason } : {}),
-    ...(options.usage ? { usage: options.usage } : {}),
-    ...(options.variants ? { variants: options.variants } : {}),
-  };
-
-  return {
-    ...conversation,
-    messages: [...conversation.messages, message],
-    updatedAt: Date.now(),
-  };
+/** What a steering boundary did to the transcript. */
+export interface SteeredSegment {
+  conversation: Conversation;
+  /**
+   * The messages the boundary added, in transcript order: the closed assistant
+   * segment (when it had anything renderable) and then the user message.
+   *
+   * The panel needs them as data, not as a side effect of the write: a message
+   * the user sent while the turn was streaming has to appear at the boundary,
+   * not when the next save happens to be read back.
+   */
+  tail: ChatMessage[];
 }
 
 /**
@@ -89,17 +137,24 @@ export function appendAssistantTurn(
  * An empty segment is dropped rather than stored — a step that produced nothing
  * renderable leaves no message behind, but the user message still lands.
  */
-export function appendSteeredSegment(
+export function closeSteeredSegment(
   conversation: Conversation,
   turn: AssistantTurn,
   parts: ChatMessagePart[],
   userMessage: ChatMessage,
-): Conversation {
-  const withAssistant = appendAssistantTurn(conversation, turn, parts, { interrupted: false });
-  const base = withAssistant ?? conversation;
-  return {
-    ...base,
-    messages: [...base.messages, userMessage],
-    updatedAt: Date.now(),
-  };
+  options: { usage?: TokenUsageStats } = {},
+): SteeredSegment {
+  const tail: ChatMessage[] = [];
+  let next = conversation;
+  if (hasRenderableParts(parts)) {
+    const closed = assistantMessage(turn, parts, {
+      interrupted: false,
+      ...(options.usage ? { usage: options.usage } : {}),
+    });
+    next = upsertMessage(next, closed);
+    tail.push(closed);
+  }
+  next = upsertMessage(next, userMessage);
+  tail.push(userMessage);
+  return { conversation: next, tail };
 }

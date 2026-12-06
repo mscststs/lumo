@@ -4,6 +4,8 @@ import type { ReasoningEffort } from '@/lib/reasoning-effort';
 import type { TurnNotificationMode } from '@/lib/turn-notification';
 import type { BusySendBehavior } from '@/lib/busy-send';
 import type { ChatScrollMode } from '@/lib/chat-scroll';
+import type { ClosePanelBehavior } from '@/lib/close-panel';
+import type { RunningBadgeMode } from '@/lib/running-badge';
 
 /**
  * Which wire protocol to talk to the provider with.
@@ -309,6 +311,17 @@ export interface UISettings {
    * Default is `'never'`. See `lib/turn-notification.ts`.
    */
   turnNotification: TurnNotificationMode;
+  /**
+   * What a running turn does when its side panel goes away: keep running in the
+   * background host (`'continue'`, the default) or stop and persist the partial
+   * reply (`'stop'`). See `lib/close-panel.ts`.
+   */
+  closePanelBehavior: ClosePanelBehavior;
+  /**
+   * Whether the toolbar icon shows how many turns are running, and whether a
+   * turn the user can already see counts. See `lib/running-badge.ts`.
+   */
+  runningBadge: RunningBadgeMode;
 }
 
 // Slash-command settings live in `lib/slash-commands.ts` and are re-exported

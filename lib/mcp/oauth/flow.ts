@@ -22,6 +22,7 @@
  */
 
 import { auth, MCPClientOAuthError, UnauthorizedError } from '@ai-sdk/mcp';
+import { getExtensionRedirectUrl, launchWebAuthFlow } from '@/lib/runtime-identity';
 import {
   McpAuthorizationRequiredError,
   type AuthorizationChallenge,
@@ -68,11 +69,6 @@ export interface AuthorizationDeps {
   lockWaitMs?: number;
 }
 
-/** The identity API, or undefined outside an extension context (unit tests). */
-function identityApi(): typeof chrome.identity | undefined {
-  return typeof chrome === 'undefined' ? undefined : chrome.identity;
-}
-
 /**
  * The redirect URI for this install.
  *
@@ -82,19 +78,13 @@ function identityApi(): typeof chrome.identity | undefined {
  * is why it must be derived rather than configured.
  */
 export function getRedirectUrl(): string {
-  const identity = identityApi();
-  if (!identity?.getRedirectURL) {
-    throw new Error('chrome.identity is unavailable; the identity permission is required');
-  }
-  return identity.getRedirectURL();
+  // Derived from the extension id when `chrome.identity` is unavailable (the
+  // offscreen turn host), so this stays synchronous for dynamic registration.
+  return getExtensionRedirectUrl();
 }
 
 async function defaultLaunch(authorizationUrl: string): Promise<string | undefined> {
-  const identity = identityApi();
-  if (!identity?.launchWebAuthFlow) {
-    throw new Error('chrome.identity is unavailable; the identity permission is required');
-  }
-  return identity.launchWebAuthFlow({ url: authorizationUrl, interactive: true });
+  return launchWebAuthFlow(authorizationUrl, true);
 }
 
 /**

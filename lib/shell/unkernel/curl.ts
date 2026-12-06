@@ -14,7 +14,7 @@
  */
 
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
-import { bytesFromLatin1, bytesFromText, latin1FromBytes } from '@/lib/encoding';
+import { bytesFromText, latin1FromBytes } from '@/lib/encoding';
 
 interface CurlOptions {
   url?: string;

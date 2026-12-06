@@ -74,8 +74,14 @@ function computeMaxPanels(containerWidth: number, userMax: 1 | 2 | 3): number {
  * stored — one value cannot lag behind the other if there is only one value.
  * Panels are dropped from the left, which is also where a split adds them.
  *
- * Hiding a panel because the window got too narrow is temporary and touches no
- * storage, so the panel resumes the same conversation when the width returns.
+ * A panel that no longer fits is *unmounted* — there are no tabs behind which it
+ * could keep running. Nothing is allowed to run out of sight except a turn whose
+ * whole side panel was closed (`closePanelBehavior`), so the unmount itself stops
+ * the turn (see `useChatStream`'s teardown): the freed layout must not leave an
+ * invisible background task behind. The conversation pointer survives, so the
+ * panel comes back on the same conversation when the width returns, with the
+ * abandoned reply kept as `interrupted`.
+ *
  * Manual close (X) removes it from `order` and releases its conversation, but
  * keeps its model choice so re-splitting reopens on the model that slot last used.
  *
@@ -287,6 +293,9 @@ export function SplitView() {
   );
   const visibleCount = visibleOrder.length;
 
+  /** The primary panel — the rightmost slot — is the one that cannot be closed. */
+  const primarySlot = order.length > 0 ? order[order.length - 1]! : 0;
+
   /**
    * DOM order: ascending slot, independent of the visual order.
    *
@@ -297,23 +306,19 @@ export function SplitView() {
    */
   const domSlots = useMemo(() => [...visibleOrder].sort((a, b) => a - b), [visibleOrder]);
 
-  /**
-   * Mirrors `visibleOrder` for `handleClosePanel`.
-   *
-   * Read through a ref rather than closed over, for the same reason as
-   * `orderRef`: the close callbacks are cached per slot for the panel's whole
-   * lifetime (see `getPanelCloseCallback`), so a callback that captured one
-   * render's `visibleOrder` would close over a layout the user has since changed.
-   */
-  const visibleOrderRef = useRef(visibleOrder);
-  visibleOrderRef.current = visibleOrder;
-
   /** Position of each visible slot, for the UI role flags and quick-action routing. */
   const positionBySlot = useMemo(() => {
     const map = new Map<number, number>();
     visibleOrder.forEach((slot, position) => map.set(slot, position));
     return map;
   }, [visibleOrder]);
+
+  /**
+   * Slots a quick action may land on: exactly the panels on screen, because a
+   * panel that is not on screen is not mounted and has nothing to route to.
+   */
+  const routableSlotsRef = useRef<Set<number>>(new Set());
+  routableSlotsRef.current = new Set(visibleOrder);
 
   /**
    * The sequence CSS `order` is numbered from, carried across renders.
@@ -383,8 +388,16 @@ export function SplitView() {
 
   // ─── Split / Close / Reorder actions ──────────────────────────────────────
 
-  // Whether the split button should be shown
-  const canSplit = visibleCount < allowedPanels && order.length < maxSplitPanels;
+  /**
+   * Whether the split button should be shown.
+   *
+   * Two conditions, and the width one is not cosmetic: a panel that does not fit
+   * would be created off screen and immediately interrupted by the same rule that
+   * stops a hidden panel's turn, so splitting there would look like the button
+   * did nothing. The button is therefore hidden until the width can show the
+   * result.
+   */
+  const canSplit = order.length < maxSplitPanels && allowedPanels > order.length;
 
   /**
    * Split: opens a new panel on the left, in the lowest free slot.
@@ -400,20 +413,19 @@ export function SplitView() {
     void openPanelSlot(chrome.storage.local, added.slot, windowId ?? undefined);
     setRatios((prev) => ratiosForOrder(prev, added.order));
     persistOrder(added.order);
-  }, [maxSplitPanels, persistOrder]);
+  }, [maxSplitPanels, persistOrder, windowId]);
 
   /**
-   * Manual close (X): permanently removes a panel.
+   * Manual close (X): permanently removes a panel from the layout.
    *
-   * Committed against `visibleOrder`, not `order`, so what the user sees is the
-   * whole layout. Closing relative to `order` instead would free a slot that a
-   * width-collapsed panel immediately refills: with `[2,1,0]` collapsed to two
-   * panels, closing the left one left `[2,0]` — still two panels, the left one
-   * merely swapped its contents, so the close looked like it had failed.
+   * The slot leaves `order`, its conversation pointer is released (so another
+   * panel may open that conversation) and its turn is stopped before it unmounts
+   * — slot ids are reused, and a turn left running would be inherited by whatever
+   * lands on the id next.
    *
-   * Collapsing on its own remains free and reversible; only an explicit layout
-   * action commits it. Every panel that was hidden is therefore discarded here
-   * too, releasing its conversation claim so another panel may take it.
+   * A panel hidden by width is *not* closed: it keeps its place in `order` and
+   * comes back when the panel is wide enough again. Its turn was already
+   * interrupted at the moment it left the screen.
    *
    * Siblings that survive keep their slot, their storage and their position, so
    * none of them remounts and none of their streams is interrupted — the failure
@@ -421,35 +433,26 @@ export function SplitView() {
    */
   const handleClosePanel = useCallback(async (slot: number) => {
     const current = orderRef.current;
-    const visible = visibleOrderRef.current;
-    // Only a panel the user can see can be closed. Without this, a stray call for
-    // a collapsed slot would be a no-op on `visible` yet still discard the
-    // hidden panels below.
-    if (!visible.includes(slot)) return;
+    if (current.length <= 1) return;
+    if (!current.includes(slot)) return;
 
-    const next = removePanel(visible, slot);
-    // The last visible panel has no close button, but guard anyway: rendering
-    // zero panels is unrecoverable.
-    if (next.length === 0) return;
-    if (isSameOrder(current, next)) return;
+    // Stop the turn and drop the host slot *before* the panel unmounts. Slot ids
+    // are reused by the layout, and a turn left running would be inherited by the
+    // next panel that lands on this id.
+    panelHandlesRef.current.get(slot)?.closePanel();
 
-    const discarded = current.filter((id) => !next.includes(id));
-    await Promise.all(discarded.map((id) => releasePanelSlot(chrome.storage.local, id, windowId ?? undefined)));
+    const next = removePanel(current, slot);
+    await releasePanelSlot(chrome.storage.local, slot, windowId ?? undefined);
 
     setSessionIds((prev) => {
+      if (!(slot in prev)) return prev;
       const rest = { ...prev };
-      let changed = false;
-      for (const id of discarded) {
-        if (id in rest) {
-          delete rest[id];
-          changed = true;
-        }
-      }
-      return changed ? rest : prev;
+      delete rest[slot];
+      return rest;
     });
     setRatios((prev) => ratiosForOrder(prev, next));
     persistOrder(next);
-  }, [persistOrder]);
+  }, [persistOrder, windowId]);
 
   // ─── Session tracking ─────────────────────────────────────────────────────
 
@@ -695,10 +698,12 @@ export function SplitView() {
     useCallback((pending) => {
       // Routing iterates the registered handles rather than the visible order:
       // the handle map is the ground truth for which panels actually exist.
-      // Handles whose panel has since been hidden are skipped, since routing an
-      // action to an unmounted panel would drop it.
       const states: PanelRoutingState[] = [];
       for (const [slot, handle] of panelHandlesRef.current) {
+        // A handle can outlive the commit that dropped its panel (the ref detaches
+        // one commit later), and routing into it would deliver the action to a
+        // conversation nobody can see.
+        if (!routableSlotsRef.current.has(slot)) continue;
         const position = positionBySlot.get(slot);
         const { isStreaming, hasContent } = handle.getRoutingState();
         states.push({
@@ -777,6 +782,9 @@ export function SplitView() {
               // React never remounts a panel — the reason a reorder cannot
               // interrupt a stream or lose an input draft.
               key={`panel-${slot}`}
+              // Marks a column wrapper, for layout tests and for anything that
+              // needs the column geometry rather than a panel's.
+              data-panel-column={slot}
               // A named container so descendants can respond to *this panel's*
               // width rather than the window's. Three panels in a 400px side
               // panel are ~130px each while the viewport still reports 400px, so
@@ -811,7 +819,7 @@ export function SplitView() {
               }}
             >
               <div
-                className="flex-1 h-full min-w-0 overflow-hidden"
+                className="flex h-full min-w-0 flex-1 flex-col overflow-hidden"
                 // The whole panel goes inert for the duration of a drag. Without
                 // this, sweeping the pointer across a transcript still fires
                 // hover states and the attachment drag-and-drop affordances, and
@@ -823,27 +831,31 @@ export function SplitView() {
                 // on the header still being a pointer target.
                 style={isReordering ? { pointerEvents: 'none' } : undefined}
               >
-                <ChatPanel
-                  ref={getPanelRefCallback(slot)}
-                  panelIndex={slot}
-                  // Role flags follow *position*, not slot, so they move with the
-                  // panel on reorder while its data stays put.
-                  showSettings={isRightmost}
-                  showSplitButton={isLeftmost && canSplit}
-                  showClose={!isRightmost}
-                  onSplit={handleSplit}
-                  onClose={getPanelCloseCallback(slot)}
-                  onOpenSettings={openSettings}
-                  occupiedSessionIds={occupiedBySlot.get(slot) ?? []}
-                  onSessionChange={handleSessionChange}
-                  isExternalDragActive={
-                    isExternalDragActive && visibleCount > 1 && !isReordering
-                  }
-                  onReorderPointerDown={
-                    visibleCount > 1 ? getDragStartCallback(slot) : undefined
-                  }
-                  isDragging={isDragging}
-                />
+                <div className="relative min-h-0 flex-1">
+                  <div className="absolute inset-0">
+                    <ChatPanel
+                      ref={getPanelRefCallback(slot)}
+                      panelIndex={slot}
+                      // Role flags follow *position*, not slot, so they move with
+                      // the panel on reorder while its data stays put.
+                      showSettings={isRightmost}
+                      showSplitButton={isLeftmost && canSplit}
+                      showClose={slot !== primarySlot}
+                      onSplit={handleSplit}
+                      onClose={getPanelCloseCallback(slot)}
+                      onOpenSettings={openSettings}
+                      occupiedSessionIds={occupiedBySlot.get(slot) ?? []}
+                      onSessionChange={handleSessionChange}
+                      isExternalDragActive={
+                        isExternalDragActive && visibleCount > 1 && !isReordering
+                      }
+                      onReorderPointerDown={
+                        visibleCount > 1 ? getDragStartCallback(slot) : undefined
+                      }
+                      isDragging={isDragging}
+                    />
+                  </div>
+                </div>
               </div>
               {!isRightmost && (
                 <div

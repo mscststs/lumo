@@ -1,0 +1,333 @@
+/**
+ * The panel's handle on the turn host.
+ *
+ * A thin, reconnecting Port client. It holds the last {@link SlotSnapshot} the
+ * host published and turns each command into a message; nothing about turn
+ * behaviour lives here (that is `TurnSlot`, in the host).
+ *
+ * Two properties matter for correctness:
+ *
+ * - **Convergence, not replay.** Re-attaching (panel re-opened, extension
+ *   reloaded, host restarted) delivers a full snapshot, so the view cannot end up
+ *   half-way through a stream it never saw start.
+ * - **`seq` ordering.** Snapshots are coalesced by the host and interleaved with
+ *   one-shot events, so a stale snapshot must never overwrite a newer one.
+ */
+
+import { TURN_HOST_PORT, type HostCommand, type HostEvent, type SlotSnapshot } from '@/lib/turn-host/protocol';
+import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
+import type { AttachInfo, SlotSendInput, TurnEngine } from './engine';
+
+/** Reconnect delay after the host document went away (extension reload). */
+const RECONNECT_MS = 400;
+/** How long a fresh connection waits for its first snapshot before retrying. */
+const HANDSHAKE_MS = 2500;
+
+export class TurnHostClient implements TurnEngine {
+  private port: chrome.runtime.Port | null = null;
+  private value: SlotSnapshot | null = null;
+  private info: AttachInfo | null = null;
+  private readonly listeners = new Set<() => void>();
+  private readonly noticeListeners = new Set<(notice: CompactionNotice) => void>();
+  private readonly savedListeners = new Set<(conversationId: string | null) => void>();
+  private readonly conversationListeners = new Set<(conversationId: string | null) => void>();
+  private readonly pending = new Map<
+    string,
+    { resolve: (value: unknown) => void; reject: (error: Error) => void }
+  >();
+  private requestSeq = 0;
+  private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  private handshakeTimer: ReturnType<typeof setTimeout> | null = null;
+  /**
+   * The slot was released (the split column closed for good).
+   *
+   * `release` drops the binding in the host, and slot ids are recycled by the
+   * layout: an `attach` that runs afterwards — the close path itself updates
+   * state, which re-runs the panel's attach effect — would silently recreate a
+   * slot the host has just been told to forget.
+   */
+  private released = false;
+  private disposed = false;
+
+  // -------------------------------------------------------------------------
+  // Engine surface
+  // -------------------------------------------------------------------------
+
+  snapshot(): SlotSnapshot | null {
+    return this.value;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  onNotice(listener: (notice: CompactionNotice) => void): () => void {
+    this.noticeListeners.add(listener);
+    return () => {
+      this.noticeListeners.delete(listener);
+    };
+  }
+
+  onConversationSaved(listener: (conversationId: string | null) => void): () => void {
+    this.savedListeners.add(listener);
+    return () => {
+      this.savedListeners.delete(listener);
+    };
+  }
+
+  onConversation(listener: (conversationId: string | null) => void): () => void {
+    this.conversationListeners.add(listener);
+    return () => {
+      this.conversationListeners.delete(listener);
+    };
+  }
+
+  attach(info: AttachInfo): void {
+    if (this.released) return;
+    const changed =
+      !this.info ||
+      this.info.windowId !== info.windowId ||
+      this.info.panelId !== info.panelId ||
+      this.info.conversationId !== info.conversationId ||
+      this.info.closeBehavior !== info.closeBehavior;
+    this.info = info;
+    if (!this.port) {
+      this.connect();
+      return;
+    }
+    // Visibility changes are cheap and idempotent; identity changes re-attach.
+    if (changed) this.postCommand({ type: 'attach', ...info });
+    else this.postCommand({ type: 'visibility', visible: info.panelVisible });
+  }
+
+  detach(interrupt: boolean): void {
+    if (this.released) return;
+    this.postCommand({ type: 'detach', interrupt });
+  }
+
+  setVisible(visible: boolean): void {
+    if (this.released || !this.info) return;
+    this.info = { ...this.info, panelVisible: visible };
+    this.postCommand({ type: 'visibility', visible });
+  }
+
+  select(conversationId: string | null, _conversation: Conversation | null = null): void {
+    if (this.info) this.info = { ...this.info, conversationId };
+    this.postCommand({ type: 'select', conversationId });
+  }
+
+  async send(input: SlotSendInput): Promise<void> {
+    this.postCommand({ type: 'send', ...input });
+  }
+
+  stop(): Promise<QueuedUserInput[]> {
+    return this.request<QueuedUserInput[]>({ type: 'stop' });
+  }
+
+  abandon(): Promise<QueuedUserInput[]> {
+    return this.request<QueuedUserInput[]>({ type: 'abandon' });
+  }
+
+  release(): Promise<QueuedUserInput[]> {
+    if (this.released) return Promise.resolve([]);
+    this.released = true;
+    return this.request<QueuedUserInput[]>({ type: 'release' });
+  }
+
+  retry(payload: { provider: ProviderConfig; model: ModelConfig }): void {
+    this.postCommand({ type: 'retry', provider: payload.provider, model: payload.model });
+  }
+
+  compact(payload: { provider: ProviderConfig; model: ModelConfig }): void {
+    this.postCommand({ type: 'compact', provider: payload.provider, model: payload.model });
+  }
+
+  enqueue(content: QueuedUserInput): void {
+    this.postCommand({ type: 'enqueue', content });
+  }
+
+  dequeue(id: string): Promise<QueuedUserInput | null> {
+    return this.request<QueuedUserInput | null>({ type: 'dequeue', id });
+  }
+
+  regenerate(
+    messageId: string,
+    payload: { provider: ProviderConfig; model: ModelConfig },
+  ): void {
+    this.postCommand({
+      type: 'regenerate',
+      messageId,
+      provider: payload.provider,
+      model: payload.model,
+    });
+  }
+
+  forget(conversationId: string): void {
+    this.postCommand({ type: 'forget', conversationId });
+  }
+
+  forgetAll(): void {
+    this.postCommand({ type: 'forgetAll' });
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
+    if (this.handshakeTimer) clearTimeout(this.handshakeTimer);
+    this.reconnectTimer = null;
+    this.handshakeTimer = null;
+    this.rejectPending(new Error('The turn host connection was closed'));
+    try {
+      this.port?.disconnect();
+    } catch {
+      // Already gone.
+    }
+    this.port = null;
+  }
+
+  // -------------------------------------------------------------------------
+  // Transport
+  // -------------------------------------------------------------------------
+
+  private connect(): void {
+    if (this.disposed) return;
+    try {
+      this.port = chrome.runtime.connect({ name: TURN_HOST_PORT });
+    } catch (error) {
+      // The offscreen document is gone (extension reload, crash). Retry: the
+      // caller ensures the document exists, and a later attach re-creates it.
+      console.warn('[Lumo] Failed to reach the turn host:', error);
+      this.scheduleReconnect();
+      return;
+    }
+
+    const port = this.port;
+    port.onMessage.addListener((message: unknown) => this.receive(message as HostEvent));
+    port.onDisconnect.addListener(() => {
+      if (this.port === port) this.port = null;
+      if (this.disposed) return;
+      // The host document went away; reconnect so a restarted host re-attaches.
+      this.scheduleReconnect();
+    });
+
+    // The host answers `attach` with a snapshot. If it never does, the document
+    // exists but is not listening yet (it can be created and connected to in the
+    // same tick); reconnect once the handshake window expires.
+    this.armHandshake();
+    if (this.info) this.postCommand({ type: 'attach', ...this.info });
+  }
+
+  private armHandshake(): void {
+    if (this.handshakeTimer) clearTimeout(this.handshakeTimer);
+    this.handshakeTimer = setTimeout(() => {
+      this.handshakeTimer = null;
+      if (!this.port || this.value) return;
+      try {
+        this.port.disconnect();
+      } catch {
+        // Already closed.
+      }
+    }, HANDSHAKE_MS);
+  }
+
+  private scheduleReconnect(): void {
+    if (this.disposed || this.reconnectTimer) return;
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectTimer = null;
+      this.connect();
+    }, RECONNECT_MS);
+  }
+
+  private postCommand(command: HostCommand, requestId?: string): void {
+    const port = this.port;
+    if (!port) {
+      // Not connected yet: the attach that caused this will replay state.
+      if (requestId) this.rejectRequest(requestId, new Error('The turn host is not connected'));
+      return;
+    }
+    try {
+      port.postMessage({ type: 'command', ...(requestId ? { requestId } : {}), command });
+    } catch (error) {
+      if (requestId) this.rejectRequest(requestId, error as Error);
+    }
+  }
+
+  private request<T>(command: HostCommand): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      this.requestSeq += 1;
+      const requestId = `req-${this.requestSeq}`;
+      this.pending.set(requestId, {
+        resolve: (value) => resolve(value as T),
+        reject,
+      });
+      this.postCommand(command, requestId);
+    });
+  }
+
+  private receive(event: HostEvent): void {
+    switch (event.type) {
+      case 'snapshot':
+        this.applySnapshot(event.snapshot);
+        return;
+      case 'notice':
+        for (const listener of [...this.noticeListeners]) listener(event.notice);
+        return;
+      case 'conversation-saved':
+        for (const listener of [...this.savedListeners]) listener(event.conversationId);
+        return;
+      case 'conversation':
+        for (const listener of [...this.conversationListeners]) listener(event.conversationId);
+        return;
+      case 'reply': {
+        const waiter = this.pending.get(event.requestId);
+        if (!waiter) return;
+        this.pending.delete(event.requestId);
+        if (event.ok) waiter.resolve(event.value);
+        else waiter.reject(new Error(event.error ?? 'The turn host rejected the command'));
+        return;
+      }
+      default:
+        return;
+    }
+  }
+
+  private applySnapshot(snapshot: SlotSnapshot): void {
+    if (this.handshakeTimer) {
+      clearTimeout(this.handshakeTimer);
+      this.handshakeTimer = null;
+    }
+    // Coalesced snapshots can arrive out of order; keep the newest.
+    if (this.value && snapshot.seq <= this.value.seq) return;
+    this.value = snapshot;
+    if (this.info && this.info.conversationId !== snapshot.conversationId) {
+      this.info = { ...this.info, conversationId: snapshot.conversationId };
+    }
+    for (const listener of [...this.listeners]) listener();
+  }
+
+  private rejectRequest(requestId: string, error: Error): void {
+    const waiter = this.pending.get(requestId);
+    if (!waiter) return;
+    this.pending.delete(requestId);
+    waiter.reject(error);
+  }
+
+  private rejectPending(error: Error): void {
+    for (const [requestId, waiter] of [...this.pending]) {
+      this.pending.delete(requestId);
+      waiter.reject(error);
+    }
+  }
+}
+
+/** Whether this context can reach a turn host at all (Chrome/Edge, not jsdom). */
+export function canReachTurnHost(): boolean {
+  return (
+    typeof chrome !== 'undefined' &&
+    Boolean(chrome.offscreen?.createDocument) &&
+    Boolean(chrome.runtime?.connect)
+  );
+}

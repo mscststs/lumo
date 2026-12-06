@@ -10,5 +10,14 @@
   "actionTitle": {
     "message": "打开 Lumo 侧边栏",
     "description": "Tooltip shown when hovering the extension's toolbar icon."
+  },
+  "actionRunningTitle": {
+    "message": "Lumo — $COUNT$ 个任务运行中 · 点击打开",
+    "description": "Tooltip for the toolbar icon while replies are running. $COUNT$ is the number of running replies.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   }
 }

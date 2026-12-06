@@ -16,27 +16,28 @@ import {
   type StorageSchema,
   type StorageKey,
 } from './storage-schema';
+import { storageGet, storageRemove, storageSet } from '@/lib/runtime-storage';
 
 // ---------------------------------------------------------------------------
 // Generic helpers driven by the schema registry
 // ---------------------------------------------------------------------------
 
-/** Read a single key from chrome.storage.local, applying defaults + normalize */
+/** Read a single key from local storage, applying defaults + normalize */
 async function getField<K extends StorageKey>(key: K): Promise<StorageSchema[K]> {
   const field = STORAGE_FIELDS[key];
-  const result = await chrome.storage.local.get(key);
+  const result = await storageGet('local', key);
   const raw = result[key] as StorageSchema[K] | undefined;
   if (raw === undefined) return field.defaultValue;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   return field.normalize ? (field.normalize as any)(raw) : raw;
 }
 
-/** Write a single key to chrome.storage.local */
+/** Write a single key to local storage */
 async function setField<K extends StorageKey>(
   key: K,
   value: StorageSchema[K],
 ): Promise<void> {
-  await chrome.storage.local.set({ [key]: value });
+  await storageSet('local', { [key]: value });
 }
 
 // ---------------------------------------------------------------------------
@@ -79,7 +80,7 @@ const LEGACY_VISIBLE_COUNT_KEY = 'splitView_visiblePanelCount';
  * Idempotent, so it is safe to call on every startup.
  */
 export async function dropLegacyConversationsKey(): Promise<void> {
-  await chrome.storage.local.remove(LEGACY_CONVERSATIONS_KEY);
+  await storageRemove('local', LEGACY_CONVERSATIONS_KEY);
 }
 
 /**
@@ -97,7 +98,7 @@ export async function dropLegacyConversationsKey(): Promise<void> {
  * followed by an upgrade cannot overwrite a real order with a stale count.
  */
 export async function migrateLegacyPanelCount(): Promise<void> {
-  const stored = await chrome.storage.local.get([
+  const stored = await storageGet('local', [
     'splitViewLayout',
     LEGACY_PANEL_COUNT_KEY,
   ]);
@@ -105,7 +106,7 @@ export async function migrateLegacyPanelCount(): Promise<void> {
   const count = stored[LEGACY_PANEL_COUNT_KEY];
   // Drop the old keys either way: leaving them behind invites a future reader
   // from reviving a layout the user has since changed.
-  await chrome.storage.local.remove([LEGACY_PANEL_COUNT_KEY, LEGACY_VISIBLE_COUNT_KEY]);
+  await storageRemove('local', [LEGACY_PANEL_COUNT_KEY, LEGACY_VISIBLE_COUNT_KEY]);
 
   if (stored['splitViewLayout'] !== undefined) return;
   if (typeof count !== 'number' || !Number.isInteger(count) || count < 1) return;
@@ -117,7 +118,7 @@ export async function migrateLegacyPanelCount(): Promise<void> {
 // Public API — preserves the exact same method signatures for compatibility
 // ---------------------------------------------------------------------------
 
-// Storage helpers using chrome.storage.local
+// Storage helpers using local storage (native, or bridged in the turn host)
 export const storage = {
   // ----- Providers -----
   async getProviders(): Promise<ProviderConfig[]> {
@@ -257,7 +258,7 @@ export const storage = {
    */
   async exportConfig(): Promise<AppConfig> {
     const keys = EXPORTABLE_KEYS;
-    const result = await chrome.storage.local.get(keys);
+    const result = await storageGet('local', keys);
     const config: AppConfig = {};
 
     for (const key of keys) {
@@ -291,7 +292,7 @@ export const storage = {
 
     // Batch write for atomicity
     if (Object.keys(writes).length > 0) {
-      await chrome.storage.local.set(writes);
+      await storageSet('local', writes);
     }
   },
 };

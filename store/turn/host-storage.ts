@@ -1,0 +1,73 @@
+/**
+ * The conversation records the turn host writes.
+ *
+ * The host is the only context that can write a conversation *during* a turn —
+ * the panel may be closed, and the turn must still be recorded — so its storage
+ * rules live here instead of inside the Port server: which writes are
+ * authoritative, which are durability-only, and what a settled write owes the
+ * rest of the extension.
+ *
+ * Kept separate from {@link TurnHost} so the rules are readable and testable
+ * without a Port, a slot or a window.
+ */
+
+import { getConversation, saveConversation } from '@/lib/conversation-store';
+import { sessionPanelStorage, windowConversationKey } from '@/lib/panel-storage';
+import { storage } from '@/store/storage';
+import type { Conversation } from '@/types';
+
+export class TurnHostStorage {
+  /**
+   * Write a settled (or folded) conversation; `null` when it no longer exists.
+   *
+   * `create` mirrors the old panel hook: a turn must not resurrect a conversation
+   * the user deleted mid-stream, so insertion is opt-in.
+   *
+   * IndexedDB has no change event, so the revision counter is how every other
+   * context — the panel's own copy, the history list, another window — learns
+   * that the record moved.
+   */
+  async save(
+    conversation: Conversation,
+    options?: { create?: boolean },
+  ): Promise<Conversation | null> {
+    const stored = await saveConversation(conversation, {
+      insertIfMissing: options?.create ?? false,
+    });
+    if (!stored) return null;
+    await storage.bumpConversationsRevision();
+    return stored;
+  }
+
+  /**
+   * Durability-only checkpoint.
+   *
+   * No revision bump and no projection: a mid-stream checkpoint is not a state
+   * other views should react to, and writing the raw parts keeps the next
+   * checkpoint from decoding every image again.
+   */
+  async saveDraft(conversation: Conversation): Promise<void> {
+    await saveConversation(conversation, { insertIfMissing: false, project: false });
+  }
+
+  load(conversationId: string): Promise<Conversation | null> {
+    return getConversation(conversationId);
+  }
+
+  /**
+   * Persist the window-scoped pointer a reopened panel restores from.
+   *
+   * Best-effort by nature: the caller adopts the record in memory first, and
+   * without a window id there is nowhere to write it.
+   */
+  async remember(
+    windowId: number | null,
+    panelId: number,
+    conversationId: string | null,
+  ): Promise<void> {
+    if (windowId == null) return;
+    await sessionPanelStorage.set({
+      [windowConversationKey(windowId, panelId)]: conversationId,
+    });
+  }
+}

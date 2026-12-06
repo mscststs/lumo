@@ -400,7 +400,7 @@
       "maxStepsCount": "{{steps}} steps",
       "maxStepsCustom": "Custom",
       "turnNotification": "Notify When Done",
-      "turnNotificationDesc": "Show a system notification when a reply finishes, so a long task can run in the background.",
+      "turnNotificationDesc": "Show a system notification when a reply finishes, so a long task can run in the background. “When Away” includes replies that finished while the side panel was closed.",
       "turnNotification_never": "Never",
       "turnNotification_away": "When Away",
       "turnNotification_long": "Over 3 Minutes",
@@ -415,7 +415,16 @@
       "groupExperimental": "Experimental",
       "programmaticTools": "Programmatic tools",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "closePanel": "When the Side Panel Closes",
+      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
+      "closePanel_continue": "Keep Running",
+      "closePanel_stop": "Interrupt",
+      "runningBadge": "Toolbar Badge",
+      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
+      "runningBadge_background": "Background Only",
+      "runningBadge_always": "Always",
+      "runningBadge_never": "Off"
     },
     "chatDebug": {
       "title": "Debug",

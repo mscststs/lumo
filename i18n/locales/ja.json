@@ -415,7 +415,16 @@
       "groupExperimental": "実験的",
       "programmaticTools": "プログラマティックツール",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "closePanel": "サイドパネルを閉じたとき",
+      "closePanelDesc": "長いタスクはパネルを閉じても実行を続け、開き直すと返答が表示されます。「中断」を選ぶと返答を停止します。",
+      "closePanel_continue": "バックグラウンドで続行",
+      "closePanel_stop": "中断する",
+      "runningBadge": "ツールバーバッジ",
+      "runningBadgeDesc": "実行中の返答数を拡張機能アイコンに表示し、パネルを閉じた後もバックグラウンド作業が見えるようにします。",
+      "runningBadge_background": "バックグラウンドのみ",
+      "runningBadge_always": "常に表示",
+      "runningBadge_never": "オフ"
     },
     "chatDebug": {
       "title": "デバッグ",

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { appendAssistantTurn } from '@/lib/conversation-turn';
+import { appendAssistantTurn, closeSteeredSegment } from '@/lib/conversation-turn';
 import type { ChatMessagePart, Conversation, TokenUsageStats } from '@/types';
 
 /**
@@ -88,5 +88,56 @@ describe('appendAssistantTurn', () => {
     expect(original.messages).toHaveLength(1);
     expect(result).not.toBe(original);
     expect(result.messages).not.toBe(original.messages);
+  });
+});
+
+describe('closeSteeredSegment', () => {
+  const steeredUser = {
+    id: 'u2',
+    role: 'user' as const,
+    parts: [{ type: 'text', text: 'actually', state: 'done' }] as ChatMessagePart[],
+    timestamp: 3,
+  };
+
+  it('returns the messages it added, in transcript order', () => {
+    const { conversation: next, tail } = closeSteeredSegment(
+      conversation(),
+      TURN,
+      PARTS,
+      steeredUser,
+    );
+    expect(tail.map((message) => message.id)).toEqual(['a1', 'u2']);
+    expect(next.messages.map((message) => message.id)).toEqual(['u1', 'a1', 'u2']);
+    // Nothing was cut off: the segment ended where the model paused.
+    expect(tail[0]!.interrupted).toBeUndefined();
+    // The step's usage rides along so the closed message keeps its token counts.
+    const withUsage = closeSteeredSegment(conversation(), TURN, PARTS, steeredUser, {
+      usage: USAGE,
+    });
+    expect(withUsage.tail[0]!.usage).toEqual(USAGE);
+  });
+
+  it('drops an empty segment but still records the user message', () => {
+    const { conversation: next, tail } = closeSteeredSegment(conversation(), TURN, [], steeredUser);
+    expect(tail.map((message) => message.id)).toEqual(['u2']);
+    expect(next.messages.map((message) => message.id)).toEqual(['u1', 'u2']);
+  });
+
+  it('replaces the checkpoint the view may have adopted, keeping its position', () => {
+    // The panel reloaded mid-stream, so its copy holds the checkpoint of the very
+    // segment the boundary is about to close (same id, `interrupted`).
+    const checkpoint = appendAssistantTurn(conversation(), TURN, [{ type: 'text', text: 'part', state: 'done' }], {
+      interrupted: true,
+    })!;
+    const { conversation: next, tail } = closeSteeredSegment(
+      checkpoint,
+      TURN,
+      PARTS,
+      steeredUser,
+    );
+    expect(next.messages.map((message) => message.id)).toEqual(['u1', 'a1', 'u2']);
+    expect(next.messages[1]!.id).toBe('a1');
+    expect(next.messages[1]!.interrupted).toBeUndefined();
+    expect(tail[0]).toBe(next.messages[1]);
   });
 });

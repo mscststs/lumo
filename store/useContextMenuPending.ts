@@ -63,7 +63,7 @@ export function useContextMenuPending(
       lastTimestampRef.current = pending.timestamp;
       onPendingRef.current(pending);
       // Clear so it is not re-applied the next time the panel opens.
-      void chrome.storage.session.remove(CONTEXT_MENU_PENDING_KEY);
+      void chrome.storage.session.remove(CONTEXT_MENU_PENDING_KEY).catch(() => {});
     };
 
     /** Check if this pending action targets this window. */
@@ -125,6 +125,6 @@ export function useContextMenuPending(
     if (held.timestamp <= lastTimestampRef.current) return;
     lastTimestampRef.current = held.timestamp;
     onPendingRef.current(held);
-    void chrome.storage.session.remove(CONTEXT_MENU_PENDING_KEY);
+    void chrome.storage.session.remove(CONTEXT_MENU_PENDING_KEY).catch(() => {});
   }, [isReady]);
 }

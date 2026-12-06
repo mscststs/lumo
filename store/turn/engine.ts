@@ -1,0 +1,242 @@
+/**
+ * The turn engine the panel talks to.
+ *
+ * Two implementations, one contract:
+ *
+ * - {@link TurnHostClient} (`./host-client`) — the production path: a Port to the
+ *   offscreen host, which owns the turn and keeps it running while the panel is
+ *   closed.
+ * - {@link InlineTurnEngine} — the same `TurnSlot` driven directly in this
+ *   document. It is what runs in browsers without an offscreen document
+ *   (Firefox) and in tests, where keeping the historical "turn lives with the
+ *   panel" behaviour is both correct and far easier to assert.
+ *
+ * Everything above this line is transport-agnostic: the hook renders snapshots
+ * and forwards commands, so both engines produce the same UI, the same queue
+ * semantics and the same retry/compaction behaviour.
+ */
+
+import type { ClosePanelBehavior } from '@/lib/close-panel';
+import type { SlotSnapshot, TurnModelSelection } from '@/lib/turn-host/protocol';
+import { TurnSlot } from './slot';
+import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
+
+/** Where a panel is, and how it wants its turn treated when it goes away. */
+export interface AttachInfo {
+  windowId: number | null;
+  panelId: number;
+  conversationId: string | null;
+  closeBehavior: ClosePanelBehavior;
+  panelVisible: boolean;
+}
+
+export interface SlotSendInput extends TurnModelSelection {
+  content: QueuedUserInput;
+  busySend: Parameters<TurnSlot['send']>[0]['busySend'];
+}
+
+export interface TurnEngine {
+  /** The newest snapshot, or `null` before the first attach reply. */
+  snapshot(): SlotSnapshot | null;
+  subscribe(listener: () => void): () => void;
+  onNotice(listener: (notice: CompactionNotice) => void): () => void;
+  onConversationSaved(listener: (conversationId: string | null) => void): () => void;
+  onConversation(listener: (conversationId: string | null) => void): () => void;
+  attach(info: AttachInfo): void;
+  detach(interrupt: boolean): void;
+  setVisible(visible: boolean): void;
+  select(conversationId: string | null, conversation?: Conversation | null): void;
+  send(input: SlotSendInput): Promise<void>;
+  stop(): Promise<QueuedUserInput[]>;
+  abandon(): Promise<QueuedUserInput[]>;
+  /**
+   * Close the panel for good: stop the turn and drop the slot.
+   *
+   * Only the hosted engine can drop a slot; the inline engine treats it as an
+   * abandon, because its "slot" dies with the component anyway.
+   */
+  release(): Promise<QueuedUserInput[]>;
+  retry(payload: { provider: ProviderConfig; model: ModelConfig }): void;
+  compact(payload: { provider: ProviderConfig; model: ModelConfig }): void;
+  enqueue(content: QueuedUserInput): void;
+  dequeue(id: string): Promise<QueuedUserInput | null>;
+  regenerate(messageId: string, payload: { provider: ProviderConfig; model: ModelConfig }): void;
+  forgetAll(): void;
+  forget(conversationId: string): void;
+  dispose(): void;
+}
+
+/** Conversation persistence the inline engine writes through. */
+export interface InlineEnginePorts {
+  save(conversation: Conversation, options?: { create?: boolean }): Promise<Conversation | null>;
+  saveDraft(conversation: Conversation): Promise<void>;
+  open(conversation: Conversation | null): Promise<void>;
+  load(conversationId: string): Promise<Conversation | null>;
+}
+
+/**
+ * A turn that runs in the panel document, exactly as it always did.
+ *
+ * Used when the platform has no offscreen document and by the test suite. The
+ * slot is identical to the host's, which is the point: the interesting
+ * behaviour — busy-send, queue draining, retry/resume, compaction — is covered
+ * once, in whichever engine the environment can run.
+ */
+export class InlineTurnEngine implements TurnEngine {
+  private readonly slot: TurnSlot;
+  private value: SlotSnapshot;
+  private readonly listeners = new Set<() => void>();
+  private readonly noticeListeners = new Set<(notice: CompactionNotice) => void>();
+  private readonly savedListeners = new Set<(conversationId: string | null) => void>();
+  private readonly conversationListeners = new Set<(conversationId: string | null) => void>();
+  private visible = true;
+  /** Released for good: a late `attach` must not resurrect the slot. */
+  private released = false;
+
+  constructor(private readonly ports: InlineEnginePorts) {
+    this.slot = new TurnSlot({
+      publish: (snapshot) => {
+        this.value = snapshot;
+        for (const listener of [...this.listeners]) listener();
+      },
+      notice: (notice) => {
+        for (const listener of [...this.noticeListeners]) listener(notice);
+      },
+      conversationSaved: (conversationId) => {
+        for (const listener of [...this.savedListeners]) listener(conversationId);
+      },
+      conversation: (conversationId) => {
+        for (const listener of [...this.conversationListeners]) listener(conversationId);
+      },
+      save: async (conversation, options) => {
+        const stored = await this.ports.save(conversation, options);
+        if (stored) this.slot.noteSaved(stored);
+      },
+      saveDraft: (conversation) => this.ports.saveDraft(conversation),
+      open: async (conversation) => {
+        this.slot.adoptConversation(conversation);
+        await this.ports.open(conversation);
+      },
+      load: (conversationId) => this.ports.load(conversationId),
+      isPanelVisible: () => this.visible,
+    });
+    this.value = this.slot.snapshot;
+  }
+
+  snapshot(): SlotSnapshot | null {
+    return this.value;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  onNotice(listener: (notice: CompactionNotice) => void): () => void {
+    this.noticeListeners.add(listener);
+    return () => {
+      this.noticeListeners.delete(listener);
+    };
+  }
+
+  onConversationSaved(listener: (conversationId: string | null) => void): () => void {
+    this.savedListeners.add(listener);
+    return () => {
+      this.savedListeners.delete(listener);
+    };
+  }
+
+  onConversation(listener: (conversationId: string | null) => void): () => void {
+    this.conversationListeners.add(listener);
+    return () => {
+      this.conversationListeners.delete(listener);
+    };
+  }
+
+  attach(info: AttachInfo): void {
+    if (this.released) return;
+    this.visible = info.panelVisible;
+    this.slot.setPanelVisible(info.panelVisible);
+    if (info.conversationId !== this.slot.currentConversationId) {
+      this.slot.abandon();
+      this.slot.select(info.conversationId, null);
+    }
+  }
+
+  detach(interrupt: boolean): void {
+    this.visible = false;
+    this.slot.setPanelVisible(false);
+    if (interrupt) this.slot.stop();
+  }
+
+  setVisible(visible: boolean): void {
+    this.visible = visible;
+    this.slot.setPanelVisible(visible);
+  }
+
+  select(conversationId: string | null, conversation: Conversation | null = null): void {
+    if (conversationId !== this.slot.currentConversationId) this.slot.abandon();
+    this.slot.select(conversationId, conversation);
+  }
+
+  async send(input: SlotSendInput): Promise<void> {
+    await this.slot.send(input);
+  }
+
+  async stop(): Promise<QueuedUserInput[]> {
+    return this.slot.stop();
+  }
+
+  async abandon(): Promise<QueuedUserInput[]> {
+    return this.slot.abandon();
+  }
+
+  async release(): Promise<QueuedUserInput[]> {
+    // The inline slot has no host-side lifetime: abandoning it is the whole job.
+    this.released = true;
+    return this.slot.abandon();
+  }
+
+  retry(payload: { provider: ProviderConfig; model: ModelConfig }): void {
+    this.slot.retry(payload);
+  }
+
+  compact(payload: { provider: ProviderConfig; model: ModelConfig }): void {
+    this.slot.compact(payload);
+  }
+
+  enqueue(content: QueuedUserInput): void {
+    this.slot.enqueue(content);
+  }
+
+  async dequeue(id: string): Promise<QueuedUserInput | null> {
+    return this.slot.dequeue(id);
+  }
+
+  regenerate(
+    messageId: string,
+    payload: { provider: ProviderConfig; model: ModelConfig },
+  ): void {
+    this.slot.regenerate(messageId, payload);
+  }
+
+  forget(conversationId: string): void {
+    this.slot.forget(conversationId);
+  }
+
+  forgetAll(): void {
+    // A single inline slot owns the only turn in this document.
+    this.slot.abandon();
+    this.slot.select(null);
+  }
+
+  dispose(): void {
+    this.slot.dispose();
+    this.listeners.clear();
+    this.noticeListeners.clear();
+    this.savedListeners.clear();
+    this.conversationListeners.clear();
+  }
+}

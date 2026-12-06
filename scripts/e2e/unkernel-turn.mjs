@@ -57,6 +57,42 @@ const sendBrowser = (method, params = {}) =>
     browser.send(JSON.stringify({ id, method, params }));
   });
 
+/**
+ * Follow the offscreen document's console.
+ *
+ * Turns execute there now (`store/turn/host.ts`), so an exception inside the
+ * host or the VM no longer shows up in the side panel's console — without this
+ * the only symptom is a timeout.
+ */
+async function watchOffscreen() {
+  let target = null;
+  for (let i = 0; i < 120 && !target; i += 1) {
+    const { result } = await sendBrowser('Target.getTargets');
+    target = result.targetInfos.find((entry) => entry.url.endsWith('/offscreen.html'));
+    if (!target) await sleep(500);
+  }
+  if (!target) return;
+  const attached = await sendBrowser('Target.attachToTarget', { targetId: target.targetId, flatten: true });
+  const sessionId = attached.result?.sessionId;
+  if (!sessionId) return;
+  const socket = new WebSocket(`ws://127.0.0.1:${new URL(cdp).port}/devtools/page/${target.targetId}`);
+  await new Promise((r) => (socket.onopen = r));
+  socket.onmessage = (event) => {
+    const message = JSON.parse(event.data);
+    if (message.method === 'Runtime.exceptionThrown') {
+      console.error('[offscreen] exception', message.params.exceptionDetails.exception?.description?.slice(0, 500));
+    }
+    if (message.method === 'Runtime.consoleAPICalled' && message.params.type === 'error') {
+      console.error('[offscreen] console.error', JSON.stringify(message.params.args).slice(0, 500));
+    }
+  };
+  await new Promise((resolve) => {
+    socket.send(JSON.stringify({ id: 1, method: 'Runtime.enable', params: {} }));
+    setTimeout(resolve, 300);
+  });
+  console.log('[offscreen] watching console');
+}
+
 const loaded = await sendBrowser('Extensions.loadUnpacked', { path: extensionPath });
 if (loaded.error) fail(`loadUnpacked: ${JSON.stringify(loaded.error)}`);
 const extensionId = loaded.result.id;
@@ -181,6 +217,7 @@ console.log('engine select: just-bash');
 if ((await selectEngine('unkernel')) !== 'unkernel') fail('the select did not persist unkernel');
 console.log('engine select: unkernel');
 
+void watchOffscreen();
 const side = await open('sidepanel.html', 'side');
 await waitFor(side, 'document.querySelector("textarea") !== null');
 await sleep(1500);

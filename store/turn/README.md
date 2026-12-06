@@ -5,16 +5,42 @@ How one assistant turn is executed, and why the code is split this way.
 ## Layers
 
 ```
-components/chat        UI only
-store/useChatStream    React composition: conversations, reducer, runner lifecycle
-store/turn             React-free turn orchestration
-store/stream-machine   pure streaming state machine
-lib/*                  domain policies (compaction, sizing, failure policy, ...)
+components/chat          UI only
+store/useChatStream      React composition: conversations, engine client, UI glue
+store/turn/host-client   panel side of the Port (snapshots + commands)
+store/turn/engine        engine interface + inline engine (no offscreen document)
+store/turn/host          offscreen side: slot table, snapshot publishing, detach policy
+store/turn/slot          one panel slot's turns (queue, busy-send, retry, regenerate)
+store/turn               React-free turn orchestration (runner, session, persistence)
+store/stream-machine     pure streaming state machine
+lib/turn-host            bridge to the worker, brokered tools, offscreen bootstrap
+lib/*                    domain policies (compaction, sizing, failure policy, ...)
 ```
 
 Dependency direction is one-way. `store/turn` never imports React or a
-component; `lib/*` never imports `store/*`. The UI reads state from the reducer
-and calls the hook's actions.
+component; `lib/*` never imports `store/*` except for the infrastructure modules
+that are explicitly part of the runtime (`lib/turn-host` bootstraps the host).
+
+## Where a turn runs
+
+A turn runs in the extension's **offscreen document**, not in the panel:
+
+```
+panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage ──► service worker
+   snapshot <──                     TurnSlot/TurnRunner                storage, tools,
+   commands ──►                     queue, persistence                 identity, notify
+```
+
+- Closing the panel disconnects the view. The slot keeps running, and the next
+  attach replays a full snapshot (so a reopened panel lands mid-stream).
+- `closePanelBehavior: 'stop'` restores the old behaviour: detach aborts the
+  turn and persists it as interrupted.
+- The worker owns everything the offscreen document cannot do: it only receives
+  `chrome.runtime` (measured on Chrome 156), so storage, the built-in MCP tools,
+  OAuth and notifications are brokered per call. The worker can be terminated
+  between any two calls; `sendMessage` re-creates it.
+- Platforms without an offscreen document (Firefox) use `InlineTurnEngine`,
+  which drives the *same* `TurnSlot` in the panel document.
 
 ## Modules
 
@@ -25,13 +51,29 @@ and calls the hook's actions.
 | `turn/session.ts` | Abort controller, ownership/staleness, one pending retry timer | nothing |
 | `turn/persistence.ts` | Turn snapshots, throttled/forced checkpoints, teardown flush, final save | conversation + part types |
 | `turn/runner.ts` | The turn itself: prompt prep, `chatStream` wiring, retries, overflow recovery, pre-send and between-step compaction | `lib/*`, `store/storage`, session, persistence |
-| `useChatStream.ts` | Conversation selection, reducer, active-runner lifecycle, conversation mutations (`/compact`, delete, regenerate, variants) | all of the above |
+| `turn/slot.ts` | One panel slot: queue, busy-send policy, retry/regenerate/compact, runner lifetime | runner, persistence, the slot's ports |
+| `turn/host.ts` | Offscreen: Port server, slot table, coalesced snapshots, attach/detach policy | slot, `lib/turn-host`, `host-storage` |
+| `turn/host-storage.ts` | The conversation writes the host owns: authoritative vs durability-only, revision bump, window pointer | conversation-store, panel-storage |
+| `turn/host-client.ts` | Panel: reconnect, `seq` ordering, command requests | protocol |
+| `turn/engine.ts` | The contract both engines implement + the inline engine | slot |
+| `useChatStream.ts` | Conversation selection, engine attach, conversation mutations (delete, variants), UI state | all of the above |
+| `lib/turn-host/protocol.ts` | The wire: commands, events, `SlotSnapshot`, reply rules | turn/host types only |
+| `lib/turn-host/bridge.ts` | Host ⇄ worker calls (storage, built-in tools, notifications, badge), tool budgets and cancellation | runtime messaging |
+| `lib/turn-host/service.ts` | The worker's side of that bridge; owns the long-lived `chrome.*` work | `lib/mcp`, chrome APIs |
+| `lib/turn-host/ensure.ts` | Creates (and reuses) the single offscreen document | chrome.offscreen |
+| `lib/turn-host/brokered-server.ts` | The host's stand-in for a worker-executed tool server (catalog + `getTool` by CLI name) | bridge, protocol |
+| `lib/turn-host/badge.ts` | Toolbar badge from the slots that are running and not visible | running-badge |
+| `lib/runtime-storage.ts` / `runtime-identity.ts` | Host-side stand-ins for `chrome.storage` / `chrome.identity` | bridge |
+| `lib/message-merge.ts` | The transcript the reader sees: stored rows + live reply + appended rows, pure | message types |
+| `lib/close-panel.ts`, `lib/running-badge.ts` | Persisted policy/value objects for their settings | storage schema |
 
 ## Data flow
 
 ```
 handleSend
-  └─ useChatStream: append user message, persist it, dispatch turn/start
+  └─ useChatStream → engine.send(...)   (host: Port command; inline: direct)
+       └─ TurnSlot: append user message, persist it,
+                    apply turn/start { appended: [message], delivered: queuedId }
        └─ new TurnRunner(input, ports)
             ├─ prepare: system prompt, settings, OCR availability
             ├─ execute: pre-send compaction (once), projection, fingerprint
@@ -41,7 +83,8 @@ handleSend
                  ├─ onStepComplete  → resume snapshot + forced checkpoint
                  ├─ pullQueuedInput → the composer's queue, at a step boundary
                  ├─ onInputInjected → persistence.closeSegment + saveDraft
-                 │                     + dispatch turn/steer (new identity, empty parts)
+                 │                     + dispatch turn/steer (new identity, empty parts,
+                 │                       tail = closed segment + message, delivered = queuedId)
                  ├─ onCompactBeforeStep → durable fold, dispatch compacting, return projection
                  ├─ onCompaction    → wire-fold lifecycle (fallback)
                  ├─ onFinish        → persist (open + save) + dispatch turn/settled
@@ -78,6 +121,39 @@ user(1) → assistant(segment 1: complete, closed at the boundary)
   message is persisted by `closeSegment`, so it is both stored transcript and
   live tail; a durable rebuild would append it twice. The in-memory fold rewrites
   the whole prompt instead.
+- **The boundary is a view event, not only a write.** `closeSegment` returns the
+  messages it added (the closed segment, then the user message) and the runner
+  ships them with the `turn/steer` transition; the slot keeps them in
+  `snapshot.appended`. The panel applies them through
+  `mergeTranscript(persisted, streaming, appended)`, which replaces the
+  interrupted checkpoint the reader may be holding *in place* and places the
+  user message where the continuation will follow it. Reading the write back
+  instead would race the segment reset: the view would show the stale checkpoint,
+  then swap it for the closed copy, and the reply would appear to rewrite itself
+  while the user's message stayed missing until the turn settled.
+- **A queued message waits in the composer, not in the chat.** The strip above
+  the input is the queue's place: the message the user will send next, resting
+  where it will leave from. It is not a transcript row, because it has not been
+  delivered — showing it inline made a *queued* message look *sent*.
+- **The hand-off is one snapshot.** `pullQueuedInputs` peeks: the entry stays in
+  the strip while the loop builds the prompt, and `turn/steer` carries both the
+  rows it added and the id it delivered, so the slot trims the queue and appends
+  the transcript row in the same publish. Taking it earlier left a window — an
+  IndexedDB write wide — where the message was in neither place.
+- **A sent message is a transcript row at once.** The slot publishes the outgoing
+  message with the turn start (`snapshot.appended`), so the row does not wait for
+  the record to be read back; the stored copy replaces it by id. This is also
+  what makes the drain path (a queued message that becomes its own turn) gapless.
+- **A finished reply survives the hand-off to storage.** `turn/settled` clears
+  the live parts synchronously while the stored copy arrives after an
+  asynchronous re-read; `holdUnpersistedReply` keeps rendering the last live
+  message until the record holds the same id (and never across a conversation
+  switch, which is what `+` does). Without it the answer vanished for one
+  IndexedDB round trip and came back.
+- **`release` is final.** Dropping a split column deletes the host binding, so
+  `attach` is latched off afterwards: the close itself updates panel state, which
+  re-runs the attach effect, and that used to recreate the slot the host had just
+  forgotten under a recycled id.
 - **Anything still queued when the turn ends** is sent by `useChatStream` as its
   own turn.
 - **The user can opt out of steering entirely.** `uiSettings.busySend` decides

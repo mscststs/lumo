@@ -30,6 +30,7 @@
  */
 
 import { MAX_SLOT_ID } from '@/lib/panel-order';
+import { storageGet, storageRemove, storageSet } from '@/lib/runtime-storage';
 
 /** Minimal slice of a chrome.storage area these helpers need. */
 export interface PanelStorageArea {
@@ -83,18 +84,18 @@ export function windowVisibleLayoutKey(windowId: number): string {
  * methods itself.
  */
 export const localPanelStorage: PanelStorageArea = {
-  get: (keys) => chrome.storage.local.get(keys),
-  set: (items) => chrome.storage.local.set(items),
-  remove: (keys) => chrome.storage.local.remove(keys),
+  get: (keys) => storageGet('local', keys),
+  set: (items) => storageSet('local', items),
+  remove: (keys) => storageRemove('local', keys),
 };
 
 /**
  * `chrome.storage.session`, for window-scoped runtime state.
  */
 export const sessionPanelStorage: PanelStorageArea = {
-  get: (keys) => chrome.storage.session.get(keys),
-  set: (items) => chrome.storage.session.set(items),
-  remove: (keys) => chrome.storage.session.remove(keys),
+  get: (keys) => storageGet('session', keys),
+  set: (items) => storageSet('session', items),
+  remove: (keys) => storageRemove('session', keys),
 };
 
 // ─── Panel lifecycle ────────────────────────────────────────────────────────

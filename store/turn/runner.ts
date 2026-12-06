@@ -44,7 +44,7 @@ import { compactTurn, type SummarizeMessages } from '@/lib/turn-compaction';
 import { notifyTurnComplete } from '@/lib/turn-notifier';
 import { TurnPersistence } from '@/store/turn/persistence';
 import { TurnSession } from '@/store/turn/session';
-import type { StreamAction } from '@/store/stream-machine';
+import type { SlotTransition } from '@/store/stream-machine';
 import { storage } from '@/store/storage';
 import type {
   ChatMessagePart,
@@ -76,7 +76,7 @@ export interface TurnRunnerInput {
 }
 
 export interface TurnRunnerPorts {
-  dispatch: (action: StreamAction) => void;
+  dispatch: (action: SlotTransition) => void;
   save: (conversation: Conversation, options?: { create?: boolean }) => Promise<void>;
   saveDraft: (conversation: Conversation) => Promise<void>;
   open: (conversation: Conversation) => Promise<void>;
@@ -93,6 +93,15 @@ export interface TurnRunnerPorts {
    * step boundary, through this port.
    */
   pullQueuedInputs: () => QueuedUserInput[];
+  /**
+   * Whether the panel showing this turn is on screen, when the runner does not
+   * run in that panel.
+   *
+   * The turn host is an always-visible offscreen document, so its own
+   * `document.visibilityState` says nothing about what the user can see. Absent
+   * (in-document turns, tests) keeps the historical read of the local document.
+   */
+  isPanelVisible?: () => boolean | undefined;
 }
 
 export class TurnRunner {
@@ -108,6 +117,8 @@ export class TurnRunner {
   private turnNotification!: TurnNotificationMode;
   private ocrAvailable = false;
   private fingerprint = '';
+  /** Usage reported by the step the current segment belongs to. */
+  private segmentUsage: TokenUsageStats | undefined;
   private resume: ResumeState | null = null;
   private overflowAttempted = false;
   /**
@@ -320,6 +331,7 @@ export class TurnRunner {
         onCompactBeforeStep: () => this.compactBetweenSteps(),
         onUsage: (usage, coveredPartCount) => {
           if (!this.session.isCurrent()) return;
+          this.segmentUsage = usage;
           const liveUsage: LiveUsage = { usage, coveredPartCount };
           this.ports.dispatch({ type: 'usage', liveUsage });
         },
@@ -374,7 +386,14 @@ export class TurnRunner {
    */
   private async steerSegment(input: QueuedUserInput): Promise<void> {
     const userMessage = buildUserMessage(input);
-    const closed = this.persistence.closeSegment(this.persistence.latestParts, userMessage);
+    // The step's own usage rides along: the closed segment is a finished message
+    // and must not lose the token counts the live bubble was showing.
+    const { conversation: closed, tail } = this.persistence.closeSegment(
+      this.persistence.latestParts,
+      userMessage,
+      this.segmentUsage ? { usage: this.segmentUsage } : {},
+    );
+    this.segmentUsage = undefined;
     try {
       // The closed segment and the user message land in one write: a teardown
       // between them would otherwise restore a transcript where the message
@@ -394,7 +413,10 @@ export class TurnRunner {
     const next: AssistantTurn = { id: uuidv4(), timestamp: Date.now() };
     this.persistence.setTurn(next);
     this.ports.setTurn(next);
-    this.ports.dispatch({ type: 'turn/steer', turn: next });
+    // The tail travels with the transition: the panel applies it to the copy it
+    // is showing, so the closed segment and the user's message are on screen the
+    // moment the boundary lands — not when some later save is read back.
+    this.ports.dispatch({ type: 'turn/steer', turn: next, tail, delivered: input.id });
     void this.ports.open(closed).catch(() => {
       // Pointer persistence is best-effort; the id is unchanged anyway.
     });
@@ -538,6 +560,9 @@ export class TurnRunner {
       void notifyTurnComplete(this.turnNotification, {
         title: this.persistence.conversation.title,
         elapsedMs: Date.now() - this.persistence.turn.timestamp,
+        ...(this.panelVisible() !== undefined
+          ? { panelVisible: this.panelVisible() as boolean }
+          : {}),
       });
     }
 
@@ -627,6 +652,9 @@ export class TurnRunner {
       title: this.persistence.conversation.title,
       failed: true,
       elapsedMs: Date.now() - this.persistence.turn.timestamp,
+      ...(this.panelVisible() !== undefined
+        ? { panelVisible: this.panelVisible() as boolean }
+        : {}),
     });
     this.session.invalidate();
     this.notifySettled();
@@ -683,6 +711,10 @@ export class TurnRunner {
     this.retryNoticeShown = false;
     this.session.invalidate();
     this.notifySettled();
+  }
+
+  private panelVisible(): boolean | undefined {
+    return this.ports.isPanelVisible?.();
   }
 
   private fingerprintOf(conversation: Conversation): string {

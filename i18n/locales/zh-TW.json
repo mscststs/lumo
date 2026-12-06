@@ -400,7 +400,7 @@
       "maxStepsCount": "{{steps}} 步",
       "maxStepsCustom": "自訂",
       "turnNotification": "完成時通知",
-      "turnNotificationDesc": "回覆結束時傳送系統通知，方便長任務在背景執行時即時得知。",
+      "turnNotificationDesc": "回覆結束時傳送系統通知，方便長任務在背景執行時即時得知。「離開時」包含側邊欄已關閉、任務仍在背景完成時的回覆。",
       "turnNotification_never": "永不",
       "turnNotification_away": "離開時",
       "turnNotification_long": "超過 3 分鐘時",
@@ -415,7 +415,16 @@
       "groupExperimental": "实验性",
       "programmaticTools": "编程式工具",
       "shellEngine": "內核實現",
-      "shellEngineDesc": "just-bash：基於 JS 的 bash 模擬器（預設）；unkernel：基於 wasm 的 Debian Linux 虛擬機。"
+      "shellEngineDesc": "just-bash：基於 JS 的 bash 模擬器（預設）；unkernel：基於 wasm 的 Debian Linux 虛擬機。",
+      "closePanel": "關閉側邊欄時",
+      "closePanelDesc": "長任務可以在側邊欄關閉後繼續執行，重新開啟即可看到回覆。選擇「中斷」則在關閉側邊欄時停止回覆。",
+      "closePanel_continue": "背景繼續",
+      "closePanel_stop": "中斷回合",
+      "runningBadge": "工具列徽章",
+      "runningBadgeDesc": "在擴充功能圖示上顯示正在執行的回覆數量，讓關閉側邊欄後的背景任務依然可見。",
+      "runningBadge_background": "僅背景",
+      "runningBadge_always": "一律顯示",
+      "runningBadge_never": "關閉"
     },
     "chatDebug": {
       "title": "偵錯",

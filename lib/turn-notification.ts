@@ -12,9 +12,12 @@
  * Completion-notification modes.
  *
  * - `'never'` — the default; notifications are opt-in.
- * - `'away'` — only while the side panel document is not visible, i.e. the
- *   browser window is unfocused, minimised, or the panel's tab is inactive.
- *   This is the useful case: the user cannot see the reply arrive.
+ * - `'away'` — only while the panel is not on screen: the browser window is
+ *   unfocused, minimised, or the panel's document is closed. "Closed" counts
+ *   because a turn outlives the panel that started it (`closePanelBehavior:
+ *   'continue'`), and a reply that settles while the panel is gone is the
+ *   clearest case of a reply nobody is watching. This is the useful mode: the
+ *   user cannot see the reply arrive.
  * - `'long'` — only for turns that took at least
  *   {@link LONG_TURN_NOTIFICATION_THRESHOLD_MS}, whatever the visibility. For a
  *   background research task this separates the reply worth walking back for
@@ -70,14 +73,23 @@ export function normalizeTurnNotification(raw: unknown): TurnNotificationMode {
  *
  * Non-document contexts (tests, the background) cannot observe visibility, so
  * `'away'` is a no-op there rather than an accidental notification.
+ *
+ * `panelVisible` overrides the local document's visibility. The turn host runs
+ * in an offscreen document that is *always* visible, so it reads the side
+ * panel's visibility instead — which is the only one the user can actually see.
+ * That flag is the host's per-slot wiring (`isPanelVisible`), and it goes false
+ * as soon as the panel detaches, so a closed panel is `away` even though the
+ * document doing the deciding has never been hidden.
  */
 export function shouldNotifyTurnComplete(
   mode: TurnNotificationMode,
   elapsedMs = 0,
+  panelVisible?: boolean,
 ): boolean {
   if (mode === 'never') return false;
   if (mode === 'always') return true;
   if (mode === 'long') return elapsedMs >= LONG_TURN_NOTIFICATION_THRESHOLD_MS;
+  if (panelVisible !== undefined) return !panelVisible;
   if (typeof document === 'undefined') return false;
   return document.visibilityState !== 'visible';
 }

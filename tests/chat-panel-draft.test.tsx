@@ -58,6 +58,7 @@ vi.mock('@/store/useComposerDraft', () => ({
     hasDraft: () => draft.hasDraft,
     save: draft.save,
     flush: vi.fn(),
+    append: vi.fn(),
   }),
 }));
 

@@ -60,6 +60,14 @@ export function useConversations(options?: UseConversationsOptions) {
 
   const [conversations, setConversations] = useState<ConversationMeta[]>([]);
   const [current, setCurrent] = useState<Conversation | null>(null);
+  /**
+   * Whether the initial restore has finished.
+   *
+   * The turn host must not be attached before this: an attach that arrives while
+   * `current` is still `null` would look like "the user switched to a blank
+   * chat" and abandon a turn that is in fact the one this panel was showing.
+   */
+  const [isReady, setIsReady] = useState(false);
   const currentRef = useRef<Conversation | null>(null);
   currentRef.current = current;
 
@@ -107,6 +115,8 @@ export function useConversations(options?: UseConversationsOptions) {
         setCurrent(restored);
       } catch (error) {
         console.error('[Lumo] Failed to restore conversations:', error);
+      } finally {
+        if (!cancelled) setIsReady(true);
       }
     })();
 
@@ -128,9 +138,10 @@ export function useConversations(options?: UseConversationsOptions) {
   /**
    * Writes a conversation through and keeps the local list in sync.
    */
-  const save = useCallback(async (conversation: Conversation, { create = false } = {}) => {
+  const save = useCallback(
+    async (conversation: Conversation, { create = false } = {}): Promise<Conversation | null> => {
     const stored = await persistConversation(conversation, { insertIfMissing: create });
-    if (!stored) return;
+    if (!stored) return null;
     // Adopt the persistence layer's copy: screenshots are offloaded to Blob
     // references on write, so keeping the caller's base64 version in memory
     // both wastes RAM and makes every later checkpoint decode every image
@@ -147,6 +158,7 @@ export function useConversations(options?: UseConversationsOptions) {
     );
     await refreshList();
     await storage.bumpConversationsRevision();
+    return stored;
   }, [refreshList]);
 
   /**
@@ -215,5 +227,36 @@ export function useConversations(options?: UseConversationsOptions) {
     await storage.bumpConversationsRevision();
   }, [panelId]);
 
-  return { conversations, current, save, saveDraft, open, openById, remove, clearAll };
+  /**
+   * Re-read the open conversation after another context wrote it.
+   *
+   * The turn host saves settled turns itself (it must: it can outlive the panel),
+   * so this is how the view picks up the final message. The `updatedAt` guard
+   * keeps a slower read from replacing a newer local edit.
+   */
+  const refreshCurrent = useCallback(async () => {
+    const id = currentRef.current?.id;
+    if (!id) return null;
+    const stored = await getConversation(id);
+    if (!stored) return null;
+    setCurrent((prev) =>
+      prev && prev.id === stored.id && (prev.updatedAt ?? 0) <= (stored.updatedAt ?? 0)
+        ? stored
+        : prev,
+    );
+    return stored;
+  }, []);
+
+  return {
+    conversations,
+    current,
+    isReady,
+    save,
+    saveDraft,
+    open,
+    openById,
+    refreshCurrent,
+    remove,
+    clearAll,
+  };
 }

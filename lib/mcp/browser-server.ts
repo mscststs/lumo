@@ -305,7 +305,7 @@ export class BrowserMcpServer implements IMcpServer {
         execute: async (params: any) => {
           let targetTabId = params.tabId;
           if (!targetTabId) {
-            const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+            const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
             targetTabId = activeTab?.id;
           }
           if (!targetTabId) return { error: 'No target tab found' };

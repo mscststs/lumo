@@ -5,7 +5,7 @@ import {
   type ActiveTrigger,
   type TriggerSpec,
 } from '@/lib/input-trigger';
-import type { SuggestionItem } from '@/components/ui/suggestion-popup';
+
 
 /**
  * Headless state machine for a composer suggestion menu.
@@ -20,6 +20,24 @@ import type { SuggestionItem } from '@/components/ui/suggestion-popup';
  * keeps it usable from any controlled textarea — chat composer today, a search
  * box tomorrow — without inventing a second source of truth.
  */
+
+/**
+ * One row of a suggestion menu.
+ *
+ * Defined here, next to the hook that produces and navigates them, because the
+ * hook is the owner: the popup is a renderer, and a headless store must never
+ * depend on a component module for its own data shape.
+ */
+export interface SuggestionItem {
+  /** Stable identity for React keys and active-index tracking. */
+  id: string;
+  /** Primary label, typically the trigger itself (`/new`). */
+  label: string;
+  /** Secondary line — a description or the expansion phrase. */
+  description?: string;
+  /** Small trailing chip (`builtin`, a category, …). */
+  badge?: string;
+}
 
 export interface SuggestionOption extends SuggestionItem {
   /**

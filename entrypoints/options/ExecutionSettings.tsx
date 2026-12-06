@@ -20,6 +20,16 @@ import {
   TURN_NOTIFICATION_MODES,
   type TurnNotificationMode,
 } from '@/lib/turn-notification';
+import {
+  CLOSE_PANEL_BEHAVIORS,
+  DEFAULT_CLOSE_PANEL_BEHAVIOR,
+  type ClosePanelBehavior,
+} from '@/lib/close-panel';
+import {
+  DEFAULT_RUNNING_BADGE,
+  RUNNING_BADGE_MODES,
+  type RunningBadgeMode,
+} from '@/lib/running-badge';
 import { storage } from '@/store/storage';
 import { isUnkernelSupported, type ShellEngine } from '@/lib/shell/engine';
 import { MaxStepsField } from './components/MaxStepsField';
@@ -45,6 +55,10 @@ export function ExecutionSettingsPage() {
   const [turnNotification, setTurnNotification] = useState<TurnNotificationMode>(
     DEFAULT_TURN_NOTIFICATION,
   );
+  const [closePanelBehavior, setClosePanelBehavior] = useState<ClosePanelBehavior>(
+    DEFAULT_CLOSE_PANEL_BEHAVIOR,
+  );
+  const [runningBadge, setRunningBadge] = useState<RunningBadgeMode>(DEFAULT_RUNNING_BADGE);
   const [compaction, setCompaction] = useState<CompactionSettings>(DEFAULT_COMPACTION_SETTINGS);
   const [programmaticTools, setProgrammaticTools] = useState(false);
   const [shellEngine, setShellEngine] = useState<ShellEngine>('just-bash');
@@ -54,6 +68,8 @@ export function ExecutionSettingsPage() {
     storage.getUISettings().then((settings) => {
       setMaxSteps(settings.maxSteps);
       setTurnNotification(settings.turnNotification ?? DEFAULT_TURN_NOTIFICATION);
+      setClosePanelBehavior(settings.closePanelBehavior ?? DEFAULT_CLOSE_PANEL_BEHAVIOR);
+      setRunningBadge(settings.runningBadge ?? DEFAULT_RUNNING_BADGE);
       setCompaction(settings.compaction ?? DEFAULT_COMPACTION_SETTINGS);
       setProgrammaticTools(settings.programmaticTools === true);
       setShellEngine(settings.shellEngine);
@@ -71,6 +87,22 @@ export function ExecutionSettingsPage() {
     setTurnNotification(mode);
     const settings = await storage.getUISettings();
     await storage.setUISettings({ ...settings, turnNotification: mode });
+  };
+
+  const handleClosePanelBehaviorChange = async (val: string) => {
+    const behavior: ClosePanelBehavior = val === 'stop' ? 'stop' : 'continue';
+    setClosePanelBehavior(behavior);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, closePanelBehavior: behavior });
+  };
+
+  const handleRunningBadgeChange = async (val: string) => {
+    const mode = RUNNING_BADGE_MODES.includes(val as RunningBadgeMode)
+      ? (val as RunningBadgeMode)
+      : DEFAULT_RUNNING_BADGE;
+    setRunningBadge(mode);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, runningBadge: mode });
   };
 
   const handleProgrammaticToolsChange = async (checked: boolean) => {
@@ -125,6 +157,48 @@ export function ExecutionSettingsPage() {
                 {TURN_NOTIFICATION_MODES.map((mode) => (
                   <SelectItem key={mode} value={mode}>
                     {t(`options.execution.turnNotification_${mode}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingRow>
+
+          <SettingRow
+            label={t('options.execution.closePanel')}
+            description={t('options.execution.closePanelDesc')}
+          >
+            <Select value={closePanelBehavior} onValueChange={handleClosePanelBehaviorChange}>
+              <SelectTrigger
+                className="w-40"
+                aria-label={t('options.execution.closePanel')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CLOSE_PANEL_BEHAVIORS.map((behavior) => (
+                  <SelectItem key={behavior} value={behavior}>
+                    {t(`options.execution.closePanel_${behavior}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingRow>
+
+          <SettingRow
+            label={t('options.execution.runningBadge')}
+            description={t('options.execution.runningBadgeDesc')}
+          >
+            <Select value={runningBadge} onValueChange={handleRunningBadgeChange}>
+              <SelectTrigger
+                className="w-40"
+                aria-label={t('options.execution.runningBadge')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {RUNNING_BADGE_MODES.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {t(`options.execution.runningBadge_${mode}`)}
                   </SelectItem>
                 ))}
               </SelectContent>

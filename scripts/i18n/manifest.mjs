@@ -30,6 +30,8 @@ const KEY_DESCRIPTIONS = {
   extDescription:
     'The description of the extension shown in browser extension stores (Chrome Web Store, Microsoft Edge Add-ons) and the extension management page.',
   actionTitle: "Tooltip shown when hovering the extension's toolbar icon.",
+  actionRunningTitle:
+    'Tooltip for the toolbar icon while replies are running. $COUNT$ is the number of running replies.',
 };
 
 // The registry is a TS module; Node cannot import it, and pulling in a TS
@@ -71,7 +73,7 @@ for (const chromeCode of Object.keys(messages)) {
 }
 
 for (const [chromeCode, entry] of Object.entries(messages)) {
-  for (const field of ['name', 'description', 'actionTitle']) {
+  for (const field of ['name', 'description', 'actionTitle', 'actionRunningTitle']) {
     if (!entry[field] || entry[field].trim() === '') {
       failures.push(`manifest-messages.json: "${chromeCode}" has no ${field}`);
     }
@@ -96,6 +98,12 @@ const serialize = (chromeCode) => {
     extName: { message: entry.name, description: KEY_DESCRIPTIONS.extName },
     extDescription: { message: entry.description, description: KEY_DESCRIPTIONS.extDescription },
     actionTitle: { message: entry.actionTitle, description: KEY_DESCRIPTIONS.actionTitle },
+    actionRunningTitle: {
+      message: entry.actionRunningTitle,
+      description: KEY_DESCRIPTIONS.actionRunningTitle,
+      // `chrome.i18n.getMessage('actionRunningTitle', [String(count)])`.
+      placeholders: { count: { content: '$1' } },
+    },
   };
   return `${JSON.stringify(body, null, 2)}\n`;
 };

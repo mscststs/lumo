@@ -1,6 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { cn } from '@/lib/utils';
+import type { SuggestionItem } from '@/lib/use-suggestion-menu';
+
+// The data shape lives with the headless hook that produces it; this module only
+// renders it. Re-exported so callers that think of a row as "a popup item" keep
+// working without importing the hook.
+export type { SuggestionItem };
 
 /**
  * Floating candidate list that sits above a composer.
@@ -16,17 +22,6 @@ import { cn } from '@/lib/utils';
  * active-row highlight is a colour change only, because a layout shift on every
  * arrow key would be the kind of micro-animation the design rules reject.
  */
-
-export interface SuggestionItem {
-  /** Stable identity for React keys and active-index tracking. */
-  id: string;
-  /** Primary label, typically the trigger itself (`/new`). */
-  label: string;
-  /** Secondary line — a description or the expansion phrase. */
-  description?: string;
-  /** Small trailing chip (`builtin`, a category, …). */
-  badge?: string;
-}
 
 interface SuggestionPopupProps {
   open: boolean;

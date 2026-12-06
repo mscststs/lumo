@@ -2,276 +2,331 @@
   "am": {
     "name": "Lumo",
     "description": "በAI የተጎለበተ የአሳሽ ጎን ፓነል ረዳት",
-    "actionTitle": "የLumo ጎን ፓነል ክፈት"
+    "actionTitle": "የLumo ጎን ፓነል ክፈት",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ar": {
     "name": "Lumo",
     "description": "مساعد الشريط الجانبي للمتصفح المدعوم بالذكاء الاصطناعي",
-    "actionTitle": "افتح الشريط الجانبي لـ Lumo"
+    "actionTitle": "افتح الشريط الجانبي لـ Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "bg": {
     "name": "Lumo",
     "description": "AI помощник в страничния панел на браузъра",
-    "actionTitle": "Отвори страничния панел на Lumo"
+    "actionTitle": "Отвори страничния панел на Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "bn": {
     "name": "Lumo",
     "description": "AI-চালিত ব্রাউজার সাইডবার সহায়ক",
-    "actionTitle": "Lumo সাইডবার খুলুন"
+    "actionTitle": "Lumo সাইডবার খুলুন",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ca": {
     "name": "Lumo",
     "description": "Assistent de barra lateral del navegador amb IA",
-    "actionTitle": "Obre la barra lateral del Lumo"
+    "actionTitle": "Obre la barra lateral del Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "cs": {
     "name": "Lumo",
     "description": "AI asistent v postranním panelu prohlížeče",
-    "actionTitle": "Otevřít postranní panel Lumo"
+    "actionTitle": "Otevřít postranní panel Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "da": {
     "name": "Lumo",
     "description": "AI-drevet sidepanel-assistent til browseren",
-    "actionTitle": "Åbn Lumo-sidepanelet"
+    "actionTitle": "Åbn Lumo-sidepanelet",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "de": {
     "name": "Lumo",
     "description": "KI-gestützter Seitenleisten-Assistent für den Browser",
-    "actionTitle": "Lumo-Seitenleiste öffnen"
+    "actionTitle": "Lumo-Seitenleiste öffnen",
+    "actionRunningTitle": "Lumo — $COUNT$ laufen · zum Öffnen klicken"
   },
   "el": {
     "name": "Lumo",
     "description": "Βοηθός πλαϊνής γραμμής περιηγητή με AI",
-    "actionTitle": "Άνοιγμα πλαϊνής γραμμής Lumo"
+    "actionTitle": "Άνοιγμα πλαϊνής γραμμής Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "en": {
     "name": "Lumo",
     "description": "AI-powered browser sidebar assistant",
-    "actionTitle": "Open Lumo Sidebar"
+    "actionTitle": "Open Lumo Sidebar",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "en_AU": {
     "name": "Lumo",
     "description": "AI-powered browser sidebar assistant",
-    "actionTitle": "Open Lumo Sidebar"
+    "actionTitle": "Open Lumo Sidebar",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "en_GB": {
     "name": "Lumo",
     "description": "AI-powered browser sidebar assistant",
-    "actionTitle": "Open Lumo Sidebar"
+    "actionTitle": "Open Lumo Sidebar",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "en_US": {
     "name": "Lumo",
     "description": "AI-powered browser sidebar assistant",
-    "actionTitle": "Open Lumo Sidebar"
+    "actionTitle": "Open Lumo Sidebar",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "es": {
     "name": "Lumo",
     "description": "Asistente de barra lateral del navegador con IA",
-    "actionTitle": "Abrir la barra lateral de Lumo"
+    "actionTitle": "Abrir la barra lateral de Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ en curso · clic para abrir"
   },
   "es_419": {
     "name": "Lumo",
     "description": "Asistente de barra lateral del navegador con IA",
-    "actionTitle": "Abrir la barra lateral de Lumo"
+    "actionTitle": "Abrir la barra lateral de Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "et": {
     "name": "Lumo",
     "description": "AI-põhine brauseri külgpaneele abiline",
-    "actionTitle": "Ava Lumo külgpaan"
+    "actionTitle": "Ava Lumo külgpaan",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "fa": {
     "name": "Lumo",
     "description": "دستیار نوار کناری مرورگر با هوش مصنوعی",
-    "actionTitle": "باز کردن نوار کناری Lumo"
+    "actionTitle": "باز کردن نوار کناری Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "fi": {
     "name": "Lumo",
     "description": "Tekoälyavusteinen selaimen sivupaneeliavustaja",
-    "actionTitle": "Avaa Lumon sivupaneeli"
+    "actionTitle": "Avaa Lumon sivupaneeli",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "fil": {
     "name": "Lumo",
     "description": "Katulong sa side panel ng browser na pinapagana ng AI",
-    "actionTitle": "Buksan ang Lumo Sidebar"
+    "actionTitle": "Buksan ang Lumo Sidebar",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "fr": {
     "name": "Lumo",
     "description": "Assistant de barre latérale du navigateur propulsé par l'IA",
-    "actionTitle": "Ouvrir la barre latérale Lumo"
+    "actionTitle": "Ouvrir la barre latérale Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ en cours · cliquez pour ouvrir"
   },
   "gu": {
     "name": "Lumo",
     "description": "AI આધારિત બ્રાઉઝર સાઇડબાર સહાયક",
-    "actionTitle": "Lumo સાઇડબાર ખોલો"
+    "actionTitle": "Lumo સાઇડબાર ખોલો",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "he": {
     "name": "Lumo",
     "description": "עוזר סרגל צד לדפדפן מבוסס AI",
-    "actionTitle": "פתח את סרגל הצד של Lumo"
+    "actionTitle": "פתח את סרגל הצד של Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "hi": {
     "name": "Lumo",
     "description": "AI-संचालित ब्राउज़र साइडबार सहायक",
-    "actionTitle": "Lumo साइडबार खोलें"
+    "actionTitle": "Lumo साइडबार खोलें",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "hr": {
     "name": "Lumo",
     "description": "AI pomoćnik u bočnoj traci preglednika",
-    "actionTitle": "Otvori Lumo bočnu traku"
+    "actionTitle": "Otvori Lumo bočnu traku",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "hu": {
     "name": "Lumo",
     "description": "AI-vezérelt böngésző oldalsáv-segéd",
-    "actionTitle": "Lumo oldalsáv megnyitása"
+    "actionTitle": "Lumo oldalsáv megnyitása",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "id": {
     "name": "Lumo",
     "description": "Asisten bilah samping browser bertenaga AI",
-    "actionTitle": "Buka Sidebar Lumo"
+    "actionTitle": "Buka Sidebar Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "it": {
     "name": "Lumo",
     "description": "Assistente della barra laterale del browser basato sull'IA",
-    "actionTitle": "Apri la barra laterale di Lumo"
+    "actionTitle": "Apri la barra laterale di Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ja": {
     "name": "Lumo",
     "description": "AI を活用したブラウザのサイドバーアシスタント",
-    "actionTitle": "Lumo サイドバーを開く"
+    "actionTitle": "Lumo サイドバーを開く",
+    "actionRunningTitle": "Lumo — $COUNT$ 件実行中 · クリックで開く"
   },
   "kn": {
     "name": "Lumo",
     "description": "AI ಚಾಲಿತ ಬ್ರೌಸರ್ ಸೈಡ್‌ಬಾರ್ ಸಹಾಯಕ",
-    "actionTitle": "Lumo ಸೈಡ್‌ಬಾರ್ ತೆರೆಯಿರಿ"
+    "actionTitle": "Lumo ಸೈಡ್‌ಬಾರ್ ತೆರೆಯಿರಿ",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ko": {
     "name": "Lumo",
     "description": "AI 기반 브라우저 사이드바 어시스턴트",
-    "actionTitle": "Lumo 사이드바 열기"
+    "actionTitle": "Lumo 사이드바 열기",
+    "actionRunningTitle": "Lumo — $COUNT$개 실행 중 · 클릭하여 열기"
   },
   "lt": {
     "name": "Lumo",
     "description": "AI pagrįstas naršyklės šoninės juostos asistentas",
-    "actionTitle": "Atidaryti „Lumo“ šoninę juostą"
+    "actionTitle": "Atidaryti „Lumo“ šoninę juostą",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "lv": {
     "name": "Lumo",
     "description": "AI darbināms pārlūka sānjoslas asistents",
-    "actionTitle": "Atvērt Lumo sānjoslu"
+    "actionTitle": "Atvērt Lumo sānjoslu",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ml": {
     "name": "Lumo",
     "description": "AI അടിസ്ഥാനമാക്കിയ ബ്രൗസർ സൈഡ്ബാർ അസിസ്റ്റന്റ്",
-    "actionTitle": "Lumo സൈഡ്ബാർ തുറക്കുക"
+    "actionTitle": "Lumo സൈഡ്ബാർ തുറക്കുക",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "mr": {
     "name": "Lumo",
     "description": "AI-आधारित ब्राउझर साइडबार सहाय्यक",
-    "actionTitle": "Lumo साइडबार उघडा"
+    "actionTitle": "Lumo साइडबार उघडा",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ms": {
     "name": "Lumo",
     "description": "Pembantu bar sisi pelayar dikuasakan AI",
-    "actionTitle": "Buka Bar Sisi Lumo"
+    "actionTitle": "Buka Bar Sisi Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "nl": {
     "name": "Lumo",
     "description": "AI-aangedreven zijbalkassistent voor de browser",
-    "actionTitle": "Lumo-zijbalk openen"
+    "actionTitle": "Lumo-zijbalk openen",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "no": {
     "name": "Lumo",
     "description": "AI-drevet sidepanel-assistent for nettleseren",
-    "actionTitle": "Åpne Lumo-sidepanelet"
+    "actionTitle": "Åpne Lumo-sidepanelet",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "pl": {
     "name": "Lumo",
     "description": "Asystent panelu bocznego przeglądarki oparty na AI",
-    "actionTitle": "Otwórz panel boczny Lumo"
+    "actionTitle": "Otwórz panel boczny Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "pt_BR": {
     "name": "Lumo",
     "description": "Assistente de barra lateral do navegador com IA",
-    "actionTitle": "Abrir a barra lateral do Lumo"
+    "actionTitle": "Abrir a barra lateral do Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ em execução · clique para abrir"
   },
   "pt_PT": {
     "name": "Lumo",
     "description": "Assistente de barra lateral do navegador com IA",
-    "actionTitle": "Abrir a barra lateral do Lumo"
+    "actionTitle": "Abrir a barra lateral do Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ em execução · clique para abrir"
   },
   "ro": {
     "name": "Lumo",
     "description": "Asistent de bară laterală a browserului bazat pe AI",
-    "actionTitle": "Deschide bara laterală Lumo"
+    "actionTitle": "Deschide bara laterală Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ru": {
     "name": "Lumo",
     "description": "ИИ-помощник в боковой панели браузера",
-    "actionTitle": "Открыть боковую панель Lumo"
+    "actionTitle": "Открыть боковую панель Lumo",
+    "actionRunningTitle": "Lumo — выполняется: $COUNT$ · нажмите, чтобы открыть"
   },
   "sk": {
     "name": "Lumo",
     "description": "AI asistent v bočnom paneli prehliadača",
-    "actionTitle": "Otvoriť bočný panel Lumo"
+    "actionTitle": "Otvoriť bočný panel Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "sl": {
     "name": "Lumo",
     "description": "AI pomočnik v stranski vrstici brskalnika",
-    "actionTitle": "Odpri stransko vrstico Lumo"
+    "actionTitle": "Odpri stransko vrstico Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "sr": {
     "name": "Lumo",
     "description": "AI помоћник у бочној траци прегледача",
-    "actionTitle": "Отвори Lumo бочну траку"
+    "actionTitle": "Отвори Lumo бочну траку",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "sv": {
     "name": "Lumo",
     "description": "AI-driven sidopanelassistent för webbläsaren",
-    "actionTitle": "Öppna Lumos sidopanel"
+    "actionTitle": "Öppna Lumos sidopanel",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "sw": {
     "name": "Lumo",
     "description": "Msaidizi wa paneli ya pembeni ya kivinjari unaoendeshwa na AI",
-    "actionTitle": "Fungua Paneli ya Lumo"
+    "actionTitle": "Fungua Paneli ya Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "ta": {
     "name": "Lumo",
     "description": "AI இயக்கும் உலாவி பக்கப்பட்டி உதவியாளர்",
-    "actionTitle": "Lumo பக்கப்பட்டியைத் திற"
+    "actionTitle": "Lumo பக்கப்பட்டியைத் திற",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "te": {
     "name": "Lumo",
     "description": "AI ఆధారిత బ్రౌజర్ సైడ్‌బార్ సహాయకుడు",
-    "actionTitle": "Lumo సైడ్‌బార్ తెరవండి"
+    "actionTitle": "Lumo సైడ్‌బార్ తెరవండి",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "th": {
     "name": "Lumo",
     "description": "ผู้ช่วยแถบด้านข้างของเบราว์เซอร์ที่ขับเคลื่อนด้วย AI",
-    "actionTitle": "เปิดแถบด้านข้าง Lumo"
+    "actionTitle": "เปิดแถบด้านข้าง Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "tr": {
     "name": "Lumo",
     "description": "AI destekli tarayıcı kenar çubuğu asistanı",
-    "actionTitle": "Lumo kenar çubuğunu aç"
+    "actionTitle": "Lumo kenar çubuğunu aç",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "uk": {
     "name": "Lumo",
     "description": "ШІ-помічник у бічній панелі браузера",
-    "actionTitle": "Відкрити бічну панель Lumo"
+    "actionTitle": "Відкрити бічну панель Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "vi": {
     "name": "Lumo",
     "description": "Trợ lý thanh bên trình duyệt hỗ trợ AI",
-    "actionTitle": "Mở thanh bên Lumo"
+    "actionTitle": "Mở thanh bên Lumo",
+    "actionRunningTitle": "Lumo — $COUNT$ running · click to open"
   },
   "zh_CN": {
     "name": "Lumo",
     "description": "AI 驱动的浏览器侧边栏助手",
-    "actionTitle": "打开 Lumo 侧边栏"
+    "actionTitle": "打开 Lumo 侧边栏",
+    "actionRunningTitle": "Lumo — $COUNT$ 个任务运行中 · 点击打开"
   },
   "zh_TW": {
     "name": "Lumo",
     "description": "AI 驅動的瀏覽器側邊欄助手",
-    "actionTitle": "開啟 Lumo 側邊欄"
+    "actionTitle": "開啟 Lumo 側邊欄",
+    "actionRunningTitle": "Lumo — $COUNT$ 個任務執行中 · 點擊開啟"
   }
 }

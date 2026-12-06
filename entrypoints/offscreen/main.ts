@@ -1,18 +1,40 @@
 /**
- * Offscreen document host for the experimental Linux shell.
+ * The extension's one offscreen document: the background runtime.
  *
- * This page has no UI. It owns the one shared VM (started by the first `sh`
- * call), answers side panels over `chrome.runtime` ports, and is kept alive
- * while the browser is open so switching windows does not reboot Linux.
+ * Two things live here, for the same reason and the same lifetime:
+ *
+ * - the assistant **turn host** (`store/turn/host.ts`), so a turn keeps running
+ *   when its side panel is closed, and
+ * - the experimental **Linux VM** (`lib/shell/unkernel/host.ts`), so switching
+ *   windows does not reboot it.
  *
  * Why offscreen and not the side panel: a side panel exists once per window, so
- * a VM there would be per-window (N × ~280 MB, and N separate page caches). The
- * offscreen document is one per extension profile and has the DOM APIs the
- * kernel needs (OPFS for the distro image, workers, host-permission `fetch`).
+ * both would be per-window, and closing the panel would destroy them. Why
+ * offscreen and not the service worker: a worker is terminated after ~30s idle
+ * and a single handler is cut at ~6 minutes, which a turn is longer than.
+ *
+ * What this document *does not* have is any `chrome.*` API beyond `runtime`
+ * (measured on Chrome 156). `lib/turn-host/bridge.ts` forwards exactly the calls
+ * the runtime needs to the worker and installs the adapters that let the rest of
+ * the code stay unaware of the difference.
  */
 
 import { startVmHost } from '@/lib/shell/unkernel/host';
+import { fetchToolCatalog, installHostBridge, onToolCatalogChanged } from '@/lib/turn-host/bridge';
+import { useBrokeredBuiltins, refreshBrokeredTools } from '@/lib/mcp';
+import { startTurnHost } from '@/store/turn/host';
 
+// Ordering matters: the bridge and the brokered tool source must be installed
+// before anything reads settings or registers an MCP server.
+installHostBridge();
+useBrokeredBuiltins(fetchToolCatalog);
+onToolCatalogChanged(() => {
+  void refreshBrokeredTools().catch((error) => {
+    console.error('[Lumo] Failed to refresh the brokered tool catalog:', error);
+  });
+});
+
+startTurnHost();
 startVmHost();
 
 /**

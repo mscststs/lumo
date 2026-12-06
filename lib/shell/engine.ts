@@ -12,13 +12,18 @@
  */
 
 import type { ShellEngine } from '@/types';
+import { isOffscreenHost } from '@/lib/turn-host/ensure';
 
 export type { ShellEngine };
 
 /** True when this context can host the Linux VM at all. */
 export function isUnkernelSupported(): boolean {
   if (typeof chrome === 'undefined') return false;
-  if (!chrome.offscreen) return false;
+  // The offscreen document itself has no `chrome.offscreen` API (it only gets
+  // `chrome.runtime`), yet it is precisely where the VM runs. Treating that
+  // context as unsupported would silently downgrade `sh` to just-bash for every
+  // turn now that turns execute there.
+  if (!chrome.offscreen && !isOffscreenHost()) return false;
   // JSPI is what lets the kernel suspend a guest stack; unkernel refuses to
   // boot without it. Chrome/Edge 137+, Firefox 153+, Safari 27+.
   return typeof (WebAssembly as { Suspending?: unknown }).Suspending === 'function';

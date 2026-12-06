@@ -74,6 +74,11 @@ import {
 } from '@/lib/turn-notification';
 import { normalizeLanguage } from '@/i18n/locales';
 import { DEFAULT_BUSY_SEND, normalizeBusySend } from '@/lib/busy-send';
+import {
+  DEFAULT_CLOSE_PANEL_BEHAVIOR,
+  normalizeClosePanelBehavior,
+} from '@/lib/close-panel';
+import { DEFAULT_RUNNING_BADGE, normalizeRunningBadge } from '@/lib/running-badge';
 import { DEFAULT_CHAT_SCROLL_MODE, normalizeChatScrollMode } from '@/lib/chat-scroll';
 import {
   DEFAULT_MESSAGE_TOOLBAR,
@@ -217,7 +222,30 @@ const DEFAULT_UI_SETTINGS: UISettings = {
   programmaticTools: false,
   shellEngine: 'just-bash',
   turnNotification: DEFAULT_TURN_NOTIFICATION,
+  closePanelBehavior: DEFAULT_CLOSE_PANEL_BEHAVIOR,
+  runningBadge: DEFAULT_RUNNING_BADGE,
 };
+
+/**
+ * Read the shell-engine setting, honouring the retired boolean only as a fallback.
+ *
+ * The field used to be `unkernelShell: true`. Migration used to be written as
+ * `shellEngine === 'unkernel' || unkernelShell === true`, which made the *old*
+ * key override every later choice: switching to `just-bash` wrote the new value
+ * while the stale boolean stayed in the blob (normalisation spreads `raw`), so
+ * the next read resolved back to `unkernel` — the setting appeared to revert on
+ * every reload.
+ *
+ * An explicit value therefore wins outright, and the retired key is dropped by
+ * the caller so it cannot come back.
+ */
+function normalizeShellEngine(raw: unknown): StorageSchema['uiSettings']['shellEngine'] {
+  const record = (raw ?? {}) as { shellEngine?: unknown; unkernelShell?: unknown };
+  if (record.shellEngine === 'unkernel' || record.shellEngine === 'just-bash') {
+    return record.shellEngine;
+  }
+  return record.unkernelShell === true ? 'unkernel' : 'just-bash';
+}
 
 /**
  * Central registry of all storage fields.
@@ -238,8 +266,13 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
     key: 'uiSettings',
     defaultValue: DEFAULT_UI_SETTINGS,
     exportable: true,
-    normalize: (raw) => ({
-      ...raw,
+    normalize: (raw) => {
+      // Retired field: dropping it here is what stops it from being written back
+      // on the next save and re-applied on the read after that.
+      const { unkernelShell, ...rest } = raw as UISettings & { unkernelShell?: unknown };
+      void unkernelShell;
+      return {
+      ...rest,
       // A stale config may carry a language this build no longer ships (or the
       // pre-registry `'zh'`). Normalise it here so neither the picker nor
       // i18next ever sees an unloadable bundle name.
@@ -295,18 +328,21 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // config (or a hand-edited one) stays on the stable tool-per-capability
       // behaviour.
       programmaticTools: raw.programmaticTools === true,
-      // The experimental backend used to be a boolean (`unkernelShell`); migrate
-      // an explicit `true` from an older config or export, and otherwise keep
-      // the shipped interpreter. Only the exact `'unkernel'` value opts in.
-      shellEngine:
-        raw.shellEngine === 'unkernel' ||
-        (raw as { unkernelShell?: unknown }).unkernelShell === true
-          ? 'unkernel'
-          : 'just-bash',
+      // An explicit value wins; the retired boolean is only a fallback for
+      // configs written before the field existed.
+      shellEngine: normalizeShellEngine(raw),
       // A config that predates this setting must land on `'never'`, never on a
       // mode the user did not choose.
       turnNotification: normalizeTurnNotification(raw.turnNotification),
-    }),
+      // A config that predates this setting (and a hand-edited export) must keep
+      // working the way this build is designed around: closing the panel detaches
+      // the view instead of discarding a running turn.
+      closePanelBehavior: normalizeClosePanelBehavior(raw.closePanelBehavior),
+      // A config that predates this setting lands on the mode this build is
+      // designed around: show background work, stay quiet about visible work.
+      runningBadge: normalizeRunningBadge(raw.runningBadge),
+      };
+    },
   },
   systemPrompt: {
     key: 'systemPrompt',

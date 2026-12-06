@@ -142,7 +142,7 @@ describe('image hints', () => {
   it.each([
     'components/chat/MessagePartList.tsx',
     'components/chat/MessageBubble.tsx',
-    'components/chat/ChatInput.tsx',
+    'components/chat/AttachmentPreviews.tsx',
     'components/ai-elements/tool-primitives.tsx',
   ])('%s declares decoding for transcript images', (file) => {
     const source = read(file);

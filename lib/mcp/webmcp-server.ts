@@ -30,6 +30,7 @@ import type {
 } from './types';
 import { mcpRegistry } from './registry';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
+import { onStorageChange, storageGet } from '@/lib/runtime-storage';
 import {
   WEBMCP_TIMEOUT_FIELD,
   resolveWebMcpTimeoutMs,
@@ -112,7 +113,7 @@ export interface WebMcpServerRegistry {
 /** Read the authoritative per-tab tool state from session storage. */
 export async function readWebMcpTabStates(): Promise<WebMcpTabState[]> {
   try {
-    const result = await chrome.storage.session.get(WEBMCP_SESSION_KEY);
+    const result = await storageGet('session', WEBMCP_SESSION_KEY);
     const states = result[WEBMCP_SESSION_KEY];
     return Array.isArray(states) ? (states as WebMcpTabState[]) : [];
   } catch {
@@ -288,12 +289,7 @@ export class WebMcpServerManager {
   private started = false;
   /** Invalidates a session-storage read that a newer change superseded. */
   private sequence = 0;
-  private listener:
-    | ((
-        changes: { [key: string]: chrome.storage.StorageChange },
-        areaName: string,
-      ) => void)
-    | null = null;
+  private unsubscribe: (() => void) | null = null;
 
   constructor(private readonly registry: WebMcpServerRegistry = mcpRegistry) {}
 
@@ -302,13 +298,12 @@ export class WebMcpServerManager {
     if (this.started) return;
     this.started = true;
 
-    this.listener ??= (changes, areaName) => {
-      if (areaName !== 'session') return;
+    this.unsubscribe ??= onStorageChange((area, changes) => {
+      if (area !== 'session') return;
       if (!(WEBMCP_SESSION_KEY in changes)) return;
       this.sequence += 1;
       this.apply(changes[WEBMCP_SESSION_KEY]?.newValue as WebMcpTabState[] | undefined);
-    };
-    chrome.storage.onChanged.addListener(this.listener);
+    });
 
     await this.refresh();
   }
@@ -319,9 +314,9 @@ export class WebMcpServerManager {
     this.started = false;
     this.sequence += 1;
 
-    if (this.listener) {
-      chrome.storage.onChanged.removeListener(this.listener);
-      this.listener = null;
+    if (this.unsubscribe) {
+      this.unsubscribe();
+      this.unsubscribe = null;
     }
 
     for (const server of this.servers.values()) {

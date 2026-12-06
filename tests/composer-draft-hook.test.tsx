@@ -245,4 +245,53 @@ describe('useComposerDraft', () => {
     expect(mocks.save).toHaveBeenCalledTimes(2);
     expect(mocks.save.mock.calls[1]?.[1]).toEqual(content('second'));
   });
+
+  /*
+   * A panel can leave the screen with messages still queued behind a running
+   * turn. The composer is unmounting, so `append` is the only path left: it
+   * merges them into the stored draft instead of letting the user's text vanish
+   * with the layout.
+   */
+
+  it('appends queued messages to the stored draft', async () => {
+    mocks.load.mockResolvedValue({
+      id: KEY,
+      text: 'half written',
+      images: [],
+      textAttachments: [],
+      updatedAt: 1,
+    });
+
+    const { result } = renderHook(() => useComposerDraft({ slot: 1 }));
+    await flushMicrotasks();
+
+    act(() =>
+      result.current.append([
+        content('queued one'),
+        { text: 'queued two', images: ['data:image/png;base64,BB'], textAttachments: [] },
+      ]),
+    );
+    await flushMicrotasks();
+
+    // The draft the user was writing comes first: the messages they queued later
+    // were written later, and that order is the one they would type in.
+    expect(mocks.save).toHaveBeenLastCalledWith(KEY, {
+      text: 'half written\n\nqueued one\n\nqueued two',
+      images: ['data:image/png;base64,BB'],
+      textAttachments: [],
+    });
+  });
+
+  it('does nothing before the stored draft has been read', async () => {
+    const pending = deferred<ComposerDraft | null>();
+    mocks.load.mockReturnValue(pending.promise);
+
+    const { result } = renderHook(() => useComposerDraft({ slot: 1 }));
+    act(() => result.current.append([content('queued')]));
+    await flushMicrotasks();
+
+    // Writing here would overwrite a draft this tab has not read yet.
+    expect(mocks.save).not.toHaveBeenCalled();
+    expect(mocks.remove).not.toHaveBeenCalled();
+  });
 });

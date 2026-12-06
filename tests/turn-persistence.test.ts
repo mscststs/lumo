@@ -80,7 +80,7 @@ describe('TurnPersistence', () => {
 
   it('closes a steered segment as complete and appends the user message', () => {
     const { persistence } = createPersistence();
-    const closed = persistence.closeSegment(PARTS, {
+    const { conversation: closed, tail } = persistence.closeSegment(PARTS, {
       id: 'u2',
       role: 'user',
       parts: [{ type: 'text', text: 'actually, the sidebar', state: 'done' }],
@@ -93,6 +93,9 @@ describe('TurnPersistence', () => {
     expect(closed.messages[1]).toMatchObject({ id: 'a1', role: 'assistant', timestamp: 2 });
     expect(closed.messages[1]!.interrupted).toBeUndefined();
     expect(closed.messages[2]).toMatchObject({ id: 'u2', role: 'user' });
+    // The boundary hands the panel exactly what it added, in order.
+    expect(tail.map((message) => message.id)).toEqual(['a1', 'u2']);
+    expect(tail.every((message) => message.interrupted === undefined)).toBe(true);
 
     // The next segment starts empty and under a new identity, so the closed
     // message is never rewritten by the continuation.

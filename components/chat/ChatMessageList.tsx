@@ -18,6 +18,11 @@ import { useChatScrollMode } from '@/components/chat/useChatScrollMode';
 import { MAX_RETRIES } from '@/lib/retry-policy';
 import { useMessageDisplaySettings } from '@/components/chat/useMessageDisplaySettings';
 import type { ChatErrorInfo } from '@/lib/provider-error';
+import {
+  holdUnpersistedReply,
+  mergeTranscript,
+  type HeldReply,
+} from '@/lib/message-merge';
 import type { StepMetrics } from '@/lib/step-metrics';
 import type { ChatMessage, Conversation } from '@/types';
 
@@ -28,6 +33,19 @@ interface ChatMessageListProps {
   isCompacting?: boolean;
   /** The in-flight assistant turn, or `null` when it has nothing to show yet. */
   streamingMessage: ChatMessage | null;
+  /**
+   * Rows the slot already appended to the transcript (see
+   * {@link SlotSnapshot.appended}).
+   *
+   * They are applied before the live reply so a closed segment replaces the
+   * checkpoint the reader is looking at instead of appearing below it.
+   */
+  appendedMessages?: ChatMessage[];
+  /**
+   * The conversation the turn host is showing — authoritative while the panel's
+   * own copy is still loading, which is why the reply hold keys on it.
+   */
+  streamConversationId?: string | null;
   /** Live TTFT/TPS of the in-flight generation, if one is being measured. */
   liveMetrics?: StepMetrics | null;
   chatError: ChatErrorInfo | null;
@@ -74,6 +92,8 @@ function ChatMessageListBody({
   isStreaming,
   isCompacting = false,
   streamingMessage,
+  appendedMessages = [],
+  streamConversationId = null,
   liveMetrics = null,
   chatError,
   isRetrying,
@@ -136,22 +156,27 @@ function ChatMessageListBody({
     }
   }, [isStreaming, scroll]);
 
-  // The streamed turn is persisted under the id it streamed under, so once the
-  // conversation contains it the live copy must step aside — otherwise the reply
-  // would briefly appear twice.
-  const pending =
-    streamingMessage && !persisted.some((msg) => msg.id === streamingMessage.id)
-      ? streamingMessage
-      : null;
+  // The reply the reader is watching survives the hand-off to storage: the live
+  // parts are cleared synchronously, the stored copy arrives after a re-read, and
+  // the gap would otherwise show the answer vanishing and coming back.
+  const lastLiveRef = useRef<HeldReply | null>(null);
+  if (streamingMessage) {
+    lastLiveRef.current = { message: streamingMessage, conversationId: streamConversationId };
+  }
+  const heldReply = holdUnpersistedReply(
+    persisted,
+    streamingMessage,
+    lastLiveRef.current,
+    streamConversationId,
+  );
+  if (!streamingMessage && !heldReply) lastLiveRef.current = null;
 
-  // Persisted and in-flight messages must live in ONE array, not in an array
-  // plus a trailing conditional slot. React scopes keys to a position among
-  // siblings: a keyed element sitting in its own JSX slot is a different
-  // position from the same key inside the mapped array, so when the finished
-  // turn moved from the slot into the array React unmounted and remounted it —
-  // discarding the DOM and replaying MessageBubble's entry animation. Keeping
-  // both in one list makes the hand-off a plain in-place update.
-  const rendered = pending ? [...persisted, pending] : persisted;
+  // One merge for the stored history, the reply being watched, and the rows the
+  // slot already appended. See `lib/message-merge.ts`.
+  const rendered = mergeTranscript(persisted, heldReply, appendedMessages);
+  // Only a message that is *still* streaming gets the live affordances; a held
+  // one is a finished reply that storage has simply not been read back into yet.
+  const liveMessage = streamingMessage;
 
   // ─── Hold the question that is on screen ────────────────────────────────
   // The newest question is the transcript's reading anchor. Deriving it from
@@ -208,7 +233,7 @@ function ChatMessageListBody({
             <div data-message-id={msg.id}>
               <MessageBubble
                 message={msg}
-                isStreaming={isStreaming && msg.id === pending?.id}
+                isStreaming={isStreaming && msg.id === liveMessage?.id}
                 onDelete={onDeleteMessage}
                 onRegenerate={onRegenerateMessage}
                 onSwitchVariant={onSwitchVariant}
@@ -218,7 +243,7 @@ function ChatMessageListBody({
                 autoCollapseReasoning={autoCollapseReasoning}
                 showTtft={showTtft}
                 showThroughput={showThroughput}
-                liveMetrics={isStreaming && msg.id === pending?.id ? liveMetrics : null}
+                liveMetrics={isStreaming && msg.id === liveMessage?.id ? liveMetrics : null}
               />
             </div>
             {compaction && compactionAnchorId === msg.id && (
@@ -226,7 +251,7 @@ function ChatMessageListBody({
             )}
           </Fragment>
         ))}
-        {(isStreaming || isCompacting) && !pending && !chatError && (
+        {(isStreaming || isCompacting) && !liveMessage && !chatError && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

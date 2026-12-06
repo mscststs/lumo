@@ -55,6 +55,27 @@ export const initialStreamState: StreamState = {
   error: null,
 };
 
+/**
+ * Slot-level effects that travel with a transition.
+ *
+ * The reducer is a pure state machine and ignores them; the slot needs them in the
+ * *same* dispatch so one `publish()` can hand the view everything that changed —
+ * a transcript row appearing and its queue row disappearing have to be one frame
+ * (see `TurnSlot.apply`).
+ *
+ * They live on the action rather than in a parallel channel because a second
+ * channel would have to be kept in sync with the state machine's own ordering.
+ */
+export interface SlotEffects {
+  /** Rows the slot appended to the transcript with this transition. */
+  appended?: ChatMessage[];
+  /** The queue entry this transition consumed. */
+  delivered?: string;
+}
+
+/** A reducer transition plus the slot effects it carries. */
+export type SlotTransition = StreamAction & SlotEffects;
+
 export type StreamAction =
   /**
    * A fresh turn: clear everything from the previous one *and* enter the
@@ -62,7 +83,7 @@ export type StreamAction =
    * Stop and the list its "thinking" row from this dispatch, not from the first
    * token (a request that never returns still has to be cancellable).
    */
-  | { type: 'turn/start' }
+  | ({ type: 'turn/start' } & SlotEffects)
   /**
    * A retry of the current turn. `resume` keeps the already-streamed parts and
    * the turn identity; a full restart clears both.
@@ -75,7 +96,17 @@ export type StreamAction =
    * continuation streams under a new identity, starting from empty parts.
    * Streaming never stopped, so the composer must not flip back to Send.
    */
-  | { type: 'turn/steer'; turn: AssistantTurn }
+  | ({
+      type: 'turn/steer';
+      turn: AssistantTurn;
+      /**
+       * The messages the boundary added (closed segment, then the user message).
+       *
+       * Ignored by the reducer — it is slot state, carried through the action so
+       * the snapshot can hand the panel the rows it is missing.
+       */
+      tail?: ChatMessage[];
+    } & SlotEffects)
   /** The turn produced its final state and was persisted. */
   | { type: 'turn/settled' }
   /** The user stopped: no spinner, but the partial reply stays until persisted. */

@@ -12,7 +12,13 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
-import type { ChatMessagePart, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
+import type {
+  ChatMessage,
+  ChatMessagePart,
+  ModelConfig,
+  ProviderConfig,
+  QueuedUserInput,
+} from '@/types';
 
 const provider: ProviderConfig = {
   id: 'p1',
@@ -97,6 +103,13 @@ function stubChrome() {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** Flatten a message's parts to the text the assertions compare. */
+const text = (message: ChatMessage) =>
+  (message.parts ?? [])
+    .map((part) => ('text' in part ? (part.text ?? '') : ''))
+    .join('');
+
+
 const send = (
   handleSend: ReturnType<typeof useChatStream>['handleSend'],
   text: string,
@@ -144,6 +157,74 @@ describe('mid-turn queue', () => {
     // The queued message ran as its own turn after the first one settled.
     const roles = result.current.currentConversation!.messages.map((m) => m.role);
     expect(roles).toEqual(['user', 'assistant', 'user', 'assistant']);
+  }, 20_000);
+
+  it('keeps a queued message out of the transcript until the boundary delivers it', async () => {
+    stubChrome();
+    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+
+    await act(async () => {
+      void send(result.current.handleSend, 'hi');
+      await sleep(80);
+    });
+    await act(async () => {
+      void send(result.current.handleSend, 'also check the header');
+      await sleep(10);
+    });
+
+    // Waiting its turn in the composer's strip (the queue), not in the chat.
+    expect(result.current.queuedInputs.map((item) => item.text)).toEqual([
+      'also check the header',
+    ]);
+    expect(
+      result.current.currentConversation!.messages.some(
+        (message) => text(message) === 'also check the header',
+      ),
+    ).toBe(false);
+
+    // The loop delivers it at a step boundary: the row and the queue removal land
+    // in the same publish, so the message is never in neither place.
+    const opts = streamOpts!;
+    await act(async () => {
+      opts.onUpdate?.([{ type: 'text', text: 'checking…', state: 'done' }]);
+      const delivered = opts.pullQueuedInput!();
+      // Peeking does not consume the queue: that happens with the boundary.
+      expect(result.current.queuedInputs).toHaveLength(1);
+      for (const input of delivered) await opts.onInputInjected!(input);
+      await sleep(60);
+    });
+    expect(result.current.queuedInputs).toHaveLength(0);
+    expect(result.current.appendedMessages.map(text)).toContain('also check the header');
+    expect(
+      result.current.currentConversation!.messages.some(
+        (message) => text(message) === 'also check the header',
+      ),
+    ).toBe(true);
+  }, 20_000);
+
+  it('withdraws a queued message from the composer without touching the transcript', async () => {
+    stubChrome();
+    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+
+    await act(async () => {
+      void send(result.current.handleSend, 'hi');
+      await sleep(80);
+    });
+    await act(async () => {
+      void send(result.current.handleSend, 'later');
+      await sleep(10);
+    });
+    const queued = result.current.queuedInputs[0]!;
+
+    await act(async () => {
+      await result.current.handleDequeue(queued.id);
+      await sleep(20);
+    });
+    expect(result.current.queuedInputs).toHaveLength(0);
+    // Nothing was added to the chat by the send, so nothing has to be removed.
+    expect(
+      result.current.currentConversation!.messages.some((m) => text(m) === 'later'),
+    ).toBe(false);
   }, 20_000);
 
   it('delivers a queued message at a step boundary, closing the segment', async () => {
@@ -214,8 +295,8 @@ describe('mid-turn queue', () => {
     });
 
     let abandoned: QueuedUserInput[] = [];
-    act(() => {
-      abandoned = result.current.handleStop();
+    await act(async () => {
+      abandoned = await result.current.handleStop();
     });
 
     expect(abandoned.map((item) => item.text)).toEqual(['never mind']);
@@ -246,8 +327,8 @@ describe('mid-turn queue', () => {
 
     const head = result.current.queuedInputs[0]!;
     let withdrawn: QueuedUserInput | null = null;
-    act(() => {
-      withdrawn = result.current.handleDequeue(head.id);
+    await act(async () => {
+      withdrawn = await result.current.handleDequeue(head.id);
     });
 
     expect(withdrawn).toMatchObject({ text: 'first' });

@@ -417,7 +417,16 @@
       "groupExperimental": "Экспериментально",
       "programmaticTools": "Программные инструменты",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM."
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Debian Linux VM.",
+      "closePanel": "При закрытии боковой панели",
+      "closePanelDesc": "Долгая задача продолжает выполняться после закрытия панели — откройте её снова, чтобы увидеть ответ. «Прервать» останавливает ответ.",
+      "closePanel_continue": "Продолжать в фоне",
+      "closePanel_stop": "Прервать",
+      "runningBadge": "Значок на панели",
+      "runningBadgeDesc": "Показывает на значке расширения, сколько ответов выполняется, чтобы фоновая работа оставалась заметной после закрытия панели.",
+      "runningBadge_background": "Только в фоне",
+      "runningBadge_always": "Всегда",
+      "runningBadge_never": "Выкл."
     },
     "chatDebug": {
       "title": "Отладка",

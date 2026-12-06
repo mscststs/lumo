@@ -78,7 +78,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
 
   private async getTargetTabId(tabId?: number): Promise<number> {
     if (tabId) return tabId;
-    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
     if (!activeTab?.id) throw new Error('No active tab found');
     return activeTab.id;
   }

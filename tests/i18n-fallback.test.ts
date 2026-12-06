@@ -77,7 +77,7 @@ describe('a language that loads', () => {
     expect(await applyLanguage('de')).toBe('de');
 
     expect(document.documentElement.lang).toBe('de');
-    // The declared key is what localises the tab strip; the static
+    // The declared key is what localises the browser tab; the static
     // `<title>Lumo Settings</title>` in the HTML is only the pre-script value.
     expect(document.title).toBe(i18n.t('options.title'));
     expect(document.title).toBe('Lumo-Einstellungen');
