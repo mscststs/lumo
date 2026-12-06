@@ -16,6 +16,7 @@ import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
 import { DEFAULT_TURN_NOTIFICATION } from '@/lib/settings/turn-notification';
 import { ExecutionSettingsPage } from '@/entrypoints/options/ExecutionSettings';
 import { UISettingsPage } from '@/entrypoints/options/UISettings';
+import { captureJspi, restoreJspi, setJspi } from './helpers/jspi';
 
 // `vi.mock` factories are hoisted above the imports, so the shared fixtures have
 // to be created through `vi.hoisted` and read lazily by the factory.
@@ -88,16 +89,18 @@ const EXECUTION_KEYS = [
 ];
 
 // The Linux switch only exists where the host can run the VM. jsdom has neither
-// an offscreen API nor JSPI, so the test provides just enough of both; the
-// capability probe itself is covered separately.
+// an offscreen API nor JSPI, so the test declares both; the capability probe
+// itself is covered separately. `captureJspi()` first, so `restoreJspi()` puts
+// back whatever this Node really has (22: none, 24: JSPI) instead of deleting it.
 beforeAll(() => {
+  captureJspi();
+  setJspi(true);
   (globalThis as unknown as { chrome: unknown }).chrome = { offscreen: {} };
-  (WebAssembly as unknown as { Suspending: unknown }).Suspending = () => undefined;
 });
 
 afterAll(() => {
   delete (globalThis as { chrome?: unknown }).chrome;
-  delete (WebAssembly as unknown as { Suspending?: unknown }).Suspending;
+  restoreJspi();
 });
 
 describe('execution settings page', () => {

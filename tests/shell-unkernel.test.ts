@@ -34,9 +34,9 @@ import { UnkernelVfs } from '@/lib/shell/unkernel/vfs-adapter';
 const root = join(__dirname, '..');
 const assets = join(root, 'public/unkernel');
 const distroPath = process.env.LUMO_UNKERNEL_IMAGE ?? join(assets, 'distro/alpine.erofs');
-const nodeMajor = Number(process.versions.node.split('.')[0]);
-const supported =
-  typeof (WebAssembly as { Suspending?: unknown }).Suspending === 'function' && nodeMajor >= 24;
+// The only gate is the capability itself: a Node without JSPI cannot boot the
+// kernel, and a Node that has it does not need its major version guessed at.
+const supported = typeof (WebAssembly as { Suspending?: unknown }).Suspending === 'function';
 const enabled =
   process.env.LUMO_UNKERNEL_TEST === '1' &&
   supported &&

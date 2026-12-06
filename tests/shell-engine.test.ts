@@ -6,7 +6,7 @@
  * just-bash's `/` is the library, the Linux guest's `/home/lumo` is.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   isUnkernelSupported,
   resolveShellEngine,
@@ -14,21 +14,30 @@ import {
 import { STORAGE_FIELDS } from '@/lib/platform/storage-schema';
 import type { UISettings } from '@/types';
 import { shellToolDescription } from '@/lib/shell/descriptor';
+import { captureJspi, restoreJspi, setJspi } from './helpers/jspi';
 
 const globals = globalThis as unknown as { chrome?: unknown };
 
+// The probe reads a host fact, and hosts disagree: Node 22 has no
+// `WebAssembly.Suspending`, Node 24 enables it. Each case therefore starts from
+// a declared "cannot run the VM" state and the native answer is restored at the
+// end, so the suite means the same thing on both.
+beforeAll(captureJspi);
+beforeEach(() => setJspi(false));
+
 afterEach(() => {
   delete globals.chrome;
-  delete (WebAssembly as unknown as { Suspending?: unknown }).Suspending;
   vi.unstubAllGlobals();
 });
+
+afterAll(restoreJspi);
 
 describe('shell engine selection', () => {
   it('is unavailable without the offscreen API or JSPI', () => {
     expect(isUnkernelSupported()).toBe(false);
-    (globalThis as unknown as { chrome: unknown }).chrome = { offscreen: {} };
+    globals.chrome = { offscreen: {} };
     expect(isUnkernelSupported()).toBe(false);
-    (WebAssembly as unknown as { Suspending: unknown }).Suspending = () => undefined;
+    setJspi(true);
     expect(isUnkernelSupported()).toBe(true);
   });
 
@@ -58,8 +67,8 @@ describe('shell engine selection', () => {
   });
 
   it('needs both settings, and falls back to just-bash', () => {
-    (globalThis as unknown as { chrome: unknown }).chrome = { offscreen: {} };
-    (WebAssembly as unknown as { Suspending: unknown }).Suspending = () => undefined;
+    globals.chrome = { offscreen: {} };
+    setJspi(true);
     expect(resolveShellEngine({})).toBe('just-bash');
     expect(resolveShellEngine({ programmaticTools: true })).toBe('just-bash');
     expect(resolveShellEngine({ shellEngine: 'unkernel' })).toBe('just-bash');
