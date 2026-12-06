@@ -42,6 +42,12 @@ You can also [build from source](#getting-started) yourself.
 - Conversation history with search and management
 - Streaming Markdown rendering with code highlighting and math support
 - Stop generation / retry on failure
+- Turns keep running after the side panel is closed: the reply is waiting when
+  you come back, and finishing raises the completion notification. Choose
+  "Interrupt" in `Settings → Execution → When the Side Panel Closes` to restore
+  the previous stop-on-close behaviour
+- Toolbar badge showing how many replies are running while you cannot see them
+  (`Settings → Execution → Toolbar Badge`: background only / always / off)
 
 ### Built-in MCP Servers (Browser Tools)
 
@@ -280,6 +286,9 @@ See `PLAN-unkernel-shell.md` for the design and the acceptance criteria.
 - File manager for AI-generated files, with a separate Skills view for installed
   capabilities (metadata, diagnostics, import, delete)
 - Chat debug inspector
+- Execution settings: tool step cap, completion notifications, context
+  compaction, what happens to a running reply when the panel closes, and the
+  toolbar badge
 
 ## Tech Stack
 
@@ -391,20 +400,24 @@ npm run compile
 │   ├── sidepanel/       # Main chat UI (sidebar)
 │   ├── options/         # Settings pages (hash-routed)
 │   ├── preview/         # File preview page
-│   ├── background.ts    # Service worker
+│   ├── offscreen/       # Background runtime: turn host + Linux VM
+│   ├── background.ts    # Service worker (privileged broker + collectors)
 │   └── content.ts       # Content script
 ├── components/
 │   ├── ai-elements/     # AI conversation rendering components
 │   ├── chat/            # Chat-specific components
 │   └── ui/              # shadcn base components
 ├── lib/
+│   ├── turn-host/       # Bridge to the worker, brokered tools, host bootstrap
 │   ├── mcp/             # MCP servers and registry
 │   ├── tools/           # Tool gateway and conversion catalogue (mode-agnostic)
 │   ├── shell/           # Programmatic mode: VFS, sh tool, mcp/node commands
 │   ├── ai.ts            # AI SDK integration layer
 │   ├── theme.ts         # Theme management
 │   └── system-prompt.ts # System prompt configuration
-├── store/               # Storage and state hooks
+├── store/
+│   ├── turn/            # Turn slot, runner, host and panel client
+│   └── ...              # Storage and state hooks
 ├── i18n/                # Internationalization (en, zh)
 ├── types/               # Shared TypeScript types
 └── assets/              # Global styles and static assets
@@ -414,7 +427,28 @@ npm run compile
 
 - Chrome and other Chromium-based browsers (MV3) — available on the [Chrome Web Store](https://chromewebstore.google.com/detail/lumo/cgfnadidpooocnkalljpdmelmaponefa)
 - Microsoft Edge (MV3) — available on [Microsoft Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/lumo/ngbkkjamclloepccimlbfffkcablpahh)
-- Firefox support available via `npm run dev:firefox` / `npm run build:firefox`
+- Firefox support available via `npm run dev:firefox` / `npm run build:firefox`.
+  Firefox has no offscreen document, so a turn runs inside the panel document
+  there: closing the panel still stops it. Everything else works the same.
+
+## Architecture note: where a turn runs
+
+A turn (the model stream, the tool loop, retries, compaction) executes in the
+extension's offscreen document, not in the side panel:
+
+- the panel is a **view**: it sends commands and renders snapshots over a
+  `chrome.runtime` Port (`lumo:turn`);
+- the **offscreen document** owns the turn, the queue and the conversation
+  writes, so closing the panel detaches a view instead of cancelling an answer;
+- the **service worker** executes what the offscreen document cannot: settings
+  (`chrome.storage`), the built-in MCP tools (tabs, scripting, debugger, …), the
+  OAuth window and notifications. Offscreen documents only receive
+  `chrome.runtime`, which is what forces this split.
+
+Measured constraints behind that choice: a service worker is terminated after
+~30s idle and a single message handler is cut at ~6 minutes, while an offscreen
+document stays alive indefinitely with normal timers. See
+[`PLAN-turn-host.md`](PLAN-turn-host.md) and [`store/turn/README.md`](store/turn/README.md).
 
 ## License
 

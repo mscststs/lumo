@@ -93,3 +93,75 @@
 - 依赖 JSPI：Chrome/Edge 137+；Firefox/Safari 未达标时下拉隐藏并继续使用 just-bash。
 - 下拉仅在编程式工具开启时出现（`sh` 本身只存在于该模式）；关闭编程式工具不会重置已选引擎。
 - 镜像已从 77.8MB 裁剪到 43.0MB（根文件系统 216→119MB）；`iproute2`、`passwd` 等进一步候选见 `UNKERNEL-COMMAND-POLICY.md`。
+
+## 回归修复（2026-12-05）：切换到 just-bash 后刷新又变回 unkernel
+
+**现象**：`设置 → 执行 → 内核实现` 选 `just-bash`，当下生效，刷新设置页后选择器又显示 `unkernel`。
+
+**根因**：迁移旧布尔位时写成了
+
+```ts
+shellEngine: raw.shellEngine === 'unkernel' || raw.unkernelShell === true ? 'unkernel' : 'just-bash'
+```
+
+而 `uiSettings.normalize` 是 `{ ...raw, ... }`，所以遗留的 `unkernelShell: true` **不会消失**：每次保存都把它写回去，读取时它又是 OR 的第一分支，显式选择的 `just-bash` 永远输。任何曾经开过实验的安装都会永久卡在 unkernel。
+
+**修复**（`store/storage-schema.ts`）：
+
+- 显式 `shellEngine`（`'unkernel' | 'just-bash'`）**优先**；旧布尔位只在字段缺失时作为迁移兜底；
+- normalize 时把 `unkernelShell` 解构掉，不再写回存储（第一次保存即清理）。
+
+**验证**：`tests/shell-engine.test.ts` 覆盖"显式值 + 遗留位"、遗留位迁移、字段剔除，以及"写入后重读（模拟刷新）仍为 just-bash"；真机复现同样场景后刷新保持 `just-bash`，且 `sh` 输出 `x86_64 / jq-1.7.1-lumo`（just-bash 而非 VM）。
+
+## 回归修复（2026-12-06）：VM 内 `mcp call` 永久挂起
+
+**现象**：`sh` 走 unkernel 时，`mcp list` 正常（~1s），但任何 `mcp call <server>.<tool>`
+（builtin / WebMCP / HTTP 都一样）卡在 `Running`，只能 Stop；同一命令在 just-bash 下毫秒返回。
+
+**根因**：宿主化后，回合跑在 offscreen 文档里，`sh` 与 VM 同进程，于是走
+`executeUnkernelLocally` 的**内存 loopback Port**。真实 Port 由 `startVmHost` 注册
+`port.onMessage → handleMessage`，而 loopback 只把 `exec` 直接交给 `handleMessage`，
+**没有建立 client → host 方向的分发**。于是：
+
+- `tool-call` 能发出（host → client 方向正常）；
+- 客户端 `answerToolCall` 里 `gateway.invoke` **成功**并 `port.deliver(tool-result)`；
+- 但 `tool-result` 没有任何监听者，`pending` 永远不 settle → 工具调用永久等待。
+
+`mcp list` 只读执行开始时冻结的 surface，从不过端口，所以"看起来健康"——这也是它长期
+被误判为 WebMCP 专属问题的原因。Stop 看似有效，是因为 `local.ts` 在外层自己 settle 了
+shell Promise，而内层 `pending` 条目被泄漏。
+
+**修复**（`lib/shell/unkernel/local.ts` / `host.ts`）：
+
+- loopback 注册与真实 Port 相同的 `port.onMessage → handleMessage`，并且 `exec` 也改为
+  `port.deliver(...)` 投递（不再特例直调），client→host 四个消息（`exec`/`abort`/`ping`/
+  `tool-result`）走同一条路径；
+- `callOwner` 收敛为单次结算：settle 时同时清 `pending` 与 abort 监听，避免泄漏与二次结算；
+- 新增 `tests/unkernel-local-port.test.ts`：断言 `tool-result`（成功与失败两种）确实回到
+  host；去掉修复后该测试超时失败（已验证红→绿）。
+
+**真机验证**（unkernel，同一页面注册 `echo_page`）：
+
+| 命令 | 修复前 | 修复后 |
+|---|---|---|
+| `mcp list` | 1.0s ✔ | 1.0s ✔ |
+| `mcp call browser.browser_tabs '{}'` | 永久 Running | 1.0s，exit 0 |
+| `mcp call webmcp:tab….echo_page '{"text":"hi"}'` | 永久 Running | `PAGE-ECHO:{"text":"hi"}`，exit 0 |
+
+## 模块划分（2026-12-06 重构后）
+
+`lib/shell/unkernel/host.ts` 曾是一个 538 行的"什么都做"的模块（端口协议 + 执行生命周期 +
+工具网关 + 内核会话 + 空闲回收）。按职责拆成五个单责模块，行为逐字保留：
+
+| 模块 | 职责 |
+|---|---|
+| `host.ts`（100 行） | `lumo:vm` 端口、客户端消息分发（exec/abort/ping/tool-result）、空闲检查；`handleMessage` 对内存端口（`local.ts`）复用 |
+| `exec.ts`（264 行） | 一次执行：看门狗/中止闩锁、boot 预算、输出截断与 `tmp/` 落盘、错误码与 VM 重置 |
+| `session.ts`（212 行） | 唯一的 VM 会话：内核/挂载/当前执行/串行队列、boot/重置/空闲停、端口登记、命令快照 |
+| `surface-gateway.ts`（115 行） | 工具调用过端口：`callOwner`、`SurfaceGateway`、`tool-result` 结算 |
+| `log.ts`（10 行） | 统一的 `[lumo:vm]` 输出 |
+
+依赖方向：`host → exec → session`、`exec → surface-gateway`，无环；`local.ts` 只依赖 `host`
+的两个登记函数与 `handleMessage`（保持原导出名）。验证：`unkernel-turn` E2E（aarch64 / 共享
+文件库 / just-bash 回退）通过，`unkernel-local-port` 单测通过。
+
