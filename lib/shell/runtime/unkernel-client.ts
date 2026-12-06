@@ -8,6 +8,7 @@
  */
 
 import { createToolGateway } from '@/lib/tools/gateway';
+import { consumePortError } from '@/lib/runtime-errors';
 import { ensureOffscreenDocument, isOffscreenHost } from '@/lib/turn-host/ensure';
 import type { ShellToolContext } from '../descriptor';
 import type { ShellResult } from '../result';
@@ -152,8 +153,14 @@ export async function executeUnkernel(
 
     port.onMessage.addListener(onMessage);
     port.onDisconnect.addListener(() => {
+      // The pair to `connect()` above: Chrome has already decided why the port
+      // died (usually "the offscreen host was not up yet"), and leaving that
+      // inside `lastError` is what surfaces as an unchecked runtime error in the
+      // side panel.
+      const reason = consumePortError();
       if (settled) return;
       settled = true;
+      if (reason) console.debug('[Lumo] Linux VM port closed:', reason);
       reject(new Error('The Linux VM host disconnected. Reopen the panel and retry.'));
     });
     signal?.addEventListener('abort', onAbort, { once: true });

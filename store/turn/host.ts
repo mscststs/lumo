@@ -41,6 +41,7 @@ import {
   type RunningBadgeMode,
 } from '@/lib/running-badge';
 import { brokeredInvocationTrace, setBadge } from '@/lib/turn-host/bridge';
+import { consumePortError } from '@/lib/runtime-errors';
 import { onStorageChange } from '@/lib/runtime-storage';
 import { storage } from '@/store/storage';
 import {
@@ -241,6 +242,9 @@ export class TurnHost {
     });
 
     port.onDisconnect.addListener(() => {
+      // Reading the pending error keeps Chrome from logging an unchecked runtime
+      // error in the offscreen document; a panel going away is expected here.
+      consumePortError();
       const binding = this.bindingForPort(port);
       this.portKeys.delete(port);
       if (!binding) return;

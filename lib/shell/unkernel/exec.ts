@@ -14,6 +14,7 @@
  */
 
 import { LumoFileSystem } from '../vfs';
+import { consumePortError } from '@/lib/runtime-errors';
 import type { CommandSnapshot } from './commands';
 import { vmLog } from './log';
 import type { ExecErrorMessage, ExecResultMessage, VmExecRequest } from './protocol';
@@ -118,7 +119,12 @@ export async function runExec(port: chrome.runtime.Port, request: VmExecRequest)
 
   const started = Date.now();
   const controller = new AbortController();
-  const onDisconnect = (): void => controller.abort();
+  const onDisconnect = (): void => {
+    // The client went away mid-run; consume its error so Chrome does not log it
+    // as unchecked, then abort the script as usual.
+    consumePortError();
+    controller.abort();
+  };
   port.onDisconnect.addListener(onDisconnect);
 
   // Abort and the watchdog share one latch so the two can never both post.

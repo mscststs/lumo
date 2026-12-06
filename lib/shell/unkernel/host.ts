@@ -14,6 +14,7 @@
  */
 
 import { onEvent } from '@/lib/event-bus-core';
+import { consumePortError } from '@/lib/runtime-errors';
 import { runExec } from './exec';
 import { vmLog } from './log';
 import { VM_PORT_NAME, type ClientMessage, type ToolResultMessage } from './protocol';
@@ -104,7 +105,12 @@ export function startVmHost(): void {
     if (port.name !== VM_PORT_NAME) return;
     registerPort(port);
     port.onMessage.addListener((message: ClientMessage) => handleMessage(port, message));
-    port.onDisconnect.addListener(() => unregisterPort(port));
+    port.onDisconnect.addListener(() => {
+      // Closures are expected (the panel closed or reloaded); consume the error
+      // Chrome recorded so it is not reported as unchecked.
+      consumePortError();
+      unregisterPort(port);
+    });
   });
 
   timer = setInterval(() => {

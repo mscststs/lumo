@@ -1,5 +1,6 @@
 import type { JSONRPCMessage, MCPTransport } from '@ai-sdk/mcp';
 import { MCP_PORT_NAME } from '@/lib/mcp/extension-protocol';
+import { consumePortError } from '@/lib/runtime-errors';
 
 /**
  * MCP transport over a `chrome.runtime.Port`.
@@ -91,8 +92,13 @@ export class ChromePortTransport implements MCPTransport {
   };
 
   private handleDisconnect = (): void => {
+    // A provider's worker idling out is the normal end of this port; consume the
+    // pending error first so Chrome does not report it as unchecked, and keep the
+    // reason for the debug log only (the state change below is unchanged).
+    const reason = consumePortError();
     if (this.closed) return;
     this.closed = true;
+    if (reason) console.debug(`[MCP:${this.extensionId}] Port closed:`, reason);
     this.onDisconnect?.();
     this.onclose?.();
   };

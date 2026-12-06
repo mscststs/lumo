@@ -15,6 +15,7 @@
  */
 
 import { TURN_HOST_PORT, type HostCommand, type HostEvent, type SlotSnapshot } from '@/lib/turn-host/protocol';
+import { consumePortError } from '@/lib/runtime-errors';
 import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
 import type { AttachInfo, SlotSendInput, TurnEngine } from './engine';
 
@@ -38,6 +39,8 @@ export class TurnHostClient implements TurnEngine {
   private requestSeq = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private handshakeTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Last disconnect reason that was logged, so a down host logs once. */
+  private disconnectReason: string | undefined;
   /**
    * The slot was released (the split column closed for good).
    *
@@ -207,8 +210,17 @@ export class TurnHostClient implements TurnEngine {
     const port = this.port;
     port.onMessage.addListener((message: unknown) => this.receive(message as HostEvent));
     port.onDisconnect.addListener(() => {
+      // Expected here: the host document is created on demand and closes when it
+      // is idle. Reading the pending error is what keeps Chrome from logging
+      // `Unchecked runtime.lastError: Could not establish connection` against the
+      // side panel; the reconnect below is the actual handling.
+      const reason = consumePortError();
       if (this.port === port) this.port = null;
       if (this.disposed) return;
+      if (reason && reason !== this.disconnectReason) {
+        this.disconnectReason = reason;
+        console.debug('[Lumo] Turn host port closed:', reason);
+      }
       // The host document went away; reconnect so a restarted host re-attaches.
       this.scheduleReconnect();
     });
@@ -295,6 +307,9 @@ export class TurnHostClient implements TurnEngine {
   }
 
   private applySnapshot(snapshot: SlotSnapshot): void {
+    // The host answered, so the previous disconnect reason is history; the next
+    // one (if any) is worth a line again.
+    this.disconnectReason = undefined;
     if (this.handshakeTimer) {
       clearTimeout(this.handshakeTimer);
       this.handshakeTimer = null;
