@@ -296,6 +296,50 @@ async function callTool(
   };
 }
 
+/**
+ * Honour `--output`.
+ *
+ * `--output` is a promise about the file's content, and the promise is made by
+ * the path's extension. When that extension names an image, the caller asked for
+ * bytes; writing the tool's text (or an error message) there produces a `.png`
+ * that no image decoder accepts, and the next `file_read` of it is what a
+ * provider rejects as an unsupported image. Refusing keeps the failure visible
+ * at the call that caused it.
+ *
+ * Returns the failed result when the path promised bytes the tool did not
+ * return, and `null` once the file is written.
+ */
+async function writeCallOutput(
+  io: McpCliIo,
+  parsed: { output: string; server: string; tool: string },
+  outcome: CallOutcome,
+): Promise<ExecResult | null> {
+  const wantsImage = isImageOutputPath(parsed.output);
+  const firstImage = outcome.images[0];
+  if (wantsImage && !firstImage) {
+    return {
+      stdout: '',
+      stderr:
+        `mcp call: --output ${parsed.output} expects image bytes, but ` +
+        `${parsed.server}.${parsed.tool} returned: ${firstLine(outcome.text) || '(no output)'}\n`,
+      exitCode: 1,
+    };
+  }
+
+  // Image bytes win when the requested path names an image, even if the tool
+  // also returned a caption: `page_screenshot --output shot.png` must produce a
+  // PNG, not its "Screenshot captured" line. An image-only result still writes
+  // bytes to any path, and everything else writes text. With several images the
+  // first is the one the caller named; the rest keep their `tmp/` paths.
+  const hasText = outcome.content.content.some((part) => part.type === 'text');
+  if (firstImage && (wantsImage || !hasText)) {
+    await writeOutput(io, parsed.output, bytesFromBase64(firstImage.data));
+  } else {
+    await writeOutput(io, parsed.output, outcome.text);
+  }
+  return null;
+}
+
 async function runCall(io: McpCliIo, args: string[]): Promise<ExecResult> {
   const parsed = parseCallArgs(args);
   if (!parsed.server || !parsed.tool) {
@@ -327,21 +371,6 @@ async function runCall(io: McpCliIo, args: string[]): Promise<ExecResult> {
     // written to tmp/ but never reaches the model or the transcript.
     io.attachments?.push(...outcome.attachments);
 
-    if (parsed.output) {
-      // Image bytes win when the requested path names an image, even if the
-      // tool also returned a caption: `page_screenshot --output shot.png` must
-      // produce a PNG, not its "Screenshot captured" line. An image-only result
-      // still writes bytes to any path, and everything else writes text.
-      const hasText = materialized.content.some((part) => part.type === 'text');
-      const writeImage =
-        outcome.images.length === 1 && (!hasText || isImageOutputPath(parsed.output));
-      if (writeImage) {
-        await writeOutput(io, parsed.output, bytesFromBase64(outcome.images[0]!.data));
-      } else {
-        await writeOutput(io, parsed.output, outcome.text);
-      }
-    }
-
     let stdout: string;
     if (parsed.json) {
       stdout = JSON.stringify(outcome.content, null, 2) ?? '';
@@ -358,6 +387,16 @@ async function runCall(io: McpCliIo, args: string[]): Promise<ExecResult> {
         exitCode: 1,
       };
     }
+
+    if (parsed.output) {
+      const outputFailure = await writeCallOutput(
+        io,
+        { output: parsed.output, server: parsed.server, tool: parsed.tool },
+        outcome,
+      );
+      if (outputFailure) return outputFailure;
+    }
+
     return {
       stdout: parsed.quiet || stdout.length === 0 ? '' : `${stdout}\n`,
       stderr: '',

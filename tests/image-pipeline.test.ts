@@ -202,4 +202,24 @@ describe('buildImageUserMessage', () => {
       data: { type: 'data', data: RED_PNG_DATA },
     });
   });
+
+  it('drops an undecodable payload and says so, keeping the valid images', () => {
+    // One bad payload makes the provider reject the entire request, so the
+    // batch must survive without it.
+    const message = buildImageUserMessage([
+      { data: RED_PNG_DATA, mimeType: 'image/png' },
+      { data: btoa('Screenshot captured (png, viewport)'), mimeType: 'image/png' },
+    ]);
+
+    expect(message.content).toHaveLength(2);
+    const label = message.content[0] as { text: string };
+    expect(label.text).toContain('1 captured payload(s) were not decodable images');
+    expect(message.content[1]).toMatchObject({ type: 'file', mediaType: 'image/png' });
+  });
+
+  it('stays a sendable user message when no payload decodes', () => {
+    const message = buildImageUserMessage([{ data: btoa('not an image'), mimeType: 'image/png' }]);
+    expect(message.content).toHaveLength(1);
+    expect(message.content[0]).toMatchObject({ type: 'text' });
+  });
 });

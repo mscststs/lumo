@@ -1,10 +1,17 @@
 /**
- * Image Projection for non-vision models.
+ * Image Projection — the one place images are prepared for a model.
  *
- * Transforms model messages so no `file` part with an `image/*` mediaType
- * reaches the model. Depending on OCR settings, images are either:
- * - Replaced with their OCR text description, or
- * - Replaced with a static placeholder.
+ * Two directions, one contract: after projection, every `file` part in the
+ * prompt is a payload the provider can actually decode under the media type it
+ * claims.
+ *
+ * - `normalizeImagesForVision` (vision models): keep images, but re-derive each
+ *   type from its bytes and drop payloads that are not images. Without it a
+ *   stored `shot.png` that is really a tool error body reaches the provider as
+ *   `image/png` and comes back as `400102: The image or video format is not
+ *   supported`.
+ * - `projectImagesForNonVision` (everything else): replace images with OCR text
+ *   or a placeholder, so no `image/*` part is sent at all.
  *
  * This is the single enforcement point: regardless of where the image
  * originated (user upload, history replay, tool output), all paths converge
@@ -14,6 +21,13 @@
 import type { ModelMessage } from 'ai';
 import { ocrImages, type OcrRequest } from '@/lib/ai/ocr';
 import { storage } from '@/lib/platform/storage';
+import { base64FromBytes } from '@/lib/shared/encoding';
+import {
+  isRemoteImageUrl,
+  normalizeImagePayload,
+  unusableImageText,
+  type NormalizedImagePayload,
+} from '@/lib/shared/image-payload';
 import type { OcrSettings, ProviderConfig, ModelConfig } from '@/types';
 
 /** Placeholder when OCR is off or unconfigured. */
@@ -21,6 +35,9 @@ const IMAGE_UNSUPPORTED_PLACEHOLDER = '[This image cannot be displayed: the curr
 
 /** Placeholder when OCR fails entirely (settings misconfigured). */
 const IMAGE_OCR_UNAVAILABLE = '[Image recognition unavailable]';
+
+/** Placeholder for a payload that is not an image the provider can decode. */
+const IMAGE_UNDECODABLE = '[Image omitted: the stored payload is not a decodable image]';
 
 /**
  * Describes an image found in the model messages, with its location so it can
@@ -38,30 +55,51 @@ interface FoundImage {
 }
 
 /**
- * Extract base64 data from a file part's data field.
- * Handles: { type: 'data', data: string }, { type: 'url', url: URL (data: scheme) }
+ * Extract an image payload from a file part's data field, whatever shape the
+ * SDK produced.
+ *
+ * The AI SDK accepts four representations — a bare base64 string, a data URL
+ * string, a `{ type: 'url', url }` wrapper, and raw bytes — and converts
+ * between them depending on the provider. Reading only the wrapped form would
+ * silently exempt exactly the prompts that carry a data URL as a plain string,
+ * which is the shape `convertToModelMessages` emits for a UI `file` part.
  */
 function extractBase64FromFilePart(part: Record<string, unknown>): { data: string; mimeType: string } | null {
   const mediaType = part.mediaType as string | undefined;
   if (!mediaType?.startsWith('image/')) return null;
 
-  const fileData = part.data as { type?: string; data?: unknown; url?: unknown } | undefined;
+  const fileData = part.data as
+    | string
+    | URL
+    | Uint8Array
+    | ArrayBuffer
+    | { type?: string; data?: unknown; url?: unknown }
+    | undefined;
+
+  // Shape: the payload itself (base64 or a data URL).
+  if (typeof fileData === 'string') return { data: fileData, mimeType: mediaType };
+
+  // Shape: raw bytes.
+  if (fileData instanceof Uint8Array) {
+    return { data: base64FromBytes(fileData), mimeType: mediaType };
+  }
+  if (fileData instanceof ArrayBuffer) {
+    return { data: base64FromBytes(new Uint8Array(fileData)), mimeType: mediaType };
+  }
+
+  // Shape: a URL instance (data: or remote).
+  if (fileData instanceof URL) return { data: fileData.href, mimeType: mediaType };
 
   // Shape: { type: 'data', data: base64String }
   if (fileData?.type === 'data' && typeof fileData.data === 'string') {
     return { data: fileData.data, mimeType: mediaType };
   }
 
-  // Shape: { type: 'url', url: URL } with data: scheme
+  // Shape: { type: 'url', url: URL | string }
   if (fileData?.type === 'url') {
     const url = fileData.url;
-    const urlStr = url instanceof URL ? url.href : typeof url === 'string' ? url : '';
-    if (urlStr.startsWith('data:')) {
-      const comma = urlStr.indexOf(',');
-      if (comma > 0) {
-        return { data: urlStr.slice(comma + 1), mimeType: mediaType };
-      }
-    }
+    if (url instanceof URL) return { data: url.href, mimeType: mediaType };
+    if (typeof url === 'string') return { data: url, mimeType: mediaType };
   }
 
   return null;
@@ -157,37 +195,133 @@ export async function projectImagesForNonVision(
   const images = findImages(messages);
   if (images.length === 0) return messages;
 
+  // Every image owns one slot. A slot is decided up front when the payload
+  // cannot be OCR'd (not an image, or a remote URL the model can read as text),
+  // and stays `null` when OCR still has to fill it. Keeping the decision in the
+  // slot array — rather than in a side map plus a cursor — is what keeps the
+  // batch request and the replacement list in step.
+  const payloads = images.map((image) => normalizeImagePayload(image.data));
+  const slots: Array<string | null> = images.map((image, index) =>
+    payloads[index] ? null : unusableImageText(image.data, IMAGE_UNDECODABLE),
+  );
+  const pending = slots.flatMap((text, index) => (text === null ? [index] : []));
+
+  /** Fill OCR slots with `textFor`; decided slots keep their text. */
+  const described = (textFor: (index: number) => string): string[] =>
+    slots.map((text, index) => text ?? textFor(index));
+
   // Load OCR settings
   let ocrSettings: OcrSettings;
   try {
     ocrSettings = await storage.getOcrSettings();
   } catch {
     // Storage failure → use placeholder
-    const replacements = images.map(() => IMAGE_OCR_UNAVAILABLE);
-    return replaceImages(messages, images, replacements);
+    return replaceImages(messages, images, described(() => IMAGE_OCR_UNAVAILABLE));
   }
 
   if (!ocrSettings.enabled) {
-    const replacements = images.map(() => IMAGE_UNSUPPORTED_PLACEHOLDER);
-    return replaceImages(messages, images, replacements);
+    return replaceImages(messages, images, described(() => IMAGE_UNSUPPORTED_PLACEHOLDER));
   }
 
   // Resolve the OCR model
   const resolved = await resolveOcrModel(ocrSettings);
   if (!resolved) {
-    const replacements = images.map(() => IMAGE_OCR_UNAVAILABLE);
-    return replaceImages(messages, images, replacements);
+    return replaceImages(messages, images, described(() => IMAGE_OCR_UNAVAILABLE));
   }
 
-  // Run OCR
-  const requests: OcrRequest[] = images.map((img) => ({
-    data: img.data,
-    mimeType: img.mimeType,
-  }));
+  if (pending.length === 0) {
+    return replaceImages(messages, images, described(() => IMAGE_UNDECODABLE));
+  }
 
+  // Run OCR on the decodable payloads only: one bad image must not fail the
+  // whole request.
+  const requests: OcrRequest[] = pending.map((index) => ({
+    data: payloads[index]!.data,
+    mimeType: payloads[index]!.mimeType,
+  }));
   const results = await ocrImages(requests, ocrSettings, resolved.provider, resolved.model, signal);
-  const replacements = results.map((r) => `[Image description: ${r.text}]`);
-  return replaceImages(messages, images, replacements);
+
+  const bySlot = new Map(
+    pending.map((index, order) => [index, results[order]?.text ?? IMAGE_OCR_UNAVAILABLE]),
+  );
+  return replaceImages(
+    messages,
+    images,
+    described((index) => `[Image description: ${bySlot.get(index) ?? IMAGE_OCR_UNAVAILABLE}]`),
+  );
+}
+
+/**
+ * Make every image part in a vision model's prompt decodable, and give it the
+ * media type its bytes actually have.
+ *
+ * The non-vision path can trust `mediaType` because it removes images entirely.
+ * The vision path is the only one that hands image bytes to a provider, and the
+ * provider validates them: a part labelled `image/png` whose payload is text, a
+ * data URL nested inside a data URL, or a JPEG labelled as PNG is rejected as
+ * `400102: The image or video format is not supported` — or, worse, accepted as
+ * a different format than the prompt says.
+ *
+ * Pure and synchronous by design (no OCR, no storage), so it can run on resumed
+ * checkpoints without changing what the loop is doing. Idempotent: normalising a
+ * normalised prompt returns the same array.
+ *
+ * Images a tool produced mid-loop enter through `buildImageUserMessage` instead,
+ * which applies the same rule at injection time; this one covers history and
+ * resumed prompts, which that function never sees.
+ */
+export function normalizeImagesForVision(messages: ModelMessage[]): ModelMessage[] {
+  let changed = false;
+
+  const next = messages.map((message) => {
+    if (!Array.isArray(message.content)) return message;
+
+    let messageChanged = false;
+    const content = message.content.map((part) => {
+      if (part.type !== 'file') return part;
+
+      const extracted = extractBase64FromFilePart(part as unknown as Record<string, unknown>);
+      if (!extracted) return part;
+
+      // A remote URL is not a payload: the provider fetches it itself, and its
+      // content is not ours to pre-check synchronously. Leave it untouched.
+      if (isRemoteImageUrl(extracted.data)) return part;
+
+      const normalized = normalizeImagePayload(extracted.data);
+      if (!normalized) {
+        messageChanged = true;
+        // SVG source and remote URLs stay readable; anything else is a fact the
+        // model should not mistake for an image.
+        return {
+          type: 'text' as const,
+          text: unusableImageText(extracted.data, IMAGE_UNDECODABLE),
+        };
+      }
+
+      // Keep the part when the provider would see exactly these bytes under this
+      // type. A data URL that already carries them is left alone so the common
+      // path allocates nothing.
+      if (normalized.mimeType === extracted.mimeType && normalized.data === extracted.data) {
+        return part;
+      }
+      messageChanged = true;
+      return {
+        type: 'file' as const,
+        mediaType: normalized.mimeType,
+        data: { type: 'data' as const, data: normalized.data },
+      };
+    });
+
+    if (!messageChanged) return message;
+    changed = true;
+    // `ModelMessage` is a union discriminated by role, and spreading a value
+    // whose role was widened loses that discrimination. The content array is
+    // still made of the same part types, so the assertion is confined to the
+    // object identity TypeScript cannot rebuild here.
+    return { ...message, content } as ModelMessage;
+  });
+
+  return changed ? next : messages;
 }
 
 /**
@@ -228,13 +362,24 @@ export async function buildImageFallbackMessage(
     };
   }
 
-  const requests: OcrRequest[] = images.map((img) => ({
-    data: img.data,
-    mimeType: img.mimeType,
+  // Only decodable payloads can be OCR'd; one bad image must not fail the batch
+  // (and must not be described as if it had been read).
+  const decodable = images
+    .map((image) => normalizeImagePayload(image.data))
+    .filter((payload): payload is NormalizedImagePayload => payload !== null);
+
+  if (decodable.length === 0) {
+    return { role: 'user', content: [{ type: 'text', text: IMAGE_UNDECODABLE }] };
+  }
+
+  const requests: OcrRequest[] = decodable.map((payload) => ({
+    data: payload.data,
+    mimeType: payload.mimeType,
   }));
 
   const results = await ocrImages(requests, ocrSettings, resolved.provider, resolved.model, signal);
 
+  const unreadable = images.length - decodable.length;
   return {
     role: 'user',
     content: [
@@ -243,7 +388,10 @@ export async function buildImageFallbackMessage(
         text:
           'The assistant used a browser tool that captured the following image(s). ' +
           'Here are their text descriptions:\n\n' +
-          results.map((r, i) => `Image ${i + 1}: ${r.text}`).join('\n\n'),
+          results.map((r, i) => `Image ${i + 1}: ${r.text}`).join('\n\n') +
+          (unreadable > 0
+            ? `\n\n${unreadable} captured payload(s) were not decodable images and were omitted.`
+            : ''),
       },
     ],
   };

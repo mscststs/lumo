@@ -18,6 +18,7 @@ import { render, act, screen, cleanup, fireEvent } from '@testing-library/react'
 import { WindowIdContext } from '@/lib/platform/window-id';
 import type { FileMetadata } from '@/lib/files/storage';
 import { LUMO_FILE_REF_MIME } from '@/lib/shared/constants';
+import { solidColorPng } from './helpers/png';
 
 interface Write {
   name: string;
@@ -139,8 +140,22 @@ function fakeDataTransfer(files: File[] = [], data: Record<string, string> = {})
   };
 }
 
-function droppedFile(name: string, type: string, content = 'x'): File {
-  return new File([content], name, { type });
+function droppedFile(name: string, type: string, content: string | Uint8Array = 'x'): File {
+  return new File([content as unknown as BlobPart], name, { type });
+}
+
+/**
+ * A drop of a *real* PNG.
+ *
+ * The composer now re-checks image bytes before accepting them (a `.png` whose
+ * content is not an image is what a provider rejects), so a fixture containing
+ * the letter `x` would exercise the rejection path instead of the accepted one.
+ */
+function droppedPng(name = 'shot.png'): File {
+  const dataUrl = solidColorPng(2, 2, [255, 0, 0], [0, 0, 255]);
+  const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+  return droppedFile(name, 'image/png', bytes);
 }
 
 async function settle() {
@@ -245,7 +260,7 @@ describe('side panel receiving files from the OS', () => {
 
     await act(async () => {
       fireEvent.drop(screen.getByRole('combobox'), {
-        dataTransfer: fakeDataTransfer([droppedFile('shot.png', 'image/png')]),
+        dataTransfer: fakeDataTransfer([droppedPng()]),
       });
     });
     await settle();
@@ -262,7 +277,7 @@ describe('side panel receiving files from the OS', () => {
 
     await act(async () => {
       fireEvent.drop(screen.getByRole('combobox'), {
-        dataTransfer: fakeDataTransfer([droppedFile('shot.png', 'image/png')]),
+        dataTransfer: fakeDataTransfer([droppedPng()]),
       });
     });
     await settle();
@@ -297,7 +312,7 @@ describe('side panel receiving files from the OS', () => {
     await act(async () => {
       fireEvent.drop(screen.getByRole('combobox'), {
         dataTransfer: fakeDataTransfer([
-          droppedFile('shot.png', 'image/png'),
+          droppedPng(),
           droppedFile('notes.md', 'text/markdown'),
         ]),
       });

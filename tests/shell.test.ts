@@ -44,12 +44,18 @@ const echoTool = {
   }),
 } as unknown as AnyTool;
 
+/** 1x1 PNG fixtures: real bytes, because the spill decodes headers now. */
+const RED_PNG_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC';
+const BLUE_PNG_B64 =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNgYPgPAAEDAQAIicLsAAAAAElFTkSuQmCC';
+
 /** Shared by the `mcp` command tests and the `sh` tool tests. */
 const shotTool = {
   description: 'return an image',
   inputSchema: { type: 'object' },
   execute: async () => ({
-    content: [{ type: 'image', data: btoa('png-bytes'), mimeType: 'image/png' }],
+    content: [{ type: 'image', data: RED_PNG_B64, mimeType: 'image/png' }],
   }),
 } as unknown as AnyTool;
 
@@ -272,7 +278,7 @@ describe('mcp command', () => {
             execute: async () => ({
               content: [
                 { type: 'text', text: 'Screenshot captured 800x600' },
-                { type: 'image', data: btoa('PNG-BYTES'), mimeType: 'image/png' },
+                { type: 'image', data: RED_PNG_B64, mimeType: 'image/png' },
               ],
             }),
           } as unknown as AnyTool,
@@ -354,9 +360,14 @@ describe('mcp command', () => {
     expect(result.exitCode).toBe(0);
     // The caption still reaches stdout for a pipeline to read…
     expect(result.stdout).toContain('Screenshot captured');
-    // …but the path's image extension decides the file's contents. Before this
-    // rule, `page_screenshot --output shot.png` wrote the caption text.
-    expect(await fileStorage.readFileAsText('tmp/shot.png')).toBe('PNG-BYTES');
+    // …but the path's image extension decides the file's contents: real image
+    // bytes, not the caption. Before this rule, `page_screenshot --output
+    // shot.png` wrote the caption text and the file was a `.png` no decoder
+    // could read.
+    const written = await fileStorage.readFileAsBlob('tmp/shot.png');
+    expect(written).not.toBeNull();
+    const bytes = new Uint8Array(await written!.arrayBuffer());
+    expect(Array.from(bytes.subarray(0, 8))).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 
   it('writes the text result when the output path is not an image', async () => {
@@ -468,7 +479,7 @@ describe('sh tool', () => {
     expect(stored?.endsWith('xxxx')).toBe(true);
   });
 
-  it('writes an SVG result to tmp without attaching it as an image', async () => {
+  it('returns an SVG result as text without attaching it as an image', async () => {
     const sh = createShellTool({}) as unknown as {
       execute: (input: unknown, options: unknown) => Promise<{
         content: Array<{ type: string; text?: string }>;
@@ -482,13 +493,11 @@ describe('sh tool', () => {
     const summary = JSON.parse(
       result.content.find((part) => part.type === 'text')?.text ?? '{}',
     ) as { stdout: string };
-    expect(summary.stdout).toMatch(/\[image\] \/tmp\/mcp-.*\.svg/);
-    // SVG is text to the model and an unsupported image block to providers, so
-    // it is reported by path instead of being attached.
+    // SVG is markup: the model gets the source, not an `image/svg+xml` block
+    // (which providers reject), and no `tmp/` file is created for it.
+    expect(summary.stdout).toContain('<svg');
+    expect(summary.stdout).not.toMatch(/\[image\] \/tmp\/mcp-/);
     expect(result.content.filter((part) => part.type === 'image')).toHaveLength(0);
-
-    const path = summary.stdout.match(/(\/tmp\/mcp-\S+\.svg)/)?.[1] ?? '';
-    expect(await fileStorage.readFileAsText(path.replace(/^\//, ''))).toContain('<svg');
   });
 
   it('projects a tool image into model-visible content', async () => {
@@ -538,13 +547,13 @@ describe('sh tool', () => {
         execute: async () => {
           if (delayMs > 0) await new Promise((resolve) => setTimeout(resolve, delayMs));
           return {
-            content: [{ type: 'image', data: btoa(data), mimeType: 'image/png' }],
+            content: [{ type: 'image', data, mimeType: 'image/png' }],
           };
         },
       }) as unknown as AnyTool;
     mcpRegistry.register(
       fakeServer({
-        tools: { slow: imageTool('slow-image', 40), fast: imageTool('fast-image', 0) },
+        tools: { slow: imageTool(RED_PNG_B64, 40), fast: imageTool(BLUE_PNG_B64, 0) },
       }),
     );
 
@@ -563,8 +572,8 @@ describe('sh tool', () => {
 
     // Line 2 finishes first; the model must still receive line 1 first.
     expect(result.content.filter((part) => part.type === 'image').map((part) => part.data)).toEqual([
-      btoa('slow-image'),
-      btoa('fast-image'),
+      RED_PNG_B64,
+      BLUE_PNG_B64,
     ]);
   });
 

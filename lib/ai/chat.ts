@@ -24,7 +24,12 @@ import {
   measureModelMessagesChars,
 } from '@/lib/prompt/size';
 import { normalizeProviderType, resolveBaseUrl, resolveProviderSessionId } from '@/lib/ai/provider-type';
-import { projectImagesForNonVision, filterToolsByVision, isOcrAvailable } from '@/lib/ai/image-projection';
+import {
+  projectImagesForNonVision,
+  normalizeImagesForVision,
+  filterToolsByVision,
+  isOcrAvailable,
+} from '@/lib/ai/image-projection';
 import { buildUserParts } from '@/lib/conversation/user-message';
 import { mcpRegistry } from '@/lib/mcp';
 import { buildProgrammaticToolSet } from '@/lib/shell/tool';
@@ -339,8 +344,14 @@ export async function chatStream({
         );
 
     // For non-vision models, project images to text (OCR or placeholder).
-    if (!isVision && !resume) {
-      modelMessages = await projectImagesForNonVision(modelMessages, signal);
+    // Vision models keep their images, but every image part is re-checked
+    // against its bytes first: an undecodable payload is what the provider
+    // rejects as `400102`, and a resumed checkpoint can carry one from before
+    // that check existed.
+    if (!isVision) {
+      if (!resume) modelMessages = await projectImagesForNonVision(modelMessages, signal);
+    } else {
+      modelMessages = normalizeImagesForVision(modelMessages);
     }
 
     const { parts, stoppedReason, usage } = await runAgentLoop({

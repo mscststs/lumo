@@ -5,6 +5,7 @@ import { SuggestionPopup } from '@/components/ui/suggestion-popup';
 import { estimateDraftTokens, type ContextUsage } from '@/lib/ai/context-usage';
 import { LUMO_ATTACHMENT_MIME, LUMO_FILE_REF_MIME, LUMO_IMAGE_DRAG_MIME, LUMO_INPUT_CHIP_MIME } from '@/lib/shared/constants';
 import { DEFAULT_PASTE_THRESHOLD, shouldAttachPaste } from '@/lib/settings/paste-threshold';
+import { normalizeImagePayload } from '@/lib/shared/image-payload';
 import { createTextAttachment } from '@/lib/conversation/text-attachment';
 import { setFileRefDragData, parseFileRefContent, skillRefContent } from '@/lib/conversation/file-drag';
 import type { ComposerDraftContent } from '@/lib/conversation/composer-draft';
@@ -132,6 +133,23 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // the user were about to continue at the end of what they wrote.
   const [caret, setCaret] = useState(() => initialDraft?.text.length ?? 0);
   const [images, setImages] = useState<string[]>(() => initialDraft?.images ?? []);
+  /**
+   * Accept only the image payloads a model can actually receive.
+   *
+   * A clipboard can hand over an SVG (markup, not a raster), a broken item, or
+   * a JPEG that claims to be PNG. Accepting it here would show a thumbnail the
+   * model never sees and, once sent, reach the provider as an undecodable
+   * `image/png`. Rejecting it silently is the same policy the file drop uses:
+   * a paste that does not qualify is a mis-paste, not an error to explain.
+   */
+  const acceptImages = useCallback((candidates: string[]) => {
+    const accepted = candidates
+      .map((candidate) => normalizeImagePayload(candidate))
+      .filter((image): image is NonNullable<typeof image> => image !== null)
+      .map(({ data, mimeType }) => `data:${mimeType};base64,${data}`);
+    if (accepted.length === 0) return;
+    setImages((prev) => [...prev, ...accepted]);
+  }, []);
   const [textAttachments, setTextAttachments] = useState<TextAttachment[]>(
     () => initialDraft?.textAttachments ?? [],
   );
@@ -262,7 +280,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
       textareaRef.current?.focus();
     },
     addImages: (dataUrls: string[]) => {
-      setImages((prev) => [...prev, ...dataUrls]);
+      acceptImages(dataUrls);
     },
     addTextAttachment: (attachment: TextAttachment) => {
       setTextAttachments((prev) => [...prev, attachment]);
@@ -272,7 +290,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     prefill: (text: string) => {
       setInput((prev) => (prev.trim() ? `${prev.trimEnd()}\n${text}` : text));
     },
-  }), [input, images, textAttachments]);
+  }), [acceptImages, input, images, textAttachments]);
  
   /**
    * Paste handling has two independent jobs.
@@ -299,7 +317,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
             const reader = new FileReader();
             reader.onload = (ev) => {
               const base64 = ev.target?.result as string;
-              setImages((prev) => [...prev, base64]);
+              acceptImages([base64]);
             };
             reader.readAsDataURL(file);
           }
@@ -600,7 +618,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         Array.from(files).forEach((file) => {
           const reader = new FileReader();
           reader.onload = (ev) => {
-            setImages((prev) => [...prev, ev.target?.result as string]);
+            acceptImages([ev.target?.result as string]);
           };
           reader.readAsDataURL(file);
         });
@@ -712,7 +730,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     const imageDataUrl = e.dataTransfer.getData(LUMO_IMAGE_DRAG_MIME);
     if (imageDataUrl) {
       if (canAcceptImages) {
-        setImages((prev) => [...prev, imageDataUrl]);
+        acceptImages([imageDataUrl]);
       }
       return;
     }

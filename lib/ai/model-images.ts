@@ -10,6 +10,7 @@
 import { isToolUIPart, type ModelMessage } from 'ai';
 import type { ChatMessagePart } from '@/types';
 import { compactifyImageData } from '@/lib/prompt/size';
+import { normalizeImagePayload, type NormalizedImagePayload } from '@/lib/shared/image-payload';
 
 /** Placeholder used when image payloads are stripped from the model prompt. */
 const IMAGE_OMITTED = '[image data omitted for model context]';
@@ -175,16 +176,37 @@ function extractFromContentArray(
  * Build the synthetic user message that carries tool-produced images back to
  * the model. Only lives in the in-memory model prompt — it is never persisted
  * to the conversation or surfaced in the UI.
+ *
+ * This is the last point before the provider sees the bytes produced mid-loop,
+ * so it re-checks them even though `file_read` and the MCP registry already did:
+ * a tool with its own `toModelOutput` and a payload cached from before those
+ * checks existed both arrive here directly. A single undecodable payload in the
+ * batch is rejected by the provider for the *whole* request, so the valid images
+ * still go and the rest become a fact the model can act on.
+ *
+ * Division of labour with `image-projection.ts`: this runs at injection time and
+ * only sees the images a tool just produced, while `normalizeImagesForVision`
+ * runs at turn boundaries over the whole prompt (history, resumed checkpoints).
+ * Neither subsumes the other — injected messages never pass through the latter.
  */
 export function buildImageUserMessage(images: Array<{ data: string; mimeType: string }>): ModelMessage {
+  const usable = images
+    .map(({ data }) => normalizeImagePayload(data))
+    .filter((image): image is NormalizedImagePayload => image !== null);
+
+  const intro = 'The assistant used a browser tool that captured the following image(s).';
+
   return {
     role: 'user',
     content: [
       {
         type: 'text',
-        text: 'The assistant used a browser tool that captured the following image(s). Use them for your response:',
+        text:
+          usable.length === images.length
+            ? `${intro} Use them for your response:`
+            : `${intro} ${images.length - usable.length} captured payload(s) were not decodable images and were omitted.`,
       },
-      ...images.map(({ data, mimeType }) => ({
+      ...usable.map(({ data, mimeType }) => ({
         type: 'file' as const,
         mediaType: mimeType,
         data: { type: 'data' as const, data },

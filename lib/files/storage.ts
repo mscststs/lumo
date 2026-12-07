@@ -26,6 +26,8 @@
  * have to poll to stay correct.
  */
 import { emitEvent } from '@/lib/platform/event-bus-core';
+import { IMAGE_SNIFF_HEADER_BYTES, sniffImageMimeBytes } from '@/lib/shared/image-payload';
+import { isVisionImageType } from './image-types';
 
 export interface FileMetadata {
   /** File name (unique identifier) */
@@ -496,6 +498,39 @@ function compareStrings(a: string, b: string): number {
 }
 
 /**
+ * Reconcile the MIME type a write *claims* with what its bytes actually are.
+ *
+ * The claim can only come from an extension (`inferMimeType`) or from a caller's
+ * explicit `mimeType`. Neither inspects the content, so `file_write` of a text
+ * body to `shot.png`, a failed download saved by `curl -o`, and a tool that
+ * reports `image/png` while returning JSON all land here as "image/png" with
+ * nothing behind it. Storing that claim unchanged is what later made `file_read`
+ * hand the bytes to a provider, which answered `400102`.
+ *
+ * Only a claim of "this is a raster image a model can see" is re-derived:
+ *
+ *  - bytes that sniff as an image keep their real format (a JPEG stored as
+ *    `.png` is recorded as `image/jpeg`);
+ *  - bytes that sniff as nothing but read as text become `text/plain`, so the
+ *    text path returns the body — usually the tool error that explains it;
+ *  - anything else is `application/octet-stream`, which `file_read` reports as
+ *    binary instead of sending.
+ *
+ * Text, SVG, BMP and `octet-stream` declarations keep their existing rules;
+ * changing those would alter preview behaviour for types this store never sends
+ * to a model.
+ */
+async function resolveStoredMimeType(declared: string, blob: Blob): Promise<string> {
+  if (!isVisionImageType(declared)) return declared;
+
+  const head = new Uint8Array(await blob.slice(0, IMAGE_SNIFF_HEADER_BYTES).arrayBuffer());
+  const sniffed = sniffImageMimeBytes(head);
+  if (sniffed) return sniffed;
+
+  return (await isLikelyTextContent(blob)) ? 'text/plain' : 'application/octet-stream';
+}
+
+/**
  * File storage singleton for managing files in IndexedDB.
  */
 class FileStorage {
@@ -532,17 +567,23 @@ class FileStorage {
     const path = normalizeFilePath(name);
     if (path === null) throw new Error(`Invalid file path: "${name}"`);
 
-    let mimeType = options?.mimeType || inferMimeType(path);
-    const blob = typeof content === 'string' ? new Blob([content], { type: mimeType }) : content;
+    const declaredMimeType = options?.mimeType || inferMimeType(path);
+    const declaredBlob =
+      typeof content === 'string' ? new Blob([content], { type: declaredMimeType }) : content;
+    let mimeType = await resolveStoredMimeType(declaredMimeType, declaredBlob);
 
     // Content sniffing: when extension-based detection falls back to
     // octet-stream, probe the actual bytes to see if it's plain text.
     if (mimeType === 'application/octet-stream') {
       // String content is always text; for Blobs, sample leading bytes.
-      if (typeof content === 'string' || await isLikelyTextContent(blob)) {
+      if (typeof content === 'string' || (await isLikelyTextContent(declaredBlob))) {
         mimeType = 'text/plain';
       }
     }
+    // Keep the blob's own type in step with the record: the preview tab and any
+    // consumer of `readFileAsBlob` must see one type, not two.
+    const blob =
+      declaredBlob.type === mimeType ? declaredBlob : new Blob([declaredBlob], { type: mimeType });
     const now = Date.now();
 
     // Check if file already exists to preserve createdAt

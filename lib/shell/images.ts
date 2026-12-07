@@ -10,6 +10,11 @@
  */
 
 import { bytesFromBase64 } from '@/lib/shared/encoding';
+import {
+  IMAGE_PAYLOAD_OMITTED,
+  normalizeImagePayload,
+  unusableImageText,
+} from '@/lib/shared/image-payload';
 import { IMAGE_EXTENSIONS, isVisionImageType } from '@/lib/files/image-types';
 import { isImagePart, isTextPart, type ToolContentPart } from '@/lib/tools/gateway';
 import { TMP_DIR } from './vfs';
@@ -52,6 +57,40 @@ function imageExtension(mimeType: string): string {
   ) || 'img';
 }
 
+/**
+ * What an `image` part must become before it can be spilled to `tmp/`.
+ *
+ * The header decides, not the declaration: a server that sends a data URL, a
+ * JPEG labelled `image/png`, or an error body in an `image` part would otherwise
+ * be written under a name that promises something its bytes are not.
+ *
+ * Three outcomes, in precedence order:
+ *  - decodable bytes spill under their real format;
+ *  - SVG spills as text (its source is what a model can read, and a `.svg` file
+ *    holding no image is not worth creating);
+ *  - a declaration of a provider-decodable format with no such bytes is a lie
+ *    worth replacing with text.
+ *
+ * `image/bmp` and friends keep spilling: they were never sent to a model, and
+ * `file_read`/preview can still reach them.
+ */
+function resolveSpillDecision(
+  data: string,
+  declaredMime: string,
+): { kind: 'text'; text: string } | { kind: 'image'; mimeType: string; data: string } {
+  const normalized = normalizeImagePayload(data);
+  if (normalized) return { kind: 'image', mimeType: normalized.mimeType, data: normalized.data };
+
+  // Two different reasons to keep text: SVG is markup (and a `.svg` file without
+  // an image in it is not worth creating), while a vision format whose bytes do
+  // not decode is a false claim.
+  if (declaredMime === 'image/svg+xml' || isVisionImageType(declaredMime)) {
+    return { kind: 'text', text: unusableImageText(data, IMAGE_PAYLOAD_OMITTED) };
+  }
+
+  return { kind: 'image', mimeType: declaredMime || 'image/png', data };
+}
+
 export async function materializeToolImages(
   fs: ImageFileSystem,
   content: ToolContentPart[],
@@ -66,24 +105,29 @@ export async function materializeToolImages(
       continue;
     }
 
-    const mimeType = part.mimeType || 'image/png';
+    const decision = resolveSpillDecision(part.data, part.mimeType);
+    if (decision.kind === 'text') {
+      next.push({ type: 'text', text: decision.text });
+      continue;
+    }
+
     imageCounter += 1;
-    const name = `mcp-${Date.now()}-${imageCounter}.${imageExtension(mimeType)}`;
+    const name = `mcp-${Date.now()}-${imageCounter}.${imageExtension(decision.mimeType)}`;
     const path = `/${TMP_DIR}/${name}`;
     try {
       await fs.mkdir(`/${TMP_DIR}`, { recursive: true });
       // A missing `tmp/` is recoverable; an image the model never sees is not.
-      await fs.writeFile(path, bytesFromBase64(part.data));
+      await fs.writeFile(path, bytesFromBase64(decision.data));
     } catch {
       // Writing failed (quota, torn-down context): keep the inline payload so
       // the image is not silently lost from the result.
-      next.push(part);
+      next.push({ type: 'image', data: decision.data, mimeType: decision.mimeType });
       continue;
     }
 
-    const attached = isVisionImageType(mimeType);
-    images.push({ path, mimeType, data: part.data, attached });
-    next.push({ type: 'image', path, mimeType });
+    const attached = isVisionImageType(decision.mimeType);
+    images.push({ path, mimeType: decision.mimeType, data: decision.data, attached });
+    next.push({ type: 'image', path, mimeType: decision.mimeType });
   }
 
   return {

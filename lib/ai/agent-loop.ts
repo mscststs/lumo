@@ -21,7 +21,11 @@ import { buildConversionToolSet } from '@/lib/tools/catalog';
 import { DEFAULT_MAX_STEPS, stepAllowed } from '@/lib/settings/max-steps';
 import { StepTimingRecorder, type StepMetrics } from '@/lib/ai/step-metrics';
 import { gatewayReasoningTransform } from '@/lib/ai/gateway-reasoning';
-import { projectImagesForNonVision, buildImageFallbackMessage } from '@/lib/ai/image-projection';
+import {
+  projectImagesForNonVision,
+  normalizeImagesForVision,
+  buildImageFallbackMessage,
+} from '@/lib/ai/image-projection';
 import { sanitizeToolResultImages, buildImageUserMessage, extractImagesFromParts } from './model-images';
 
 /**
@@ -428,7 +432,7 @@ export async function runAgentLoop({
               }),
             );
             const prefix = isVision
-              ? converted
+              ? normalizeImagesForVision(converted)
               : await projectImagesForNonVision(converted, signal);
             modelMessages = [...prefix, ...tail];
             turnTailStart = prefix.length;

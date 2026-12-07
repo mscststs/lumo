@@ -12,6 +12,11 @@ import { fileStorage, getPreviewCategory, isLikelyTextContent, normalizeDirPath 
 import { downloadAsZip } from '@/lib/files/zip-download';
 import { applyEdits, applyUnifiedDiff } from '@/lib/files/edit';
 import { isVisionImageType } from '@/lib/files/image-types';
+import {
+  IMAGE_SNIFF_HEADER_BYTES,
+  sniffImageMimeBytes,
+  type SniffedImageMime,
+} from '@/lib/shared/image-payload';
 import { applyOutputLimit, DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
 import { base64FromBytes } from '@/lib/shared/encoding';
 import { openFilePreview } from '@/lib/files/preview-tab';
@@ -32,6 +37,31 @@ function toJsonSchema(schema: unknown): Record<string, unknown> {
   } catch {
     return { type: 'object', properties: {} };
   }
+}
+
+/**
+ * What a file whose record claims `image/*` actually holds.
+ *
+ * The metadata's MIME type is a claim: rows written before the store reconciled
+ * types, and tools that mislabel their output, both leave a `.png` whose bytes
+ * are text or something else. Sending that claim on is what produced the
+ * provider's `400102: image format not supported`, so the bytes get the last
+ * word here.
+ */
+type StoredImageRead =
+  | { kind: 'image'; data: string; mimeType: SniffedImageMime }
+  | { kind: 'text' }
+  | { kind: 'binary' };
+
+async function inspectStoredImage(blob: Blob): Promise<StoredImageRead> {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const sniffed = sniffImageMimeBytes(bytes.subarray(0, IMAGE_SNIFF_HEADER_BYTES));
+  if (sniffed) {
+    return { kind: 'image', data: base64FromBytes(bytes), mimeType: sniffed };
+  }
+  // Text keeps its full value (a failed screenshot is usually an error message
+  // worth reading); anything else is reported as binary, not as mojibake.
+  return (await isLikelyTextContent(blob)) ? { kind: 'text' } : { kind: 'binary' };
 }
 
 /** Preview URL for a file, or undefined when its type cannot be previewed. */
@@ -151,20 +181,30 @@ export class FileMcpServer implements IMcpServer {
           // registry preserves this shape and the agent loop re-injects it for
           // vision models (or OCRs it for the rest). Only provider-decodable
           // raster formats take this path; SVG keeps returning its source.
+          // An image path only stays an image path when its header decodes as
+          // one — see `inspectStoredImage`.
+          let mimeType = metadata.mimeType;
+          let mimeMismatch = false;
           if (isVisionImageType(metadata.mimeType)) {
             const blob = await fileStorage.readFileAsBlob(name);
             if (!blob) return { error: `File "${name}" not found` };
-            const bytes = new Uint8Array(await blob.arrayBuffer());
-            return {
-              content: [
-                {
-                  type: 'image' as const,
-                  data: base64FromBytes(bytes),
-                  mimeType: metadata.mimeType,
-                },
-              ],
-              isError: false,
-            };
+
+            const stored = await inspectStoredImage(blob);
+            if (stored.kind === 'image') {
+              return {
+                content: [{ type: 'image' as const, data: stored.data, mimeType: stored.mimeType }],
+                isError: false,
+              };
+            }
+            if (stored.kind === 'binary') {
+              return {
+                error:
+                  `File "${name}" is recorded as ${metadata.mimeType} but its content is not a ` +
+                  'decodable image (no PNG/JPEG/GIF/WEBP header).',
+              };
+            }
+            mimeMismatch = true;
+            mimeType = 'text/plain';
           }
 
           const content = await fileStorage.readFileAsText(name);
@@ -174,10 +214,13 @@ export class FileMcpServer implements IMcpServer {
           const limited = applyOutputLimit(content, { maxChars, offset });
           return {
             name,
-            mimeType: metadata.mimeType,
+            mimeType,
             size: metadata.size,
             content: limited.text,
             limit: limited.limit,
+            ...(mimeMismatch
+              ? { note: `Recorded as ${metadata.mimeType}; the stored content is text, not an image.` }
+              : {}),
           };
         },
       }),

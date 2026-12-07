@@ -88,6 +88,62 @@ describe('mcpToModelOutput', () => {
     });
   });
 
+  it('unwraps a data URL instead of nesting it inside the data URL the API builds', () => {
+    const output = mcpToModelOutput({
+      toolCallId: 'call_1',
+      input: {},
+      output: {
+        content: [{ type: 'image', data: DATA_URL, mimeType: 'image/png' }],
+        isError: false,
+      },
+    });
+
+    expect(output).toEqual({
+      type: 'content',
+      value: [{ type: 'file', mediaType: 'image/png', data: { type: 'data', data: RED_PNG_DATA } }],
+    });
+  });
+
+  it('rejects an image part whose bytes are not an image', () => {
+    // Serving whatever an `image` part claims is what turns a tool's error body
+    // into a provider `400102`. The text shape keeps the request sendable.
+    const output = mcpToModelOutput({
+      toolCallId: 'call_1',
+      input: {},
+      output: {
+        content: [
+          { type: 'image', data: btoa('Element not found'), mimeType: 'image/png' },
+          { type: 'text', text: 'element screenshot failed' },
+        ],
+        isError: false,
+      },
+    });
+
+    expect(output).toEqual({
+      type: 'content',
+      value: [
+        { type: 'text', text: '[image omitted: the payload is not a decodable image]' },
+        { type: 'text', text: 'element screenshot failed' },
+      ],
+    });
+  });
+
+  it('keeps a remote image URL as text instead of fabricating bytes', () => {
+    const output = mcpToModelOutput({
+      toolCallId: 'call_1',
+      input: {},
+      output: {
+        content: [{ type: 'image', data: 'https://example.test/shot.png', mimeType: 'image/png' }],
+        isError: false,
+      },
+    });
+
+    expect(output).toEqual({
+      type: 'content',
+      value: [{ type: 'text', text: 'https://example.test/shot.png' }],
+    });
+  });
+
   it('falls back to json for non-CallToolResult outputs', () => {
     expect(mcpToModelOutput({ toolCallId: 'call_1', input: {}, output: 'plain string' })).toEqual({
       type: 'json',

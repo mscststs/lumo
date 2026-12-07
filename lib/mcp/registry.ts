@@ -1,4 +1,9 @@
 import type { IMcpServer, McpServerState, McpToolExecutionContext, AnyTool } from './types';
+import {
+  IMAGE_PAYLOAD_OMITTED,
+  normalizeImagePayload,
+  unusableImageText,
+} from '@/lib/shared/image-payload';
 
 /**
  * Check if a value is already a MCP CallToolResult structure.
@@ -104,20 +109,37 @@ export function mcpToModelOutput({
   }
   return {
     type: 'content',
-    value: result.content.map((part) => {
-      if (part.type === 'text') {
-        return { type: 'text' as const, text: part.text ?? '' };
-      }
-      if (part.type === 'image' && typeof part.data === 'string' && typeof part.mimeType === 'string') {
-        return {
-          type: 'file' as const,
-          mediaType: part.mimeType,
-          data: { type: 'data' as const, data: part.data },
-        };
-      }
-      return { type: 'text' as const, text: JSON.stringify(part) };
-    }),
+    value: result.content.map(modelPartOf),
   };
+}
+
+/**
+ * One server-declared content part, as the model prompt should see it.
+ *
+ * An `image` part is a *claim*: some servers send a data URL, some send a JPEG
+ * under `image/png`, some send an error body with an image type. Sending any of
+ * those unchanged reaches the provider as `image/png` and comes back as
+ * `400102`; only bytes that decode as an image keep the image shape.
+ */
+function modelPartOf(part: { type?: string; text?: string; data?: unknown }) {
+  if (part.type === 'text') {
+    return { type: 'text' as const, text: part.text ?? '' };
+  }
+  if (part.type === 'image') {
+    const normalized = normalizeImagePayload(part.data);
+    if (normalized) {
+      return {
+        type: 'file' as const,
+        mediaType: normalized.mimeType,
+        data: { type: 'data' as const, data: normalized.data },
+      };
+    }
+    return {
+      type: 'text' as const,
+      text: unusableImageText(part.data, IMAGE_PAYLOAD_OMITTED),
+    };
+  }
+  return { type: 'text' as const, text: JSON.stringify(part) };
 }
 
 /**

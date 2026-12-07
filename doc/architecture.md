@@ -32,7 +32,7 @@ shared → platform → { settings, files } → { ai, conversation, prompt, mcp,
 
 | Folder | Rule | Examples |
 |---|---|---|
-| `lib/shared` | a **leaf**: no import of any other layer | `utils`, `encoding`, `hash`, `csv`, `frontmatter`, `abort`, `constants` |
+| `lib/shared` | a **leaf**: no import of any other layer | `utils`, `encoding`, `hash`, `csv`, `frontmatter`, `abort`, `constants`, `image-payload` |
 | `lib/platform` | extension runtime adapters; may import a domain's **types** only | `storage`, `storage-schema`, `theme`, `runtime-bridge/-storage/-identity`, `event-bus`, `panel-order`, `extension-info`, `page-bootstrap` |
 | `lib/settings` | persisted preferences as value objects + their normalizers | `max-steps`, `busy-send`, `chat-scroll`, `close-panel`, `paste-threshold`, `running-badge`, `turn-notification`, `storage-usage` |
 | `lib/files` | the file library: storage, edits, MIME, preview tab, zip | `storage`, `edit`, `image-types`, `preview-tab`, `zip-download`, `maintenance` |
@@ -57,6 +57,30 @@ Three rules follow from the table and are checked by `npm run check:deps`
 3. `lib/shared/**` depends on nothing; `lib/platform/**` reaches a domain only for
    **types**; a folder's `index.ts` is for consumers outside it — internal modules
    import siblings by path; and there are no runtime import cycles.
+
+### Image payloads
+
+A `mimeType` is a claim; only bytes are evidence. Every image the app sends is
+recognised by its leading bytes in `lib/shared/image-payload.ts`
+(`sniffImageMimeBytes`, `normalizeImagePayload`) — a `.png` whose content is a
+tool error body is what a provider answers with `400102: The image or video
+format is not supported`, a failure that reads like "the model cannot see
+images".
+
+The check sits at each trust boundary rather than at one of them:
+
+| Point | What it guarantees |
+|---|---|
+| `lib/files/storage.ts` (`writeFile`) | the recorded `mimeType` matches the bytes, so a text body written to `shot.png` is stored as `text/plain` |
+| `lib/mcp/servers/file.ts` (`file_read`) | a path returns an `image` part only when its header decodes; this also covers rows written before the store reconciled types |
+| `lib/shell/mcp-cli.ts` (`--output`) and `lib/shell/images.ts` (spill) | `mcp call --output shot.png` refuses to write text to an image path, and spilled files are named after the real format |
+| `lib/ai/image-projection.ts` | the single prompt-side gate: `normalizeImagesForVision` (vision models) or `projectImagesForNonVision` (the rest), so no `streamText` call carries an undecodable image part |
+| `lib/mcp/registry.ts` (`mcpToModelOutput`) | a tool's `image` part is normalised or downgraded to text before it becomes a model file part |
+
+`components/chat/ChatInput.tsx` applies the same rule at paste/upload time, so an
+unusable paste never becomes a thumbnail the model cannot see. `image-types.ts`
+remains the *policy* list (which formats may be attached); `image-payload.ts` is
+the *fact* (what the bytes are).
 
 ## 3. Known exceptions and debt
 

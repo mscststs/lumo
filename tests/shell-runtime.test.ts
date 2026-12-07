@@ -622,7 +622,11 @@ describe('E2 Node semantics', () => {
       execute: async () => ({
         content: [
           { type: 'text', text: 'shot' },
-          { type: 'image', data: Buffer.from('fake-png').toString('base64'), mimeType: 'image/png' },
+          {
+            type: 'image',
+            data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+            mimeType: 'image/png',
+          },
         ],
       }),
     } as unknown as AnyTool;
