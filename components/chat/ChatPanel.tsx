@@ -38,7 +38,7 @@ interface ChatPanelProps {
    * constant for the panel's whole lifetime, because the hooks below key their
    * state off it (see `panel-storage.ts`). Position comes in as the role flags.
    */
-  panelIndex: number;
+  slot: number;
   /** Whether to show the settings button (only on the rightmost panel) */
   showSettings: boolean;
   /** Whether to show the split window button (only on the leftmost panel) */
@@ -54,7 +54,7 @@ interface ChatPanelProps {
   /** Currently occupied session IDs by other panels (to prevent sharing) */
   occupiedSessionIds: string[];
   /** Notify parent when this panel's session changes */
-  onSessionChange?: (panelIndex: number, sessionId: string | null) => void;
+  onSessionChange?: (slot: number, sessionId: string | null) => void;
   /** Whether an external drag is happening (from browser or another panel) */
   isExternalDragActive?: boolean;
   /** Starts a reorder drag. Absent when there is nothing to reorder. */
@@ -97,7 +97,7 @@ export interface ChatPanelHandle {
  * model selection, history, and input. Used as a child of SplitView.
  */
 export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function ChatPanel({
-  panelIndex,
+  slot,
   showSettings,
   showSplitButton,
   showClose,
@@ -128,7 +128,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     loadData,
     selectedProviderId,
     selectedModelId,
-  } = useModelSelection({ panelId: panelIndex });
+  } = useModelSelection({ slot });
 
   const {
     conversations,
@@ -160,7 +160,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     handleSwitchVariant,
     handleClearAllConversations,
     handleClosePanel,
-  } = useChatStream({ panelId: panelIndex, occupiedSessionIds });
+  } = useChatStream({ slot, occupiedSessionIds });
 
   /**
    * The composer's draft, restored from storage and written back as it changes.
@@ -178,7 +178,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     save: saveDraft,
     flush: flushDraft,
     append: appendToDraft,
-  } = useComposerDraft({ slot: panelIndex });
+  } = useComposerDraft({ slot: slot });
 
   /**
    * Messages still waiting behind the turn, mirrored into a ref.
@@ -263,8 +263,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
 
   // Notify parent when session changes
   useEffect(() => {
-    onSessionChange?.(panelIndex, currentConversation?.id ?? null);
-  }, [panelIndex, currentConversation?.id, onSessionChange]);
+    onSessionChange?.(slot, currentConversation?.id ?? null);
+  }, [slot, currentConversation?.id, onSessionChange]);
 
   // ─── Track internal drag origin ──────────────────────────────────────────
   useEffect(() => {
@@ -605,7 +605,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       // second writer of the same record.
       const holder = heldElsewhere(heldConversations, id, {
         scope,
-        panelId: panelIndex,
+        slot,
       });
       if (holder) {
         const reached =
@@ -621,7 +621,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       currentConversation?.id,
       backgroundTurns,
       heldConversations,
-      panelIndex,
+      slot,
       scope,
       handleSelectConversation,
     ],

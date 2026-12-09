@@ -124,7 +124,7 @@ export class TurnHostClient implements TurnEngine {
     const changed =
       !this.info ||
       !sameScope(this.info.scope, info.scope) ||
-      this.info.panelId !== info.panelId ||
+      this.info.slot !== info.slot ||
       this.info.conversationId !== info.conversationId ||
       this.info.closeBehavior !== info.closeBehavior;
     this.info = info;
@@ -378,7 +378,7 @@ export class TurnHostClient implements TurnEngine {
     // leave the panel rendering the old one — rows and all.
     if (
       this.value &&
-      snapshot.slotId === this.value.slotId &&
+      snapshot.instanceId === this.value.instanceId &&
       snapshot.seq <= this.value.seq
     ) {
       return;

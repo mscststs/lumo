@@ -94,7 +94,7 @@ async function compact(hook: { current: ReturnType<typeof useChatStream> }) {
 
 describe('/compact', () => {
   it('compacts using keepRecentTokens, the same rule as the automatic path', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
     await send(result, 'first question '.repeat(20));
     await send(result, 'second question '.repeat(20));
 
@@ -120,7 +120,7 @@ describe('/compact', () => {
   });
 
   it('is a no-op when the conversation already fits keepRecentTokens', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
     await send(result, 'first question');
     await send(result, 'second question');
 

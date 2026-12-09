@@ -34,7 +34,9 @@
  * Highest slot id that may ever be allocated.
  *
  * Bounded by `UISettings.maxSplitPanels`, whose maximum is 3 (slots 0–2).
- * Mirrored by `MAX_PANEL_ID` in `panel-storage.ts`, which prunes the same range.
+ * Mirrored by `MAX_SLOT_ID`'s partners in `panel-storage.ts`, which prune the same
+ * range (theme: a "panel id" and a "slot" are the same thing; the storage key
+ * suffixes are slots, so that is the name used everywhere).
  */
 export const MAX_SLOT_ID = 2;
 

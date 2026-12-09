@@ -12,7 +12,7 @@
  * matched, so B's just-sent message rendered as the last message of A. Two things
  * had to be true for that, and both are fixed: the client kept a snapshot from a
  * slot it had already left (a bare `seq` comparison across two slots — see
- * `slotId`), and the panel merged that snapshot's rows regardless of which
+ * `instanceId`), and the panel merged that snapshot's rows regardless of which
  * conversation it named (this gate).
  *
  * The exceptions below are not laxness, they are two states where the slot is
@@ -23,15 +23,15 @@
  *   readable. Rows from a slot that has not named a conversation can only be the
  *   send in progress.
  * - **the panel has not adopted the announced id yet**: the same send, one
- *   IndexedDB read later. `sentSlotId` keeps a `+` (which hands the blank view to a
+ *   IndexedDB read later. `sentInstanceId` keeps a `+` (which hands the blank view to a
  *   *different* slot) from passing as that send.
  */
 
 /** The part of a snapshot this rule needs. */
 interface SnapshotOwnership {
-  /** Identity of the slot that produced the snapshot. */
-  slotId: string;
-  /** The conversation that slot shows. `null` before it is announced. */
+  /** Identity of the `TurnSlot` instance that produced the snapshot. */
+  instanceId: string;
+  /** The conversation that instance shows. `null` before it is announced. */
   conversationId: string | null;
 }
 
@@ -39,13 +39,14 @@ interface SnapshotOwnership {
  * Whether the snapshot's conversation-scoped rows belong to the conversation on
  * screen.
  *
- * `sentSlotId` is the slot the panel's most recent send went to, for as long as
- * that send has not been absorbed by the view.
+ * `sentInstanceId` is the `TurnSlot` instance the panel's most recent send went to,
+ * for as long as that send has not been absorbed by the view. A `+` hands the blank
+ * view to a *different* instance, which is what keeps it from passing as that send.
  */
 export function ownsConversation(
   snapshot: SnapshotOwnership | null | undefined,
   shownConversationId: string | null,
-  sentSlotId: string | null,
+  sentInstanceId: string | null,
 ): boolean {
   if (!snapshot) return false;
   // Pre-flight: nothing named, so nothing foreign to mix in.
@@ -55,14 +56,14 @@ export function ownsConversation(
   if (shownConversationId !== null) return false;
   // Blank view, named conversation: only the conversation this slot just created
   // for the panel's own send belongs here.
-  return sentSlotId !== null && snapshot.slotId === sentSlotId;
+  return sentInstanceId !== null && snapshot.instanceId === sentInstanceId;
 }
 
 /** {@link ownsConversation} as a filter, so callers cannot forget the gate. */
 export function pickOwnedSnapshot<T extends SnapshotOwnership>(
   snapshot: T | null,
   shownConversationId: string | null,
-  sentSlotId: string | null,
+  sentInstanceId: string | null,
 ): T | null {
-  return ownsConversation(snapshot, shownConversationId, sentSlotId) ? snapshot : null;
+  return ownsConversation(snapshot, shownConversationId, sentInstanceId) ? snapshot : null;
 }

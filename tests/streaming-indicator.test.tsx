@@ -115,7 +115,7 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 describe('streaming indication', () => {
   it('enters the streaming phase as soon as the turn is sent', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     let send: Promise<void> | undefined;
     await act(async () => {
@@ -140,7 +140,7 @@ describe('streaming indication', () => {
 
   it('leaves the phase when the user stops', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void result.current.handleSend('hi', [], [], () => provider, () => model, 'p1', 'm1');
@@ -162,7 +162,7 @@ describe('streaming indication', () => {
 
   it('does not start the request when stopped during the pre-flight save', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
     let releaseGate: (() => void) | null = null;
     nextSaveGate = new Promise<void>((resolve) => {
       releaseGate = resolve;

@@ -48,16 +48,16 @@ export interface SlotSnapshot {
   /**
    * Identity of the slot that produced this snapshot.
    *
-   * `seq` orders snapshots *within one slot*, but a panel's view can be re-keyed
-   * onto a different slot (a conversation is parked, then adopted back; a tab's
-   * slot is retired in favour of another). Every slot counts from its own base, so
-   * a client that only compared `seq` would drop the new slot's snapshots as
+   * `seq` orders snapshots *within one instance*, but a panel's view can be re-keyed
+   * onto another `TurnSlot` (a conversation is parked, then adopted back; a tab's
+   * slot is retired in favour of another). Every instance counts from its own base,
+   * so a client that only compared `seq` would drop the new instance's snapshots as
    * "older" and keep rendering the previous conversation — including its appended
-   * rows. The id is what lets the client tell "the next frame of the same slot"
-   * from "a different slot, so the sequence resets".
+   * rows. The id is what lets the client tell "next frame of the same instance" from
+   * "a different instance, so the sequence resets".
    */
-  slotId: string;
-  /** Monotonic within `slotId`. A client applies only a newer one of the same slot. */
+  instanceId: string;
+  /** Monotonic within `instanceId`. A client applies only a newer one of the same instance. */
   seq: number;
   /** The conversation this slot shows. `null` means a blank chat. */
   conversationId: string | null;
@@ -114,7 +114,7 @@ export type HostCommand =
   | {
       type: 'attach';
       scope: PanelScope | null;
-      panelId: number;
+      slot: number;
       conversationId: string | null;
       closeBehavior: ClosePanelBehavior;
       panelVisible: boolean;
@@ -161,7 +161,7 @@ export type HostCommand =
 export interface RunningTurnInfo {
   conversationId: string;
   scope: PanelScope;
-  panelId: number;
+  slot: number;
   /** When the current turn started, so the list can be ordered by age. */
   startedAt: number;
   /**
@@ -198,7 +198,7 @@ export interface RunningTurnInfo {
 export interface HeldConversation {
   conversationId: string;
   scope: PanelScope;
-  panelId: number;
+  slot: number;
 }
 
 export type HostEvent =

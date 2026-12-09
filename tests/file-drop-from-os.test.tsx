@@ -170,7 +170,7 @@ function renderPanel() {
     // window id — and therefore its composer draft — comes from.
     <WindowIdContext.Provider value={1}>
       <ChatPanel
-        panelIndex={0}
+        slot={0}
         showSettings
         showSplitButton={false}
         showClose={false}

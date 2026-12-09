@@ -85,7 +85,7 @@ async function send(hook: { current: ReturnType<typeof useChatStream> }, text: s
 
 describe('pre-send compaction', () => {
   it('summarizes older turns and sends the projected prompt', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     // First turn: only one user message exists, so there is nothing to fold.
     await send(result, 'first question '.repeat(200));

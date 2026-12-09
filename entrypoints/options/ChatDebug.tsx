@@ -406,21 +406,21 @@ export function ChatDebugPage() {
    * Resolve the conversation the selected panel currently has open.
    * Reads from session storage (window-scoped) first, falls back to local.
    */
-  const loadPanelConversation = useCallback(async (panelId: number) => {
+  const loadPanelConversation = useCallback(async (slot: number) => {
     let currentId: string | null | undefined = null;
 
     if (targetWindowId != null) {
       // Read the pointer for the scope that window's panel is showing — the same
       // key the panel itself restores from.
       const scope = await resolveWindowPanelScope(targetWindowId);
-      const sessionKey = scopeConversationKey(scope, panelId);
+      const sessionKey = scopeConversationKey(scope, slot);
       const sessionResult = await chrome.storage.session.get(sessionKey);
       currentId = sessionResult[sessionKey] as string | null | undefined;
     }
 
     // Fallback to local storage
     if (!currentId) {
-      const convKey = panelConversationKey(panelId);
+      const convKey = panelConversationKey(slot);
       const result = await chrome.storage.local.get(convKey);
       currentId = result[convKey] as string | null | undefined;
     }

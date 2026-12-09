@@ -23,7 +23,7 @@ function running(overrides: Partial<RunningTurnInfo> = {}): RunningTurnInfo {
   return {
     conversationId: 'conv',
     scope: { windowId: 1, tabId: 11 },
-    panelId: 0,
+    slot: 0,
     startedAt: 0,
     visible: false,
     parked: false,
@@ -92,10 +92,10 @@ describe('background turns list', () => {
 describe('held conversations', () => {
   it('reports the holder of a conversation held by another slot', () => {
     const held = [
-      { conversationId: 'x', scope: { windowId: 1, tabId: 11 }, panelId: 0 },
-      { conversationId: 'y', scope: { windowId: 1, tabId: 11 }, panelId: 1 },
+      { conversationId: 'x', scope: { windowId: 1, tabId: 11 }, slot: 0 },
+      { conversationId: 'y', scope: { windowId: 1, tabId: 11 }, slot: 1 },
     ];
-    const own = { scope: { windowId: 1, tabId: 11 }, panelId: 0 };
+    const own = { scope: { windowId: 1, tabId: 11 }, slot: 0 };
 
     // Held by a sibling panel in the same window: opening it here would be a second
     // writer, so the user is sent to that panel instead.
@@ -107,7 +107,7 @@ describe('held conversations', () => {
     // Another window counts too — the pointer is per slot, not per window.
     expect(
       heldElsewhere(
-        [{ conversationId: 'z', scope: { windowId: 2, tabId: null }, panelId: 0 }],
+        [{ conversationId: 'z', scope: { windowId: 2, tabId: null }, slot: 0 }],
         'z',
         own,
       ),
@@ -120,7 +120,7 @@ describe('held conversations', () => {
     setBackgroundTurns([], []);
     expect(getHeldConversations()).toEqual([]);
 
-    const heldEntry = { conversationId: 'x', scope: { windowId: 1, tabId: 11 }, panelId: 0 };
+    const heldEntry = { conversationId: 'x', scope: { windowId: 1, tabId: 11 }, slot: 0 };
     setBackgroundTurns([], [heldEntry]);
     expect(getHeldConversations()).toEqual([heldEntry]);
 

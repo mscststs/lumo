@@ -118,7 +118,7 @@ const send = (
 describe('mid-turn queue', () => {
   it('keeps a message sent while streaming instead of dropping it', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -161,7 +161,7 @@ describe('mid-turn queue', () => {
 
   it('keeps a queued message out of the transcript until the boundary delivers it', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -204,7 +204,7 @@ describe('mid-turn queue', () => {
 
   it('withdraws a queued message from the composer without touching the transcript', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -229,7 +229,7 @@ describe('mid-turn queue', () => {
 
   it('delivers a queued message at a step boundary, closing the segment', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -283,7 +283,7 @@ describe('mid-turn queue', () => {
 
   it('hands the queue back when the user stops', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -312,7 +312,7 @@ describe('mid-turn queue', () => {
 
   it('withdraws a single queued message', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');

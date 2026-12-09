@@ -31,7 +31,7 @@ import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, Queue
  */
 export interface AttachInfo {
   scope: PanelScope | null;
-  panelId: number;
+  slot: number;
   conversationId: string | null;
   closeBehavior: ClosePanelBehavior;
   panelVisible: boolean;

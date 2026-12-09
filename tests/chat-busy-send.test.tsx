@@ -132,7 +132,7 @@ function textOf(message: ChatMessage | undefined): string {
 describe('busy send: interrupt', () => {
   it('abandons the running reply and sends immediately', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -165,7 +165,7 @@ describe('busy send: interrupt', () => {
 
   it('queues instead of interrupting when there is nothing to send with', async () => {
     stubChrome();
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
@@ -187,7 +187,7 @@ describe('busy send: interrupt', () => {
   it('keeps steering when the setting says so', async () => {
     stubChrome();
     busySend = 'steer';
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
     // Let the settings read land before sending.
     await act(async () => {
       await sleep(20);

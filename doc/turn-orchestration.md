@@ -35,7 +35,7 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 
 - Closing the panel disconnects the view. The slot keeps running, and the next
   attach replays a full snapshot (so a reopened panel lands mid-stream).
-- A slot is keyed by `(scope, panelId)` — a window, or one tab when the panel
+- A slot is keyed by `(scope, slot)` — a window, or one tab when the panel
   follows the active tab (`doc/panel-scope.md`). Switching tabs *detaches* the
   view and leaves the slot running; closing a split column *releases* it, which
   stops the turn. The engine keeps those two apart (`detachAndClose` vs
@@ -55,11 +55,11 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   keeps "go to the owning tab" honest: the tab is still open, but its panel is
   showing the conversation the user moved to, so the reply has to be adopted
   instead of travelled to (`owningTabToFocus`).
-- Every snapshot carries `slotId` beside `seq`, and a client compares `seq` only
-  within one slot. A panel's view can be re-keyed onto another slot (a parked
-  conversation adopted back, a retired slot replaced), and each slot counts from
-  its own base: comparing bare numbers threw the new conversation away and left the
-  panel rendering the old one, rows included. The panel additionally gates every
+- Every snapshot carries `instanceId` beside `seq`, and a client compares `seq` only
+  within one instance. A panel's view can be re-keyed onto another `TurnSlot` (a
+  parked conversation adopted back, a retired slot replaced), and each instance
+  counts from its own base: comparing bare numbers threw the new conversation away
+  and left the panel rendering the old one, rows included. The panel additionally gates every
   conversation-scoped field on the snapshot naming the conversation on screen
   (`lib/turn-host/snapshot-scope.ts`) — a switch is a storage write plus a Port
   round trip, and `appended` rows are appended, not matched by id.

@@ -149,7 +149,7 @@ export class TurnSlot {
 
   private buildSnapshot(): SlotSnapshot {
     return {
-      slotId: this.id,
+      instanceId: this.id,
       seq: this.seq,
       conversationId: this.conversationId,
       isStreaming: this.stream.isStreaming,

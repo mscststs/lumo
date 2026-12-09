@@ -135,7 +135,7 @@ const send = (
 
 describe('retry card', () => {
   it('retracts once the retried request produces output', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       await send(result.current.handleSend, 'first question');
@@ -174,7 +174,7 @@ describe('retry card', () => {
   }, 20_000);
 
   it('keeps the card when the retry fails again', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       await send(result.current.handleSend, 'first question');

@@ -106,7 +106,7 @@ async function send(hook: { current: ReturnType<typeof useChatStream> }, text: s
 
 describe('context-overflow recovery', () => {
   it('folds history once and retries with the compacted prompt', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await send(result, 'first question');
     expect(captured).toHaveLength(1);
@@ -134,7 +134,7 @@ describe('context-overflow recovery', () => {
   });
 
   it('surfaces the overflow instead of retrying it a second time', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await send(result, 'first question');
 

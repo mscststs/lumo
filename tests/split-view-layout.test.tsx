@@ -8,7 +8,7 @@
  *
  * 1. No panel remounts. A remount runs `useChatStream`'s teardown, which aborts
  *    the in-flight request and discards the input draft.
- * 2. No panel's slot (`panelIndex`) changes. Slots are storage keys, and
+ * 2. No panel's slot (`slot`) changes. Slots are storage keys, and
  *    `useConversations` re-reads its conversation when its key changes — which
  *    would swap the transcript out from under a stream.
  * 3. No DOM node moves. Chrome resets `scrollTop` on the scrollable descendants
@@ -28,12 +28,12 @@ const mounts: number[] = [];
 const unmounts: number[] = [];
 /** The props each slot was last rendered with. */
 const lastProps = new Map<number, Record<string, unknown>>();
-/** Every `panelIndex` a given panel element was rendered with, in order. */
+/** Every `slot` a given panel element was rendered with, in order. */
 const slotHistory = new Map<number, number[]>();
 
 vi.mock('@/components/chat/ChatPanel', () => ({
   ChatPanel: forwardRef<ChatPanelHandle, Record<string, unknown>>(function StubPanel(props, ref) {
-    const slot = props.panelIndex as number;
+    const slot = props.slot as number;
     lastProps.set(slot, { ...props });
     const seen = slotHistory.get(slot) ?? [];
     if (seen[seen.length - 1] !== slot) seen.push(slot);
@@ -272,7 +272,7 @@ describe('SplitView layout invariants', () => {
   });
 
   it('keeps every panel on its own slot', async () => {
-    // Invariant 2: a panel element must only ever see one `panelIndex`, because
+    // Invariant 2: a panel element must only ever see one `slot`, because
     // that value is its storage key.
     storedOrder = [1, 0, 2];
     await renderSplitView();

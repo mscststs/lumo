@@ -124,7 +124,7 @@ function panel(handle: React.RefObject<ChatPanelHandle | null>) {
   return (
     <ChatPanel
       ref={handle}
-      panelIndex={1}
+      slot={1}
       showSettings={false}
       showSplitButton={false}
       showClose

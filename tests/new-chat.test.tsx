@@ -101,7 +101,7 @@ beforeEach(() => {
 
 describe('new chat and conversation switching', () => {
   it('opens a blank chat and keeps it blank', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }), { wrapper });
+    const { result } = renderHook(() => useChatStream({ slot: 0 }), { wrapper });
     await settle();
 
     await act(async () => {
@@ -135,7 +135,7 @@ describe('new chat and conversation switching', () => {
   });
 
   it('switches to another conversation and keeps the two apart', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }), { wrapper });
+    const { result } = renderHook(() => useChatStream({ slot: 0 }), { wrapper });
     await settle();
 
     await act(async () => {

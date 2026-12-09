@@ -8,14 +8,14 @@
  * conversation on screen.
  *
  * Two things had to be true for it: the client kept a snapshot from the slot it had
- * already left (a bare `seq` comparison across two slots, fixed by `slotId`), and
+ * already left (a bare `seq` comparison across two slots, fixed by `instanceId`), and
  * the panel merged that snapshot's rows regardless of which conversation it named
  * (fixed by this predicate).
  */
 import { describe, expect, it } from 'vitest';
 import { ownsConversation, pickOwnedSnapshot } from '@/lib/turn-host/snapshot-scope';
 
-const slot = (slotId: string, conversationId: string | null) => ({ slotId, conversationId });
+const slot = (instanceId: string, conversationId: string | null) => ({ instanceId, conversationId });
 
 describe('ownsConversation', () => {
   it('owns the conversation it names', () => {

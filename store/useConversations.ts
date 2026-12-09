@@ -19,7 +19,7 @@ interface UseConversationsOptions {
    * Panel identifier. 0 = rightmost (primary), 1 = second from right, etc.
    * Each panel persists its current conversation independently.
    */
-  panelId?: number;
+  slot?: number;
   /**
    * Session IDs currently occupied by other panels. If the conversation this
    * panel would restore from storage is already occupied, it falls back to a
@@ -59,7 +59,7 @@ interface UseConversationsOptions {
  * window's side panel still shows up here immediately.
  */
 export function useConversations(options?: UseConversationsOptions) {
-  const panelId = options?.panelId ?? 0;
+  const slot = options?.slot ?? 0;
   const scope = usePanelScope();
   const occupiedSessionIds = options?.occupiedSessionIds;
 
@@ -118,7 +118,7 @@ export function useConversations(options?: UseConversationsOptions) {
         setConversations(list);
 
         // Try to restore from session storage (scope-scoped)
-        const sessionKey = scopeConversationKey(resolved, panelId);
+        const sessionKey = scopeConversationKey(resolved, slot);
         const sessionResult = await chrome.storage.session.get(sessionKey);
         const currentId = sessionResult[sessionKey] as string | null | undefined;
 
@@ -148,7 +148,7 @@ export function useConversations(options?: UseConversationsOptions) {
     return () => {
       cancelled = true;
     };
-  }, [scopeId, panelId]);
+  }, [scopeId, slot]);
 
   // IndexedDB has no `onChanged`; this counter is the cross-context signal.
   useStorageWatch<number>(
@@ -198,10 +198,10 @@ export function useConversations(options?: UseConversationsOptions) {
     setCurrent(conversation);
     const current = scopeRef.current;
     if (current) {
-      const sessionKey = scopeConversationKey(current, panelId);
+      const sessionKey = scopeConversationKey(current, slot);
       await sessionPanelStorage.set({ [sessionKey]: conversation?.id ?? null });
     }
-  }, [panelId]);
+  }, [slot]);
 
   /**
    * Opens a conversation by id, loading its messages.
@@ -215,11 +215,11 @@ export function useConversations(options?: UseConversationsOptions) {
     setCurrent(conversation);
     const current = scopeRef.current;
     if (current) {
-      const sessionKey = scopeConversationKey(current, panelId);
+      const sessionKey = scopeConversationKey(current, slot);
       await sessionPanelStorage.set({ [sessionKey]: conversation.id });
     }
     return conversation;
-  }, [panelId, refreshList]);
+  }, [slot, refreshList]);
 
   /**
    * Deletes a conversation. Returns whether the open one was removed.
@@ -234,23 +234,23 @@ export function useConversations(options?: UseConversationsOptions) {
     setCurrent(null);
     const currentScope = scopeRef.current;
     if (currentScope) {
-      const sessionKey = scopeConversationKey(currentScope, panelId);
+      const sessionKey = scopeConversationKey(currentScope, slot);
       await sessionPanelStorage.set({ [sessionKey]: null });
     }
     return true;
-  }, [panelId, refreshList]);
+  }, [slot, refreshList]);
 
   const clearAll = useCallback(async () => {
     await clearConversations();
     const current = scopeRef.current;
     if (current) {
-      const sessionKey = scopeConversationKey(current, panelId);
+      const sessionKey = scopeConversationKey(current, slot);
       await sessionPanelStorage.set({ [sessionKey]: null });
     }
     setConversations([]);
     setCurrent(null);
     await storage.bumpConversationsRevision();
-  }, [panelId]);
+  }, [slot]);
 
   /**
    * Re-read the open conversation after another context wrote it.

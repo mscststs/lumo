@@ -51,7 +51,7 @@ export function dropSlot(
     clearTimeout(binding.disconnectTimer);
     binding.disconnectTimer = null;
   }
-  binding.slot.dispose();
+  binding.turnSlot.dispose();
   note?.(`dropped ${binding.key}`);
 }
 
@@ -72,7 +72,7 @@ export function scheduleIdleSweep(
   binding.idleTimer = setTimeout(() => {
     binding.idleTimer = null;
     if (binding.port || !bindings.has(binding.key)) return;
-    if (isBusy(binding.slot)) {
+    if (isBusy(binding.turnSlot)) {
       scheduleIdleSweep(bindings, binding, onChange, note);
       return;
     }
@@ -98,7 +98,7 @@ export function reclaimSettledParked(
   if (over <= 0) return;
   for (const binding of parked) {
     if (over <= 0) return;
-    if (isBusy(binding.slot)) continue;
+    if (isBusy(binding.turnSlot)) continue;
     dropSlot(bindings, binding, note);
     over -= 1;
   }

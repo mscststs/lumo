@@ -855,7 +855,7 @@ export function SplitView() {
                   <div className="absolute inset-0">
                     <ChatPanel
                       ref={getPanelRefCallback(slot)}
-                      panelIndex={slot}
+                      slot={slot}
                       // Role flags follow *position*, not slot, so they move with
                       // the panel on reorder while its data stays put.
                       showSettings={isRightmost}

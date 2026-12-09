@@ -122,7 +122,7 @@ async function startTurn(
 describe('a panel leaving the screen', () => {
   it('stops the running turn when it unmounts with the document alive', async () => {
     stubChrome();
-    const { result, unmount } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result, unmount } = renderHook(() => useChatStream({ slot: 0 }));
     await startTurn(result);
 
     const signal = signals[0]!;
@@ -140,7 +140,7 @@ describe('a panel leaving the screen', () => {
 
   it('keeps the user policy in charge when the document unloads', async () => {
     stubChrome();
-    const { result, unmount } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result, unmount } = renderHook(() => useChatStream({ slot: 0 }));
     await startTurn(result);
 
     const signal = signals[0]!;

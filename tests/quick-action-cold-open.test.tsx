@@ -127,7 +127,7 @@ describe('ChatPanel quick action on cold open', () => {
       <WindowIdContext.Provider value={1}>
         <ChatPanel
           ref={ref}
-          panelIndex={0}
+          slot={0}
           showSettings
           showSplitButton={false}
           showClose={false}
@@ -167,7 +167,7 @@ describe('ChatPanel quick action on cold open', () => {
       <WindowIdContext.Provider value={1}>
         <ChatPanel
           ref={ref}
-          panelIndex={0}
+          slot={0}
           showSettings
           showSplitButton={false}
           showClose={false}
@@ -199,7 +199,7 @@ describe('ChatPanel quick action on cold open', () => {
       <WindowIdContext.Provider value={1}>
         <ChatPanel
           ref={ref}
-          panelIndex={0}
+          slot={0}
           showSettings
           showSplitButton={false}
           showClose={false}

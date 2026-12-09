@@ -113,7 +113,7 @@ async function send(hook: { current: ReturnType<typeof useChatStream> }, text: s
 
 describe('durable between-step compaction', () => {
   it('persists the checkpoint with the partial turn and returns the projection', async () => {
-    const { result } = renderHook(() => useChatStream({ panelId: 0 }));
+    const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await send(result, 'first question');
     await send(result, 'second question');

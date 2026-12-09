@@ -17,9 +17,9 @@ import { TurnSlot, type SlotPorts } from '@/store/turn/slot';
 
 export interface Binding {
   key: string;
-  slot: TurnSlot;
+  turnSlot: TurnSlot;
   scope: PanelScope | null;
-  panelId: number;
+  slot: number;
   closeBehavior: 'continue' | 'stop';
   port: chrome.runtime.Port | null;
   timer: ReturnType<typeof setTimeout> | null;
@@ -62,7 +62,7 @@ export function isBusy(slot: TurnSlot): boolean {
 export function createBinding(params: {
   key: string;
   scope: PanelScope | null;
-  panelId: number;
+  slot: number;
   closeBehavior: 'continue' | 'stop';
   ports: (binding: Binding) => SlotPorts;
   startSeq?: number;
@@ -70,9 +70,9 @@ export function createBinding(params: {
 }): Binding {
   const binding: Binding = {
     key: params.key,
-    slot: null as unknown as TurnSlot,
+    slot: params.slot,
+    turnSlot: null as unknown as TurnSlot,
     scope: params.scope,
-    panelId: params.panelId,
     closeBehavior: params.closeBehavior,
     port: null,
     timer: null,
@@ -82,7 +82,7 @@ export function createBinding(params: {
     parked: false,
     orphaned: false,
   };
-  binding.slot = new TurnSlot(params.ports(binding), params.startSeq ?? 0);
+  binding.turnSlot = new TurnSlot(params.ports(binding), params.startSeq ?? 0);
   params.table.set(params.key, binding);
   return binding;
 }

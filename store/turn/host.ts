@@ -164,18 +164,18 @@ export class TurnHost {
   private collectRunning(): RunningTurnInfo[] {
     const running: RunningTurnInfo[] = [];
     for (const binding of this.bindings.values()) {
-      const snapshot = binding.slot.snapshot;
+      const snapshot = binding.turnSlot.snapshot;
       const conversationId = snapshot.conversationId;
-      if (!conversationId || !this.isBusy(binding.slot)) continue;
+      if (!conversationId || !this.isBusy(binding.turnSlot)) continue;
       if (!binding.scope) continue;
       running.push({
         conversationId,
         scope: binding.scope,
-        panelId: binding.panelId,
+        slot: binding.slot,
         startedAt: snapshot.turn?.timestamp ?? Date.now(),
         // Both halves matter: a side panel in a background window keeps its port
         // and reports itself hidden.
-        visible: Boolean(binding.port) && binding.slot.panelVisible,
+        visible: Boolean(binding.port) && binding.turnSlot.panelVisible,
         parked: binding.parked,
       });
     }
@@ -193,9 +193,9 @@ export class TurnHost {
   private collectHeld(): HeldConversation[] {
     const held: HeldConversation[] = [];
     for (const binding of this.bindings.values()) {
-      const conversationId = binding.slot.snapshot.conversationId;
+      const conversationId = binding.turnSlot.snapshot.conversationId;
       if (!conversationId || !binding.scope || !binding.port) continue;
-      held.push({ conversationId, scope: binding.scope, panelId: binding.panelId });
+      held.push({ conversationId, scope: binding.scope, slot: binding.slot });
     }
     return held;
   }
@@ -215,12 +215,12 @@ export class TurnHost {
       collected
         .map(
           (turn) =>
-            `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.panelId}:${turn.visible}:${turn.parked}`,
+            `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.slot}:${turn.visible}:${turn.parked}`,
         )
         .join('|') +
       '#' +
       held
-        .map((h) => `${h.conversationId}:${h.scope.windowId}.${h.scope.tabId ?? 'w'}:${h.panelId}`)
+        .map((h) => `${h.conversationId}:${h.scope.windowId}.${h.scope.tabId ?? 'w'}:${h.slot}`)
         .join('|');
     if (!force && key === this.runningSignature) return;
     this.runningSignature = key;
@@ -246,7 +246,7 @@ export class TurnHost {
       if (binding.timer) clearTimeout(binding.timer);
       if (binding.disconnectTimer) clearTimeout(binding.disconnectTimer);
       this.cancelIdleSweep(binding);
-      binding.slot.dispose();
+      binding.turnSlot.dispose();
     }
     this.bindings.clear();
     this.portKeys.clear();
@@ -255,7 +255,7 @@ export class TurnHost {
 
   /** Snapshot of one slot, for diagnostics and tests. */
   snapshotFor(key: string): SlotSnapshot | null {
-    return this.bindings.get(key)?.slot.snapshot ?? null;
+    return this.bindings.get(key)?.turnSlot.snapshot ?? null;
   }
 
   /** The last actions the host took, oldest first. */
@@ -288,7 +288,7 @@ export class TurnHost {
       if (binding.parked) parked += 1;
       if (binding.orphaned) orphaned += 1;
       if (binding.idleTimer) idleSweeps += 1;
-      if (this.isBusy(binding.slot)) running += 1;
+      if (this.isBusy(binding.turnSlot)) running += 1;
     }
     return { parked, orphaned, idleSweeps, running };
   }
@@ -298,7 +298,7 @@ export class TurnHost {
     key: string;
     attached: boolean;
     scope: PanelScope | null;
-    panelId: number;
+    slot: number;
     closeBehavior: 'continue' | 'stop';
     snapshot: SlotSnapshot;
   }> {
@@ -306,9 +306,9 @@ export class TurnHost {
       key,
       attached: Boolean(binding.port),
       scope: binding.scope,
-      panelId: binding.panelId,
+      slot: binding.slot,
       closeBehavior: binding.closeBehavior,
-      snapshot: binding.slot.snapshot,
+      snapshot: binding.turnSlot.snapshot,
     }));
   }
 
@@ -344,7 +344,7 @@ export class TurnHost {
       // and a turn that settles inside the grace window below would otherwise be
       // judged still-watched and skip its `away` notification. A StrictMode
       // remount re-attaches and sets this back to true.
-      binding.slot.setPanelVisible(false);
+      binding.turnSlot.setPanelVisible(false);
       // React StrictMode (and a quick reload) unmounts and remounts in the same
       // tick; only a disconnect that stays disconnected is a closed panel.
       binding.disconnectTimer = setTimeout(() => {
@@ -371,8 +371,8 @@ export class TurnHost {
     this.note(
       `recv ${command.type}` +
         ('conversationId' in command ? ` cid=${String(command.conversationId)}` : '') +
-        ('panelId' in command
-          ? ` panel=${command.panelId} scope=${command.scope ? scopeKey(command.scope) : 'unresolved'}`
+        ('slot' in command
+          ? ` panel=${command.slot} scope=${command.scope ? scopeKey(command.scope) : 'unresolved'}`
           : ''),
     );
     try {
@@ -409,18 +409,18 @@ export class TurnHost {
     command: Extract<HostCommand, { type: 'attach' }>,
   ): SlotSnapshot {
     const desiredKey = command.scope
-      ? bindingKey(command.scope, command.panelId)
+      ? bindingKey(command.scope, command.slot)
       : `port${this.portSeq.get(port) ?? 0}`;
 
     const bound = this.bindView(port, desiredKey, command);
     const binding = this.activateConversation(bound, command, desiredKey);
 
-    this.note(`bound ${desiredKey} cid=${String(binding.slot.currentConversationId)}`);
+    this.note(`bound ${desiredKey} cid=${String(binding.turnSlot.currentConversationId)}`);
     // Reset the coalescing clock for this view and hand it the current state.
     this.sendSnapshot(binding, true);
     // A fresh view has never seen the running list; publish it even if unchanged.
     this.syncBadge(true);
-    return binding.slot.snapshot;
+    return binding.turnSlot.snapshot;
   }
 
   /**
@@ -487,7 +487,7 @@ export class TurnHost {
     }
     binding.port = port;
     binding.scope = command.scope;
-    binding.panelId = command.panelId;
+    binding.slot = command.slot;
     binding.closeBehavior = command.closeBehavior;
     // The slot has a view again, so it is neither parked nor orphaned. Adoption
     // re-uses the parked slot's binding, and leaving the flag set would report a
@@ -495,7 +495,7 @@ export class TurnHost {
     binding.parked = false;
     binding.orphaned = false;
     this.portKeys.set(port, desiredKey);
-    binding.slot.setPanelVisible(command.panelVisible);
+    binding.turnSlot.setPanelVisible(command.panelVisible);
   }
 
   /**
@@ -511,15 +511,15 @@ export class TurnHost {
     command: Extract<HostCommand, { type: 'attach' }>,
     desiredKey: string,
   ): Binding {
-    if (command.conversationId === binding.slot.currentConversationId) return binding;
+    if (command.conversationId === binding.turnSlot.currentConversationId) return binding;
 
-    const target = this.isBusy(binding.slot)
+    const target = this.isBusy(binding.turnSlot)
       ? this.parkConversation(binding, command.panelVisible)
       : binding;
-    target.slot.select(command.conversationId, null);
+    target.turnSlot.select(command.conversationId, null);
     if (command.conversationId) {
       void this.store.load(command.conversationId).then((conversation) => {
-        if (conversation) target.slot.adoptConversation(conversation);
+        if (conversation) target.turnSlot.adoptConversation(conversation);
       });
     }
     // `parkConversation` may have re-keyed this view onto a fresh binding.
@@ -542,9 +542,9 @@ export class TurnHost {
     desiredKey: string,
   ): void {
     const previousScope = adopted.scope;
-    const previousPanel = adopted.panelId;
+    const previousPanel = adopted.slot;
     const sameIdentity =
-      previousPanel === command.panelId &&
+      previousPanel === command.slot &&
       (previousScope === null
         ? command.scope === null
         : command.scope !== null && sameScope(previousScope, command.scope));
@@ -583,7 +583,7 @@ export class TurnHost {
       if (key === desiredKey) continue;
       // A detached slot has no writer to notify; `adoptable` already owns that case.
       if (!binding.port) continue;
-      if (binding.slot.currentConversationId !== conversationId) continue;
+      if (binding.turnSlot.currentConversationId !== conversationId) continue;
 
       this.post(binding.port, { type: 'conversation-taken', conversationId });
       this.portKeys.delete(binding.port);
@@ -628,9 +628,9 @@ export class TurnHost {
     if (!scope || !conversationId) return null;
 
     const candidates = [...this.bindings.entries()].filter(([key, binding]) => {
-      if (key === bindingKey(scope, command.panelId)) return false;
+      if (key === bindingKey(scope, command.slot)) return false;
       if (binding.port) return false;
-      return binding.slot.currentConversationId === conversationId;
+      return binding.turnSlot.currentConversationId === conversationId;
     });
     if (candidates.length === 0) return null;
 
@@ -640,7 +640,7 @@ export class TurnHost {
     const pool = sameWindow.length > 0 ? sameWindow : candidates;
     if (pool.length === 1) return pool[0]![1];
 
-    const sameSlot = pool.filter(([, binding]) => binding.panelId === command.panelId);
+    const sameSlot = pool.filter(([, binding]) => binding.slot === command.slot);
     return sameSlot.length === 1 ? sameSlot[0]![1] : null;
   }
 
@@ -648,21 +648,21 @@ export class TurnHost {
     key: string,
     command: Extract<HostCommand, { type: 'attach' }>,
   ): Binding {
-    return this.newBinding(key, command.scope, command.panelId, command.closeBehavior);
+    return this.newBinding(key, command.scope, command.slot, command.closeBehavior);
   }
 
   /** A binding with its own `TurnSlot` (see `host-binding.ts`). */
   private newBinding(
     key: string,
     scope: PanelScope | null,
-    panelId: number,
+    slot: number,
     closeBehavior: 'continue' | 'stop',
     startSeq = 0,
   ): Binding {
     return createBinding({
       key,
       scope,
-      panelId,
+      slot,
       closeBehavior,
       startSeq,
       table: this.bindings,
@@ -688,12 +688,12 @@ export class TurnHost {
    * to another one.
    */
   private parkConversation(binding: Binding, visible: boolean): Binding {
-    if (!this.isBusy(binding.slot)) {
+    if (!this.isBusy(binding.turnSlot)) {
       // Nothing in flight: the slot is simply reused, as it always was. The
       // abandon is silent because the caller selects the new conversation right
       // after this — a "no conversation" event in between would make the panel
       // drop back to a blank chat and then fight its way out again.
-      const dropped = binding.slot.releaseConversation();
+      const dropped = binding.turnSlot.releaseConversation();
       if (dropped.length > 0) {
         console.info('[Lumo] Dropped queued messages after a conversation change:', dropped.length);
       }
@@ -702,17 +702,17 @@ export class TurnHost {
 
     const key = binding.key;
     const port = binding.port;
-    const conversationId = binding.slot.currentConversationId;
-    // The fresh slot is a *different* slot, so its `slotId` already tells the
+    const conversationId = binding.turnSlot.currentConversationId;
+    // The fresh slot is a *different* slot, so its `instanceId` already tells the
     // client not to compare sequences. Continuing the numbering anyway keeps the
     // log readable and makes the order obvious when two slots are in play.
-    const startSeq = binding.slot.snapshot.seq + 1;
-    const { scope, panelId, closeBehavior } = binding;
+    const startSeq = binding.turnSlot.snapshot.seq + 1;
+    const { scope, slot, closeBehavior } = binding;
 
     // The running slot keeps this binding, now un-attachable and invisible.
     binding.port = null;
     if (port && this.portKeys.get(port) === key) this.portKeys.delete(port);
-    binding.slot.setPanelVisible(false);
+    binding.turnSlot.setPanelVisible(false);
     this.bindings.delete(key);
     this.orphanSeq += 1;
     binding.key = `${key}#orphan${this.orphanSeq}`;
@@ -723,14 +723,14 @@ export class TurnHost {
     this.note(`parked ${key} cid=${String(conversationId)} -> ${binding.key}`);
 
     // The panel's key gets a fresh slot for the conversation it is opening.
-    const fresh = this.newBinding(key, scope, panelId, closeBehavior, startSeq);
+    const fresh = this.newBinding(key, scope, slot, closeBehavior, startSeq);
     if (port) {
       fresh.port = port;
       this.portKeys.set(port, key);
     }
     // The new view inherits the visibility the panel reported, not a guess: a
     // panel in a background window is mounted and hidden at the same time.
-    fresh.slot.setPanelVisible(visible);
+    fresh.turnSlot.setPanelVisible(visible);
     this.reclaimSettledParked();
     this.syncBadge();
     return fresh;
@@ -782,7 +782,7 @@ export class TurnHost {
     }
     this.cancelIdleSweep(binding);
 
-    if (!this.isBusy(binding.slot)) {
+    if (!this.isBusy(binding.turnSlot)) {
       this.dropSlot(binding);
       return;
     }
@@ -813,7 +813,7 @@ export class TurnHost {
       }
       throw new Error(`Cannot run "${command.type}" before attach`);
     }
-    const slot = binding.slot;
+    const slot = binding.turnSlot;
 
     switch (command.type) {
       case 'visibility':
@@ -835,10 +835,10 @@ export class TurnHost {
         // An explicit selection (history, new chat) follows the same rule as an
         // attach: leaving a running conversation parks it instead of aborting it.
         let target = binding;
-        if (command.conversationId !== target.slot.currentConversationId) {
-          target = this.parkConversation(target, target.slot.panelVisible);
+        if (command.conversationId !== target.turnSlot.currentConversationId) {
+          target = this.parkConversation(target, target.turnSlot.panelVisible);
         }
-        target.slot.select(command.conversationId, null);
+        target.turnSlot.select(command.conversationId, null);
         // `select` is a no-op when the slot is already on that conversation — and
         // after parking it always is, because the fresh slot starts blank. The
         // view still has to be told, or it keeps rendering the conversation the
@@ -890,7 +890,7 @@ export class TurnHost {
         // Every slot, not just the caller's: another panel may still be running a
         // turn for the conversation that was just deleted.
         for (const other of this.bindings.values()) {
-          other.slot.forget(command.conversationId);
+          other.turnSlot.forget(command.conversationId);
         }
         // And every scope's pointer, so no panel keeps restoring a record that no
         // longer exists.
@@ -899,8 +899,8 @@ export class TurnHost {
         return null;
       case 'forgetAll':
         for (const other of this.bindings.values()) {
-          other.slot.abandon();
-          other.slot.select(null);
+          other.turnSlot.abandon();
+          other.turnSlot.select(null);
         }
         this.syncBadge();
         return null;
@@ -915,9 +915,9 @@ export class TurnHost {
    * other mode leaves the turn running with nobody attached.
    */
   private releaseSlot(binding: Binding, interrupt: boolean): void {
-    binding.slot.setPanelVisible(false);
+    binding.turnSlot.setPanelVisible(false);
     if (!interrupt) return;
-    const dropped = binding.slot.stop();
+    const dropped = binding.turnSlot.stop();
     if (dropped.length > 0) {
       console.info('[Lumo] Discarded queued messages when the panel stopped the turn:', dropped.length);
     }
@@ -950,7 +950,7 @@ export class TurnHost {
       saveDraft: (conversation) => this.store.saveDraft(conversation),
       open: (conversation) => this.open(binding, conversation),
       load: (conversationId) => this.store.load(conversationId),
-      isPanelVisible: () => binding.slot.panelVisible,
+      isPanelVisible: () => binding.turnSlot.panelVisible,
       notificationTarget: () =>
         binding.scope
           ? { windowId: binding.scope.windowId, tabId: binding.scope.tabId }
@@ -962,7 +962,7 @@ export class TurnHost {
   }
 
   private sendSnapshot(binding: Binding, force = false): void {
-    binding.pending = binding.slot.snapshot;
+    binding.pending = binding.turnSlot.snapshot;
     if (force) this.flush(binding);
   }
 
@@ -1026,7 +1026,7 @@ export class TurnHost {
     // looking at — and a second writer caused real bugs (a parked slot's background
     // compaction wrote its conversation back into the panel's key and dragged the
     // view to the chat the user had left). See `scopeConversationKey`'s doc.
-    binding.slot.adoptConversation(conversation);
+    binding.turnSlot.adoptConversation(conversation);
   }
 }
 

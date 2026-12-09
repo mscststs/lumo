@@ -70,9 +70,9 @@ export class TurnHostStorage {
    * (see `scopeConversationKey`), so there is one author for "which chat is open
    * here" and no last-writer-wins race between the two contexts.
    */
-  async forgetPointer(scope: PanelScope | null, panelId: number): Promise<void> {
+  async forgetPointer(scope: PanelScope | null, slot: number): Promise<void> {
     if (!scope) return;
-    await sessionPanelStorage.remove(scopeConversationKey(scope, panelId));
+    await sessionPanelStorage.remove(scopeConversationKey(scope, slot));
   }
 
   /**

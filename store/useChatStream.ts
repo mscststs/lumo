@@ -127,13 +127,13 @@ interface UseChatStreamReturn {
 
 interface UseChatStreamOptions {
   /** Panel identifier for independent conversation state. Default 0. */
-  panelId?: number;
+  slot?: number;
   /** Session IDs occupied by other panels (for conflict detection on restore) */
   occupiedSessionIds?: string[];
 }
 
 export function useChatStream(options?: UseChatStreamOptions): UseChatStreamReturn {
-  const panelId = options?.panelId ?? 0;
+  const slot = options?.slot ?? 0;
   const scope = usePanelScope();
   const scopeId = scope ? scopeKey(scope) : null;
   const {
@@ -148,7 +148,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
     remove: removeConversation,
     clearAll: clearAllConversations,
   } = useConversations({
-    panelId,
+    slot,
     occupiedSessionIds: options?.occupiedSessionIds,
   });
 
@@ -289,7 +289,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
       if (!isReady || !scope) return;
       const info: AttachInfo = {
         scope,
-        panelId,
+        slot,
         conversationId: currentConversation?.id ?? null,
         closeBehavior: closePanelBehavior,
         // A mounted panel is one the user can see: nothing renders a panel the
@@ -303,7 +303,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
     hosted,
     isReady,
     scopeId,
-    panelId,
+    slot,
     currentConversation?.id,
     closePanelBehavior,
   ]);
@@ -409,9 +409,9 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
    * conversation before the panel does (see `ownsConversation`). Any change of the
    * conversation on screen ends it: the window it exists for is that send.
    */
-  const sentSlotIdRef = useRef<string | null>(null);
+  const sentInstanceIdRef = useRef<string | null>(null);
   useEffect(() => {
-    sentSlotIdRef.current = null;
+    sentInstanceIdRef.current = null;
   }, [currentConversation?.id]);
 
   /**
@@ -426,7 +426,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
   const ownedSnapshot = pickOwnedSnapshot(
     snapshot,
     currentConversation?.id ?? null,
-    sentSlotIdRef.current,
+    sentInstanceIdRef.current,
   );
 
 
@@ -470,7 +470,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
         timestamp: Date.now(),
       };
 
-      sentSlotIdRef.current = engine.snapshot()?.slotId ?? null;
+      sentInstanceIdRef.current = engine.snapshot()?.instanceId ?? null;
       const provider = getProvider();
       const model = getModel();
       if (!provider || !model) {

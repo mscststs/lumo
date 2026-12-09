@@ -223,13 +223,13 @@ const badgeCounts = () =>
 
 const attachInfo = (overrides: Partial<{
   scope: PanelScope | null;
-  panelId: number;
+  slot: number;
   conversationId: string | null;
   closeBehavior: 'continue' | 'stop';
   panelVisible: boolean;
 }> = {}) => ({
   scope: windowScope(1) as PanelScope | null,
-  panelId: 0,
+  slot: 0,
   conversationId: null as string | null,
   closeBehavior: 'continue' as const,
   panelVisible: true,
@@ -505,7 +505,7 @@ describe('turn host over the port protocol', () => {
     expect(parked).toHaveLength(1);
     // `parked` is what tells a reader that going to that tab would show the wrong
     // conversation: its panel has moved on to another chat.
-    expect(parked[0]).toMatchObject({ visible: false, parked: true, panelId: 0 });
+    expect(parked[0]).toMatchObject({ visible: false, parked: true, slot: 0 });
 
     // Coming back adopts the parked slot: the same stream, not a restart.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId }));
@@ -731,7 +731,7 @@ describe('turn host over the port protocol', () => {
       conversationId,
       visible: false,
       scope: { windowId: 1, tabId: 11 },
-      panelId: 0,
+      slot: 0,
     });
     expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(true);
 
@@ -745,8 +745,8 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const first = new TurnHostClient();
     const second = new TurnHostClient();
-    first.attach(attachInfo({ panelId: 0 }));
-    second.attach(attachInfo({ panelId: 1 }));
+    first.attach(attachInfo({ slot: 0 }));
+    second.attach(attachInfo({ slot: 1 }));
     await sleep(20);
 
     await first.send(sendInput('panel zero'));
@@ -863,7 +863,7 @@ describe('turn host over the port protocol', () => {
     // it before either saw the other — is resolved by a takeover.
     const host = createHost();
     const first = new TurnHostClient();
-    first.attach(attachInfo({ panelId: 0 }));
+    first.attach(attachInfo({ slot: 0 }));
     await sleep(20);
     await first.send(sendInput('shared'));
     await sleep(60);
@@ -873,7 +873,7 @@ describe('turn host over the port protocol', () => {
     first.onConversationTaken?.((id) => taken.push(id));
 
     const second = new TurnHostClient();
-    second.attach(attachInfo({ panelId: 1, conversationId }));
+    second.attach(attachInfo({ slot: 1, conversationId }));
     await sleep(80);
 
     // One slot holds it — the taker's — and the loser was told to move on. The

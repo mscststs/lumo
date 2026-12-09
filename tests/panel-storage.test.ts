@@ -32,10 +32,10 @@ function createStorage(initial: Record<string, unknown> = {}) {
 /** Mirrors `useModelSelection.loadData`'s resolution order. */
 function resolveModel(
   store: Record<string, unknown>,
-  panelId: number,
+  slot: number,
   providers: { id: string; models: { id: string }[] }[],
 ) {
-  const saved = store[panelModelKey(panelId)] as
+  const saved = store[panelModelKey(slot)] as
     | { providerId: string; modelId: string }
     | null
     | undefined;

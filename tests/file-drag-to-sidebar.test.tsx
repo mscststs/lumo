@@ -233,7 +233,7 @@ describe('side panel receiving a file dragged from another document', () => {
       <WindowIdContext.Provider value={1}>
         <ChatPanel
           ref={ref}
-          panelIndex={0}
+          slot={0}
           showSettings
           showSplitButton={false}
           showClose={false}

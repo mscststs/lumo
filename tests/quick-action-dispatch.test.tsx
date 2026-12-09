@@ -22,13 +22,13 @@ import { CONTEXT_MENU_PENDING_KEY } from '@/lib/prompt/context-menu';
 /** Per-panel state the stubbed panels report to routing. */
 const panelState = new Map<number, { isStreaming: boolean; hasContent: boolean }>();
 /** Which panel received the action, and how. */
-const applied: { panelId: number; delivery: string }[] = [];
+const applied: { slot: number; delivery: string }[] = [];
 
 vi.mock('@/components/chat/ChatPanel', async () => {
   const { forwardRef, useImperativeHandle } = await import('react');
   return {
-    ChatPanel: forwardRef<ChatPanelHandle, { panelIndex: number }>(function StubPanel(
-      { panelIndex },
+    ChatPanel: forwardRef<ChatPanelHandle, { slot: number }>(function StubPanel(
+      { slot },
       ref,
     ) {
       useImperativeHandle(ref, () => ({
@@ -38,9 +38,9 @@ vi.mock('@/components/chat/ChatPanel', async () => {
         getCurrentSessionId: () => null,
           closePanel: () => {},
         getRoutingState: () =>
-          panelState.get(panelIndex) ?? { isStreaming: false, hasContent: false },
+          panelState.get(slot) ?? { isStreaming: false, hasContent: false },
         applyQuickAction: (_pending, delivery) => {
-          applied.push({ panelId: panelIndex, delivery });
+          applied.push({ slot: slot, delivery });
         },
       }));
       return null;
@@ -160,7 +160,7 @@ describe('SplitView quick action dispatch', () => {
   it('delivers a cold-open action to panel 0 when it is the only panel', async () => {
     savedPanelCount = 1;
     await renderSplitView();
-    expect(applied).toEqual([{ panelId: 0, delivery: 'send' }]);
+    expect(applied).toEqual([{ slot: 0, delivery: 'send' }]);
   });
 
   it('never drops the action, even when panel 0 is busy with a draft', async () => {
@@ -169,7 +169,7 @@ describe('SplitView quick action dispatch', () => {
     await renderSplitView();
     // Nowhere clean to land, so it must still arrive somewhere as a prefill
     // rather than vanish.
-    expect(applied).toEqual([{ panelId: 0, delivery: 'prefill' }]);
+    expect(applied).toEqual([{ slot: 0, delivery: 'prefill' }]);
   });
 
   it('routes to an idle sibling instead of a busy panel 0', async () => {
@@ -184,7 +184,7 @@ describe('SplitView quick action dispatch', () => {
     panelState.set(0, { isStreaming: true, hasContent: false });
     panelState.set(1, { isStreaming: false, hasContent: false });
     await renderSplitView();
-    expect(applied).toEqual([{ panelId: 1, delivery: 'send' }]);
+    expect(applied).toEqual([{ slot: 1, delivery: 'send' }]);
   });
 
   it('applies the action exactly once', async () => {

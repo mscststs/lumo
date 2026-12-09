@@ -24,15 +24,15 @@ function fakeBinding(
   state: 'idle' | 'streaming',
   { parked = false, port = null as null } = {},
 ): Binding {
-  const slot = {
+  const turnSlot = {
     snapshot: { isStreaming: state === 'streaming', isCompacting: false },
     dispose: vi.fn(),
   } as unknown as TurnSlot;
   return {
     key,
-    slot,
+    slot: 0,
+    turnSlot,
     scope: { windowId: 1, tabId: 11 },
-    panelId: 0,
     closeBehavior: 'continue',
     port,
     timer: null,
@@ -59,7 +59,7 @@ describe('slot collection', () => {
 
     // Re-armed, not dropped: a sweep must not cancel work the user did not cancel.
     expect(bindings.has('busy')).toBe(true);
-    expect(busy.slot.dispose).not.toHaveBeenCalled();
+    expect(busy.turnSlot.dispose).not.toHaveBeenCalled();
     expect(onChange).not.toHaveBeenCalled();
     cancelIdleSweep(busy);
   });
@@ -74,7 +74,7 @@ describe('slot collection', () => {
     vi.advanceTimersByTime(IDLE_SLOT_TTL_MS + 1);
 
     expect(bindings.has('idle')).toBe(false);
-    expect(idle.slot.dispose).toHaveBeenCalledTimes(1);
+    expect(idle.turnSlot.dispose).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 

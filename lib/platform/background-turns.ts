@@ -33,12 +33,12 @@ function signature(runs: readonly RunningTurnInfo[], holds: readonly HeldConvers
     runs
       .map(
         (item) =>
-          `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.panelId}:${item.visible}:${item.parked}`,
+          `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.slot}:${item.visible}:${item.parked}`,
       )
       .join('|') +
     '#' +
     holds
-      .map((h) => `${h.conversationId}:${h.scope.windowId}.${h.scope.tabId ?? 'w'}:${h.panelId}`)
+      .map((h) => `${h.conversationId}:${h.scope.windowId}.${h.scope.tabId ?? 'w'}:${h.slot}`)
       .join('|')
   );
 }
@@ -112,11 +112,11 @@ export function owningTabToFocus(
 export function heldElsewhere(
   held: readonly HeldConversation[],
   conversationId: string,
-  own: { scope: PanelScope | null; panelId: number },
+  own: { scope: PanelScope | null; slot: number },
 ): HeldConversation | null {
   for (const entry of held) {
     if (entry.conversationId !== conversationId) continue;
-    if (entry.panelId === own.panelId && sameScope(entry.scope, own.scope)) continue;
+    if (entry.slot === own.slot && sameScope(entry.scope, own.scope)) continue;
     return entry;
   }
   return null;

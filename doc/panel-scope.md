@@ -129,7 +129,7 @@ history list jump to the wrong chat:
 
 | fact | field | meaning |
 |---|---|---|
-| identity | `scope`, `panelId` | which tab/window the slot belongs to |
+| identity | `scope`, `slot` | which tab/window and which panel slot |
 | ownership | `parked` | whether it still owns that scope's conversation pointer |
 | presentation | `visible` | whether the user can see it (panel attached *and* on screen) |
 
@@ -168,6 +168,22 @@ A parked slot has stopped owning its scope's pointer, which is why adopting one
 must **not** clear that pointer (`forgetPointer` is skipped for parked slots): it
 names the conversation the other panel is showing, and clearing it would blank
 that panel on its next restore.
+
+## Vocabulary
+
+Three ids describe a panel, and they are not interchangeable:
+
+| name | what it is | where it lives |
+|---|---|---|
+| **slot** | the panel's identity: the suffix on its storage keys and the second half of the host's binding key | `panel-storage.ts`, `ChatPanel`'s `slot` prop, `scopeModelKey(scope, slot)` |
+| **position** | where it sits on screen, left to right | `PanelLayout.order` |
+| **logical index** | "how many panels from the right", i.e. `N-1-position` — the UI-facing numbering that gives the rightmost panel its role flags | `panel-order.ts` |
+| **instance** | one `TurnSlot` object, which outlives a view: `SlotSnapshot.instanceId` names it so a re-keyed view does not drop the next snapshot as "older" | `host-binding.ts`, `protocol.ts` |
+
+Everything above the layout speaks **slot**; nothing calls it a "panel id" any more.
+The protocol used to (`panelId`), and `ChatPanel`'s prop was `panelIndex` while
+carrying the slot — the same word meaning three things is how a comparison against
+`held.panelId` nearly went wrong.
 
 ## One writer per conversation
 

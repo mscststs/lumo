@@ -24,14 +24,14 @@ import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
 const mounts: number[] = [];
 const unmounts: number[] = [];
 const lastProps = new Map<number, Record<string, unknown>>();
-/** Every distinct `panelIndex` each panel element has been rendered with. */
+/** Every distinct `slot` each panel element has been rendered with. */
 const slotHistory = new Map<number, number[]>();
 /** How many times each panel re-rendered, to catch churn during a drag. */
 const renderCounts = new Map<number, number>();
 
 vi.mock('@/components/chat/ChatPanel', () => ({
   ChatPanel: forwardRef<ChatPanelHandle, Record<string, unknown>>(function StubPanel(props, ref) {
-    const slot = props.panelIndex as number;
+    const slot = props.slot as number;
     lastProps.set(slot, { ...props });
     renderCounts.set(slot, (renderCounts.get(slot) ?? 0) + 1);
     const seen = slotHistory.get(slot) ?? [];
