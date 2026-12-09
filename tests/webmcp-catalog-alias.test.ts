@@ -78,3 +78,33 @@ describe('WebMCP catalogue aliases', () => {
     }
   });
 });
+
+describe('WebMCP page tools follow the tab scope', () => {
+  const state = {
+    tabId: 7,
+    title: 'Video',
+    url: 'https://example.test/video',
+    lastUpdated: Date.now(),
+    tools: [
+      {
+        name: 'video_info',
+        description: 'Read video info',
+        inputSchema: { type: 'object' },
+      },
+    ],
+  };
+
+  it('offers a page tool only to a turn about that tab', () => {
+    const server = new WebMcpPageServer(state);
+    const flat = webMcpFlatToolName(7, 'video_info');
+
+    // Window scope: no bound tab, so every page tool is fair game.
+    expect(Object.keys(server.getAITools())).toContain(flat);
+    // The tab this conversation belongs to.
+    expect(Object.keys(server.getAITools({ tabId: 7 }))).toContain(flat);
+    // Another tab's conversation must not be offered this page's tools.
+    expect(server.getAITools({ tabId: 8 })).toEqual({});
+    expect(server.getTool(flat, { tabId: 8 })).toBeUndefined();
+    expect(server.getTool('video_info', { tabId: 7 })?.description).toContain('WebMCP');
+  });
+});

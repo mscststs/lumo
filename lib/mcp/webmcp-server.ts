@@ -26,6 +26,7 @@ import type {
   McpServerInfo,
   McpServerStatus,
   McpToolDefinition,
+  McpToolExecutionContext,
   WebMcpTabState,
 } from './types';
 import { mcpRegistry } from './registry';
@@ -177,8 +178,22 @@ export class WebMcpPageServer implements IMcpServer {
     }));
   }
 
+  /**
+   * Whether the turn asking for tools is about this tab.
+   *
+   * The catalog is built from every tab's page tools (`webmcp:tab{id}`), which is
+   * right for a window-scoped panel: the model may mention any page. A tab-scoped
+   * panel is a different promise — its conversation is bound to one tab, so offering
+   * another tab's page tools invites acting on a page the user is not talking about.
+   * `context.tabId` is that binding; absent means "any tab".
+   */
+  private servesContext(context?: McpToolExecutionContext): boolean {
+    return context?.tabId === undefined || context.tabId === this.state.tabId;
+  }
+
   /** Globally unique names: `webmcp_tab123_video_info`. */
-  getAITools(): Record<string, AnyTool> {
+  getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
+    if (!this.servesContext(context)) return {};
     const aiTools: Record<string, AnyTool> = {};
     const pageTitle = oneLine(this.state.title);
     const pageLabel = pageTitle ? `"${pageTitle}"` : `tab ${this.state.tabId}`;
@@ -209,11 +224,11 @@ export class WebMcpPageServer implements IMcpServer {
   }
 
   /** Resolve either the short CLI name or the flat AI tool name. */
-  getTool(toolName: string): AnyTool | undefined {
+  getTool(toolName: string, context?: McpToolExecutionContext): AnyTool | undefined {
     const flatName = toolName.startsWith('webmcp_tab')
       ? toolName
       : webMcpFlatToolName(this.state.tabId, toolName);
-    return this.getAITools()[flatName];
+    return this.getAITools(context)[flatName];
   }
 
   getError(): string | undefined {
