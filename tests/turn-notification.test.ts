@@ -15,7 +15,10 @@ import {
   shouldNotifyTurnComplete,
 } from '@/lib/settings/turn-notification';
 import { notifyTurnComplete } from '@/lib/platform/turn-notifier';
-import { TURN_NOTIFICATION_ID } from '@/lib/shared/constants';
+import {
+  parseTurnNotificationId,
+  turnNotificationId,
+} from '@/lib/shared/constants';
 
 function setVisibility(value: 'visible' | 'hidden') {
   Object.defineProperty(document, 'visibilityState', {
@@ -80,7 +83,7 @@ describe('notifyTurnComplete', () => {
   let create: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    create = vi.fn().mockResolvedValue(TURN_NOTIFICATION_ID);
+    create = vi.fn().mockResolvedValue(turnNotificationId(null));
     g.chrome = {
       runtime: { getURL: (path: string) => `chrome-extension://test/${path}` },
       notifications: { create },
@@ -124,7 +127,7 @@ describe('notifyTurnComplete', () => {
     await notifyTurnComplete('always', { title: 'Research task' });
     expect(create).toHaveBeenCalledTimes(1);
     const [id, options] = create.mock.calls[0]!;
-    expect(id).toBe(TURN_NOTIFICATION_ID);
+    expect(id).toBe(turnNotificationId(null));
     expect(options).toMatchObject({
       type: 'basic',
       iconUrl: 'chrome-extension://test/icon/128.png',
@@ -152,5 +155,40 @@ describe('notifyTurnComplete', () => {
     await expect(notifyTurnComplete('always')).resolves.toBeUndefined();
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
+  });
+});
+
+describe('notification identity', () => {
+  it('encodes the window and tab that finished, so the click can go there', () => {
+    // Two completions used to share one id: the second replaced the first, and the
+    // click could only focus "the last focused window" — the one already in front.
+    expect(turnNotificationId({ windowId: 12, tabId: null })).toBe('lumo-turn-complete:w12');
+    expect(turnNotificationId({ windowId: 12, tabId: 34 })).toBe(
+      'lumo-turn-complete:w12:t34',
+    );
+    expect(parseTurnNotificationId('lumo-turn-complete:w12:t34')).toEqual({
+      windowId: 12,
+      tabId: 34,
+    });
+    expect(parseTurnNotificationId('lumo-turn-complete:w12')).toEqual({
+      windowId: 12,
+      tabId: null,
+    });
+    // Someone else's notification, and a malformed id, are both ignored.
+    expect(parseTurnNotificationId('other-extension-id')).toBeNull();
+    expect(parseTurnNotificationId('lumo-turn-complete:w12:x')).toBeNull();
+  });
+
+  it('creates the notification under the id of its own target', async () => {
+    const g = globalThis as unknown as { chrome: any };
+    const create = vi.fn().mockResolvedValue('id');
+    g.chrome = {
+      runtime: { getURL: (path: string) => `chrome-extension://test/${path}` },
+      notifications: { create },
+    };
+    setVisibility('visible');
+
+    await notifyTurnComplete('always', { title: 'Task', target: { windowId: 4, tabId: 9 } });
+    expect(create.mock.calls[0]![0]).toBe('lumo-turn-complete:w4:t9');
   });
 });

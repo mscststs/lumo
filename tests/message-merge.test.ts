@@ -3,7 +3,11 @@
  * message shows immediately and disappears once it is stored.
  */
 import { describe, expect, it } from 'vitest';
-import { holdUnpersistedReply, mergeTranscript } from '@/lib/conversation/message-merge';
+import {
+  holdUnpersistedReply,
+  mergeTranscript,
+  rowsBelongToConversation,
+} from '@/lib/conversation/message-merge';
 import type { ChatMessage } from '@/types';
 
 const user = (id: string, text: string): ChatMessage => ({
@@ -124,5 +128,34 @@ describe('holdUnpersistedReply', () => {
 
   it('holds nothing when there was no live reply', () => {
     expect(holdUnpersistedReply([], null, null, 'c1')).toBeNull();
+  });
+});
+
+describe('conversation ownership at the merge boundary', () => {
+  it('refuses to append rows that name another conversation', () => {
+    // The reported bug: a stale snapshot's row rendered as the last message of the
+    // conversation on screen. A row for B in A's transcript is not a new message.
+    const stored = [user('u1', 'A-text'), assistant('a1', 'A-reply')];
+    const foreignRow = user('u2', 'B-text');
+
+    expect(rowsBelongToConversation('b', 'a')).toBe(false);
+    const merged = mergeTranscript(stored, null, [foreignRow], { rows: 'b', shown: 'a' });
+    expect(merged).toEqual(stored);
+  });
+
+  it('keeps rows that are not named yet, or shown in a blank chat', () => {
+    // The send that creates a conversation publishes its row before the panel has
+    // the record; hiding it would make the message vanish for a round trip.
+    const row = user('u2', 'just sent');
+    expect(mergeTranscript([], null, [row], { rows: null, shown: 'a' })).toEqual([row]);
+    expect(mergeTranscript([], null, [row], { rows: 'b', shown: null })).toEqual([row]);
+  });
+
+  it('merges normally when both sides agree', () => {
+    const stored = [user('u1', 'hi')];
+    const row = user('u2', 'second');
+    expect(mergeTranscript(stored, null, [row], { rows: 'a', shown: 'a' })).toEqual([...stored, row]);
+    // Callers that omit the context keep the old behaviour (tests, internal reuse).
+    expect(mergeTranscript(stored, null, [row])).toEqual([...stored, row]);
   });
 });

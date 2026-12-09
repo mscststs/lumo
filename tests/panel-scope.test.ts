@@ -249,3 +249,46 @@ describe('scope layout helpers', () => {
     expect(local['splitViewVisible']).toEqual({ order: [1, 0] });
   });
 });
+
+describe('scope pointer ownership', () => {
+  it('clears only pointers, leaving records and model choices alone', async () => {
+    const { clearConversationPointers, scopeConversationKey, scopeModelKey } = await import(
+      '@/lib/platform/panel-storage'
+    );
+    const scope = tabScope(1, 5);
+    session[scopeConversationKey(scope, 0)] = 'gone';
+    session[scopeConversationKey(windowScope(2), 1)] = 'gone';
+    session[scopeConversationKey(scope, 2)] = 'kept';
+    session[scopeModelKey(scope, 0)] = { providerId: 'p', modelId: 'm' };
+
+    await clearConversationPointers('gone');
+
+    expect(session[scopeConversationKey(scope, 0)]).toBeUndefined();
+    expect(session[scopeConversationKey(windowScope(2), 1)]).toBeUndefined();
+    expect(session[scopeConversationKey(scope, 2)]).toBe('kept');
+    expect(session[scopeModelKey(scope, 0)]).toEqual({ providerId: 'p', modelId: 'm' });
+  });
+
+  it('forgets every key of a closed scope', async () => {
+    const { clearScopeState, scopeConversationKey, scopeLayoutKey, scopeModelKey, scopeOrderKey } =
+      await import('@/lib/platform/panel-storage');
+    const scope = tabScope(1, 5);
+    session[scopeConversationKey(scope, 0)] = 'x';
+    session[scopeModelKey(scope, 2)] = { providerId: 'p', modelId: 'm' };
+    session[scopeLayoutKey(scope)] = { order: [0] };
+    session[scopeOrderKey(scope)] = { order: [1, 0] };
+    session[scopeConversationKey(tabScope(1, 6), 0)] = 'other tab';
+
+    await clearScopeState(scope);
+
+    for (const key of [
+      scopeConversationKey(scope, 0),
+      scopeModelKey(scope, 2),
+      scopeLayoutKey(scope),
+      scopeOrderKey(scope),
+    ]) {
+      expect(session[key]).toBeUndefined();
+    }
+    expect(session[scopeConversationKey(tabScope(1, 6), 0)]).toBe('other tab');
+  });
+});

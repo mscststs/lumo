@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { storage } from '@/lib/platform/storage';
 import { useStorageWatch, useStorageWatchMultiple } from '@/lib/platform/use-storage-watch';
 import { panelModelKey, scopeModelKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
@@ -76,6 +76,18 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
   const scope = usePanelScope();
   const scopeId = scope ? scopeKey(scope) : null;
   const localKey = panelModelKey(panelId);
+  /**
+   * The scope as of this render, for callbacks.
+   *
+   * A click can land after a scope change (the panel is re-keyed, the handler that
+   * was on screen belongs to the old render): writing through the captured value
+   * would put the selection in the wrong scope's key. `useConversations` and
+   * `useComposerDraft` already read theirs from a ref; this is the same rule.
+   */
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
+  /** Newest read wins: the load awaits providers and storage before it sets state. */
+  const loadEpochRef = useRef(0);
 
   const [providers, setProviders] = useState<ProviderConfig[]>([]);
   const [selectedProviderId, setSelectedProviderId] = useState<string>('');
@@ -128,8 +140,12 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
   }, [scopeId, panelId]);
 
   const loadData = useCallback(async () => {
+    loadEpochRef.current += 1;
+    const epoch = loadEpochRef.current;
+    const isCurrent = () => epoch === loadEpochRef.current;
     try {
       const provs = await storage.getProviders();
+      if (!isCurrent()) return;
       setProviders(provs);
 
       type ModelSelection = { providerId: string; modelId: string } | null | undefined;
@@ -147,6 +163,7 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
         const localResult = await chrome.storage.local.get(localKey);
         selectedModel = localResult[localKey] as ModelSelection;
       }
+      if (!isCurrent()) return;
 
       if (selectedModel) {
         setSelectedProviderId(selectedModel.providerId);
@@ -159,7 +176,7 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
         }
       }
     } finally {
-      setIsLoaded(true);
+      if (isCurrent()) setIsLoaded(true);
     }
   }, [scopeId, panelId, localKey]);
 
@@ -190,9 +207,11 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
 
     const selection = { providerId, modelId };
 
-    // Write to session storage (scope-scoped) if the scope is resolved
-    if (scope) {
-      const sessionKey = scopeModelKey(scope, panelId);
+    // Write to session storage (scope-scoped) if the scope is resolved. The ref,
+    // not the captured value: the click may land after a scope change.
+    const current = scopeRef.current;
+    if (current) {
+      const sessionKey = scopeModelKey(current, panelId);
       await sessionPanelStorage.set({ [sessionKey]: selection });
     }
 

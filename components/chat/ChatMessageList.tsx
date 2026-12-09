@@ -172,8 +172,12 @@ function ChatMessageListBody({
   if (!streamingMessage && !heldReply) lastLiveRef.current = null;
 
   // One merge for the stored history, the reply being watched, and the rows the
-  // slot already appended. See `lib/message-merge.ts`.
-  const rendered = mergeTranscript(persisted, heldReply, appendedMessages);
+  // slot already appended. `lib/message-merge.ts` refuses rows that name another
+  // conversation, so a stale snapshot cannot add a message to this transcript.
+  const rendered = mergeTranscript(persisted, heldReply, appendedMessages, {
+    rows: streamConversationId,
+    shown: currentConversation?.id ?? null,
+  });
   // Only a message that is *still* streaming gets the live affordances; a held
   // one is a finished reply that storage has simply not been read back into yet.
   const liveMessage = streamingMessage;

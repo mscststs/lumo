@@ -12,7 +12,11 @@
  */
 
 import { getConversation, saveConversation } from '@/lib/conversation/store';
-import { sessionPanelStorage, scopeConversationKey } from '@/lib/platform/panel-storage';
+import {
+  clearConversationPointers,
+  scopeConversationKey,
+  sessionPanelStorage,
+} from '@/lib/platform/panel-storage';
 import type { PanelScope } from '@/lib/platform/panel-scope';
 import { storage } from '@/lib/platform/storage';
 import type { Conversation } from '@/types';
@@ -56,31 +60,29 @@ export class TurnHostStorage {
   }
 
   /**
-   * Persist the scope-scoped pointer a reopened panel restores from.
-   *
-   * Best-effort by nature: the caller adopts the record in memory first, and
-   * without a resolved scope there is nowhere to write it.
-   */
-  async remember(
-    scope: PanelScope | null,
-    panelId: number,
-    conversationId: string | null,
-  ): Promise<void> {
-    if (!scope) return;
-    await sessionPanelStorage.set({
-      [scopeConversationKey(scope, panelId)]: conversationId,
-    });
-  }
-
-  /**
    * Drop a scope's pointer because the conversation moved to another scope.
    *
    * Called when a slot is adopted by another scope (see `TurnHost.attach`). The
    * conversation record itself is untouched — only "which chat was open here",
    * which would otherwise point at a slot that no longer owns it.
+   *
+   * Clearing is the host's only business with this key: writing it is the panel's
+   * (see `scopeConversationKey`), so there is one author for "which chat is open
+   * here" and no last-writer-wins race between the two contexts.
    */
   async forgetPointer(scope: PanelScope | null, panelId: number): Promise<void> {
     if (!scope) return;
     await sessionPanelStorage.remove(scopeConversationKey(scope, panelId));
+  }
+
+  /**
+   * Drop every scope's pointer that names a deleted conversation.
+   *
+   * A conversation can be open (or parked) in several tabs and windows at once;
+   * deleting it in one of them used to leave the others restoring a record that no
+   * longer exists, on every mount, forever.
+   */
+  async forgetPointersFor(conversationId: string): Promise<void> {
+    await clearConversationPointers(conversationId);
   }
 }

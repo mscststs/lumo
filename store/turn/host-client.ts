@@ -14,7 +14,13 @@
  *   one-shot events, so a stale snapshot must never overwrite a newer one.
  */
 
-import { TURN_HOST_PORT, type HostCommand, type HostEvent, type SlotSnapshot } from '@/lib/turn-host/protocol';
+import {
+  DISCONNECT_GRACE_MS,
+  TURN_HOST_PORT,
+  type HostCommand,
+  type HostEvent,
+  type SlotSnapshot,
+} from '@/lib/turn-host/protocol';
 import { consumePortError } from '@/lib/platform/runtime-errors';
 import { setBackgroundTurns } from '@/lib/platform/background-turns';
 import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
@@ -24,11 +30,12 @@ import { sameScope } from '@/lib/platform/panel-scope';
 /**
  * Backstop for `detachAndClose`, in case the reply never arrives.
  *
- * The detach is answered these days, so the disconnect normally happens as soon
- * as the host confirms. This timer only covers a host that died mid-flight; it is
- * long enough for a round trip and short enough not to hold the panel.
+ * The detach is answered these days, so the disconnect normally happens as soon as
+ * the host confirms. This timer only covers a host that died mid-flight — and it has
+ * to outlast the host's own grace period, so an unanswered detach can never be
+ * read as a closed panel. Derived, not copied.
  */
-const DETACH_CLOSE_FALLBACK_MS = 300;
+const DETACH_CLOSE_FALLBACK_MS = DISCONNECT_GRACE_MS + 100;
 /** Reconnect delay after the host document went away (extension reload). */
 const RECONNECT_MS = 400;
 /** How long a fresh connection waits for its first snapshot before retrying. */

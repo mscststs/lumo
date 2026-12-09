@@ -59,6 +59,16 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   conversation-scoped field on the snapshot naming the conversation on screen
   (`lib/turn-host/snapshot-scope.ts`) — a switch is a storage write plus a Port
   round trip, and `appended` rows are appended, not matched by id.
+- The conversation pointer has **one writer**: the panel. The host may only clear it
+  (when a conversation moves scope, or is deleted). Two writers was a real bug — a
+  parked slot's background compaction put its conversation back into the panel's key
+  and dragged the view away from the chat the user had opened.
+- The running list carries one visibility fact (`visible` = panel attached *and* on
+  screen), because the badge and the completion notification used to ask two
+  different questions and disagreed for a panel in a background window.
+- The completion notification id encodes the window and tab that finished, so its
+  click returns the user to that reply. One global id meant a second completion
+  replaced the first and the click could only focus the window already in front.
 - The running list is republished whenever its identity changes, and forced on
   attach and when a panel becomes visible. Those two forced paths are the
   reconciliation: `host-state` is event-driven, so a message lost to a dying port

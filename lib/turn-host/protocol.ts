@@ -30,6 +30,16 @@ import type {
   QueuedUserInput,
 } from '@/types';
 
+/**
+ * How long the host waits before it treats a disconnect as a closed panel.
+ *
+ * Lives here because it is a contract between the two ends, not a detail of one:
+ * the client's fallback for "the detach reply never arrived" has to outlast it, or
+ * a slow reply would be read as a closed panel and apply `closePanelBehavior` to a
+ * turn the user only navigated away from.
+ */
+export const DISCONNECT_GRACE_MS = 300;
+
 /** Port name the panel connects with. Mirrors `lumo:vm` for the Linux shell. */
 export const TURN_HOST_PORT = 'lumo:turn';
 
@@ -156,8 +166,16 @@ export interface RunningTurnInfo {
   panelId: number;
   /** When the current turn started, so the list can be ordered by age. */
   startedAt: number;
-  /** Whether a panel is attached to this slot right now. */
-  attached: boolean;
+  /**
+   * Whether the user can see this reply right now.
+   *
+   * One field, because two answers used to disagree: the badge counted "no panel
+   * attached" while the completion notification asked the slot for
+   * `panelVisible`. A panel in a background window is attached and hidden at the
+   * same time — visible is the fact both policies need, so `attached` is no longer
+   * exported (the raw port state stays in `debugState`, where it is diagnostics).
+   */
+  visible: boolean;
   /**
    * The slot was parked: its panel moved to another conversation, and this reply
    * kept running in the background.

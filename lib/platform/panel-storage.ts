@@ -32,7 +32,12 @@
  */
 
 import { defaultOrder, MAX_SLOT_ID } from '@/lib/platform/panel-order';
-import { isTabScope, scopeKey, type PanelScope } from '@/lib/platform/panel-scope';
+import {
+  isTabScope,
+  parseScopeKey,
+  scopeKey,
+  type PanelScope,
+} from '@/lib/platform/panel-scope';
 import { storage } from '@/lib/platform/storage';
 import { storageGet, storageRemove, storageSet } from '@/lib/platform/runtime-storage';
 
@@ -373,4 +378,47 @@ export async function writeVisibleLayout(
   if (!scope) return;
   await sessionPanelStorage.set({ [scopeLayoutKey(scope)]: { order } });
   if (!isTabScope(scope)) await storage.setSplitViewVisible({ order });
+}
+
+// ─── Ownership of the conversation pointer ─────────────────────────────────
+
+/**
+ * Who may write `{scope}_currentConversationId_{slot}`: **the panel only**.
+ *
+ * The key answers "which chat is the user looking at here", and only the panel
+ * knows that. The turn host used to write it too (whenever a slot adopted a
+ * conversation), which is how a parked slot's background compaction put *its*
+ * conversation back into the panel's key and dragged the view away from the chat
+ * the user had opened. The host may only **clear** a pointer: when the conversation
+ * moves to another scope, or when the conversation is deleted.
+ */
+export async function clearConversationPointers(conversationId: string): Promise<void> {
+  const all = await storageGet('session', null);
+  const doomed = Object.entries(all)
+    .filter(([key, value]) => value === conversationId && scopeOfConversationKey(key) !== null)
+    .map(([key]) => key);
+  if (doomed.length > 0) await storageRemove('session', doomed);
+}
+
+/** `w12_currentConversationId_1` → the scope it belongs to, or `null`. */
+function scopeOfConversationKey(key: string): PanelScope | null {
+  const suffix = key.lastIndexOf('_currentConversationId');
+  if (suffix <= 0) return null;
+  return parseScopeKey(key.slice(0, suffix));
+}
+
+/**
+ * Forget everything stored for one scope: the panel that owned it is gone.
+ *
+ * Called when a tab closes (tab scope) so a long session does not accumulate a
+ * pointer, a model choice and a layout for every tab it ever opened. Best effort:
+ * the keys are session-scoped and disappear on restart anyway.
+ */
+export async function clearScopeState(scope: PanelScope): Promise<void> {
+  const keys: string[] = [];
+  for (let slot = 0; slot <= MAX_SLOT_ID; slot += 1) {
+    keys.push(scopeConversationKey(scope, slot), scopeModelKey(scope, slot));
+  }
+  keys.push(scopeLayoutKey(scope), scopeOrderKey(scope));
+  await storageRemove('session', keys);
 }

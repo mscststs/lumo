@@ -23,7 +23,7 @@ function running(overrides: Partial<RunningTurnInfo> = {}): RunningTurnInfo {
     scope: { windowId: 1, tabId: 11 },
     panelId: 0,
     startedAt: 0,
-    attached: false,
+    visible: false,
     parked: false,
     ...overrides,
   };
@@ -34,13 +34,13 @@ describe('owningTabToFocus', () => {
     expect(owningTabToFocus(running(), 22)).toBe(11);
   });
 
-  it('travels to a turn that is visible in another window', () => {
-    expect(owningTabToFocus(running({ attached: true }), 22)).toBe(11);
+  it('travels to a turn that is on screen in another window', () => {
+    expect(owningTabToFocus(running({ visible: true }), 22)).toBe(11);
   });
 
   it('never travels to a parked turn: that tab shows another chat now', () => {
     expect(owningTabToFocus(running({ parked: true }), 22)).toBeNull();
-    expect(owningTabToFocus(running({ parked: true, attached: true }), 22)).toBeNull();
+    expect(owningTabToFocus(running({ parked: true, visible: true }), 22)).toBeNull();
   });
 
   it('stays put when the turn is already in this tab', () => {

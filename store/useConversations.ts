@@ -87,8 +87,20 @@ export function useConversations(options?: UseConversationsOptions) {
   const scopeRef = useRef(scope);
   scopeRef.current = scope;
 
+  /**
+   * Newest list read wins.
+   *
+   * Refreshes overlap by design: every save awaits one, and the revision watch
+   * fires another. Without a generation, a slower read that started earlier can
+   * land last and put the list back a step (order and previews), which reads as the
+   * app forgetting a message it just wrote.
+   */
+  const listEpochRef = useRef(0);
   const refreshList = useCallback(async () => {
-    setConversations(await listConversationMeta());
+    listEpochRef.current += 1;
+    const epoch = listEpochRef.current;
+    const list = await listConversationMeta();
+    if (epoch === listEpochRef.current) setConversations(list);
   }, []);
 
   // Initialize: load conversation list and restore current conversation
@@ -122,6 +134,9 @@ export function useConversations(options?: UseConversationsOptions) {
 
         const restored = await getConversation(currentId);
         if (cancelled) return;
+        // The pointer can name a conversation another panel deleted: clear it here
+        // instead of re-reading a missing record on every mount.
+        if (!restored) await sessionPanelStorage.set({ [sessionKey]: null });
         setCurrent(restored);
       } catch (error) {
         console.error('[Lumo] Failed to restore conversations:', error);

@@ -131,6 +131,30 @@ function install(): void {
  * async); the returned function stops this listener. The last unsubscribe for a
  * window drops that window's watch entirely.
  */
+/**
+ * Be told when a tab closes, for the state that belongs to it.
+ *
+ * Tab-scoped panels keep a pointer, a model choice and a layout per tab in session
+ * storage; nothing else would ever collect them, and a long browsing session would
+ * accumulate one set per tab it ever opened.
+ */
+export function watchClosedTabs(listener: (tabId: number, windowId: number) => void): () => void {
+  const tabs = tabsApi();
+  if (!tabs?.onRemoved) return () => {};
+  const handler = (
+    tabId: number,
+    removeInfo: { windowId: number; isWindowClosing: boolean },
+  ) => {
+    try {
+      listener(tabId, removeInfo.windowId);
+    } catch (error) {
+      console.error('[Lumo] Closed-tab listener failed:', error);
+    }
+  };
+  tabs.onRemoved.addListener(handler);
+  return () => tabs.onRemoved.removeListener(handler);
+}
+
 export function watchActiveTab(windowId: number, listener: ActiveTabListener): () => void {
   install();
   let watch = watches.get(windowId);

@@ -20,9 +20,9 @@
  */
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { readActiveTabId, watchActiveTab } from '@/lib/platform/active-tab';
-import { isTabScope, resolveScope, windowScope } from '@/lib/platform/panel-scope';
-import { copyScopeState } from '@/lib/platform/panel-storage';
+import { readActiveTabId, watchActiveTab, watchClosedTabs } from '@/lib/platform/active-tab';
+import { isTabScope, resolveScope, tabScope, windowScope } from '@/lib/platform/panel-scope';
+import { clearScopeState, copyScopeState } from '@/lib/platform/panel-storage';
 import {
   getPanelScope,
   setPanelScope,
@@ -102,6 +102,22 @@ export function usePanelScopeSync(windowId: number | null): void {
     if (!next) return;
     setMode(normalizePanelScopeMode(next.panelScope));
   });
+
+  /**
+   * Tab-scoped state dies with its tab.
+   *
+   * Best effort and harmless when redundant: a panel that is open cleans up after
+   * the tabs it sees close; a panel that is closed at the time leaves the keys to
+   * the session's own lifetime (tab ids are never reused within a session).
+   */
+  useEffect(() => {
+    return watchClosedTabs((tabId, windowId) => {
+      if (tabId === getPanelScope()?.tabId) return;
+      void clearScopeState(tabScope(windowId, tabId)).catch((error: unknown) => {
+        console.error('[Lumo] Failed to clear a closed tab\'s panel state:', error);
+      });
+    });
+  }, []);
 
   const resolvedMode: PanelScopeMode | null =
     mode == null ? null : supported ? mode : DEFAULT_PANEL_SCOPE_MODE;

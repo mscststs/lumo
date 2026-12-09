@@ -2,7 +2,7 @@ import { mcpRegistry, initBuiltinMcpServers, registerMcpCollectors } from '@/lib
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
 import { registerContextMenus } from '@/lib/prompt/context-menu';
 import { registerTurnHostService } from '@/lib/turn-host/service';
-import { TURN_NOTIFICATION_ID } from '@/lib/shared/constants';
+import { parseTurnNotificationId } from '@/lib/shared/constants';
 import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/lib/platform/storage';
 
 /**
@@ -10,14 +10,32 @@ import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/lib/platf
  * notification. The panel itself is already open in that window — the turn could
  * not have finished otherwise — so focusing is all that is needed.
  */
-async function focusLastFocusedWindow(): Promise<void> {
+/**
+ * Take the user back to the reply the notification is about.
+ *
+ * The id names the window and tab that finished, so this is a real navigation:
+ * focus that window, then activate that tab (the side panel follows it when it is
+ * tab-scoped). "Focus the last focused window" was the previous body and could not
+ * work — that window is the one already in front.
+ */
+async function openFinishedTurn(target: {
+  windowId: number | null;
+  tabId: number | null;
+}): Promise<void> {
   try {
-    const window = await chrome.windows.getLastFocused();
-    if (typeof window.id === 'number') {
-      await chrome.windows.update(window.id, { focused: true });
+    if (target.windowId != null) {
+      await chrome.windows.update(target.windowId, { focused: true });
     }
   } catch (error) {
     console.error('[Lumo] Failed to focus the browser window:', error);
+  }
+  if (target.tabId == null) return;
+  try {
+    await chrome.tabs.update(target.tabId, { active: true });
+  } catch (error) {
+    // The tab is gone (closed while the reply finished): the window focus is as
+    // close as the user can get, and the reply is in that window's history.
+    console.debug('[Lumo] Finished tab is no longer open:', error);
   }
 }
 
@@ -79,8 +97,10 @@ export default defineBackground(() => {
   // `lib/turn-notifier.ts`); only its click is handled here, because that
   // listener has to be registered once rather than once per panel document.
   chrome.notifications.onClicked.addListener((notificationId) => {
-    if (notificationId !== TURN_NOTIFICATION_ID) return;
-    void focusLastFocusedWindow();
+    const target = parseTurnNotificationId(notificationId);
+    if (!target) return;
+    void openFinishedTurn(target);
+    void chrome.notifications.clear(notificationId).catch(() => {});
   });
 
   // Open side panel when browser action icon is clicked

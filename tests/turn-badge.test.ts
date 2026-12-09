@@ -32,9 +32,9 @@ describe('running badge policy', () => {
     // The caller passes running turns only (that is what the host collects), so
     // the filter here is visibility, not liveness.
     const turns = [
-      { conversationId: 'watched', attached: true },
-      { conversationId: 'abc', attached: false },
-      { conversationId: 'def', attached: false },
+      { conversationId: 'watched', visible: true },
+      { conversationId: 'abc', visible: false },
+      { conversationId: 'def', visible: false },
     ];
     expect(countBadgedTurns('background', turns)).toBe(2);
     expect(countBadgedTurns('always', turns)).toBe(3);
@@ -47,9 +47,9 @@ describe('running badge policy', () => {
     // conversation has one — the history list's dots are keyed the same way, which
     // is what keeps the two numbers from drifting apart.
     const turns = [
-      { conversationId: 'abc', attached: false },
-      { conversationId: 'abc', attached: false },
-      { conversationId: 'def', attached: false },
+      { conversationId: 'abc', visible: false },
+      { conversationId: 'abc', visible: false },
+      { conversationId: 'def', visible: false },
     ];
     expect(countBadgedTurns('background', turns)).toBe(2);
   });

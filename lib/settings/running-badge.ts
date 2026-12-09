@@ -53,8 +53,8 @@ export function normalizeRunningBadge(raw: unknown): RunningBadgeMode {
 interface BadgeTurnState {
   /** One unit of work: the conversation being answered. */
   conversationId: string;
-  /** Whether a panel is displaying it right now. */
-  attached: boolean;
+  /** Whether the user can see it right now (panel attached *and* on screen). */
+  visible: boolean;
 }
 
 /**
@@ -65,8 +65,10 @@ interface BadgeTurnState {
  * counts too — it can take a while, shows nothing in the transcript, and a user who
  * closed the panel should still see that something is happening.
  *
- * `'background'` skips the attached ones: a reply the user is watching already has
- * its own spinner, and a badge next to it would say the same thing twice.
+ * `'background'` skips the visible ones: a reply the user is watching already has
+ * its own spinner, and a badge next to it would say the same thing twice. Visibility
+ * is the slot's own report, so a panel in a background window counts as background
+ * here — the same answer the completion notification gives.
  */
 export function countBadgedTurns(
   mode: RunningBadgeMode,
@@ -75,7 +77,7 @@ export function countBadgedTurns(
   if (mode === 'never') return 0;
   const conversations = new Set<string>();
   for (const turn of turns) {
-    if (mode === 'background' && turn.attached) continue;
+    if (mode === 'background' && turn.visible) continue;
     conversations.add(turn.conversationId);
   }
   return conversations.size;

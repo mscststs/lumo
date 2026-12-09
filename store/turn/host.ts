@@ -46,6 +46,7 @@ import { onStorageChange } from '@/lib/platform/runtime-storage';
 import { storage } from '@/lib/platform/storage';
 import { bindingKey, sameScope, scopeKey, type PanelScope } from '@/lib/platform/panel-scope';
 import {
+  DISCONNECT_GRACE_MS,
   TURN_HOST_PORT,
   expectsReply,
   type HostCommand,
@@ -64,15 +65,6 @@ import type { CompactionNotice, Conversation } from '@/types';
  * bounds how often a large `parts` array is structured-cloned across the Port.
  */
 const SNAPSHOT_INTERVAL_MS = 32;
-
-/**
- * How long a disconnect waits before it is treated as a closed panel.
- *
- * Long enough to swallow React's StrictMode unmount/remount and a reload of the
- * same document, short enough that "closed the panel" still aborts promptly when
- * the user chose that behaviour.
- */
-const DISCONNECT_GRACE_MS = 300;
 
 /**
  * How many parked conversations are kept at once.
@@ -117,6 +109,12 @@ interface Binding {
    * conversation the user just left.
    */
   parked: boolean;
+  /**
+   * Parked *and* out of the way of an adopted slot: no key can reach it, so it is
+   * only alive to finish its turn. A state, not a key suffix — `debugBackground`
+   * used to count `key.includes('#orphan')`.
+   */
+  orphaned: boolean;
 }
 
 export class TurnHost {
@@ -217,7 +215,9 @@ export class TurnHost {
         scope: binding.scope,
         panelId: binding.panelId,
         startedAt: snapshot.turn?.timestamp ?? Date.now(),
-        attached: Boolean(binding.port),
+        // Both halves matter: a side panel in a background window keeps its port
+        // and reports itself hidden.
+        visible: Boolean(binding.port) && binding.slot.panelVisible,
         parked: binding.parked,
       });
     }
@@ -237,7 +237,7 @@ export class TurnHost {
     const key = collected
       .map(
         (turn) =>
-          `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.panelId}:${turn.attached}:${turn.parked}`,
+          `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.panelId}:${turn.visible}:${turn.parked}`,
       )
       .join('|');
     if (!force && key === this.runningSignature) return;
@@ -304,7 +304,7 @@ export class TurnHost {
     let running = 0;
     for (const binding of this.bindings.values()) {
       if (binding.parked) parked += 1;
-      if (binding.key.includes('#orphan')) orphaned += 1;
+      if (binding.orphaned) orphaned += 1;
       if (binding.idleTimer) idleSweeps += 1;
       if (this.isBusy(binding.slot)) running += 1;
     }
@@ -507,6 +507,11 @@ export class TurnHost {
     binding.scope = command.scope;
     binding.panelId = command.panelId;
     binding.closeBehavior = command.closeBehavior;
+    // The slot has a view again, so it is neither parked nor orphaned. Adoption
+    // re-uses the parked slot's binding, and leaving the flag set would report a
+    // turn the user is watching as background work.
+    binding.parked = false;
+    binding.orphaned = false;
     this.portKeys.set(port, desiredKey);
     binding.slot.setPanelVisible(command.panelVisible);
   }
@@ -654,6 +659,7 @@ export class TurnHost {
       disconnectTimer: null,
       idleTimer: null,
       parked: false,
+      orphaned: false,
     };
     binding.slot = new TurnSlot(this.slotPorts(binding), startSeq);
     this.bindings.set(key, binding);
@@ -708,6 +714,7 @@ export class TurnHost {
     this.orphanSeq += 1;
     binding.key = `${key}#orphan${this.orphanSeq}`;
     binding.parked = true;
+    binding.orphaned = false;
     this.bindings.set(binding.key, binding);
     this.scheduleIdleSweep(binding);
     this.note(`parked ${key} cid=${String(conversationId)} -> ${binding.key}`);
@@ -815,6 +822,7 @@ export class TurnHost {
     this.orphanSeq += 1;
     binding.key = `${binding.key}#orphan${this.orphanSeq}`;
     binding.parked = true;
+    binding.orphaned = true;
     this.bindings.set(binding.key, binding);
     this.note(`orphaned ${binding.key} (still working)`);
     // Nothing can attach to an orphan, so it must collect itself once it settles.
@@ -915,6 +923,9 @@ export class TurnHost {
         for (const other of this.bindings.values()) {
           other.slot.forget(command.conversationId);
         }
+        // And every scope's pointer, so no panel keeps restoring a record that no
+        // longer exists.
+        void this.store.forgetPointersFor(command.conversationId);
         this.syncBadge();
         return null;
       case 'forgetAll':
@@ -971,6 +982,10 @@ export class TurnHost {
       open: (conversation) => this.open(binding, conversation),
       load: (conversationId) => this.store.load(conversationId),
       isPanelVisible: () => binding.slot.panelVisible,
+      notificationTarget: () =>
+        binding.scope
+          ? { windowId: binding.scope.windowId, tabId: binding.scope.tabId }
+          : null,
       // Tab-scoped panels make their tab the default target for page tools: a
       // turn started on tab A must not act on tab B because the user switched.
       targetTabId: () => binding.scope?.tabId ?? undefined,
@@ -1037,12 +1052,12 @@ export class TurnHost {
    * pointer, so a panel that is opened later (or reloaded) restores it.
    */
   private async open(binding: Binding, conversation: Conversation): Promise<void> {
+    // The slot adopts the record; the *pointer* is not written here. It has one
+    // writer — the panel, which is the only context that knows what the user is
+    // looking at — and a second writer caused real bugs (a parked slot's background
+    // compaction wrote its conversation back into the panel's key and dragged the
+    // view to the chat the user had left). See `scopeConversationKey`'s doc.
     binding.slot.adoptConversation(conversation);
-    // A parked slot no longer owns its scope's pointer: a background compaction
-    // or turn that reopened this conversation would otherwise drag the panel back
-    // to the chat the user just left.
-    if (binding.parked) return;
-    await this.store.remember(binding.scope, binding.panelId, conversation.id);
   }
 }
 

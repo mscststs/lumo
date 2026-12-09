@@ -505,7 +505,7 @@ describe('turn host over the port protocol', () => {
     expect(parked).toHaveLength(1);
     // `parked` is what tells a reader that going to that tab would show the wrong
     // conversation: its panel has moved on to another chat.
-    expect(parked[0]).toMatchObject({ attached: false, parked: true, panelId: 0 });
+    expect(parked[0]).toMatchObject({ visible: false, parked: true, panelId: 0 });
 
     // Coming back adopts the parked slot: the same stream, not a restart.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId }));
@@ -669,13 +669,43 @@ describe('turn host over the port protocol', () => {
     await client.select(null);
     await sleep(80);
     expect(badgeCounts().at(-1)).toBe(1);
-    expect(getBackgroundTurns()).toMatchObject([{ parked: true, attached: false }]);
+    expect(getBackgroundTurns()).toMatchObject([{ parked: true, visible: false }]);
 
     // Settling clears both.
     streams[0]!.finish('done');
     await sleep(140);
     expect(badgeCounts().at(-1)).toBe(0);
     expect(getBackgroundTurns()).toHaveLength(0);
+    client.dispose();
+  });
+
+  it('distinguishes a parked slot from an orphaned one', async () => {
+    // Parked: reachable — adoption can take it back (a `+` on a running chat).
+    // Orphaned: a *working* slot displaced by an adoption, which nothing can reach.
+    const host = createHost();
+    const client = new TurnHostClient();
+    client.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+    await client.send(sendInput('A-text'));
+    await sleep(70);
+    const conversationA = client.snapshot()!.conversationId!;
+
+    // `+`: A parks, the panel gets a blank slot, B starts there.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
+    await sleep(70);
+    await client.send(sendInput('B-text'));
+    await sleep(70);
+    expect(host.debugBackground()).toMatchObject({ parked: 1, orphaned: 0, running: 2 });
+
+    // Back to A: the parked slot is adopted, and the still-working B slot is
+    // retired out of the way — that one is orphaned.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationA }));
+    await sleep(100);
+    expect(host.debugBackground()).toMatchObject({ parked: 1, orphaned: 1, running: 2 });
+
+    streams[0]!.finish('A-reply');
+    streams[1]!.finish('B-reply');
+    await sleep(120);
     client.dispose();
   });
 
@@ -699,7 +729,7 @@ describe('turn host over the port protocol', () => {
     expect(running).toHaveLength(1);
     expect(running[0]).toMatchObject({
       conversationId,
-      attached: false,
+      visible: false,
       scope: { windowId: 1, tabId: 11 },
       panelId: 0,
     });
@@ -761,7 +791,8 @@ describe('turn host over the port protocol', () => {
     expect(host.snapshotFor('w1:p0')?.conversationId).toBeNull();
     expect(client.snapshot()?.isStreaming).toBe(false);
     // The reply that was running is parked, not lost — the view simply moved on.
-    expect(host.debugBackground()).toMatchObject({ parked: 1, running: 1, orphaned: 1 });
+    // Parked is not orphaned: adoption can still reach it.
+    expect(host.debugBackground()).toMatchObject({ parked: 1, running: 1, orphaned: 0 });
     client.dispose();
   });
 

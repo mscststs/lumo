@@ -111,6 +111,13 @@ interface TurnRunnerPorts {
    * (in-document turns, tests) keeps the historical read of the local document.
    */
   isPanelVisible?: () => boolean | undefined;
+  /**
+   * The window/tab this turn belongs to, for the completion notification.
+   *
+   * The notification id carries it, which is what lets the click return the user to
+   * the finished reply instead of focusing whichever window is already in front.
+   */
+  notificationTarget?: () => { windowId: number | null; tabId: number | null } | null;
 }
 
 export class TurnRunner {
@@ -586,6 +593,7 @@ export class TurnRunner {
         ...(this.panelVisible() !== undefined
           ? { panelVisible: this.panelVisible() as boolean }
           : {}),
+        ...(this.notificationTarget() ? { target: this.notificationTarget()! } : {}),
       });
     }
 
@@ -738,6 +746,11 @@ export class TurnRunner {
 
   private panelVisible(): boolean | undefined {
     return this.ports.isPanelVisible?.();
+  }
+
+  /** The window/tab the notification should take the user back to. */
+  private notificationTarget(): { windowId: number | null; tabId: number | null } | null {
+    return this.ports.notificationTarget?.() ?? null;
   }
 
   private fingerprintOf(conversation: Conversation): string {

@@ -175,9 +175,18 @@ export function useComposerDraft(options: UseComposerDraftOptions): UseComposerD
   const drainingRef = useRef(false);
   /** Writes are meaningless before the read: they would store the empty start. */
   const readyRef = useRef(false);
+  /** The key the in-memory content belongs to; a mismatch means "do not write". */
+  const loadedKeyRef = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  /** Writes whatever is newest, one transaction at a time. */
+  /**
+   * Writes whatever is newest, one transaction at a time.
+   *
+   * The key and the content are read **together** and the write is skipped when the
+   * key changed underneath them: `latestRef` holds the text of the scope the
+   * composer was showing, and `keyRef` may already be the next one. Writing that
+   * pair would put one tab's half-written message into another tab's draft.
+   */
   const drain = useCallback(async () => {
     if (drainingRef.current) return;
     drainingRef.current = true;
@@ -187,6 +196,7 @@ export function useComposerDraft(options: UseComposerDraftOptions): UseComposerD
         const target = keyRef.current;
         const content = latestRef.current;
         if (!target || content === writtenRef.current) continue;
+        if (target !== loadedKeyRef.current) continue;
 
         if (content === null) {
           await removeComposerDraft(target);
@@ -284,6 +294,7 @@ export function useComposerDraft(options: UseComposerDraftOptions): UseComposerD
             }
           : null;
         latestRef.current = content;
+        loadedKeyRef.current = key;
         // Just read, so it is already stored: writing it back would only extend
         // the TTL of a draft the user has not touched.
         writtenRef.current = content;

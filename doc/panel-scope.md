@@ -191,5 +191,9 @@ string log in an offscreen document nobody opens devtools on.
 - **Setting switch mid-stream.** `copyScopeState` carries the pointers to the new
   scope (never overwriting values it already has) and the host adopts the running
   slot, so the reply keeps arriving.
-- **Tab ids are session-scoped.** Pointers of closed tabs are inert and cleared on
-  restart; composer drafts are additionally pruned when their tab is gone.
+- **Tab ids are session-scoped.** A closed tab's scope state is cleared as soon as a
+  panel sees the tab close (`clearScopeState`), and everything else is session-scoped
+  and inert; composer drafts are additionally pruned when their tab is gone.
+- **A pointer may name a deleted conversation.** The restore path clears it instead
+  of re-reading a missing record on every mount, and `forget` clears every scope
+  that pointed at the deleted conversation.

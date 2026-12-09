@@ -60,6 +60,13 @@ export interface SlotPorts {
   /** Whether the panel showing this slot is on screen. */
   isPanelVisible(): boolean;
   /**
+   * Where this slot's reply can be found again, for the completion notification.
+   *
+   * `null` when the runtime cannot name a window/tab (the inline engine): the
+   * notification is then created under the bare id, as before.
+   */
+  notificationTarget?(): { windowId: number | null; tabId: number | null } | null;
+  /**
    * Default tab for page tools, when the panel is tab-scoped.
    *
    * Read per turn rather than captured at construction: the same slot can be

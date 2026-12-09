@@ -72,7 +72,7 @@ describe('close panel behaviour', () => {
     // And the default genuinely keeps visible turns out of the count.
     expect(
       countBadgedTurns(settings.runningBadge, [
-        { conversationId: 'visible', attached: true },
+        { conversationId: 'visible', visible: true },
       ]),
     ).toBe(0);
   });

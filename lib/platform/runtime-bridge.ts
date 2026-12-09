@@ -25,6 +25,7 @@
 
 import type { McpServerInfo, McpServerStatus, McpToolDefinition } from '@/lib/mcp/types';
 import type { TurnNotificationMode } from '@/lib/settings/turn-notification';
+import type { TurnNotificationTarget } from '@/lib/shared/constants';
 import type { StorageAreaName, StorageChange } from '@/lib/platform/runtime-storage';
 
 /** Envelope key. Deliberately disjoint from every other message bus. */
@@ -143,6 +144,8 @@ export type BridgeRequest =
         title?: string;
         failed?: boolean;
         elapsedMs?: number;
+        /** Window/tab of the finished reply, encoded into the notification id. */
+        target?: TurnNotificationTarget;
       };
     };
 

@@ -19,7 +19,7 @@
  */
 
 import i18n from '@/i18n';
-import { TURN_NOTIFICATION_ID } from '@/lib/shared/constants';
+import { turnNotificationId, type TurnNotificationTarget } from '@/lib/shared/constants';
 import {
   shouldNotifyTurnComplete,
   type TurnNotificationMode,
@@ -46,6 +46,7 @@ async function relayTurnComplete(
         ...(title ? { title } : {}),
         ...(options.failed ? { failed: true } : {}),
         elapsedMs: options.elapsedMs ?? 0,
+        ...(options.target ? { target: options.target } : {}),
       },
     });
   } catch (error) {
@@ -88,6 +89,11 @@ interface TurnNotificationOptions {
    * panel's own visibility. Absent means "read this document's visibility".
    */
   panelVisible?: boolean;
+  /**
+   * The window/tab the finished reply lives in, so the notification can take the
+   * user back to it. Absent when the runtime cannot name one (the inline engine).
+   */
+  target?: TurnNotificationTarget;
 }
 
 /**
@@ -116,7 +122,7 @@ export async function notifyTurnComplete(
   if (!iconUrl) return;
 
   try {
-    await notifications.create(TURN_NOTIFICATION_ID, {
+    await notifications.create(turnNotificationId(options.target ?? null), {
       type: 'basic',
       iconUrl,
       title: i18n.t('notification.turnComplete.title'),

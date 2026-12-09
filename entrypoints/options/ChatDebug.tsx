@@ -25,7 +25,7 @@ import { normalizeMessage, toolPartName } from '@/lib/conversation/message-parts
 import { panelConversationKey, scopeConversationKey, scopeLayoutKey } from '@/lib/platform/panel-storage';
 import { parseScopeKey, type PanelScope } from '@/lib/platform/panel-scope';
 import { resolveWindowPanelScope } from '@/lib/platform/panel-scope-resolve';
-import { primarySlot } from '@/lib/platform/panel-order';
+import { defaultOrder, primarySlot } from '@/lib/platform/panel-order';
 import { getConversation } from '@/lib/conversation/store';
 import { conversationTitle } from '@/lib/conversation/title';
 import { safeStringify } from '@/lib/ai/tool-output';
@@ -355,11 +355,13 @@ export function ChatDebugPage() {
           applyLayout(layout.order);
           return;
         }
-        // Fallback to local
-        void storage.getSplitViewVisible().then((l) => applyLayout(l.order));
+        // No layout for the scope the panel is showing: one panel is the default
+        // (`readScopeOrder`'s rule). The global copy belongs to whichever scope
+        // wrote it last, so reading it here would label another workspace's panels.
+        applyLayout(defaultOrder(1));
       })
       .catch(() => {
-        void storage.getSplitViewVisible().then((l) => applyLayout(l.order));
+        applyLayout(defaultOrder(1));
       });
     return () => {
       cancelled = true;

@@ -23,7 +23,7 @@ function signature(list: readonly RunningTurnInfo[]): string {
   return list
     .map(
       (item) =>
-        `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.panelId}:${item.attached}:${item.parked}`,
+        `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.panelId}:${item.visible}:${item.parked}`,
     )
     .join('|');
 }
@@ -70,7 +70,7 @@ export function subscribeBackgroundTurns(listener: () => void): () => void {
  *   there would land on the wrong conversation: the reply has to be adopted into
  *   the panel the user is looking at instead.
  *
- * A visible turn (`attached`) is never parked, so the same test covers it.
+ * A visible turn is never parked, so the same test covers it.
  */
 export function owningTabToFocus(
   running: RunningTurnInfo | undefined,

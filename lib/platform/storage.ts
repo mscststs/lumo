@@ -141,15 +141,23 @@ export const storage = {
   /**
    * Announce that the conversation database changed.
    *
-   * Conversations live in IndexedDB, which has no cross-context change event, so
-   * a bounded counter in `chrome.storage` carries the signal instead (see
-   * `storage-schema.ts`). Read-modify-write is fine here: the value is only ever
-   * compared for inequality, so a racing bump that lands on the same number
-   * still delivers a change event to every other context.
+   * Conversations live in IndexedDB, which has no cross-context change event, so a
+   * counter in `chrome.storage` carries the signal instead (see
+   * `storage-schema.ts`).
+   *
+   * The value must **differ from what is stored** for `onChanged` to fire, and a
+   * read-modify-write can produce the same number twice: two contexts that both
+   * read N write N+1, so the second write is invisible to everyone else and one
+   * context never refreshes. Bumping to `max(now, current + 1)` makes each write
+   * strictly larger than the value it observed, which is the strongest guarantee a
+   * lock-free counter can give here; the first to write always announces. (A
+   * same-millisecond race resolves to the same number, so the loser's change is
+   * still carried by the winner's event — the list refreshes either way.)
    */
   async bumpConversationsRevision(): Promise<void> {
     const current = await getField('conversationsRevision');
-    await setField('conversationsRevision', current + 1);
+    const next = Math.max(Date.now(), (typeof current === 'number' ? current : 0) + 1);
+    await setField('conversationsRevision', next);
   },
 
   // ----- Current Conversation ID -----
