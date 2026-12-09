@@ -11,6 +11,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
   getBackgroundTurns,
+  getHeldConversations,
+  heldElsewhere,
   setBackgroundTurns,
   owningTabToFocus,
   subscribeBackgroundTurns,
@@ -84,5 +86,49 @@ describe('background turns list', () => {
     setBackgroundTurns([running()]);
     expect(seen).toHaveBeenCalledTimes(3);
     setBackgroundTurns([]);
+  });
+});
+
+describe('held conversations', () => {
+  it('reports the holder of a conversation held by another slot', () => {
+    const held = [
+      { conversationId: 'x', scope: { windowId: 1, tabId: 11 }, panelId: 0 },
+      { conversationId: 'y', scope: { windowId: 1, tabId: 11 }, panelId: 1 },
+    ];
+    const own = { scope: { windowId: 1, tabId: 11 }, panelId: 0 };
+
+    // Held by a sibling panel in the same window: opening it here would be a second
+    // writer, so the user is sent to that panel instead.
+    expect(heldElsewhere(held, 'y', own)).toEqual(held[1]);
+    // Held by this very panel: that is just the chat it has open.
+    expect(heldElsewhere(held, 'x', own)).toBeNull();
+    // Not held at all.
+    expect(heldElsewhere(held, 'z', own)).toBeNull();
+    // Another window counts too — the pointer is per slot, not per window.
+    expect(
+      heldElsewhere(
+        [{ conversationId: 'z', scope: { windowId: 2, tabId: null }, panelId: 0 }],
+        'z',
+        own,
+      ),
+    ).not.toBeNull();
+  });
+
+  it('keeps the held list beside the running one, and notifies on either change', () => {
+    const seen = vi.fn();
+    const stop = subscribeBackgroundTurns(seen);
+    setBackgroundTurns([], []);
+    expect(getHeldConversations()).toEqual([]);
+
+    const heldEntry = { conversationId: 'x', scope: { windowId: 1, tabId: 11 }, panelId: 0 };
+    setBackgroundTurns([], [heldEntry]);
+    expect(getHeldConversations()).toEqual([heldEntry]);
+
+    // Same payload again is not a change.
+    const before = getHeldConversations();
+    setBackgroundTurns([], [heldEntry]);
+    expect(getHeldConversations()).toBe(before);
+    setBackgroundTurns([], []);
+    stop();
   });
 });

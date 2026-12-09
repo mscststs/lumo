@@ -47,6 +47,10 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   again adopts the parked slot, so the reply is still there, mid-stream.
   `abandon` — the command that really stops a turn — is therefore sent only by
   delete/clear/release, never by navigation.
+- `host-state` also reports `held`: the conversation each attached slot holds. A
+  conversation has one writer (`saveConversation` replaces the record), so a panel
+  sends the user to whoever holds it; only a race reaches the takeover, which moves
+  the slot and tells the loser (`conversation-taken`).
 - A parked slot is reported to every panel with `parked: true`. That flag is what
   keeps "go to the owning tab" honest: the tab is still open, but its panel is
   showing the conversation the user moved to, so the reply has to be adopted

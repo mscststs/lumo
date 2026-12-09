@@ -169,6 +169,20 @@ must **not** clear that pointer (`forgetPointer` is skipped for parked slots): i
 names the conversation the other panel is showing, and clearing it would blank
 that panel on its next restore.
 
+## One writer per conversation
+
+`saveConversation` replaces the whole record, so two slots checkpointing one
+conversation erase each other's messages. Two things now keep it to one:
+
+- **The panel is told who holds a conversation.** `host-state` carries `held` (every
+  *attached* slot's conversation); selecting one that another panel holds activates
+  that tab — or focuses that window — instead of opening it here.
+- **The host refuses to duplicate.** A genuine race (both panels opening it before
+  either saw the other) is resolved by a takeover: the slot moves to the panel that
+  asked, and the other is told (`conversation-taken`) so it moves to a blank chat.
+  The loser ends with no binding at all, which is what makes a second writer
+  impossible rather than merely unlikely.
+
 ## Observability
 
 `TurnHost.debugBackground()` reports `{ parked, orphaned, idleSweeps, running }`, the

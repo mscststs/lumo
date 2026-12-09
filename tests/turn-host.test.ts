@@ -857,7 +857,10 @@ describe('turn host over the port protocol', () => {
     expect(streams[0]!.aborted).toBe(false);
   });
 
-  it('forget blanks every slot showing the deleted conversation', async () => {
+  it('hands a held conversation to the panel that opens it, never duplicating it', async () => {
+    // A conversation has one writer: `saveConversation` replaces the whole record,
+    // so two slots on it erase each other's messages. The race — both panels opening
+    // it before either saw the other — is resolved by a takeover.
     const host = createHost();
     const first = new TurnHostClient();
     first.attach(attachInfo({ panelId: 0 }));
@@ -866,17 +869,27 @@ describe('turn host over the port protocol', () => {
     await sleep(60);
     const conversationId = first.snapshot()!.conversationId!;
 
-    // A second panel opens the same conversation (the history picker allows it).
+    const taken: string[] = [];
+    first.onConversationTaken?.((id) => taken.push(id));
+
     const second = new TurnHostClient();
     second.attach(attachInfo({ panelId: 1, conversationId }));
-    await sleep(60);
+    await sleep(80);
+
+    // One slot holds it — the taker's — and the loser was told to move on. The
+    // loser has no binding at all until it re-attaches, which is what makes a second
+    // writer impossible rather than merely unlikely.
     expect(second.snapshot()?.conversationId).toBe(conversationId);
+    const holders = host.debugState().filter((e) => e.attached);
+    expect(holders).toHaveLength(1);
+    expect(holders[0]?.key).toBe('w1:p1');
+    expect(holders[0]?.snapshot.conversationId).toBe(conversationId);
+    expect(taken).toEqual([conversationId]);
 
-    first.forget(conversationId);
-    await sleep(60);
-
-    // Both slots are blank; a turn cannot keep writing into a deleted record.
-    expect(host.debugState().map((entry) => entry.snapshot.conversationId)).toEqual([null, null]);
+    // `forget` from the panel that still holds it blanks that slot.
+    second.forget(conversationId);
+    await sleep(80);
+    expect(host.snapshotFor('w1:p1')?.conversationId).toBeNull();
     first.dispose();
     second.dispose();
   });

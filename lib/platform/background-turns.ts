@@ -13,19 +13,34 @@
  * deltas, so there is nothing to merge.
  */
 
-import type { RunningTurnInfo } from '@/lib/turn-host/protocol';
+import { sameScope, type PanelScope } from '@/lib/platform/panel-scope';
+import type { HeldConversation, RunningTurnInfo } from '@/lib/turn-host/protocol';
 
 let running: RunningTurnInfo[] = [];
+/**
+ * Conversations another panel currently holds.
+ *
+ * Kept beside the running list because it comes in the same payload and answers the
+ * neighbouring question: not "what is still working" but "what is already open
+ * somewhere, so opening it here would make two writers".
+ */
+let held: HeldConversation[] = [];
 const listeners = new Set<() => void>();
 
 /** Stable identity for the list, so subscribers do not re-render on a no-op. */
-function signature(list: readonly RunningTurnInfo[]): string {
-  return list
-    .map(
-      (item) =>
-        `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.panelId}:${item.visible}:${item.parked}`,
-    )
-    .join('|');
+function signature(runs: readonly RunningTurnInfo[], holds: readonly HeldConversation[]): string {
+  return (
+    runs
+      .map(
+        (item) =>
+          `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.panelId}:${item.visible}:${item.parked}`,
+      )
+      .join('|') +
+    '#' +
+    holds
+      .map((h) => `${h.conversationId}:${h.scope.windowId}.${h.scope.tabId ?? 'w'}:${h.panelId}`)
+      .join('|')
+  );
 }
 
 let currentSignature = '';
@@ -35,12 +50,18 @@ export function getBackgroundTurns(): RunningTurnInfo[] {
   return running;
 }
 
-/** Replace the list. Called by every turn-host client on `host-state`. */
-export function setBackgroundTurns(next: RunningTurnInfo[]): void {
-  const nextSignature = signature(next);
+/** The conversations other panels hold right now (see {@link heldElsewhere}). */
+export function getHeldConversations(): HeldConversation[] {
+  return held;
+}
+
+/** Replace both lists. Called by every turn-host client on `host-state`. */
+export function setBackgroundTurns(next: RunningTurnInfo[], heldNext: HeldConversation[] = []): void {
+  const nextSignature = signature(next, heldNext);
   if (nextSignature === currentSignature) return;
   currentSignature = nextSignature;
   running = next;
+  held = heldNext;
   for (const listener of [...listeners]) {
     try {
       listener();
@@ -79,4 +100,24 @@ export function owningTabToFocus(
   if (!running || running.parked) return null;
   const tabId = running.scope.tabId;
   return tabId !== null && tabId !== currentTabId ? tabId : null;
+}
+
+/**
+ * The holder of a conversation, when opening it here would mean a second writer.
+ *
+ * "Another panel" is any other slot, in this window or elsewhere: the pointer is
+ * per slot, and two slots on one record overwrite each other. A match for the
+ * panel's own slot is not a conflict — that is the conversation it has open.
+ */
+export function heldElsewhere(
+  held: readonly HeldConversation[],
+  conversationId: string,
+  own: { scope: PanelScope | null; panelId: number },
+): HeldConversation | null {
+  for (const entry of held) {
+    if (entry.conversationId !== conversationId) continue;
+    if (entry.panelId === own.panelId && sameScope(entry.scope, own.scope)) continue;
+    return entry;
+  }
+  return null;
 }

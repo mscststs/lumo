@@ -49,6 +49,8 @@ export interface TurnEngine {
   onNotice(listener: (notice: CompactionNotice) => void): () => void;
   onConversationSaved(listener: (conversationId: string | null) => void): () => void;
   onConversation(listener: (conversationId: string | null) => void): () => void;
+  /** Another panel took this slot's conversation (a race); the view must move on. */
+  onConversationTaken?(listener: (conversationId: string) => void): () => void;
   attach(info: AttachInfo): void;
   detach(interrupt: boolean): void;
   /**

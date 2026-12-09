@@ -237,6 +237,20 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
     [engine, refreshCurrent, currentConversation?.id],
   );
 
+  /**
+   * Another panel took this conversation away (a race; see `host.takeOverHeld`).
+   *
+   * Its slot has moved, so this panel is a view of nothing: it moves to a blank
+   * chat, which is the same destination `forget` sends a deleted conversation to.
+   */
+  useEffect(() => {
+    if (!engine.onConversationTaken) return;
+    return engine.onConversationTaken((conversationId) => {
+      console.info('[Lumo] Another panel opened this conversation; this panel moved to a new chat.');
+      if (conversationId === currentConversation?.id) void openConversation(null);
+    });
+  }, [engine, currentConversation?.id, openConversation]);
+
   /** The engine created (or switched to) a conversation. */
   useEffect(
     () =>

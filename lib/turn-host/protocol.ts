@@ -186,6 +186,21 @@ export interface RunningTurnInfo {
   parked: boolean;
 }
 
+/**
+ * A conversation a panel is currently holding — the single writer for it.
+ *
+ * Reported so a panel can send the user to wherever a conversation is already open
+ * instead of opening it a second time: two slots checkpointing one record overwrite
+ * each other's messages wholesale (`saveConversation` replaces the record). Unlike
+ * {@link RunningTurnInfo} this includes idle conversations, and it is only about
+ * *attached* slots, because a detached one is not writing anything.
+ */
+export interface HeldConversation {
+  conversationId: string;
+  scope: PanelScope;
+  panelId: number;
+}
+
 export type HostEvent =
   | { type: 'snapshot'; snapshot: SlotSnapshot }
   | { type: 'notice'; notice: CompactionNotice }
@@ -210,7 +225,15 @@ export type HostEvent =
    * background work in the conversation list, and the one that owns a slot
    * ignores its own entry (it already renders it).
    */
-  | { type: 'host-state'; running: RunningTurnInfo[] }
+  | { type: 'host-state'; running: RunningTurnInfo[]; held: HeldConversation[] }
+  /**
+   * Another panel took the conversation this one was holding.
+   *
+   * Only reachable in a race — both panels opening it before either saw the other —
+   * because the ordinary path sends the user to the panel that already has it. The
+   * loser must stop showing it: its slot has moved, so it is a view of nothing.
+   */
+  | { type: 'conversation-taken'; conversationId: string }
   | { type: 'reply'; requestId: string; ok: boolean; value?: unknown; error?: string };
 
 /** Commands whose result the caller awaits. */

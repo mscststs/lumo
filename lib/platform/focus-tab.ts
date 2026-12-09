@@ -28,3 +28,19 @@ export async function focusTab(tabId: number): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * Bring a browser window to the front.
+ *
+ * The fallback for a conversation held by a window-scoped panel: there is no tab to
+ * activate, and focusing the window is where the user has to look anyway.
+ */
+export async function focusWindow(windowId: number): Promise<boolean> {
+  if (typeof chrome === 'undefined' || !chrome.windows?.update) return false;
+  try {
+    await chrome.windows.update(windowId, { focused: true });
+    return true;
+  } catch {
+    return false;
+  }
+}

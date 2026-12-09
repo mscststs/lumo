@@ -49,6 +49,7 @@ export class TurnHostClient implements TurnEngine {
   private readonly noticeListeners = new Set<(notice: CompactionNotice) => void>();
   private readonly savedListeners = new Set<(conversationId: string | null) => void>();
   private readonly conversationListeners = new Set<(conversationId: string | null) => void>();
+  private readonly takenListeners = new Set<(conversationId: string) => void>();
   private readonly pending = new Map<
     string,
     { resolve: (value: unknown) => void; reject: (error: Error) => void }
@@ -95,6 +96,19 @@ export class TurnHostClient implements TurnEngine {
     this.savedListeners.add(listener);
     return () => {
       this.savedListeners.delete(listener);
+    };
+  }
+
+  /**
+   * Another panel took the conversation this one was holding (a race).
+   *
+   * The view must stop showing it: its slot has moved, so what it holds is a record
+   * nobody is writing any more.
+   */
+  onConversationTaken(listener: (conversationId: string) => void): () => void {
+    this.takenListeners.add(listener);
+    return () => {
+      this.takenListeners.delete(listener);
     };
   }
 
@@ -331,7 +345,10 @@ export class TurnHostClient implements TurnEngine {
         for (const listener of [...this.conversationListeners]) listener(event.conversationId);
         return;
       case 'host-state':
-        setBackgroundTurns(event.running);
+        setBackgroundTurns(event.running, event.held);
+        return;
+      case 'conversation-taken':
+        for (const listener of [...this.takenListeners]) listener(event.conversationId);
         return;
       case 'reply': {
         const waiter = this.pending.get(event.requestId);

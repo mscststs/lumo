@@ -52,10 +52,18 @@ import {
   type HostCommand,
   type HostCommandEnvelope,
   type HostEvent,
+  type HeldConversation,
   type RunningTurnInfo,
   type SlotSnapshot,
 } from '@/lib/turn-host/protocol';
 import { TurnSlot, type SlotPorts } from '@/store/turn/slot';
+import { type Binding, createBinding, isBusy } from './host-binding';
+import {
+  cancelIdleSweep,
+  dropSlot,
+  reclaimSettledParked,
+  scheduleIdleSweep,
+} from './host-gc';
 import type { CompactionNotice, Conversation } from '@/types';
 
 /**
@@ -66,56 +74,6 @@ import type { CompactionNotice, Conversation } from '@/types';
  */
 const SNAPSHOT_INTERVAL_MS = 32;
 
-/**
- * How many parked conversations are kept at once.
- *
- * A parked slot is a conversation the user left while it was still working, and a
- * long session can accumulate them. Settled ones hold no work — their transcript
- * is durable and reopening loads it — so they are what gets dropped when the list
- * grows. A slot that is *still running* is never collected: that would cancel work
- * the user did not cancel.
- */
-const MAX_PARKED_SLOTS = 6;
-
-/**
- * How long a detached, idle slot is kept before it is dropped.
- *
- * A tab-scoped slot outlives the tab: its conversation is durable and its pointer
- * is in session storage, but the in-memory `TurnSlot` (a transcript copy plus its
- * queue) has no owner once the tab is gone. Long enough that "I switched away for
- * a while" still comes back to the live turn, short enough that a long browsing
- * session of dozens of tabs does not accumulate them. A running slot is never
- * collected, so this cannot cancel work.
- */
-const IDLE_SLOT_TTL_MS = 30 * 60 * 1000;
-
-interface Binding {
-  key: string;
-  slot: TurnSlot;
-  scope: PanelScope | null;
-  panelId: number;
-  closeBehavior: 'continue' | 'stop';
-  port: chrome.runtime.Port | null;
-  timer: ReturnType<typeof setTimeout> | null;
-  pending: SlotSnapshot | null;
-  disconnectTimer: ReturnType<typeof setTimeout> | null;
-  idleTimer: ReturnType<typeof setTimeout> | null;
-  /**
-   * No panel owns this slot any more: it was parked when the user moved to
-   * another conversation, or retired out of the way of an adopted one.
-   *
-   * A parked slot keeps running (that is the point) but it no longer owns its
-   * scope's conversation pointer — writing that would drag the panel back to the
-   * conversation the user just left.
-   */
-  parked: boolean;
-  /**
-   * Parked *and* out of the way of an adopted slot: no key can reach it, so it is
-   * only alive to finish its turn. A state, not a key suffix — `debugBackground`
-   * used to count `key.includes('#orphan')`.
-   */
-  orphaned: boolean;
-}
 
 export class TurnHost {
   /** Where the host's conversation writes go (see `host-storage.ts`). */
@@ -226,25 +184,49 @@ export class TurnHost {
   }
 
   /**
-   * Every running turn, to every attached panel.
+   * Which conversation each **attached** slot currently holds.
+   *
+   * A conversation may have only one writer — `saveConversation` replaces the whole
+   * record — so a panel that wants to open one somebody else already holds is sent
+   * there instead (or, in a race, takes it over; see `selectBinding`).
+   */
+  private collectHeld(): HeldConversation[] {
+    const held: HeldConversation[] = [];
+    for (const binding of this.bindings.values()) {
+      const conversationId = binding.slot.snapshot.conversationId;
+      if (!conversationId || !binding.scope || !binding.port) continue;
+      held.push({ conversationId, scope: binding.scope, panelId: binding.panelId });
+    }
+    return held;
+  }
+
+  /**
+   * Every running turn and every held conversation, to every attached panel.
    *
    * A tab-scoped panel shows one tab's slot and nothing else, so this is the only
-   * way it can know that another tab — possibly a closed one — is still working.
-   * Compared against the last published list so a token burst does not re-send an
-   * unchanged list to every port.
+   * way it can know that another tab — possibly a closed one — is still working, or
+   * that a conversation it is about to open is already open somewhere. Compared
+   * against the last published lists so a token burst does not re-send an unchanged
+   * payload to every port.
    */
   private publishRunning(collected: RunningTurnInfo[], force = false): void {
-    const key = collected
-      .map(
-        (turn) =>
-          `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.panelId}:${turn.visible}:${turn.parked}`,
-      )
-      .join('|');
+    const held = this.collectHeld();
+    const key =
+      collected
+        .map(
+          (turn) =>
+            `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.panelId}:${turn.visible}:${turn.parked}`,
+        )
+        .join('|') +
+      '#' +
+      held
+        .map((h) => `${h.conversationId}:${h.scope.windowId}.${h.scope.tabId ?? 'w'}:${h.panelId}`)
+        .join('|');
     if (!force && key === this.runningSignature) return;
     this.runningSignature = key;
 
     for (const binding of this.bindings.values()) {
-      this.post(binding.port, { type: 'host-state', running: collected });
+      this.post(binding.port, { type: 'host-state', running: collected, held });
     }
   }
 
@@ -476,7 +458,7 @@ export class TurnHost {
     const currentKey = this.portKeys.get(port);
     const current = currentKey ? this.bindings.get(currentKey) ?? null : null;
     const existing = this.bindings.get(desiredKey) ?? null;
-    const adopted = this.adoptable(command);
+    const adopted = this.adoptable(command) ?? this.takeOverHeld(command, desiredKey);
 
     if (!adopted) return existing ?? current ?? this.createBinding(desiredKey, command);
 
@@ -577,6 +559,42 @@ export class TurnHost {
   }
 
   /**
+   * Take a conversation away from the panel that holds it, because this one opened
+   * it at the same moment.
+   *
+   * The ordinary path is not this: `host-state.held` lets a panel send the user to
+   * wherever the conversation is already open, so nobody has to lose it. Only a race
+   * — both panels opening it before either saw the other — reaches here, and the
+   * alternative is worse: two slots checkpointing one record, each write replacing
+   * the other's messages (`saveConversation` puts the whole record).
+   *
+   * The loser is told, so it can move to a blank chat instead of showing a
+   * conversation it no longer controls.
+   */
+  private takeOverHeld(
+    command: Extract<HostCommand, { type: 'attach' }>,
+    desiredKey: string,
+  ): Binding | null {
+    const scope = command.scope;
+    const conversationId = command.conversationId;
+    if (!scope || !conversationId) return null;
+
+    for (const [key, binding] of [...this.bindings]) {
+      if (key === desiredKey) continue;
+      // A detached slot has no writer to notify; `adoptable` already owns that case.
+      if (!binding.port) continue;
+      if (binding.slot.currentConversationId !== conversationId) continue;
+
+      this.post(binding.port, { type: 'conversation-taken', conversationId });
+      this.portKeys.delete(binding.port);
+      binding.port = null;
+      this.note(`taken ${key} -> ${desiredKey} cid=${conversationId}`);
+      return binding;
+    }
+    return null;
+  }
+
+  /**
    * A detached slot that already owns the conversation this panel is restoring.
    *
    * Four situations produce one, and all mean "do not start a second turn over the
@@ -633,13 +651,7 @@ export class TurnHost {
     return this.newBinding(key, command.scope, command.panelId, command.closeBehavior);
   }
 
-  /**
-   * A binding with its own `TurnSlot`.
-   *
-   * The slot's ports close over the binding object, which is why a change of
-   * conversation for one panel creates a *new* binding at the same key instead of
-   * swapping the slot inside the old one (see `parkConversation`).
-   */
+  /** A binding with its own `TurnSlot` (see `host-binding.ts`). */
   private newBinding(
     key: string,
     scope: PanelScope | null,
@@ -647,29 +659,20 @@ export class TurnHost {
     closeBehavior: 'continue' | 'stop',
     startSeq = 0,
   ): Binding {
-    const binding: Binding = {
+    return createBinding({
       key,
-      slot: null as unknown as TurnSlot,
       scope,
       panelId,
       closeBehavior,
-      port: null,
-      timer: null,
-      pending: null,
-      disconnectTimer: null,
-      idleTimer: null,
-      parked: false,
-      orphaned: false,
-    };
-    binding.slot = new TurnSlot(this.slotPorts(binding), startSeq);
-    this.bindings.set(key, binding);
-    return binding;
+      startSeq,
+      table: this.bindings,
+      ports: (binding) => this.slotPorts(binding),
+    });
   }
 
   /** Whether this slot has work in flight that must not be interrupted. */
   private isBusy(slot: TurnSlot): boolean {
-    const snapshot = slot.snapshot;
-    return snapshot.isStreaming || snapshot.isCompacting;
+    return isBusy(slot);
   }
 
   /**
@@ -735,59 +738,25 @@ export class TurnHost {
 
   /** Bound the parked set by dropping the ones with nothing left to do. */
   private reclaimSettledParked(): void {
-    const parked = [...this.bindings.values()].filter((binding) => binding.parked);
-    let over = parked.length - MAX_PARKED_SLOTS;
-    if (over <= 0) return;
-    for (const binding of parked) {
-      if (over <= 0) return;
-      if (this.isBusy(binding.slot)) continue;
-      this.dropSlot(binding);
-      over -= 1;
-    }
+    reclaimSettledParked(this.bindings, () => this.syncBadge(), (line) => this.note(line));
   }
 
-  /** Forget a slot: no timers, no port, no memory. The conversation stays on disk. */
+  /** Forget a slot: no timers, no port, no memory (see `host-gc.ts`). */
   private dropSlot(binding: Binding): void {
-    this.bindings.delete(binding.key);
-    this.cancelIdleSweep(binding);
-    if (binding.timer) {
-      clearTimeout(binding.timer);
-      binding.timer = null;
-    }
-    if (binding.disconnectTimer) {
-      clearTimeout(binding.disconnectTimer);
-      binding.disconnectTimer = null;
-    }
-    binding.slot.dispose();
-    this.note(`dropped ${binding.key}`);
+    dropSlot(this.bindings, binding, (line) => this.note(line));
   }
 
-  /**
-   * Drop a slot that nobody is showing and nothing is running.
-   *
-   * Rescheduled while the slot is still working, so a long background turn is
-   * never collected mid-flight; a slot that is re-attached cancels the sweep.
-   * The conversation is already durable, and its pointer lives in session
-   * storage, so dropping the in-memory copy loses nothing the user can see.
-   */
   private scheduleIdleSweep(binding: Binding): void {
-    if (binding.idleTimer) return;
-    binding.idleTimer = setTimeout(() => {
-      binding.idleTimer = null;
-      if (binding.port || !this.bindings.has(binding.key)) return;
-      if (this.isBusy(binding.slot)) {
-        this.scheduleIdleSweep(binding);
-        return;
-      }
-      this.dropSlot(binding);
-      this.syncBadge();
-    }, IDLE_SLOT_TTL_MS);
+    scheduleIdleSweep(
+      this.bindings,
+      binding,
+      () => this.syncBadge(),
+      (line) => this.note(line),
+    );
   }
 
   private cancelIdleSweep(binding: Binding): void {
-    if (!binding.idleTimer) return;
-    clearTimeout(binding.idleTimer);
-    binding.idleTimer = null;
+    cancelIdleSweep(binding);
   }
 
   /**

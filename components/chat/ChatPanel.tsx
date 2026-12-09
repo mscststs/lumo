@@ -8,10 +8,13 @@ import { ChatMessageList } from '@/components/chat/ChatMessageList';
 import { CompactionNotice } from '@/components/chat/CompactionNotice';
 import { ConversationFiles } from '@/components/chat/ConversationFiles';
 import { ConversationHistory } from '@/components/chat/ConversationHistory';
-import { useBackgroundTurns } from '@/lib/hooks/use-background-turns';
+import { useBackgroundTurns, useHeldConversations } from '@/lib/hooks/use-background-turns';
 import { usePanelScope } from '@/lib/hooks/use-panel-scope';
-import { focusTab } from '@/lib/platform/focus-tab';
-import { owningTabToFocus } from '@/lib/platform/background-turns';
+import { focusTab, focusWindow } from '@/lib/platform/focus-tab';
+import {
+  heldElsewhere,
+  owningTabToFocus,
+} from '@/lib/platform/background-turns';
 import { useModelSelection } from '@/store/useModelSelection';
 import { useChatStream } from '@/store/useChatStream';
 import { useComposerDraft } from '@/store/useComposerDraft';
@@ -569,6 +572,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
 
   /** Turns running anywhere in the extension, including orphaned ones. */
   const backgroundTurns = useBackgroundTurns();
+  /** Conversations another panel holds — opening one here would be a second writer. */
+  const heldConversations = useHeldConversations();
   const scope = usePanelScope();
   const runningIds = useMemo(
     () => new Set(backgroundTurns.map((turn) => turn.conversationId)),
@@ -596,13 +601,28 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       if (tabToFocus !== null && (await focusTab(tabToFocus))) {
         return;
       }
+      // Open somewhere else (and not running): go there instead of becoming a
+      // second writer of the same record.
+      const holder = heldElsewhere(heldConversations, id, {
+        scope,
+        panelId: panelIndex,
+      });
+      if (holder) {
+        const reached =
+          holder.scope.tabId != null
+            ? await focusTab(holder.scope.tabId)
+            : await focusWindow(holder.scope.windowId);
+        if (reached) return;
+      }
       await handleSelectConversation(id);
     },
     [
       occupiedSessionIds,
       currentConversation?.id,
       backgroundTurns,
-      scope?.tabId,
+      heldConversations,
+      panelIndex,
+      scope,
       handleSelectConversation,
     ],
   );
