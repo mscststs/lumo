@@ -12,7 +12,12 @@
  *     created;
  *  4. reopening the panel finds the finished reply (attaching, not restarting);
  *  5. with `closePanelBehavior: 'stop'`, the same close interrupts the turn and
- *     persists it as interrupted.
+ *     persists it as interrupted — the policy describes the side panel document,
+ *     not the split view;
+ *  6. a column squeezed out by the width, and a column closed with X, are *layout*
+ *     events: both keep their turns, and the closed one gives up only its slot id.
+ *     (`tests/turn-host.test.ts` covers adopting that parked reply back mid-stream;
+ *     doing it here would mean driving the history list.)
  *
  * Prerequisites (same as the other E2E scripts):
  *   node scripts/e2e/turn-host-model.mjs --port 9321 &
@@ -781,7 +786,7 @@ await sendInColumn('narrow one', 'left');
 await waitForToolRoundTrip(narrowStart, 'windowId');
 
 const narrowSlotsBefore = await offscreenEval(
-  '(globalThis.__lumoTurnHost?.debugState() ?? []).filter((slot) => slot.attached).length',
+  '(globalThis.__lumoTurnHost?.debugState() ?? []).length',
 );
 await setViewport(narrowPanel, 520);
 await sleep(1600);
@@ -792,20 +797,31 @@ const narrowColumns = await evaluate(
 );
 if (narrowColumns !== 1) fail(`expected one column at 520px, saw ${narrowColumns}`);
 
-// Nothing runs unseen: the panels that left the screen released their slots, so
-// the host is left with only the panel still on screen.
-const narrowSlotsAfter = await offscreenEval(
-  '(globalThis.__lumoTurnHost?.debugState() ?? []).filter((slot) => slot.attached).length',
+// A panel that no longer fits is a *detached view*, not a released slot: only one
+// slot is attached, and every slot the layout took off screen is still in the host
+// (its turn may have settled, but nothing was thrown away). Slot keys are stable
+// under a detach, so a count is the honest assertion — an `interrupted` reply would
+// be the old, destructive behaviour.
+const narrowState = await offscreenEval(
+  '(globalThis.__lumoTurnHost?.debugState() ?? []).map((slot) => ({ key: slot.key, attached: slot.attached }))',
 );
-if (narrowSlotsBefore < 3 || narrowSlotsAfter !== 1) {
-  fail(`narrowing left ${narrowSlotsAfter} of ${narrowSlotsBefore} panel turns attached`);
+const narrowAttachedAfter = narrowState.filter((slot) => slot.attached).length;
+if (narrowAttachedAfter !== 1) {
+  fail(`narrowing left ${narrowAttachedAfter} panels attached (expected 1)`);
 }
-// The badge reports background turns, and there must be none to report.
-await waitForBadge(narrowPanel, '');
-console.log('narrowing released the turns that no longer fit');
+if (narrowState.length < narrowSlotsBefore) {
+  fail(`narrowing dropped slots (${narrowSlotsBefore} -> ${narrowState.length}) instead of detaching them`);
+}
+const narrowTrace = String(
+  await offscreenEval('(globalThis.__lumoTurnHost?.debugLog() ?? []).join("\n")'),
+);
+if (!narrowTrace.includes('recv detach')) {
+  fail('narrowing did not detach a view from the host');
+}
+console.log('narrowing detached the views that no longer fit, keeping their slots');
 
-// Widening brings the columns back, on their own conversations, with the
-// abandoned reply kept as an interrupted message.
+// Widening brings the columns back, on their own conversations, with the reply
+// still whole: a resize must not truncate it.
 await setViewport(narrowPanel, 1250);
 await sleep(1200);
 const restoredColumns = await evaluate(
@@ -815,12 +831,17 @@ const restoredColumns = await evaluate(
 if (restoredColumns !== 3) fail(`widening restored ${restoredColumns} columns, not 3`);
 const restoredText = String(await evaluate(narrowPanel, 'document.body.innerText'));
 if (!restoredText.includes('narrow one')) {
-  fail('widening lost the conversation that was interrupted');
+  fail('widening lost the conversation that left the screen');
 }
-console.log('widening brought the columns and their conversations back');
+const restoredConversation = await readLatestConversation(narrowPanel);
+const restoredReply = restoredConversation?.messages?.at(-1);
+if (restoredReply?.interrupted) {
+  fail('widening restored an interrupted reply: the resize cancelled the turn');
+}
+console.log('widening brought the columns back with the reply still whole');
 await closeTab(narrowPanel);
 
-// ── Scenario 6: closing a column stops the turn (not a background task) ─────
+// ── Scenario 6: closing a column keeps the turn and frees its slot id ───────
 await configure({ maxSplitPanels: 3 });
 const columnPanel = await open('sidepanel.html', 'panel-column');
 lastPanel = columnPanel;
@@ -857,15 +878,34 @@ const closedColumn = await evaluate(
 if (closedColumn === 'missing') fail('the left column offered no close button');
 await sleep(1500);
 
-// A stopped turn never becomes a background task, so the badge stays empty.
-await waitForBadge(columnPanel, '');
-const slotsAfter = await offscreenEval(
-  '(globalThis.__lumoTurnHost?.debugState() ?? []).length',
+// The close hands the slot *id* back — the layout recycles ids, so the key must not
+// stay bound — and keeps the turn (parked if it was still working). Either way the
+// key is gone and the conversation is still on disk.
+const closeState = await offscreenEval(
+  '(globalThis.__lumoTurnHost?.debugState() ?? []).map((slot) => slot.key)',
 );
-if (Number(slotsAfter) !== Number(slotsBefore) - 1) {
-  fail(`closing a column left its slot in the host (${slotsBefore} -> ${slotsAfter})`);
+if (!Array.isArray(closeState)) fail(`could not read the host slot table: ${closeState}`);
+if (closeState.some((key) => String(key).endsWith(':p1'))) {
+  fail(`closing a column left its slot key bound: ${JSON.stringify(closeState)}`);
 }
-console.log('closing a column stopped the turn and released the slot');
+const closeTrace = String(
+  await offscreenEval('(globalThis.__lumoTurnHost?.debugLog() ?? []).join("\n")'),
+);
+if (!closeTrace.includes('recv park')) {
+  fail('closing a column did not park its host slot');
+}
+const closedConversation = await readLatestConversation(columnPanel);
+if (!closedConversation) fail('closing a column lost its conversation record');
+const closedReply = closedConversation.messages?.at(-1);
+if (closedReply?.interrupted) {
+  fail('closing a column cancelled the turn instead of parking it');
+}
+// One slot fewer at most: the parked turn may still be running under `#orphan`,
+// which is background work, not a leak.
+if (Number(closeState.length) < Number(slotsBefore) - 1) {
+  fail(`closing a column dropped more than its own slot (${slotsBefore} -> ${closeState.length})`);
+}
+console.log('closing a column kept the turn and freed its slot id');
 await closeTab(columnPanel);
 
 console.log('E2E turn host: ok');

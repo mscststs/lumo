@@ -60,14 +60,16 @@ export class TurnHostClient implements TurnEngine {
   /** Last disconnect reason that was logged, so a down host logs once. */
   private disconnectReason: string | undefined;
   /**
-   * The slot was released (the split column closed for good).
+   * The column was closed: the slot id is given up and the turn keeps running.
    *
-   * `release` drops the binding in the host, and slot ids are recycled by the
-   * layout: an `attach` that runs afterwards — the close path itself updates
-   * state, which re-runs the panel's attach effect — would silently recreate a
-   * slot the host has just been told to forget.
+   * `park` takes the binding out of the host's key table and (when something is
+   * running) moves it out of reach, so an `attach` that runs afterwards — the
+   * close path itself updates state, which re-runs the panel's attach effect —
+   * cannot silently recreate a slot the host has just been told to forget. The
+   * turn is *not* stopped: it is reachable through the running list and adopted
+   * back when its conversation is opened, which is the rule `+` follows too.
    */
-  private released = false;
+  private parked = false;
   private disposed = false;
 
   // -------------------------------------------------------------------------
@@ -120,7 +122,7 @@ export class TurnHostClient implements TurnEngine {
   }
 
   attach(info: AttachInfo): void {
-    if (this.released) return;
+    if (this.parked) return;
     const changed =
       !this.info ||
       !sameScope(this.info.scope, info.scope) ||
@@ -138,15 +140,15 @@ export class TurnHostClient implements TurnEngine {
   }
 
   detach(interrupt: boolean): void {
-    if (this.released) return;
+    if (this.parked) return;
     this.postCommand({ type: 'detach', interrupt });
   }
 
   detachAndClose(interrupt: boolean): void {
-    if (this.released) {
-      this.dispose();
-      return;
-    }
+    // A parked client is already mid-shutdown: `park` owns the sequence (it waits
+    // for the host's reply before dropping the port, exactly as the detach below
+    // does), so doing it twice would only race the message it is waiting on.
+    if (this.parked) return;
     let done = false;
     const finish = () => {
       if (done) return;
@@ -162,7 +164,7 @@ export class TurnHostClient implements TurnEngine {
   }
 
   setVisible(visible: boolean): void {
-    if (this.released || !this.info) return;
+    if (this.parked || !this.info) return;
     this.info = { ...this.info, panelVisible: visible };
     this.postCommand({ type: 'visibility', visible });
   }
@@ -180,10 +182,22 @@ export class TurnHostClient implements TurnEngine {
     return this.request<QueuedUserInput[]>({ type: 'stop' });
   }
 
-  release(): Promise<QueuedUserInput[]> {
-    if (this.released) return Promise.resolve([]);
-    this.released = true;
-    return this.request<QueuedUserInput[]>({ type: 'release' });
+  park(): void {
+    if (this.parked) return;
+    this.parked = true;
+    // Same ordering guarantee as `detachAndClose`: the host has to hear `park`
+    // before the port disappears. A disconnect it sees first is indistinguishable
+    // from a closed panel, and a `closePanelBehavior: 'stop'` policy would abort
+    // the very turn this command exists to keep.
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(fallback);
+      this.dispose();
+    };
+    const fallback = setTimeout(finish, DETACH_CLOSE_FALLBACK_MS);
+    void this.request<null>({ type: 'park' }).catch(() => undefined).finally(finish);
   }
 
   retry(payload: { provider: ProviderConfig; model: ModelConfig }): void {

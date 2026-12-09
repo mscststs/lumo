@@ -133,14 +133,16 @@ export type HostCommand =
   | ({ type: 'send'; content: QueuedUserInput; busySend: BusySendBehavior } & TurnModelSelection)
   | { type: 'stop' }
   /**
-   * Close the panel for good: stop its turn and drop the slot from the host.
+   * The column was closed for good: give up this slot id, keep the turn.
    *
-   * Distinct from `select`, which only empties the slot because the panel is
-   * staying (a switch or a new chat) — and which now parks a running reply instead
-   * of stopping it. Slot ids are reused by the layout, so a released slot must not
-   * leave a running turn behind for the next panel that lands on that id.
+   * Slot ids are reused by the layout, so a closed column's key must not stay
+   * bound — the next panel to land on that id would otherwise inherit a turn it
+   * never started. The turn itself is *not* cancelled: it is parked, so the
+   * running list, the badge and the completion notification still track it and
+   * opening the conversation again adopts it back mid-stream. That is the same
+   * rule `+` follows, which is why both paths share this one parking machinery.
    */
-  | { type: 'release' }
+  | { type: 'park' }
   | ({ type: 'retry' } & Pick<TurnModelSelection, 'provider' | 'model'>)
   | ({ type: 'compact' } & Pick<TurnModelSelection, 'provider' | 'model'>)
   | { type: 'enqueue'; content: QueuedUserInput }
@@ -239,7 +241,7 @@ export type HostEvent =
 /** Commands whose result the caller awaits. */
 type HostRequestCommand = Extract<
   HostCommand,
-  { type: 'stop' | 'dequeue' | 'release' | 'detach' }
+  { type: 'stop' | 'dequeue' | 'park' | 'detach' }
 >;
 
 /** Whether a command expects a `reply`. */
@@ -247,7 +249,7 @@ export function expectsReply(command: HostCommand): command is HostRequestComman
   return (
     command.type === 'stop' ||
     command.type === 'dequeue' ||
-    command.type === 'release' ||
+    command.type === 'park' ||
     command.type === 'detach'
   );
 }

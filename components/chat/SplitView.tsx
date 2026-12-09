@@ -81,16 +81,18 @@ function computeMaxPanels(containerWidth: number, userMax: 1 | 2 | 3): number {
  * stored — one value cannot lag behind the other if there is only one value.
  * Panels are dropped from the left, which is also where a split adds them.
  *
- * A panel that no longer fits is *unmounted* — there are no tabs behind which it
- * could keep running. Nothing is allowed to run out of sight except a turn whose
- * whole side panel was closed (`closePanelBehavior`), so the unmount itself stops
- * the turn (see `useChatStream`'s teardown): the freed layout must not leave an
- * invisible background task behind. The conversation pointer survives, so the
- * panel comes back on the same conversation when the width returns, with the
- * abandoned reply kept as `interrupted`.
+ * A panel that no longer fits is *unmounted*, but its turn keeps running in the
+ * host: an unmount is a detached view, not a cancelled answer, so the slot waits
+ * at its key (badge, completion notification and the history list's running dot
+ * still track it) and re-attaches *mid-stream* when the width comes back. The
+ * conversation pointer survives with it, so the panel returns on the same
+ * conversation rather than a blank one.
  *
- * Manual close (X) removes it from `order` and releases its conversation, but
- * keeps its model choice so re-splitting reopens on the model that slot last used.
+ * Manual close (X) is the one that gives the slot *id* up — the layout recycles
+ * ids, so the key must go — while still keeping the turn: the host parks it, and
+ * opening that conversation again adopts it back (`doc/panel-scope.md`). It also
+ * releases the conversation pointer so a later split opens on a blank chat, but
+ * keeps the model choice, so re-splitting reopens on the model that slot last used.
  *
  * ## Why DOM order is fixed
  *
@@ -409,10 +411,9 @@ export function SplitView() {
    * Whether the split button should be shown.
    *
    * Two conditions, and the width one is not cosmetic: a panel that does not fit
-   * would be created off screen and immediately interrupted by the same rule that
-   * stops a hidden panel's turn, so splitting there would look like the button
-   * did nothing. The button is therefore hidden until the width can show the
-   * result.
+   * is created but never rendered — it would sit off screen with a blank chat the
+   * user cannot reach — so splitting there would look like the button did nothing.
+   * The button is therefore hidden until the width can show the result.
    */
   const canSplit = order.length < maxSplitPanels && allowedPanels > order.length;
 
@@ -438,14 +439,16 @@ export function SplitView() {
   /**
    * Manual close (X): permanently removes a panel from the layout.
    *
-   * The slot leaves `order`, its conversation pointer is released (so another
-   * panel may open that conversation) and its turn is stopped before it unmounts
-   * — slot ids are reused, and a turn left running would be inherited by whatever
-   * lands on the id next.
+   * The slot leaves `order` and its conversation pointer is released (so another
+   * panel may open that conversation), but a running turn is **not** stopped: the
+   * layout recycles slot ids, so `closePanel` parks the host slot — the id is given
+   * up so the next panel on it starts clean, and the reply keeps running with the
+   * badge and the running dot tracking it. Opening the conversation again adopts it
+   * mid-stream, which is the same rule `+` follows.
    *
    * A panel hidden by width is *not* closed: it keeps its place in `order` and
-   * comes back when the panel is wide enough again. Its turn was already
-   * interrupted at the moment it left the screen.
+   * comes back when the panel is wide enough again, and its turn simply keeps
+   * running behind the detached view until then.
    *
    * Siblings that survive keep their slot, their storage and their position, so
    * none of them remounts and none of their streams is interrupted — the failure
@@ -456,9 +459,9 @@ export function SplitView() {
     if (current.length <= 1) return;
     if (!current.includes(slot)) return;
 
-    // Stop the turn and drop the host slot *before* the panel unmounts. Slot ids
-    // are reused by the layout, and a turn left running would be inherited by the
-    // next panel that lands on this id.
+    // Hand the host its slot id back *before* the panel unmounts: slot ids are
+    // reused by the layout, and the key must not stay bound to a turn the next
+    // panel on this id never started. Parking keeps the turn itself running.
     panelHandlesRef.current.get(slot)?.closePanel();
 
     const next = removePanel(current, slot);

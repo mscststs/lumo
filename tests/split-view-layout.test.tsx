@@ -26,6 +26,8 @@ import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
 /** Mount/unmount log per slot, to prove nothing remounts. */
 const mounts: number[] = [];
 const unmounts: number[] = [];
+/** Slots whose handle was asked to give up its host slot (X). */
+const closeRequests: number[] = [];
 /** The props each slot was last rendered with. */
 const lastProps = new Map<number, Record<string, unknown>>();
 /** Every `slot` a given panel element was rendered with, in order. */
@@ -52,7 +54,10 @@ vi.mock('@/components/chat/ChatPanel', () => ({
       addTextAttachment: vi.fn(),
       focus: vi.fn(),
       getCurrentSessionId: () => null,
-          closePanel: () => {},
+          // X: the layout hands the host slot id back *before* the panel unmounts, so
+      // the id can be reused without inheriting this turn. The turn itself keeps
+      // running (`park`), which is why nothing here is expected to remount.
+      closePanel: () => { closeRequests.push(slot); },
       getRoutingState: () => ({ isStreaming: false, hasContent: false }),
       applyQuickAction: vi.fn(),
     }));
@@ -147,6 +152,7 @@ beforeEach(() => {
   slotHistory.clear();
   setLayout.mockClear();
   releasePanelSlot.mockClear();
+  closeRequests.length = 0;
   openPanelSlot.mockClear();
   storedOrder = [2, 1, 0];
   stubContainerWidth(1400); // wide enough for three panels
@@ -297,6 +303,9 @@ describe('closing a panel leaves its siblings alone', () => {
 
     // Only the closed panel goes away.
     expect(unmounts).toEqual([1]);
+    // ...and it handed its host slot id back before unmounting, rather than having
+    // its turn stopped after the fact.
+    expect(closeRequests).toEqual([1]);
     expect(mounts).toEqual([]);
     // Survivors keep their slots, so their storage keys still resolve.
     expect(slotHistory.get(0)).toEqual([0]);
@@ -314,6 +323,19 @@ describe('closing a panel leaves its siblings alone', () => {
     await settle();
 
     expect(setLayout).toHaveBeenCalledWith({ order: [2, 0] });
+  });
+
+  it('never asks the last remaining panel for its host slot', async () => {
+    // Closing is refused before the handle is touched, so the only mounted panel
+    // keeps its slot even if something re-renders the layout.
+    storedOrder = [0];
+    await renderSplitView();
+
+    const close = lastProps.get(0)?.onClose as () => void;
+    await act(async () => { close(); });
+    await settle();
+
+    expect(closeRequests).toEqual([]);
   });
 
   it('hands Settings to the new rightmost panel when the primary is closed', async () => {
@@ -382,31 +404,33 @@ describe('splitting', () => {
 
 describe('width-driven collapse takes panels off screen', () => {
   /*
-   * A panel that does not fit is unmounted, not parked behind a tab: there is no
-   * place to show it, so there is nothing that could legitimately keep running.
-   * Its turn is stopped at the moment it leaves the screen — the only background
-   * turn in the product is one whose whole side panel was closed.
+   * A panel that does not fit is unmounted, but its slot is *not* given up: the
+   * unmount is a detached view, so the turn keeps running in the host and the
+   * panel re-attaches to the same slot — mid-stream — when the width returns
+   * (`tests/turn-host.test.ts` pins that half; these only pin the layout).
    *
-   * What must survive is the *layout*: the slot keeps its place in the order and
-   * its conversation pointer, so widening the panel brings the same conversation
-   * back instead of silently dropping it.
+   * What must survive is therefore both halves of the panel's identity: the slot
+   * keeps its place in the order *and* its conversation pointer, and no close is
+   * implied, so a widening restores the same conversation instead of a blank one.
    */
 
-  it('unmounts the panels that no longer fit and stops their turns', async () => {
+  it('unmounts the panels that no longer fit without closing them', async () => {
     storedOrder = [2, 0, 1];
     // Only wide enough for two columns.
     stubContainerWidth(800);
     const { container } = await renderSplitView();
 
     // Panels are dropped from the left, so slot 2 is the one that goes — it is
-    // never mounted at all, which is why there is no turn to stop here (the
-    // resize case below is the one that has a running panel to take down).
+    // never mounted at all (the resize case below is the one with a running panel
+    // to take off screen).
     expect(paintOrder(container)).toEqual([0, 1]);
     expect(container.querySelector('[data-panel-column="2"]')).toBeNull();
     expect(lastProps.has(2)).toBe(false);
-    // It is not a close: no conversation is released and the order is untouched,
-    // which is what lets the panel come back on the same conversation.
+    // It is not a close: no conversation is released, no host slot is given up and
+    // the order is untouched, which is what lets the panel come back on the same
+    // conversation and keep its turn.
     expect(releasePanelSlot).not.toHaveBeenCalled();
+    expect(closeRequests).not.toContain(2);
     expect(setLayout).not.toHaveBeenCalled();
   });
 
@@ -454,13 +478,13 @@ describe('width-driven collapse takes panels off screen', () => {
 describe('resizing across the column threshold', () => {
   /*
    * Resizing is the one gesture that can take a panel off screen without the user
-   * touching that panel, so it is the one that must stop its turn by itself.
-   * What must still hold is that the columns that remain keep their relative
-   * paint order, that the survivor never remounts, and that widening restores the
-   * arrangement the user asked for.
+   * touching that panel. It is a pure layout change: the column unmounts (which
+   * detaches its view and leaves its turn running), no slot is given up, and
+   * widening restores the arrangement the user asked for with every panel on the
+   * conversation it had.
    */
 
-  it('takes the leftmost panel off screen and stops its turn', async () => {
+  it('takes the leftmost panel off screen without giving up its slot', async () => {
     storedOrder = [2, 1, 0];
     const container = stubResizableContainer(1400);
     const { container: dom } = await renderSplitView();
@@ -470,10 +494,11 @@ describe('resizing across the column threshold', () => {
     await act(async () => { container.resize(800); });
     await settle(300);
 
-    // Slot 2 leaves the screen, so it is unmounted — which is what stops its turn
-    // (`useChatStream` releases the slot on teardown; the panel-level tests pin
-    // that, this one pins that the panel really goes).
+    // Slot 2 leaves the screen, so it is unmounted. That is a detached view, not a
+    // close: the layout does not ask for its host slot (`closeRequests` stays
+    // empty), and `useChatStream`'s teardown detaches whichever engine is running.
     expect(unmounts).toEqual([2]);
+    expect(closeRequests).not.toContain(2);
     // The survivors neither move nor renumber, and nothing remounts.
     expect(mounts).toEqual([]);
     expect(paintOrder(dom)).toEqual([1, 0]);

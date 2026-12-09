@@ -27,10 +27,16 @@
  *
  * A panel can go away in two ways: its document is closed (the Port disconnects)
  * or its React subtree unmounts while the document lives (split view narrowing,
- * conversation switch). Both are routed through {@link TurnHost.releaseSlot},
- * which applies the user's `closePanelBehavior`. Disconnects get a short grace
- * period because React StrictMode mounts, unmounts and mounts again in
- * development; without it, that second unmount would kill a just-started turn.
+ * a column close, conversation switch). Neither cancels a turn: a document going
+ * away is judged by `closePanelBehavior` in {@link TurnHost.releaseSlot}, and a
+ * view that merely left the screen detaches, leaving the slot running for whichever
+ * view comes back to the same key. Disconnects get a short grace period because
+ * React StrictMode mounts, unmounts and mounts again in development; without it,
+ * that second unmount would kill a just-started turn.
+ *
+ * The one case that touches the slot *table* is a closed column: `park` gives the
+ * id back to the layout through {@link TurnHost.clearSlot}, which keeps the turn
+ * (see `pushOutOfReach`).
  */
 
 import { TurnHostStorage } from '@/store/turn/host-storage';
@@ -449,7 +455,7 @@ export class TurnHost {
     return binding;
   }
 
-  /** Choose (and, on adoption, retire around) the slot this view lands on. */
+  /** Choose (and, on adoption, clear around) the slot this view lands on. */
   private selectBinding(
     port: chrome.runtime.Port,
     desiredKey: string,
@@ -463,8 +469,10 @@ export class TurnHost {
     if (!adopted) return existing ?? current ?? this.createBinding(desiredKey, command);
 
     // Whatever was bound here is being replaced by a live turn.
-    if (existing) this.retire(existing);
-    if (current && current !== existing && current !== adopted) this.retire(current);
+    if (existing) this.clearSlot(existing, { orphaned: true });
+    if (current && current !== existing && current !== adopted) {
+      this.clearSlot(current, { orphaned: true });
+    }
     this.releaseAdoptedPointer(adopted, command, desiredKey);
     return adopted;
   }
@@ -610,6 +618,8 @@ export class TurnHost {
    * Constraints, each of which rules out a case that must *not* adopt:
    * - different key, so a slot never adopts itself;
    * - no live port, so a conversation the user can see is never taken away;
+   * - not orphaned, so a slot retired out of the way of the adoption that
+   *   already replaced it cannot be handed back out (see `pushOutOfReach`);
    * - exactly one candidate, because two matches would make the choice arbitrary.
    *   Same window wins over another window, and the same panel id wins inside
    *   that, so the ordinary case (a conversation parked by *this* panel) is never
@@ -629,7 +639,7 @@ export class TurnHost {
 
     const candidates = [...this.bindings.entries()].filter(([key, binding]) => {
       if (key === bindingKey(scope, command.slot)) return false;
-      if (binding.port) return false;
+      if (binding.port || binding.orphaned) return false;
       return binding.turnSlot.currentConversationId === conversationId;
     });
     if (candidates.length === 0) return null;
@@ -702,25 +712,15 @@ export class TurnHost {
 
     const key = binding.key;
     const port = binding.port;
-    const conversationId = binding.turnSlot.currentConversationId;
     // The fresh slot is a *different* slot, so its `instanceId` already tells the
     // client not to compare sequences. Continuing the numbering anyway keeps the
     // log readable and makes the order obvious when two slots are in play.
     const startSeq = binding.turnSlot.snapshot.seq + 1;
     const { scope, slot, closeBehavior } = binding;
 
-    // The running slot keeps this binding, now un-attachable and invisible.
-    binding.port = null;
-    if (port && this.portKeys.get(port) === key) this.portKeys.delete(port);
-    binding.turnSlot.setPanelVisible(false);
-    this.bindings.delete(key);
-    this.orphanSeq += 1;
-    binding.key = `${key}#orphan${this.orphanSeq}`;
-    binding.parked = true;
-    binding.orphaned = false;
-    this.bindings.set(binding.key, binding);
-    this.scheduleIdleSweep(binding);
-    this.note(`parked ${key} cid=${String(conversationId)} -> ${binding.key}`);
+    // The running slot keeps this binding, now un-attachable and invisible, and
+    // still adoptable: the user can come back to the conversation it holds.
+    this.pushOutOfReach(binding, false);
 
     // The panel's key gets a fresh slot for the conversation it is opening.
     const fresh = this.newBinding(key, scope, slot, closeBehavior, startSeq);
@@ -760,18 +760,21 @@ export class TurnHost {
   }
 
   /**
-   * Drop a binding because its slot is being replaced by an adopted one.
+   * Give up a binding: drop it if it is idle, park it if it is still working.
    *
-   * An idle slot is disposed outright. A slot that is still working is *not*
-   * stopped — the user did not cancel it — it is moved to a key nothing can
-   * attach to, where it keeps publishing (so the badge and the running list stay
-   * honest) until it settles and the idle sweep collects it.
+   * Nothing here cancels a turn — the two callers are the two ways a slot stops
+   * being reachable by its key, and neither is a user pressing Stop:
+   *
+   * - `orphaned: true` — the slot was displaced by another slot that just adopted
+   *   its conversation, so nothing may adopt it back (see {@link adoptable}); it is
+   *   only alive to finish its turn.
+   * - `orphaned: false` — a column was closed (`park`): the conversation is the
+   *   user's to come back to, so the parked slot is optimistically *adoptable*.
+   *
+   * Either way the record is merged as the turn settles, and the idle sweep
+   * collects the in-memory slot once there is nothing left to do.
    */
-  private retire(binding: Binding): void {
-    if (binding.port) {
-      if (this.portKeys.get(binding.port) === binding.key) this.portKeys.delete(binding.port);
-      binding.port = null;
-    }
+  private clearSlot(binding: Binding, options: { orphaned: boolean }): void {
     if (binding.timer) {
       clearTimeout(binding.timer);
       binding.timer = null;
@@ -786,28 +789,49 @@ export class TurnHost {
       this.dropSlot(binding);
       return;
     }
+    this.pushOutOfReach(binding, options.orphaned);
+  }
 
-    this.bindings.delete(binding.key);
+  /**
+   * Move a working slot to a key nothing can attach to by name.
+   *
+   * The slot keeps its `Binding` (its slot ports close over it) and keeps
+   * publishing, so the badge and the running list stay honest until it settles
+   * and the idle sweep collects it. Only adoption — which looks a conversation up
+   * by id, not by key — can reach it again, which `orphaned` decides.
+   */
+  private pushOutOfReach(binding: Binding, orphaned: boolean): void {
+    const key = binding.key;
+    const conversationId = binding.turnSlot.currentConversationId;
+
+    if (binding.port) {
+      if (this.portKeys.get(binding.port) === key) this.portKeys.delete(binding.port);
+      binding.port = null;
+    }
+    binding.turnSlot.setPanelVisible(false);
+
+    this.bindings.delete(key);
     this.orphanSeq += 1;
-    binding.key = `${binding.key}#orphan${this.orphanSeq}`;
+    binding.key = `${key}#orphan${this.orphanSeq}`;
     binding.parked = true;
-    binding.orphaned = true;
+    binding.orphaned = orphaned;
     this.bindings.set(binding.key, binding);
-    this.note(`orphaned ${binding.key} (still working)`);
-    // Nothing can attach to an orphan, so it must collect itself once it settles.
     this.scheduleIdleSweep(binding);
+    this.note(
+      `${orphaned ? 'orphaned' : 'parked'} ${key} cid=${String(conversationId)} -> ${binding.key}`,
+    );
   }
 
   private async runCommand(port: chrome.runtime.Port, command: HostCommand): Promise<unknown> {
     const binding = this.bindingForPort(port);
     if (!binding) {
       // Some commands are safe to lose: `visibility` can arrive while a panel is
-      // re-attaching, and `detach`/`release` can race the close that already
-      // removed the slot. Anything else before `attach` is a protocol error.
+      // re-attaching, and `detach`/`park` can race the close that already removed
+      // the slot. Anything else before `attach` is a protocol error.
       if (
         command.type === 'visibility' ||
         command.type === 'detach' ||
-        command.type === 'release'
+        command.type === 'park'
       ) {
         return null;
       }
@@ -858,16 +882,19 @@ export class TurnHost {
         return null;
       case 'stop':
         return slot.stop();
-      case 'release': {
-        // Stop the turn, then drop the slot entirely: slot ids are reused by the
-        // layout, and a surviving binding would hand the next panel on this id a
-        // running turn it never started.
-        const dropped = slot.abandon();
-        this.dropSlot(binding);
-        if (this.portKeys.get(port) === binding.key) this.portKeys.delete(port);
-        this.note(`release ${binding.key}`);
+      case 'park': {
+        // The column is gone and the layout recycles slot ids, so the key must not
+        // stay bound — but the reply keeps running, exactly as `+` leaves one
+        // behind: parked, tracked by the running list and the badge, adoptable
+        // again when the conversation is opened. An idle slot has nothing to keep
+        // and is simply dropped.
+        this.note(`park ${binding.key}`);
+        this.portKeys.delete(port);
+        binding.port = null;
+        this.clearSlot(binding, { orphaned: false });
+        this.reclaimSettledParked();
         this.syncBadge();
-        return dropped;
+        return null;
       }
       case 'retry':
         slot.retry({ provider: command.provider, model: command.model });

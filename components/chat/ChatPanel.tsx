@@ -73,11 +73,12 @@ export interface ChatPanelHandle {
   /** Get the current conversation ID */
   getCurrentSessionId: () => string | null;
   /**
-   * Stop this panel's turn and drop its host slot, before it leaves the screen.
+   * Give up this panel's host slot, before it leaves the screen.
    *
-   * Called by the layout on a real close (X). Narrowing does not need it: the
-   * unmount itself releases the turn (see `useChatStream`'s teardown), and by
-   * then this handle has already been detached.
+   * Called by the layout on a real close (X). The turn is not stopped: it keeps
+   * running in the background and its conversation can be adopted back mid-stream
+   * (the same rule `+` follows). Narrowing does not need this call at all — an
+   * unmounted panel detaches in `useChatStream`'s teardown and keeps its slot.
    */
   closePanel: () => void;
   /**
@@ -536,10 +537,11 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       chatInputRef.current?.addTextAttachment(attachment),
     focus: () => chatInputRef.current?.focus(),
     getCurrentSessionId: () => currentConversation?.id ?? null,
-    // Closing a column is not just an unmount: the turn has to stop and the slot
-    // has to leave the host, because the layout reuses slot ids.
+    // Closing a column is not just an unmount: the slot id has to leave the host,
+    // because the layout reuses ids — but the turn keeps running (parked) and is
+    // adopted back when the conversation is opened.
     closePanel: () => {
-      void handleClosePanel();
+      handleClosePanel();
     },
     getRoutingState: () => ({
       isStreaming,

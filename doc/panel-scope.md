@@ -70,15 +70,32 @@ so a panel can never mount against a guessed scope. Platforms without
 |---|---|
 | loses the document (panel closed, window closed, extension reloaded) | `detach(closePanelBehavior === 'stop')` |
 | **loses its scope** (user switched tabs) | `detachAndClose(false)` — the turn keeps running; only the view leaves |
-| loses its slot (split column closed, panel too narrow) | `release()` — stopped, partial reply persisted as `interrupted` |
+| **leaves the screen** (panel too narrow, or its column closed) | `detachAndClose(false)` on the unmount, `park()` on an explicit close — both keep the turn running |
 
-The order in the middle row matters: Chrome delivers port messages
-asynchronously, so the client posts `detach` and only disconnects ~50 ms later.
-A disconnect the host sees first is indistinguishable from a closed panel and
-would apply `closePanelBehavior` to a turn the user merely navigated away from.
+A view leaving is never a cancel. `+` already worked that way (it parks the running
+slot); a column that the window squeezed out, and a column closed with X, follow the
+same rule. Nothing about a split-view gesture is destructive on its own.
+
+The engine keeps two things apart, and neither of them is "stop":
+
+- **`detachAndClose(false)`** — the view is gone but the slot stays: the scope moved,
+  or the layout took the column off screen. The slot waits at its key, so the panel
+  re-attaches to it when it comes back and lands mid-stream.
+- **`park()`** — the slot *id* is given up (the layout recycles ids, so a surviving
+  binding would hand the next panel on that id a turn it never started) while the
+  turn keeps running as a parked slot, reachable through the running list and
+  adopted back when its conversation is opened. Idle slots are simply dropped.
+
+The ordering matters in both: Chrome delivers port messages asynchronously, so the
+client posts the command and only disconnects once the host has answered (with a
+bounded fallback timer if the host died mid-flight). A disconnect the host sees first
+is indistinguishable from a closed panel and would apply `closePanelBehavior` to a
+turn the user merely navigated away from.
 
 Switching back re-attaches to the same binding key and replays a full snapshot, so
-the panel lands mid-stream rather than restarting it.
+the panel lands mid-stream rather than restarting it. The pointer is never written by
+the host, and a narrowed column keeps its pointer, which is what makes the return
+identical rather than merely similar.
 
 ## Host slot table
 
@@ -94,9 +111,13 @@ detached slot — possibly still streaming.
   retrievable after its tab was closed, or the user came back to a chat it parked.
   Constraints: no live port on the source, and exactly one candidate — a candidate
   in the same window, then the same slot index, wins.
-- **Retirement.** A slot displaced by an adoption is disposed if idle, or moved to
-  `#orphanN` (un-attachable) if it is still working, so it finishes rather than
-  being cancelled.
+- **Parking and retirement.** Two events take a slot out of reach of its key without
+  cancelling it: a column close (`park`) and a slot displaced by an adoption. Both go
+  through `host.clearSlot`: an idle slot is dropped, a working one moves to
+  `#orphanN` — a key nothing can attach to by name — and keeps publishing, so the
+  badge and the running list stay honest. The difference is `Binding.orphaned`: a
+  `park`ed slot is exactly what adoption is for, a retired one is only alive to
+  finish its turn and is skipped by `adoptable`.
 - **Retention.** Detached, idle slots are dropped after 30 minutes; running slots
   are never collected. Closing a tab needs no signal: its slots are already
   detached, and the conversation is durable. The parked set is additionally bounded
@@ -111,8 +132,9 @@ slot instead of aborting it: the panel's key gets a fresh slot, and the reply ke
 streaming in an un-attachable `#orphan` binding. Its queued messages stay with it —
 they were written for that conversation, and its turn still delivers them.
 Returning to the conversation adopts the parked slot, so the user lands mid-stream.
-Deleting a conversation, clearing history, or closing its split column still
-stops the turn; navigation never does.
+Only two things stop a turn the user did not stop: deleting the conversation (or
+clearing history) and `closePanelBehavior: 'stop'` when the whole documented panel
+goes away. Closing a column is not one of them — it parks, like `+` does.
 
 ## Background work in the UI
 
@@ -230,3 +252,16 @@ string log in an offscreen document nobody opens devtools on.
 - **A pointer may name a deleted conversation.** The restore path clears it instead
   of re-reading a missing record on every mount, and `forget` clears every scope
   that pointed at the deleted conversation.
+- **A turn can run with nothing on screen to stop it.** That is the price of "a view
+  leaving never cancels a turn", and it is why the running list exists: the
+  conversation's dot adopts the reply back into a visible panel, and the toolbar
+  badge counts it. Widening the panel brings the column — and the stream — back.
+- **`tabId` scope, another tab, and a reply in a column that still does not fit.**
+  Clicking the dot travels to that tab first (`owningTabToFocus`), where the same
+  reply may still be in a column the width hides; a second click adopts it there.
+  The list cannot know the other tab's width, and guessing would be worse.
+- **Platforms without an offscreen document (Firefox).** The inline engine's slot
+  lives in the panel document, so it has nothing to detach *to*: `detachAndClose` and
+  `park` both abandon there, and a narrowed or closed column keeps the old
+  destructive behaviour. This is a capability boundary, not a policy — see
+  `store/turn/engine.ts`.

@@ -796,7 +796,58 @@ describe('turn host over the port protocol', () => {
     client.dispose();
   });
 
-  it('release stops the turn and drops the slot for the next panel on that id', async () => {
+  it('keeps the turn running when a column is closed, and frees the slot id', async () => {
+    // Closing a column is `+` in another shape: the *id* goes back to the layout,
+    // the reply does not stop. The two must not be confused, which is exactly why
+    // the command is `park` and no longer `release`.
+    const host = createHost();
+    const client = new TurnHostClient();
+    client.attach(attachInfo());
+    // The column that stays on screen: it has to learn about the closed one, which
+    // is what the running list and the badge are published to.
+    const sibling = new TurnHostClient();
+    sibling.attach(attachInfo({ slot: 1 }));
+    await sleep(30);
+
+    await client.send(sendInput('work'));
+    await sleep(60);
+    const conversationId = client.snapshot()!.conversationId!;
+    streams[0]!.update([{ type: 'text', text: 'half', state: 'streaming' }] as ChatMessagePart[]);
+    await sleep(40);
+
+    client.park();
+    await sleep(80);
+
+    // The answer survives, and the slot is reported as parked background work.
+    expect(streams[0]!.aborted).toBe(false);
+    expect(host.snapshotFor('w1:p0')).toBeNull();
+    expect(host.debugBackground()).toMatchObject({ parked: 1, orphaned: 0, running: 1 });
+    const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
+    expect(getBackgroundTurns()).toMatchObject([
+      { conversationId, visible: false, parked: true },
+    ]);
+    expect(badgeCounts().at(-1)).toBe(1);
+
+    // Slot ids are reused by the layout: the next panel on this id must start
+    // blank, with no inherited turn — and must not disturb the parked one.
+    const next = new TurnHostClient();
+    next.attach(attachInfo());
+    await sleep(60);
+    expect(next.snapshot()?.conversationId).toBeNull();
+    expect(next.snapshot()?.isStreaming).toBe(false);
+    expect(host.debugBackground()).toMatchObject({ parked: 1, running: 1 });
+
+    // The turn still finishes and persists, with nobody watching it.
+    streams[0]!.finish('parked reply');
+    await sleep(160);
+    expect(getBackgroundTurns()).toHaveLength(0);
+    const stored = await getConversation(conversationId);
+    expect(stored?.messages.at(-1)?.interrupted).toBeUndefined();
+    next.dispose();
+    sibling.dispose();
+  });
+
+  it('adopts a parked column back mid-stream when its conversation is reopened', async () => {
     const host = createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
@@ -804,30 +855,65 @@ describe('turn host over the port protocol', () => {
 
     await client.send(sendInput('work'));
     await sleep(60);
+    const conversationId = client.snapshot()!.conversationId!;
     streams[0]!.update([{ type: 'text', text: 'half', state: 'streaming' }] as ChatMessagePart[]);
     await sleep(40);
 
-    await client.release();
-    await sleep(60);
+    client.park();
+    await sleep(80);
+    expect(streams[0]!.aborted).toBe(false);
 
-    expect(streams[0]!.aborted).toBe(true);
-    expect(host.debugState()).toEqual([]);
+    // The user opens the same conversation again (history, or a new column routed
+    // to it). The parked slot is re-keyed onto this view instead of a second turn
+    // starting over one record.
+    const reopened = new TurnHostClient();
+    reopened.attach(attachInfo({ conversationId }));
+    await sleep(80);
 
-    // Slot ids are reused by the layout: the next panel on this id must start
-    // blank, with no inherited turn.
-    const next = new TurnHostClient();
-    next.attach(attachInfo());
-    await sleep(40);
-    expect(next.snapshot()?.conversationId).toBeNull();
-    expect(next.snapshot()?.isStreaming).toBe(false);
+    expect(reopened.snapshot()?.conversationId).toBe(conversationId);
+    expect(reopened.snapshot()?.isStreaming).toBe(true);
+    expect(host.debugBackground()).toMatchObject({ parked: 0, running: 1 });
+    expect(host.snapshotFor('w1:p0')?.isStreaming).toBe(true);
+    reopened.dispose();
+  });
 
-    // A detach racing the released slot must not resurrect anything.
-    next.detach(false);
+  it('resumes the same slot when a narrowed panel comes back', async () => {
+    // A panel that does not fit is unmounted, which is a *detached view*: the slot
+    // waits at its key and the reply keeps streaming, so widening the panel lands
+    // in the middle of it instead of on an `interrupted` truncation.
+    const host = createHost();
+    const client = new TurnHostClient();
+    client.attach(attachInfo({ slot: 1 }));
     await sleep(20);
-    next.attach(attachInfo());
+
+    await client.send(sendInput('work'));
+    await sleep(60);
+    const conversationId = client.snapshot()!.conversationId!;
+    streams[0]!.update([{ type: 'text', text: 'half', state: 'streaming' }] as ChatMessagePart[]);
     await sleep(40);
-    expect(next.snapshot()?.isStreaming).toBe(false);
-    next.dispose();
+
+    client.detachAndClose(false);
+    await sleep(360);
+
+    expect(streams[0]!.aborted).toBe(false);
+    expect(host.snapshotFor('w1:p1')?.isStreaming).toBe(true);
+    // Detached, not parked: the slot still owns this window's pointer, which is
+    // what tells the panel to restore *it* when the width returns.
+    expect(host.debugBackground()).toMatchObject({ parked: 0, running: 1 });
+
+    const back = new TurnHostClient();
+    back.attach(attachInfo({ slot: 1, conversationId }));
+    await sleep(80);
+
+    expect(back.snapshot()?.conversationId).toBe(conversationId);
+    expect(back.snapshot()?.isStreaming).toBe(true);
+
+    streams[0]!.finish('the rest of it');
+    await sleep(160);
+    const stored = await getConversation(conversationId);
+    expect(stored?.messages.at(-1)?.interrupted).toBeUndefined();
+    expect(back.snapshot()?.isStreaming).toBe(false);
+    back.dispose();
   });
 
   it('reports a disconnected panel as invisible before the grace window ends', async () => {

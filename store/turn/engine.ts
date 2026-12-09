@@ -54,14 +54,22 @@ export interface TurnEngine {
   attach(info: AttachInfo): void;
   detach(interrupt: boolean): void;
   /**
-   * Detach and drop the connection, in that order.
+   * The view is gone for good: detach, then drop the connection.
    *
-   * Used when the panel unmounts for a reason that is not "this slot is gone":
-   * the scope moved to another tab. The host has to hear the detach *before* the
-   * port disappears, because a bare disconnect is indistinguishable from a closed
-   * panel and would apply `closePanelBehavior` to a turn the user only navigated
-   * away from. Chrome delivers port messages asynchronously, so the engine
-   * decides how to sequence the two.
+   * Used whenever a mounted panel stops being mounted but its slot is not being
+   * given up: the scope moved to another tab, or the layout took the column off
+   * screen (the window got narrower). A turn that was running **keeps running** in
+   * the host, and the panel re-attaches to the same key when it comes back, so the
+   * reply is still there — mid-stream, not restarted.
+   *
+   * The host has to hear the detach *before* the port disappears, because a bare
+   * disconnect is indistinguishable from a closed panel and would apply
+   * `closePanelBehavior` to a turn the user only navigated away from. Chrome
+   * delivers port messages asynchronously, so the engine decides how to sequence
+   * the two.
+   *
+   * The inline engine cannot honour that promise — its slot lives in this
+   * document — so it abandons there (see its implementation).
    */
   detachAndClose(interrupt: boolean): void;
   setVisible(visible: boolean): void;
@@ -69,12 +77,18 @@ export interface TurnEngine {
   send(input: SlotSendInput): Promise<void>;
   stop(): Promise<QueuedUserInput[]>;
   /**
-   * Close the panel for good: stop the turn and drop the slot.
+   * Close this column for good: give up the slot id, keep the turn.
    *
-   * Only the hosted engine can drop a slot; the inline engine treats it as an
-   * abandon, because its "slot" dies with the component anyway.
+   * The slot key has to go — the layout recycles slot ids, and a surviving turn
+   * would be inherited by the next panel that lands on this id — but the reply
+   * itself is not cancelled. It is parked: the badge and the running dot track it,
+   * and opening the conversation again adopts it back mid-stream. That is the same
+   * rule `+` follows, and it is deliberately the same machinery.
+   *
+   * The inline engine has no host to park in: its "slot" dies with the component,
+   * so it abandons instead.
    */
-  release(): Promise<QueuedUserInput[]>;
+  park(): void;
   retry(payload: { provider: ProviderConfig; model: ModelConfig }): void;
   compact(payload: { provider: ProviderConfig; model: ModelConfig }): void;
   enqueue(content: QueuedUserInput): void;
@@ -109,8 +123,8 @@ export class InlineTurnEngine implements TurnEngine {
   private readonly savedListeners = new Set<(conversationId: string | null) => void>();
   private readonly conversationListeners = new Set<(conversationId: string | null) => void>();
   private visible = true;
-  /** Released for good: a late `attach` must not resurrect the slot. */
-  private released = false;
+  /** Abandoned for good: a late `attach` must not resurrect the slot. */
+  private abandoned = false;
 
   constructor(private readonly ports: InlineEnginePorts) {
     this.slot = new TurnSlot({
@@ -175,7 +189,7 @@ export class InlineTurnEngine implements TurnEngine {
   }
 
   attach(info: AttachInfo): void {
-    if (this.released) return;
+    if (this.abandoned) return;
     this.visible = info.panelVisible;
     this.slot.setPanelVisible(info.panelVisible);
     // `select` abandons the outgoing conversation itself, silently. There is no
@@ -192,10 +206,13 @@ export class InlineTurnEngine implements TurnEngine {
     if (interrupt) this.slot.stop();
   }
 
-  detachAndClose(interrupt: boolean): void {
-    // The inline slot lives in this document, so closing the connection and
-    // detaching are the same act; nothing can outlive it either way.
-    this.detach(interrupt);
+  detachAndClose(_interrupt: boolean): void {
+    // The inline slot lives in this document, so a view that is gone for good has
+    // nobody to hand the turn to. Keeping it would leak a slot that later writes
+    // the same conversation record as the panel that comes back — two writers — so
+    // it is abandoned here. This is the one place the two engines differ; it is a
+    // platform capability, not a policy (see `doc/panel-scope.md`).
+    this.park();
   }
 
   setVisible(visible: boolean): void {
@@ -220,10 +237,19 @@ export class InlineTurnEngine implements TurnEngine {
     return this.slot.stop();
   }
 
-  async release(): Promise<QueuedUserInput[]> {
-    // The inline slot has no host-side lifetime: abandoning it is the whole job.
-    this.released = true;
-    return this.slot.abandon();
+  park(): void {
+    // Nothing outlives this document, and a slot left running behind an unmounted
+    // panel would checkpoint the same conversation as the next panel on its id.
+    // Queued messages go with the turn: there is no host slot to keep them in and
+    // no mounted panel to hand them back to.
+    this.abandoned = true;
+    const dropped = this.slot.abandon();
+    if (dropped.length > 0) {
+      console.info(
+        '[Lumo] Discarded queued messages: this platform cannot park a turn.',
+        dropped.length,
+      );
+    }
   }
 
   retry(payload: { provider: ProviderConfig; model: ModelConfig }): void {

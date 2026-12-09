@@ -304,9 +304,9 @@ export class TurnSlot {
    * is the same teardown *without* that notification, for the one caller that
    * does it in order to select another conversation. Emitting "this slot has no
    * conversation" a tick before "it has this one" makes the panel follow the empty
-   * state and then fight its way back. Every destructive caller (deleted, cleared,
-   * released) keeps the notification, because there the view genuinely has to move
-   * off the conversation.
+   * state and then fight its way back. Every destructive caller (deleted, cleared)
+   * keeps the notification, because there the view genuinely has to move off the
+   * conversation.
    */
   abandon(): QueuedUserInput[] {
     return this.teardown(true);

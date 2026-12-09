@@ -2,15 +2,18 @@
 /**
  * What happens to a running turn when its panel leaves the screen.
  *
- * The product rule is narrow on purpose: a turn may keep running unseen only when
- * the whole side panel was closed, and that path is `closePanelBehavior` + the
- * offscreen host. Every other way a panel can disappear — closed with X, or taken
- * off screen because the window got narrower — must stop the turn, because nothing
- * is left to show its progress and nothing in the UI can stop it.
+ * The product rule is that a view leaving never cancels a turn: the slot keeps
+ * running in the host, and the panel re-attaches to it when it comes back. The
+ * hosted engine is what makes that possible, and `tests/turn-host.test.ts` pins it
+ * for both ways a view can go away (a closed column and a narrowed one).
  *
- * Unmount is the only place that can tell those cases apart, which makes it the
- * one that has to be pinned: `pagehide`/`beforeunload` apply the user's policy,
- * and a teardown without them releases the slot.
+ * This file pins the *other* half of the contract — the two teardown paths that
+ * every engine has to distinguish — through the inline engine, which is what runs
+ * without an offscreen document (Firefox, and jsdom). Its slot dies with the
+ * document, so "keep it running" is not available there and it abandons instead;
+ * what must still hold is that `pagehide`/`beforeunload` apply the user's
+ * `closePanelBehavior` and that the teardown following them does not restate it
+ * in another voice.
  */
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
@@ -120,7 +123,10 @@ async function startTurn(
 }
 
 describe('a panel leaving the screen', () => {
-  it('stops the running turn when it unmounts with the document alive', async () => {
+  it('abandons the turn on unmount, because an inline slot cannot outlive it', async () => {
+    // The degradation, not the policy: keeping this slot would leak a second writer
+    // for the same conversation record the moment the panel remounted. The hosted
+    // engine keeps it instead — same call, different capability.
     stubChrome();
     const { result, unmount } = renderHook(() => useChatStream({ slot: 0 }));
     await startTurn(result);
@@ -136,6 +142,25 @@ describe('a panel leaving the screen', () => {
     });
 
     expect(signal.aborted).toBe(true);
+  });
+
+  it('abandons too when the column is closed through the panel handle', async () => {
+    // X goes through `park` rather than through the teardown, and the inline engine
+    // still has nothing to park in.
+    stubChrome();
+    const { result, unmount } = renderHook(() => useChatStream({ slot: 0 }));
+    await startTurn(result);
+
+    const signal = signals[0]!;
+    act(() => {
+      result.current.handleClosePanel();
+    });
+    await act(async () => {
+      await sleep(60);
+    });
+
+    expect(signal.aborted).toBe(true);
+    unmount();
   });
 
   it('keeps the user policy in charge when the document unloads', async () => {

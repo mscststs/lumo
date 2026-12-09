@@ -36,17 +36,20 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 - Closing the panel disconnects the view. The slot keeps running, and the next
   attach replays a full snapshot (so a reopened panel lands mid-stream).
 - A slot is keyed by `(scope, slot)` — a window, or one tab when the panel
-  follows the active tab (`doc/panel-scope.md`). Switching tabs *detaches* the
-  view and leaves the slot running; closing a split column *releases* it, which
-  stops the turn. The engine keeps those two apart (`detachAndClose` vs
-  `release`), and a scope switch never applies `closePanelBehavior`.
+  follows the active tab (`doc/panel-scope.md`). A view leaving never stops a
+  turn, whichever way it leaves: switching tabs, a column squeezed out by the
+  width, and a column closed with X all leave the slot running. The engine tells
+  the three apart only by what happens to the slot *key* — `detachAndClose` keeps
+  it (the view comes back to the same slot), `park` gives the id back to the
+  layout while the turn keeps going. Neither applies `closePanelBehavior`, which
+  is a statement about the side panel document, not about a column.
 - Switching to **another conversation** in the same panel parks the running slot
   rather than aborting it: the panel's key moves to a fresh slot, the running one
   becomes an un-attachable `#orphan` that keeps streaming (badge, notification and
   the history list's running dot keep tracking it). Opening that conversation
   again adopts the parked slot, so the reply is still there, mid-stream.
   `abandon` — the command that really stops a turn — is therefore sent only by
-  delete/clear/release, never by navigation.
+  delete and clear, never by navigation or by a layout gesture.
 - `host-state` also reports `held`: the conversation each attached slot holds. A
   conversation has one writer (`saveConversation` replaces the record), so a panel
   sends the user to whoever holds it; only a race reaches the takeover, which moves
@@ -78,11 +81,13 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   reconciliation: `host-state` is event-driven, so a message lost to a dying port
   would otherwise leave a conversation marked as running (or unmarked) until the
   next unrelated change.
-- `detachAndClose` posts `detach` and disconnects ~50 ms later. That delay is a
-  timing compromise, not protocol semantics: Chrome delivers port messages
-  asynchronously, and a disconnect the host sees first is indistinguishable from a
-  closed panel. The robust form would be a `detach` reply the client awaits; the
-  panel is unmounting, so it keeps the bounded delay instead.
+- `detachAndClose` (and `park`) post the command and disconnect once the host has
+  answered, with a bounded fallback timer for a host that died mid-flight. The
+  reply *is* the ordering guarantee, and it is load-bearing in both directions:
+  Chrome delivers port messages asynchronously, so a disconnect the host sees
+  first is indistinguishable from a closed panel — which under
+  `closePanelBehavior: 'stop'` would abort the very turn these commands exist to
+  keep running.
 - `closePanelBehavior: 'stop'` restores the old behaviour: detach aborts the
   turn and persists it as interrupted.
 - The worker owns everything the offscreen document cannot do: it only receives
@@ -207,10 +212,11 @@ user(1) → assistant(segment 1: complete, closed at the boundary)
   message until the record holds the same id (and never across a conversation
   switch, which is what `+` does). Without it the answer vanished for one
   IndexedDB round trip and came back.
-- **`release` is final.** Dropping a split column deletes the host binding, so
-  `attach` is latched off afterwards: the close itself updates panel state, which
+- **`park` is final for the client.** Closing a column drops the host binding and
+  latches `attach` off in the client: the close itself updates panel state, which
   re-runs the attach effect, and that used to recreate the slot the host had just
-  forgotten under a recycled id.
+  forgotten under a recycled id. The turn is not part of that deal — it keeps
+  running as a parked slot (see `doc/panel-scope.md`).
 - **Anything still queued when the turn ends** is sent by `useChatStream` as its
   own turn.
 - **The user can opt out of steering entirely.** `uiSettings.busySend` decides

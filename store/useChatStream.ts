@@ -40,8 +40,7 @@ import { selectStreamingMessage } from '@/store/stream-machine';
 import { useCompactionNotice } from '@/store/useCompactionNotice';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import { usePanelScope } from '@/lib/hooks/use-panel-scope';
-import { getPanelScope } from '@/lib/platform/panel-scope-store';
-import { sameScope, scopeKey } from '@/lib/platform/panel-scope';
+import { scopeKey } from '@/lib/platform/panel-scope';
 import { pickOwnedSnapshot } from '@/lib/turn-host/snapshot-scope';
 import { canHostOffscreenDocument, ensureOffscreenDocument } from '@/lib/turn-host/ensure';
 import { canReachTurnHost, TurnHostClient } from '@/store/turn/host-client';
@@ -114,15 +113,15 @@ interface UseChatStreamReturn {
   handleRegenerateMessage: (messageId: string, getProvider: () => ProviderConfig | undefined, getModel: () => ModelConfig | undefined) => void;
   handleSwitchVariant: (variantIndex: number) => Promise<void>;
   handleClearAllConversations: () => Promise<void>;
-  /** Stop the turn and drop the slot; used when the panel is closed for good. */
   /**
-   * Stop this panel's turn and release its host slot.
+   * Give this panel's slot up because its column was closed with X.
    *
-   * Resolves with the messages that were queued behind that turn: they never
-   * reached the model, so the caller puts them back into the composer instead of
-   * letting them disappear with the slot.
+   * The slot id is freed (the layout recycles it) but the turn is **not** stopped:
+   * it keeps running in the background, so nothing comes back to the composer —
+   * messages queued behind it were written for that conversation and its turn still
+   * delivers them. That is the same rule `+` follows.
    */
-  handleClosePanel: () => Promise<QueuedUserInput[]>;
+  handleClosePanel: () => void;
 }
 
 interface UseChatStreamOptions {
@@ -326,41 +325,30 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
   }, [engine]);
 
   /**
-   * Leaving the panel is a view event, not a turn event — *if* the whole panel is
-   * leaving.
+   * Leaving the panel is a view event, not a turn event.
    *
-   * Three different things unmount this hook, and they must not be confused:
+   * Two things can unmount this hook, and neither of them is the user cancelling
+   * anything:
    *
-   * - the document going away (side panel closed). `closePanelBehavior` decides
-   *   whether the turn keeps running, and the hosted engine is what makes
-   *   "continue" possible at all;
-   * - **the scope changing** (tab mode: the user switched tabs). The panel is
-   *   still on screen, it is just about another tab now, so the turn belongs to a
-   *   background slot and must keep running: detach only, never release. This is
-   *   why the comparison is against the *module-level* scope rather than a React
-   *   value — that one is written synchronously by the tab event, before this
-   *   commit, so it cannot lag the unmount it is deciding for;
-   * - the layout taking this panel off screen (the window got narrower, or the
-   *   column was closed). Nothing can show the turn and nothing can stop it from
-   *   the UI, so it is released here: stopped, the partial reply persisted as
-   *   `interrupted`, and the slot dropped so a later panel on the same id cannot
-   *   inherit it. This is the only place a turn is stopped that the user did not
-   *   ask for, and it exists because a panel that is not on screen must not run.
+   * - the document going away (side panel closed). `pagehide`/`beforeunload` fire
+   *   first and carry the user's `closePanelBehavior`; the teardown that follows
+   *   must not restate it in another voice, which is what the `unloading` guard is
+   *   for;
+   * - **the view leaving the screen** — the scope moved to another tab, a split
+   *   column was closed with X, or the layout took the panel off screen because the
+   *   window got narrower. The turn belongs to its conversation, not to the view, so
+   *   it keeps running in the host (`doc/panel-scope.md`). Coming back re-attaches
+   *   to the same slot and lands mid-stream; a closed column hands its *id* to
+   *   {@link TurnEngine.park} instead, which is what frees the id without
+   *   cancelling anything.
    *
-   * The unmount path deliberately avoids `dispose()`: React StrictMode mounts,
-   * unmounts and mounts again, and a disposed client would leave the remounted
-   * panel unable to reach the host at all. The port closes with the document.
+   * The old rule — "nothing runs out of sight", so the teardown stopped the turn and
+   * persisted it as `interrupted` — is what made a squeezed-out column lose a reply
+   * the user never asked to stop. The engines differ here only by capability: the
+   * inline engine's slot cannot outlive this document, so it abandons on both paths.
    */
   const behaviorRef = useRef<ClosePanelBehavior>(closePanelBehavior);
   behaviorRef.current = closePanelBehavior;
-  /**
-   * The scope whose slot this engine is attached to, updated on every render.
-   *
-   * Read by the cleanup below to tell "this panel is leaving" from "this panel is
-   * now about another tab".
-   */
-  const attachedScopeRef = useRef(scope);
-  attachedScopeRef.current = scope;
   useEffect(() => {
     let unloading = false;
     const detachOnUnload = () => {
@@ -376,24 +364,10 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
       window.removeEventListener('pagehide', detachOnUnload);
       window.removeEventListener('beforeunload', detachOnUnload);
       if (unloading) return;
-      // The scope moved: this panel unmounted because another tab took the
-      // stage, not because its column closed. Keep the turn running and only
-      // drop the view — `detach` in the host clears the port binding, so the
-      // subsequent disconnect cannot be mistaken for a closed panel.
-      if (!sameScope(attachedScopeRef.current, getPanelScope())) {
-        engine.detachAndClose(false);
-        return;
-      }
-      if (engine.snapshot()?.isStreaming) {
-        // Diagnostic, matching the queue-drop log the host keeps: this path is
-        // "the column was closed or the layout narrowed", the only place a turn is
-        // stopped without the user asking. Seeing it in a log is what makes
-        // "my reply vanished" explainable instead of mysterious.
-        console.info('[Lumo] A running turn was stopped because its panel was released.');
-      }
-      void engine.release().catch((error) => {
-        console.error('[Lumo] Failed to release the panel turn:', error);
-      });
+      // Detach rather than disconnect: the host has to hear this before the port
+      // disappears, or the disconnect would be judged by `closePanelBehavior` and a
+      // `'stop'` policy would abort the turn we are keeping alive.
+      engine.detachAndClose(false);
     };
   }, [engine]);
 
@@ -519,18 +493,20 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
   }, [engine]);
 
   /**
-   * Take this panel's turn down, keeping the conversation.
+   * Close this column: give up the slot id, keep the turn.
    *
-   * Split view calls this both before removing a column and when the width takes
-   * a panel off screen: the turn must stop and the slot must leave the host,
-   * because the layout reuses slot ids and nothing is allowed to run unseen.
-   * What was queued behind it comes back to the caller.
+   * Split view calls this before removing a column. The id has to leave the host —
+   * the layout recycles slot ids, so a surviving binding would hand the next panel
+   * on this id a turn it never started — but the reply keeps running (`park`), which
+   * is the rule `+` already follows. Nothing comes back to the composer: messages
+   * queued behind that turn were written for *that* conversation and its turn still
+   * delivers them.
+   *
+   * Narrowing does not go through here: an unmounted panel detaches itself in the
+   * teardown above and re-attaches to the same slot when the width returns.
    */
-  const handleClosePanel = useCallback(async (): Promise<QueuedUserInput[]> => {
-    return engine.release().catch((error) => {
-      console.error('[Lumo] Failed to release the panel turn:', error);
-      return [] as QueuedUserInput[];
-    });
+  const handleClosePanel = useCallback((): void => {
+    engine.park();
   }, [engine]);
 
   const handleDequeue = useCallback(
@@ -548,8 +524,8 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
    * where the running turn still delivers them.
    *
    * The `abandon` command is therefore not sent here. It would abort the turn,
-   * and its whole purpose is "throw this slot away" — which is what deleting or
-   * closing still means, not what switching chats means.
+   * and its whole purpose is "throw this slot away" — which is what deleting still
+   * means, not what switching chats or closing a column means.
    */
   const handleNewChat = useCallback(async (): Promise<void> => {
     await openConversation(null);

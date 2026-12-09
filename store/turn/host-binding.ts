@@ -28,7 +28,8 @@ export interface Binding {
   idleTimer: ReturnType<typeof setTimeout> | null;
   /**
    * No panel owns this slot any more: it was parked when the user moved to
-   * another conversation, or retired out of the way of an adopted one.
+   * another conversation, when its column was closed, or cleared out of the way
+   * of an adopted slot.
    *
    * A parked slot keeps running (that is the point) but it no longer owns its
    * scope's conversation pointer — writing that would drag the panel back to the
@@ -36,8 +37,13 @@ export interface Binding {
    */
   parked: boolean;
   /**
-   * Parked *and* out of the way of an adopted slot: no key can reach it, so it is
-   * only alive to finish its turn. A state, not a key suffix.
+   * Parked *and* beyond recovery: the slot was displaced by another slot that had
+   * just adopted its conversation (`host.selectBinding`), so nothing may adopt it
+   * back — it is only alive to finish its turn.
+   *
+   * The flag, not the key suffix, is what says so: a slot parked by `+` or by a
+   * closed column (`host.clearSlot` with `orphaned: false`) sits under the same
+   * kind of un-attachable key and is exactly what adoption is for.
    */
   orphaned: boolean;
 }

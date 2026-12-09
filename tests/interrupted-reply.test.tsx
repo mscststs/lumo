@@ -161,26 +161,6 @@ describe('interrupted reply persistence', () => {
     expect(conv.messages[1]!.interrupted).toBe(true);
   });
 
-  it('persists the partial reply when the panel unmounts and the policy is stop', async () => {
-    settings.closePanelBehavior = 'stop';
-    const hook = renderHook(() => useChatStream());
-    // The behaviour is read from settings after mount.
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    await startStreamingReply(hook.result, 'partial');
-
-    // A split panel being closed, or collapsed by a width change.
-    await act(async () => {
-      hook.unmount();
-    });
-    await settleWrites();
-
-    const conv = await storedConversation();
-    expect(conv.messages).toHaveLength(2);
-    expect(conv.messages[1]!.interrupted).toBe(true);
-  });
-
   it('keeps the request running when the whole side panel closes', async () => {
     // The whole point of the background turn host: a closed panel is a detached
     // view, not a cancelled answer. The document announces the close with
@@ -207,35 +187,25 @@ describe('interrupted reply persistence', () => {
     expect((conv.messages[1]!.parts![0] as { text: string }).text).toBe('partial and finished');
   });
 
-  it('stops a turn whose panel is unmounted while the document is alive', async () => {
-    // Narrowing the window unmounts the panels that no longer fit. Nothing can
-    // show that turn and nothing can stop it from the UI, so it is released —
-    // `closePanelBehavior` is a statement about the side panel, not about a
-    // column the user squeezed out of the layout.
+  it('persists the partial reply as interrupted when the view leaves, in the inline engine', async () => {
+    // Without an offscreen host the slot lives in this document, so an unmounted
+    // panel has nothing to hand its turn to — and a slot left running would
+    // checkpoint the same conversation as the panel that comes back. The hosted
+    // engine keeps the turn instead (`tests/turn-host.test.ts`), which is why this
+    // asserts the truncated, *marked* reply rather than "still streaming".
     const hook = renderHook(() => useChatStream());
     await startStreamingReply(hook.result, 'partial');
     const signal = active!.signal;
+    expect(signal.aborted).toBe(false);
 
+    // Narrowing the window unmounts the panels that no longer fit.
     await act(async () => { hook.unmount(); });
     await settleWrites();
 
     expect(signal.aborted).toBe(true);
     const conv = await storedConversation();
+    expect(conv.messages).toHaveLength(2);
     expect(conv.messages[1]!.interrupted).toBe(true);
-  });
-
-  it('aborts the request on unmount when the policy is stop', async () => {
-    settings.closePanelBehavior = 'stop';
-    const hook = renderHook(() => useChatStream());
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 20));
-    });
-    await startStreamingReply(hook.result, 'partial');
-    const signal = active!.signal;
-
-    expect(signal.aborted).toBe(false);
-    await act(async () => { hook.unmount(); });
-    expect(signal.aborted).toBe(true);
   });
 
   it('marks a reply the user stopped as interrupted', async () => {
