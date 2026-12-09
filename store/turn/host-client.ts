@@ -347,8 +347,18 @@ export class TurnHostClient implements TurnEngine {
       clearTimeout(this.handshakeTimer);
       this.handshakeTimer = null;
     }
-    // Coalesced snapshots can arrive out of order; keep the newest.
-    if (this.value && snapshot.seq <= this.value.seq) return;
+    // Coalesced snapshots can arrive out of order; keep the newest *of this slot*.
+    // A different slot means the panel's view was re-keyed (a parked conversation
+    // adopted back, a retired slot replaced): its sequence is its own and starts
+    // over, so comparing bare numbers would throw the new conversation away and
+    // leave the panel rendering the old one — rows and all.
+    if (
+      this.value &&
+      snapshot.slotId === this.value.slotId &&
+      snapshot.seq <= this.value.seq
+    ) {
+      return;
+    }
     this.value = snapshot;
     if (this.info && this.info.conversationId !== snapshot.conversationId) {
       this.info = { ...this.info, conversationId: snapshot.conversationId };

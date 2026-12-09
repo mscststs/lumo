@@ -77,6 +77,8 @@ export interface SlotSendInput extends TurnModelSelection {
 export class TurnSlot {
   private stream: StreamState = initialStreamState;
   private queued: QueuedUserInput[] = [];
+  /** This slot's identity on the wire; a re-keyed slot keeps it, a new one differs. */
+  readonly id = uuidv4();
   private seq = 0;
   private conversationId: string | null = null;
   /** Last known record of {@link conversationId}, for sends that need it back. */
@@ -139,6 +141,7 @@ export class TurnSlot {
 
   private buildSnapshot(): SlotSnapshot {
     return {
+      slotId: this.id,
       seq: this.seq,
       conversationId: this.conversationId,
       isStreaming: this.stream.isStreaming,

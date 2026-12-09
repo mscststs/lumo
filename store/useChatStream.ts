@@ -42,6 +42,7 @@ import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import { usePanelScope } from '@/lib/hooks/use-panel-scope';
 import { getPanelScope } from '@/lib/platform/panel-scope-store';
 import { sameScope, scopeKey } from '@/lib/platform/panel-scope';
+import { pickOwnedSnapshot } from '@/lib/turn-host/snapshot-scope';
 import { canHostOffscreenDocument, ensureOffscreenDocument } from '@/lib/turn-host/ensure';
 import { canReachTurnHost, TurnHostClient } from '@/store/turn/host-client';
 import { InlineTurnEngine, type AttachInfo, type TurnEngine } from '@/store/turn/engine';
@@ -387,20 +388,47 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
     useCallback(() => engine.snapshot(), [engine]),
   );
 
+  /**
+   * The slot this panel's last send went to, until the view catches up.
+   *
+   * A send into a blank chat is the one moment where the slot knows the new
+   * conversation before the panel does (see `ownsConversation`). Any change of the
+   * conversation on screen ends it: the window it exists for is that send.
+   */
+  const sentSlotIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    sentSlotIdRef.current = null;
+  }, [currentConversation?.id]);
+
+  /**
+   * The snapshot, but only if it speaks for the conversation on screen.
+   *
+   * Every conversation-scoped field below (the live reply, the rows the slot
+   * appended, the queue, the error, the retry state) comes from here, because the
+   * panel and the slot disagree about which conversation is open exactly when it
+   * matters. Without the gate, a message sent in the conversation the user just left
+   * renders as the last message of the one they opened.
+   */
+  const ownedSnapshot = pickOwnedSnapshot(
+    snapshot,
+    currentConversation?.id ?? null,
+    sentSlotIdRef.current,
+  );
 
 
-  const isStreaming = snapshot?.isStreaming ?? false;
-  const isCompacting = snapshot?.isCompacting ?? false;
-  const isRetrying = snapshot?.isRetrying ?? false;
-  const retryAttempt = snapshot?.retryAttempt ?? 0;
-  const streamingTurn: AssistantTurn | null = snapshot?.turn ?? null;
-  const streamingParts = snapshot?.parts ?? [];
-  const liveUsage = snapshot?.liveUsage ?? null;
-  const liveMetrics = snapshot?.liveMetrics ?? null;
-  const chatError = snapshot?.error ?? null;
-  const queuedInputs = snapshot?.queued ?? [];
-  const appendedMessages = snapshot?.appended ?? [];
-  const streamConversationId = snapshot?.conversationId ?? null;
+
+  const isStreaming = ownedSnapshot?.isStreaming ?? false;
+  const isCompacting = ownedSnapshot?.isCompacting ?? false;
+  const isRetrying = ownedSnapshot?.isRetrying ?? false;
+  const retryAttempt = ownedSnapshot?.retryAttempt ?? 0;
+  const streamingTurn: AssistantTurn | null = ownedSnapshot?.turn ?? null;
+  const streamingParts = ownedSnapshot?.parts ?? [];
+  const liveUsage = ownedSnapshot?.liveUsage ?? null;
+  const liveMetrics = ownedSnapshot?.liveMetrics ?? null;
+  const chatError = ownedSnapshot?.error ?? null;
+  const queuedInputs = ownedSnapshot?.queued ?? [];
+  const appendedMessages = ownedSnapshot?.appended ?? [];
+  const streamConversationId = ownedSnapshot?.conversationId ?? null;
 
   const streamingMessage = useMemo(
     () => selectStreamingMessage(streamingTurn, streamingParts),
@@ -428,12 +456,13 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
         timestamp: Date.now(),
       };
 
+      sentSlotIdRef.current = engine.snapshot()?.slotId ?? null;
       const provider = getProvider();
       const model = getModel();
       if (!provider || !model) {
         // Mid-turn the message is still worth queueing: the model selection may
         // land before the loop reaches its next step boundary.
-        if (snapshot?.isStreaming || snapshot?.isCompacting) engine.enqueue(content);
+        if (ownedSnapshot?.isStreaming || ownedSnapshot?.isCompacting) engine.enqueue(content);
         return;
       }
 
@@ -446,7 +475,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
         busySend: busySendRef.current,
       });
     },
-    [engine, snapshot?.isStreaming, snapshot?.isCompacting],
+    [engine, ownedSnapshot?.isStreaming, ownedSnapshot?.isCompacting],
   );
 
   const handleRetry = useCallback(

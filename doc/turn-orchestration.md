@@ -51,6 +51,14 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   keeps "go to the owning tab" honest: the tab is still open, but its panel is
   showing the conversation the user moved to, so the reply has to be adopted
   instead of travelled to (`owningTabToFocus`).
+- Every snapshot carries `slotId` beside `seq`, and a client compares `seq` only
+  within one slot. A panel's view can be re-keyed onto another slot (a parked
+  conversation adopted back, a retired slot replaced), and each slot counts from
+  its own base: comparing bare numbers threw the new conversation away and left the
+  panel rendering the old one, rows included. The panel additionally gates every
+  conversation-scoped field on the snapshot naming the conversation on screen
+  (`lib/turn-host/snapshot-scope.ts`) — a switch is a storage write plus a Port
+  round trip, and `appended` rows are appended, not matched by id.
 - The running list is republished whenever its identity changes, and forced on
   attach and when a panel becomes visible. Those two forced paths are the
   reconciliation: `host-state` is event-driven, so a message lost to a dying port

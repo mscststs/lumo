@@ -694,10 +694,9 @@ export class TurnHost {
     const key = binding.key;
     const port = binding.port;
     const conversationId = binding.slot.currentConversationId;
-    // The panel's view continues on the next slot: the fresh snapshot must be
-    // *newer* than the last one this port saw, or the client would drop it. The
-    // fresh slot may not publish anything at all (selecting the blank
-    // conversation it already shows is a no-op), so the sequence is bumped here.
+    // The fresh slot is a *different* slot, so its `slotId` already tells the
+    // client not to compare sequences. Continuing the numbering anyway keeps the
+    // log readable and makes the order obvious when two slots are in play.
     const startSeq = binding.slot.snapshot.seq + 1;
     const { scope, panelId, closeBehavior } = binding;
 

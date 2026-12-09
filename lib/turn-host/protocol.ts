@@ -35,7 +35,19 @@ export const TURN_HOST_PORT = 'lumo:turn';
 
 /** Everything the transcript needs about one turn slot, in one message. */
 export interface SlotSnapshot {
-  /** Monotonic. A client only applies a snapshot newer than the one it holds. */
+  /**
+   * Identity of the slot that produced this snapshot.
+   *
+   * `seq` orders snapshots *within one slot*, but a panel's view can be re-keyed
+   * onto a different slot (a conversation is parked, then adopted back; a tab's
+   * slot is retired in favour of another). Every slot counts from its own base, so
+   * a client that only compared `seq` would drop the new slot's snapshots as
+   * "older" and keep rendering the previous conversation — including its appended
+   * rows. The id is what lets the client tell "the next frame of the same slot"
+   * from "a different slot, so the sequence resets".
+   */
+  slotId: string;
+  /** Monotonic within `slotId`. A client applies only a newer one of the same slot. */
   seq: number;
   /** The conversation this slot shows. `null` means a blank chat. */
   conversationId: string | null;

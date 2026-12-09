@@ -559,6 +559,69 @@ describe('turn host over the port protocol', () => {
     tabB.dispose();
   });
 
+  it('follows the conversation across + and back, instead of stranding the view on the old slot', async () => {
+    // The reported bug: send in A, `+` (A parks and keeps running), send B, then
+    // travel A -> B -> A. The client kept rendering the slot it had left, so B's
+    // just-sent row appeared at the bottom of A.
+    const host = createHost();
+    const client = new TurnHostClient();
+    client.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+
+    await client.send(sendInput('A-text'));
+    await sleep(70);
+    const conversationA = client.snapshot()!.conversationId!;
+
+    // `+`: A is parked and keeps streaming; the panel gets a blank slot.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
+    await sleep(70);
+    expect(client.snapshot()?.conversationId).toBeNull();
+
+    await client.send(sendInput('B-text'));
+    await sleep(70);
+    const conversationB = client.snapshot()!.conversationId!;
+    expect(conversationB).not.toBe(conversationA);
+    const texts = () =>
+      (client.snapshot()?.appended ?? []).map(
+        (m) => (m.parts?.[0] ?? {}) as { text?: string },
+      );
+
+    // Back to A: two slots are in play now, and A's own sequence is behind B's.
+    // Comparing bare sequence numbers dropped this snapshot on the floor.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationA }));
+    await sleep(90);
+    expect(client.snapshot()?.conversationId).toBe(conversationA);
+    expect(texts().map((p) => p.text)).not.toContain('B-text');
+
+    // Back to B, then A again once both replies have settled.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationB }));
+    await sleep(90);
+    expect(client.snapshot()?.conversationId).toBe(conversationB);
+
+    streams[0]!.finish('A-reply');
+    streams[1]!.finish('B-reply');
+    await sleep(120);
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationA }));
+    await sleep(120);
+    expect(client.snapshot()?.conversationId).toBe(conversationA);
+    expect(client.snapshot()?.isStreaming).toBe(false);
+
+    // And the records never crossed: A holds A's messages, B holds B's.
+    const storedA = await getConversation(conversationA);
+    const storedB = await getConversation(conversationB);
+    const firstText = (row: { parts: unknown[] } | undefined) =>
+      (row?.parts[0] as { text?: string } | undefined)?.text;
+    expect(storedA?.messages.map((m) => firstText(m as { parts: unknown[] }))).toEqual([
+      'A-text',
+      'A-reply',
+    ]);
+    expect(storedB?.messages.map((m) => firstText(m as { parts: unknown[] }))).toEqual([
+      'B-text',
+      'B-reply',
+    ]);
+    client.dispose();
+  });
+
   it('detaches before it disconnects, so the ordering cannot read as a closed panel', async () => {
     const host = createHost();
     const client = new TurnHostClient();
