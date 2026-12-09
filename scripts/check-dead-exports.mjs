@@ -43,7 +43,10 @@ const SKIP = new Set(['node_modules', '.git', '.output', '.wxt', 'public', 'asse
  * see (a manifest, a string-keyed registry).
  */
 const ALLOW = new Map([
-  // Nothing here yet. Adding an entry needs a one-line reason next to it.
+  [
+    'lib/shell/shims/zlib.ts#constants',
+    "imported by just-bash's bundle through the `node:zlib` alias in wxt.config.ts",
+  ],
 ]);
 
 function walk(dir, out = []) {

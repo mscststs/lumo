@@ -96,7 +96,7 @@ interface Entry {
 }
 
 /** The documented `fs.Stats` subset the async host call already returns. */
-export interface StatPayload {
+interface StatPayload {
   isFile: boolean;
   isDirectory: boolean;
   isSymbolicLink: boolean;
@@ -105,7 +105,7 @@ export interface StatPayload {
   mtime: number;
 }
 
-export interface DirentPayload {
+interface DirentPayload {
   name: string;
   isFile: boolean;
   isDirectory: boolean;
@@ -121,7 +121,7 @@ type JournalOp =
   | { op: 'chmod'; path: string; mode: number }
   | { op: 'utimes'; path: string; atime: number; mtime: number };
 
-export interface SyncFileBridgeOptions {
+interface SyncFileBridgeOptions {
   fs: SyncFsHost;
 }
 

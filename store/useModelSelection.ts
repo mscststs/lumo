@@ -11,7 +11,7 @@ export interface ModelOption {
   label: string;
 }
 
-export interface UseModelSelectionReturn {
+interface UseModelSelectionReturn {
   providers: ProviderConfig[];
   selectedProviderId: string;
   selectedModelId: string;

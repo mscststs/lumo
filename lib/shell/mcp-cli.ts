@@ -59,7 +59,7 @@ export interface McpCliFs {
 }
 
 /** Everything one `mcp` invocation needs from its environment. */
-export interface McpCliIo {
+interface McpCliIo {
   gateway: ToolGateway;
   fs: McpCliFs;
   cwd: string;

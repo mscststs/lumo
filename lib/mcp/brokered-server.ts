@@ -128,7 +128,7 @@ export class BrokeredMcpServer implements IMcpServer {
 /** Every brokered server this context has registered, by id. */
 const registered = new Map<string, BrokeredMcpServer>();
 
-export interface BrokeredRegistry {
+interface BrokeredRegistry {
   register(server: IMcpServer): void;
   unregister(id: string): void;
   notifyChange(): void;

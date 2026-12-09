@@ -34,7 +34,7 @@ import type { Skill } from './validate';
 import type { TextAttachment } from '@/types';
 
 /** Reserved trigger prefix, so a skill never collides with a user phrase. */
-export const SKILL_COMMAND_PREFIX = 'skill:';
+const SKILL_COMMAND_PREFIX = 'skill:';
 
 /** The trigger a skill is invoked by, without the leading `/`. */
 export function skillCommandName(name: string): string {
@@ -42,7 +42,7 @@ export function skillCommandName(name: string): string {
 }
 
 /** Turn an indexed skill into a composer command. */
-export function skillToCommand(skill: Skill): ResolvedCommand {
+function skillToCommand(skill: Skill): ResolvedCommand {
   return {
     kind: 'skill',
     id: skill.name,
@@ -76,7 +76,7 @@ export function withSkillCommands(
   return resolved;
 }
 
-export interface SkillExpansion {
+interface SkillExpansion {
   name: string;
   /** Storage path of `SKILL.md`. */
   path: string;

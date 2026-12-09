@@ -66,7 +66,7 @@ export type GitHubDownloadResult =
       status?: number;
     };
 
-export interface GitHubDownloadOptions {
+interface GitHubDownloadOptions {
   onProgress?: (progress: GitHubDownloadProgress) => void;
   signal?: AbortSignal;
 }
@@ -277,7 +277,7 @@ export type GitHubInspectionResult =
   | { ok: true; mode: 'tree' | 'zip'; inspection: SkillInspection }
   | { ok: false; reason: GitHubFailureReason; status?: number };
 
-export interface GitHubInspectionOptions {
+interface GitHubInspectionOptions {
   /** Which step is running, so the dialog can say what it is waiting for. */
   onPhase?: (phase: GitHubPhase) => void;
   /** Bytes received while falling back to the archive. */

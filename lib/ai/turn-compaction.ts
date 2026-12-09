@@ -25,7 +25,7 @@ import type {
 } from '@/types';
 
 /** Payload a summarizer needs; provider and model are bound by the caller. */
-export interface SummarizeMessagesInput {
+interface SummarizeMessagesInput {
   messages: ChatMessage[];
   previousSummary?: string;
   conversationId: string;
@@ -36,7 +36,7 @@ export type SummarizeMessages = (
   input: SummarizeMessagesInput,
 ) => Promise<{ text: string; usage?: TokenUsageStats }>;
 
-export interface CompactTurnInput {
+interface CompactTurnInput {
   conversation: Conversation;
   model: Pick<ModelConfig, 'contextWindow'>;
   settings: CompactionSettings;
@@ -46,7 +46,7 @@ export interface CompactTurnInput {
   force?: boolean;
 }
 
-export interface CompactTurnResult {
+interface CompactTurnResult {
   conversation: Conversation;
   /** Committed size before the fold, for the compaction notice. */
   tokensBefore: number;

@@ -40,7 +40,7 @@ export const PROVIDER_VENDOR_I18N_KEY: Record<ProviderVendor, string> = {
 export const PROVIDER_VENDORS: ProviderVendor[] = ['custom', 'opencode', 'magpie'];
 
 /** Default base URL hint per provider type, used as an input placeholder. */
-export const PROVIDER_BASE_URL_PLACEHOLDER: Record<ProviderType, string> = {
+const PROVIDER_BASE_URL_PLACEHOLDER: Record<ProviderType, string> = {
   anthropic: 'https://api.anthropic.com',
   // Gemini's base carries the API version: the SDK appends
   // `/models/{id}:generateContent` to it verbatim.
@@ -138,7 +138,7 @@ export function isOpenCodeVendor(provider: ProviderConfig): boolean {
  * fields on their own (there is no provider draft there), and a `ProviderConfig`
  * satisfies this structurally.
  */
-export interface ProviderEndpointInput {
+interface ProviderEndpointInput {
   vendor?: ProviderVendor;
   type: ProviderType;
   baseUrl?: string;
@@ -204,7 +204,7 @@ export function resolveModelsUrl(input: ProviderEndpointInput): string | undefin
  * reads its list with the same `x-goog-api-key` its API takes, so a Bearer-only
  * fetch would fail on it with a 401 the dialog could not explain.
  */
-export interface ModelListRequest {
+interface ModelListRequest {
   url: string;
   headers: Record<string, string>;
 }

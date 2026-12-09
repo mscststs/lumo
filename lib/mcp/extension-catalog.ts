@@ -13,7 +13,7 @@
  * and the scan keeps whichever one answered.
  */
 
-export type ExtensionStore =
+type ExtensionStore =
   | 'chrome'
   | 'edge'
   /**
@@ -24,7 +24,7 @@ export type ExtensionStore =
    */
   | 'local';
 
-export interface CatalogListing {
+interface CatalogListing {
   store: ExtensionStore;
   /** Extension id as published on that store. */
   id: string;

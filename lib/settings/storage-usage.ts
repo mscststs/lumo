@@ -31,7 +31,7 @@ import {
 import { fileStorage } from '@/lib/files/storage';
 
 /** Records in one logical group, and the bytes they occupy. */
-export interface StoreUsage {
+interface StoreUsage {
   count: number;
   bytes: number;
 }

@@ -219,7 +219,7 @@ function setNativeValue(element: HTMLInputElement | HTMLTextAreaElement, value: 
   else element.value = value;
 }
 
-export function describeElement(ref: string, element: Element): PageElementInfo {
+function describeElement(ref: string, element: Element): PageElementInfo {
   const { role } = getAriaRole(element);
   const { name } = getAccessibleName(element, role, (el) =>
     normalizeWhiteSpace(el.textContent ?? ''),

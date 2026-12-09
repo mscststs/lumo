@@ -72,7 +72,7 @@ export interface LiveUsage {
   coveredPartCount: number;
 }
 
-export interface ContextUsageInput {
+interface ContextUsageInput {
   messages: readonly ChatMessage[];
   /** System-prompt snapshot sent ahead of the conversation, when known. */
   systemPrompt?: string;
@@ -98,7 +98,7 @@ export interface ContextUsageInput {
  * itself, so a caller cannot accidentally pair messages with another
  * conversation's checkpoint.
  */
-export interface ConversationContextUsageInput {
+interface ConversationContextUsageInput {
   conversation: Pick<Conversation, 'messages' | 'systemPrompt' | 'compaction'>;
   model?: Pick<ModelConfig, 'contextWindow'>;
   pendingParts?: readonly ChatMessagePart[];

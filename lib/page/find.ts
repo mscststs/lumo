@@ -10,7 +10,7 @@
 import { buildAriaTree, distill, renderAriaTree, type AriaNode, type SnapshotOptions } from './aria-snapshot';
 import type { PageFindMatch } from './messages';
 
-export interface FindOptions extends SnapshotOptions {
+interface FindOptions extends SnapshotOptions {
   text?: string;
   regex?: string;
   /** Descendant levels rendered under each match. */
@@ -19,7 +19,7 @@ export interface FindOptions extends SnapshotOptions {
   limit?: number;
 }
 
-export interface FindResult {
+interface FindResult {
   matches: PageFindMatch[];
   totalMatches: number;
 }

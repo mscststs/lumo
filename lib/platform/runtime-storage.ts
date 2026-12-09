@@ -71,7 +71,7 @@ let nativeHandler:
   | null = null;
 
 /** True when this context owns the real `chrome.storage` API. */
-export function hasNativeStorage(): boolean {
+function hasNativeStorage(): boolean {
   return typeof chrome !== 'undefined' && Boolean(chrome.storage?.local);
 }
 

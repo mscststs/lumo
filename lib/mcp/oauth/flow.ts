@@ -100,10 +100,10 @@ async function defaultLaunch(authorizationUrl: string): Promise<string | undefin
  *
  * `kind` decides the branch; `reason` decides the sentence the user reads.
  */
-export type AuthorizationFailureKind = 'challenge' | 'no-registration' | 'temporary' | 'other';
+type AuthorizationFailureKind = 'challenge' | 'no-registration' | 'temporary' | 'other';
 
 /** What a failed connection or authorization attempt means for the UI. */
-export interface AuthorizationFailure {
+interface AuthorizationFailure {
   message: string;
   kind: AuthorizationFailureKind;
   /**

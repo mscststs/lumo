@@ -37,10 +37,10 @@ export const COMMAND_PREFIX = '/';
  * Upper bound on a trigger's length. Not a technical limit: a trigger long
  * enough to wrap in the picker has stopped being a shortcut.
  */
-export const MAX_COMMAND_NAME_LENGTH = 32;
+const MAX_COMMAND_NAME_LENGTH = 32;
 
 /** Upper bound on a stored phrase, so one entry cannot dominate the quota. */
-export const MAX_COMMAND_PHRASE_LENGTH = 4000;
+const MAX_COMMAND_PHRASE_LENGTH = 4000;
 
 // ---------------------------------------------------------------------------
 // Built-in commands
@@ -53,7 +53,7 @@ export const MAX_COMMAND_PHRASE_LENGTH = 4000;
  */
 export type BuiltinCommandAction = 'new-chat' | 'close-panel' | 'compact';
 
-export interface BuiltinCommandDefinition {
+interface BuiltinCommandDefinition {
   /** Stable id. Also the i18n key suffix and the default trigger. */
   id: string;
   /** Trigger the user types, without the leading `/`. */
@@ -93,7 +93,7 @@ export interface UserCommand {
  * - `'select'`: selecting a candidate runs it immediately — built-ins act
  *   (new chat, close panel), custom commands expand into the input.
  */
-export type CommandApplyTiming = 'send' | 'select';
+type CommandApplyTiming = 'send' | 'select';
 
 export interface CommandSettings {
   /**
@@ -151,7 +151,7 @@ export function commandKey(name: string): string {
   return normalizeCommandName(name).toLowerCase();
 }
 
-export type CommandNameError =
+type CommandNameError =
   | 'nameRequired'
   | 'nameWhitespace'
   | 'nameSlash'
@@ -270,7 +270,7 @@ export function filterCommands(
   return [...prefix, ...infix];
 }
 
-export interface CommandInvocation {
+interface CommandInvocation {
   command: ResolvedCommand;
   /** Everything the user typed after the trigger, verbatim. */
   rest: string;
@@ -320,7 +320,7 @@ export function expandPhraseCommand(phrase: string, rest: string): string {
 // ---------------------------------------------------------------------------
 
 /** Identifies one command in the settings record. */
-export type CommandRef =
+type CommandRef =
   | { kind: 'builtin'; id: string }
   | { kind: 'user'; id: string };
 

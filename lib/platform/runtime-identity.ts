@@ -12,7 +12,7 @@
  * registration during `connect()`.
  */
 
-export const CHROMIUMAPP_ORIGIN = 'chromiumapp.org';
+const CHROMIUMAPP_ORIGIN = 'chromiumapp.org';
 
 type LaunchFn = (url: string, interactive: boolean) => Promise<string | undefined>;
 
@@ -24,7 +24,7 @@ export function installRemoteIdentity(launcher: LaunchFn | null): void {
 }
 
 /** True when this context owns the real `chrome.identity` API. */
-export function hasNativeIdentity(): boolean {
+function hasNativeIdentity(): boolean {
   return typeof chrome !== 'undefined' && Boolean(chrome.identity?.launchWebAuthFlow);
 }
 

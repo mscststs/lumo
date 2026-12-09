@@ -18,7 +18,7 @@
  * a client. They must stay distinct names: Web Locks are not reentrant, so a
  * connection that refreshes a token would deadlock if both used one name.
  */
-export type ServerLockScope = 'oauth' | 'connection';
+type ServerLockScope = 'oauth' | 'connection';
 
 /**
  * The lock is held elsewhere (typically an interactive sign-in in another
@@ -31,7 +31,7 @@ export class ServerLockBusyError extends Error {
   }
 }
 
-export interface ServerLockOptions {
+interface ServerLockOptions {
   /** Give up after this long. Without it the wait is unbounded. */
   timeoutMs?: number;
 }

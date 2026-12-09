@@ -111,7 +111,7 @@ export interface WebMcpServerRegistry {
 }
 
 /** Read the authoritative per-tab tool state from session storage. */
-export async function readWebMcpTabStates(): Promise<WebMcpTabState[]> {
+async function readWebMcpTabStates(): Promise<WebMcpTabState[]> {
   try {
     const result = await storageGet('session', WEBMCP_SESSION_KEY);
     const states = result[WEBMCP_SESSION_KEY];

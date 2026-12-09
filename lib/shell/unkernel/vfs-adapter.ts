@@ -22,7 +22,7 @@
 
 import { isVirtualVfsPath, type LumoFileSystem } from '../vfs';
 
-export interface GuestFsAttributes {
+interface GuestFsAttributes {
   type: 'file' | 'dir' | 'symlink';
   mode?: number;
   size?: number;
@@ -33,20 +33,20 @@ export interface GuestFsAttributes {
   ino?: number;
 }
 
-export interface GuestDirEntry {
+interface GuestDirEntry {
   name: string;
   type: 'file' | 'dir' | 'symlink';
   ino?: number;
 }
 
-export interface GuestOpenFlags {
+interface GuestOpenFlags {
   read: boolean;
   write: boolean;
   truncate: boolean;
   append: boolean;
 }
 
-export interface GuestFileHandle {
+interface GuestFileHandle {
   read(offset: number, length: number): Promise<Uint8Array>;
   write?(offset: number, data: Uint8Array): Promise<number>;
   getattr?(): Promise<GuestFsAttributes>;

@@ -28,7 +28,7 @@ import { runMcpCli } from './mcp-cli';
 
 export type { ShellAttachment } from './images';
 
-export interface McpCommandOptions {
+interface McpCommandOptions {
   conversationId?: string;
   /** Filled by the command; read by the shell tool after `exec()`. */
   attachments?: ShellAttachment[];

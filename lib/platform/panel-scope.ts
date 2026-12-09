@@ -114,7 +114,7 @@ export function draftScopeKey(scope: PanelScope): string {
  * "not resolvable yet" states — can be asserted without React, a settings blob or
  * a browser.
  */
-export interface ScopeResolution {
+interface ScopeResolution {
   windowId: number | null;
   /** `null` while the settings blob has not been read yet. */
   mode: PanelScopeMode | null;

@@ -3,7 +3,7 @@ import { formatContextTokens } from '@/lib/ai/context-window';
 import type { ContextUsage } from '@/lib/ai/context-usage';
 
 /** Glyph shown when no provider usage has anchored the number. */
-export const UNKNOWN_GLYPH = '?';
+const UNKNOWN_GLYPH = '?';
 /** Placeholder for a value that is not meaningful while the size is unknown. */
 const EMPTY_VALUE = '—';
 

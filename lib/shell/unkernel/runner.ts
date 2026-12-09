@@ -26,7 +26,7 @@ import {
 } from './constants';
 import type { GuestKernel } from './types';
 
-export interface RunScriptOptions {
+interface RunScriptOptions {
   cwd?: string;
   timeoutMs?: number;
   signal?: AbortSignal;
@@ -35,7 +35,7 @@ export interface RunScriptOptions {
   env?: Record<string, string>;
 }
 
-export interface RunScriptResult {
+interface RunScriptResult {
   stdout: string;
   stderr: string;
   exitCode: number;

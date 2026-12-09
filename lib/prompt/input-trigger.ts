@@ -23,7 +23,7 @@
  * selecting it replaces the whole token rather than leaving a trailing `w`.
  */
 
-export type TriggerPlacement = 'input-start' | 'word-start' | 'anywhere';
+type TriggerPlacement = 'input-start' | 'word-start' | 'anywhere';
 
 export interface TriggerSpec {
   /** The character that opens the menu (`/`, `@`, …). */

@@ -207,7 +207,7 @@ function toolPartName(part: ChatMessagePart): string {
 }
 
 /** Measured size of one stored/streamed message part. */
-export function measureUIPartChars(
+function measureUIPartChars(
   part: ChatMessagePart,
   mode: ImageAccounting,
 ): number {

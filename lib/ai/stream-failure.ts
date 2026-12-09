@@ -15,7 +15,7 @@ import {
   type ChatErrorCategory,
 } from '@/lib/ai/provider-error';
 
-export type StreamFailureAction =
+type StreamFailureAction =
   /** Fold history once, then retry against the compacted prompt. */
   | { kind: 'recover-overflow' }
   /** Retry the same request after a backoff delay. */

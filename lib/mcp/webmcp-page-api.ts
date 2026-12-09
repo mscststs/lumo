@@ -54,7 +54,7 @@ interface ModelContextCandidates {
 }
 
 /** Where the page's WebMCP surface was found, for diagnostics. */
-export interface PageModelContextStatus {
+interface PageModelContextStatus {
   source: 'document' | 'navigator' | 'none';
   canListTools: boolean;
   canExecuteTools: boolean;

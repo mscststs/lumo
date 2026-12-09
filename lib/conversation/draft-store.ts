@@ -74,7 +74,7 @@ export async function removeComposerDraft(id: string): Promise<void> {
   });
 }
 
-export interface PruneComposerDraftsOptions {
+interface PruneComposerDraftsOptions {
   /** Windows the browser still reports; drafts of any other window are stale. */
   liveWindowIds: readonly number[];
   /**

@@ -33,7 +33,7 @@ export interface PromptContext {
   readTab: () => Promise<ActiveTabInfo | undefined>;
 }
 
-export interface PromptSection {
+interface PromptSection {
   /** Stable name, used by tests and budget checks. */
   id: string;
   /** Lower renders first. */

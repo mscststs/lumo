@@ -21,7 +21,7 @@ export interface OcrRequest {
   mimeType: string;
 }
 
-export interface OcrResult {
+interface OcrResult {
   text: string;
   cached: boolean;
 }
@@ -35,7 +35,7 @@ const MAX_CONCURRENCY = 3;
  * On failure, returns a fallback string rather than throwing, so the
  * conversation is never blocked by an OCR failure.
  */
-export async function ocrImage(
+async function ocrImage(
   request: OcrRequest,
   settings: OcrSettings,
   provider: ProviderConfig,

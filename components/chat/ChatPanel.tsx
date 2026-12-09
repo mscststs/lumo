@@ -27,7 +27,7 @@ import type { BuiltinCommandAction } from '@/lib/prompt/slash-commands';
 import type { TextAttachment, QueuedUserInput } from '@/types';
 import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
 
-export interface ChatPanelProps {
+interface ChatPanelProps {
   /**
    * Storage slot — this panel's identity, and the suffix on its storage keys.
    *

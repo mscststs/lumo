@@ -23,19 +23,19 @@
 
 /** Characters a record may be split on. Tab is here for `.tsv` and for the tab
  * exports many systems emit under a `.csv` name. */
-export type CsvDelimiter = ',' | ';' | '\t' | '|';
+type CsvDelimiter = ',' | ';' | '\t' | '|';
 
 /** Candidates {@link detectDelimiter} scores, in preference order. */
-export const CSV_DELIMITERS: readonly CsvDelimiter[] = [',', ';', '\t', '|'];
+const CSV_DELIMITERS: readonly CsvDelimiter[] = [',', ';', '\t', '|'];
 
-export interface CsvParseResult {
+interface CsvParseResult {
   /** Records in file order; quoted line breaks are kept inside their field. */
   rows: string[][];
   /** Delimiter that produced {@link rows}. */
   delimiter: CsvDelimiter;
 }
 
-export interface CsvTable extends CsvParseResult {
+interface CsvTable extends CsvParseResult {
   /** Width of the widest record — the number of columns to render. */
   columns: number;
   /** Whether the first record reads as a header; see {@link hasHeaderRow}. */

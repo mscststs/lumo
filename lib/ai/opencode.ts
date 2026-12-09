@@ -18,7 +18,7 @@ import type { ProviderType } from '@/types';
 import { sha256Hex } from '@/lib/shared/hash';
 
 /** Default origin, used when a vendor-OpenCode provider leaves its URL empty. */
-export const OPENCODE_ORIGIN = 'https://opencode.ai';
+const OPENCODE_ORIGIN = 'https://opencode.ai';
 
 /**
  * Client identity sent as `x-opencode-client`.

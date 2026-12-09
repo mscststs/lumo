@@ -15,7 +15,7 @@
  */
 import { parseFrontmatter } from '@/lib/shared/frontmatter';
 
-export interface MarkdownDocument {
+interface MarkdownDocument {
   /** Parsed frontmatter mapping, or `null` when there is nothing to show. */
   data: Record<string, unknown> | null;
   /** The markdown to render: everything after the frontmatter block. */

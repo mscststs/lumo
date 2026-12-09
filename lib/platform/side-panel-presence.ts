@@ -26,7 +26,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { onEvent } from '@/lib/platform/event-bus';
 
 /** `true` open, `false` closed, `null` unknown — see "Unknown is not closed". */
-export type SidePanelPresence = boolean | null;
+type SidePanelPresence = boolean | null;
 
 /**
  * Asks the browser whether any side panel document is alive.
@@ -36,7 +36,7 @@ export type SidePanelPresence = boolean | null;
  * wrong in the permissive direction only leaves an affordance offered, while being
  * wrong the other way disables a gesture that would have worked.
  */
-export async function querySidePanelPresence(): Promise<SidePanelPresence> {
+async function querySidePanelPresence(): Promise<SidePanelPresence> {
   const runtime = typeof chrome !== 'undefined' ? chrome.runtime : undefined;
   if (!runtime?.getContexts) return null;
   try {

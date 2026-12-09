@@ -22,7 +22,7 @@ import { useWindowId } from '@/lib/platform/window-id';
  */
 const PENDING_TTL_MS = 30_000;
 
-export interface UseContextMenuPendingOptions {
+interface UseContextMenuPendingOptions {
   /**
    * Whether the consumer is ready to route an action.
    *

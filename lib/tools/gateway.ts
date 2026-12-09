@@ -64,7 +64,7 @@ export interface NormalizedToolResult {
   structuredContent?: unknown;
 }
 
-export interface ToolInvokeOptions {
+interface ToolInvokeOptions {
   conversationId?: string;
   /** Caller cancellation, forwarded verbatim to the tool. Never a deadline. */
   signal?: AbortSignal;

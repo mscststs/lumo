@@ -110,7 +110,7 @@ export interface McpHttpServerConfig {
 /**
  * Configuration for a WebMCP server
  */
-export interface McpWebMcpServerConfig {
+interface McpWebMcpServerConfig {
   id: string;
   name: string;
   description: string;

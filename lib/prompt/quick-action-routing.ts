@@ -43,7 +43,7 @@ export interface PanelRoutingState {
 
 export type QuickActionDelivery = 'send' | 'prefill';
 
-export interface QuickActionRoute {
+interface QuickActionRoute {
   /**
    * The chosen panel's slot, or `undefined` when there were no panels to choose
    * from. The caller decides the fallback, since only it knows which panels have

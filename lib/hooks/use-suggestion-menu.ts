@@ -56,7 +56,7 @@ export interface SuggestionOption extends SuggestionItem {
   apply?: (value: string, trigger: ActiveTrigger) => { value: string; caret: number } | null;
 }
 
-export interface UseSuggestionMenuOptions {
+interface UseSuggestionMenuOptions {
   value: string;
   /** Caret offset inside `value`. Host keeps this in sync via `onSelect`/`onChange`. */
   caret: number;
@@ -70,7 +70,7 @@ export interface UseSuggestionMenuOptions {
   onApply: (next: { value: string; caret: number }) => void;
 }
 
-export interface SuggestionMenu {
+interface SuggestionMenu {
   open: boolean;
   items: SuggestionOption[];
   activeIndex: number;

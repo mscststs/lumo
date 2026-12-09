@@ -43,15 +43,15 @@
  */
 
 /** A single anchored replacement, the `str_replace` primitive. */
-export interface ReplaceEdit {
+interface ReplaceEdit {
   oldText: string;
   newText: string;
 }
 
 /** How `replaceOnce` located the anchor, surfaced so callers can warn. */
-export type MatchStrategy = 'exact' | 'trimmed-indent' | 'whitespace-normalized';
+type MatchStrategy = 'exact' | 'trimmed-indent' | 'whitespace-normalized';
 
-export interface ReplaceSuccess {
+interface ReplaceSuccess {
   ok: true;
   text: string;
   /** Which fallback (if any) was needed to find the anchor. */
@@ -60,7 +60,7 @@ export interface ReplaceSuccess {
   line: number;
 }
 
-export interface ReplaceFailure {
+interface ReplaceFailure {
   ok: false;
   /** Model-facing explanation plus the corrective action to take. */
   error: string;
@@ -68,7 +68,7 @@ export interface ReplaceFailure {
   occurrences: number;
 }
 
-export type ReplaceResult = ReplaceSuccess | ReplaceFailure;
+type ReplaceResult = ReplaceSuccess | ReplaceFailure;
 
 /** Longest run of leading whitespace shared by every non-blank line. */
 function commonIndent(lines: string[]): string {
@@ -287,19 +287,19 @@ export function applyEdits(
 // Unified diff -> verified replacements
 // ---------------------------------------------------------------------------
 
-export interface ParsedHunk {
+interface ParsedHunk {
   /** ' ' context and '-' removal lines, i.e. the text to search for. */
   before: string[];
   /** ' ' context and '+' addition lines, i.e. the text to write. */
   after: string[];
 }
 
-export interface ParseDiffSuccess {
+interface ParseDiffSuccess {
   ok: true;
   hunks: ParsedHunk[];
 }
 
-export interface ParseDiffFailure {
+interface ParseDiffFailure {
   ok: false;
   error: string;
 }

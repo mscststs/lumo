@@ -46,7 +46,7 @@ export interface InstalledSkill {
   files: number;
 }
 
-export type SkipReason = 'exists' | 'invalid' | 'unsupported';
+type SkipReason = 'exists' | 'invalid' | 'unsupported';
 
 export interface SkippedSkill {
   name: string;

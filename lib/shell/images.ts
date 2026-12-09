@@ -20,7 +20,7 @@ import { isImagePart, isTextPart, type ToolContentPart } from '@/lib/tools/gatew
 import { TMP_DIR } from './vfs';
 
 /** Minimal filesystem surface the spill needs, so the helper stays testable. */
-export interface ImageFileSystem {
+interface ImageFileSystem {
   mkdir(path: string, options?: { recursive?: boolean }): Promise<unknown>;
   writeFile(path: string, content: Uint8Array): Promise<unknown>;
 }

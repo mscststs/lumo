@@ -29,7 +29,7 @@ export interface ShellSummary {
 }
 
 /** An image the call produced, inline or as a persisted blob reference. */
-export interface ShellImagePart {
+interface ShellImagePart {
   data: string;
   mimeType: string;
 }

@@ -32,7 +32,7 @@ export interface AssistantTurn {
   timestamp: number;
 }
 
-export interface AssistantTurnOptions {
+interface AssistantTurnOptions {
   /**
    * A checkpoint is always interrupted; a settled turn is complete unless the
    * user, a teardown or the step cap cut it short.
@@ -86,7 +86,7 @@ export function upsertMessages(
   return messages;
 }
 
-export function upsertMessage(conversation: Conversation, message: ChatMessage): Conversation {
+function upsertMessage(conversation: Conversation, message: ChatMessage): Conversation {
   return {
     ...conversation,
     messages: upsertMessages(conversation.messages, [message]),

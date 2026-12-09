@@ -437,7 +437,7 @@ export async function isLikelyTextContent(blob: Blob): Promise<boolean> {
 /**
  * Determine the preview category for a file.
  */
-export type PreviewCategory = 'image' | 'text' | 'unsupported';
+type PreviewCategory = 'image' | 'text' | 'unsupported';
 
 export function getPreviewCategory(mimeType: string): PreviewCategory {
   if (mimeType.startsWith('image/')) return 'image';

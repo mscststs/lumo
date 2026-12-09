@@ -60,7 +60,7 @@ const UNSETTLED_STATES = new Set<ToolState>(['input-streaming', 'input-available
  * tool call reaches — it is what an unsettled call *becomes* once the turn
  * around it is over.
  */
-export type ToolDisplayState = ToolState | 'interrupted';
+type ToolDisplayState = ToolState | 'interrupted';
 
 /**
  * Resolves how a stored state should read now.
@@ -127,7 +127,7 @@ const STATUS_META: Record<
   },
 };
 
-export function ToolStatusIcon({
+function ToolStatusIcon({
   state,
   className,
 }: {
@@ -143,7 +143,7 @@ export function ToolStatusIcon({
   );
 }
 
-export function useToolStatusLabel(state: ToolDisplayState): string {
+function useToolStatusLabel(state: ToolDisplayState): string {
   const { t } = useTranslation();
   const meta = STATUS_META[state] ?? STATUS_META['input-available'];
   return t(meta.i18nKey);
@@ -229,7 +229,7 @@ export function Tool({ part, name, isStreaming = false, className }: ToolProps) 
   );
 }
 
-export function ToolInput({ input }: { input: unknown }) {
+function ToolInput({ input }: { input: unknown }) {
   const { t } = useTranslation();
   if (input == null || (typeof input === 'object' && Object.keys(input).length === 0)) {
     return null;
@@ -243,7 +243,7 @@ export function ToolInput({ input }: { input: unknown }) {
   );
 }
 
-export function ToolOutput({ output }: { output: unknown }) {
+function ToolOutput({ output }: { output: unknown }) {
   const { t } = useTranslation();
   const normalized = React.useMemo(() => normalizeToolOutput(output), [output]);
 

@@ -44,7 +44,7 @@ export type { Skill, SkillDiagnostic } from './validate';
 
 export { SKILLS_DIR, SKILL_FILE_NAME } from './constants';
 
-export interface SkillIndex {
+interface SkillIndex {
   /** Routable skills, ordered by name for a stable prompt prefix. */
   skills: Skill[];
   diagnostics: SkillDiagnostic[];

@@ -149,7 +149,7 @@ const TAG_ROLES: Record<string, string> = {
 /** Roles that must never reach the output; children are hoisted instead. */
 const PRESENTATIONAL_ROLES = new Set(['none', 'presentation']);
 
-export interface AriaRoleInfo {
+interface AriaRoleInfo {
   role: string;
   /** Heading level, only for `heading`. */
   level?: number;
@@ -265,7 +265,7 @@ function referenceRoot(element: Element): Document | ShadowRoot {
   return (root as ShadowRoot).host ? (root as ShadowRoot) : (element.ownerDocument as Document);
 }
 
-export interface AccessibleNameResult {
+interface AccessibleNameResult {
   name: string;
   /** True when the name was derived from the element's own text content. */
   fromContent: boolean;

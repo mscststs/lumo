@@ -60,7 +60,7 @@ export function declaredToolBudgetMs(params: unknown): number | undefined {
 }
 
 /** One tool of a brokered server, in both of its naming spaces. */
-export interface BrokeredTool extends McpToolDefinition {
+interface BrokeredTool extends McpToolDefinition {
   /**
    * The name the model sees, when it differs from the CLI name.
    *

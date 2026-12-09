@@ -26,7 +26,7 @@ export const EDGE_STORE_URL = `https://microsoftedge.microsoft.com/addons/detail
 export const GITHUB_REPO_URL = 'https://github.com/mscststs/lumo';
 
 /** Where this build came from. See the note above on how it is decided. */
-export type ReleaseChannel = 'chrome' | 'edge' | 'github';
+type ReleaseChannel = 'chrome' | 'edge' | 'github';
 
 /** Published listing ids, mapped to the channel they name. */
 const CHANNEL_BY_ID = new Map<string, ReleaseChannel>([

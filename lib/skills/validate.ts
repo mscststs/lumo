@@ -42,7 +42,7 @@ export interface Skill {
   updatedAt: number;
 }
 
-export interface SkillValidationInput {
+interface SkillValidationInput {
   /** Storage path of `SKILL.md`. */
   path: string;
   /** Parent directory of `SKILL.md`, with a trailing slash. */
@@ -54,7 +54,7 @@ export interface SkillValidationInput {
   updatedAt: number;
 }
 
-export interface SkillValidationResult {
+interface SkillValidationResult {
   skill: Skill | null;
   diagnostics: SkillDiagnostic[];
 }

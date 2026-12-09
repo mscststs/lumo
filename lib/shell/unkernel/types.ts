@@ -8,7 +8,7 @@
  * the TypeScript project for developers who never vendor the assets.
  */
 
-export interface GuestExecOptions {
+interface GuestExecOptions {
   cwd?: string;
   env?: Record<string, string>;
   user?: string;
@@ -18,7 +18,7 @@ export interface GuestExecOptions {
   signal?: AbortSignal;
 }
 
-export interface GuestExecResult {
+interface GuestExecResult {
   stdout: string;
   stderr: string;
   exitCode: number | null;
@@ -50,7 +50,7 @@ export interface HostCommandContext {
 
 export type HostCommand = (ctx: HostCommandContext) => unknown | Promise<unknown>;
 
-export type CreateKernel = (options: Record<string, unknown>) => Promise<GuestKernel>;
+type CreateKernel = (options: Record<string, unknown>) => Promise<GuestKernel>;
 
 /** The vendored browser module, as much of it as the host touches. */
 export interface UnkernelModule {

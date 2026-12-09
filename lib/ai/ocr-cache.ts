@@ -12,7 +12,7 @@ const DB_NAME = 'lumo-ocr-cache';
 const DB_VERSION = 1;
 const STORE_NAME = 'entries';
 
-export interface OcrCacheEntry {
+interface OcrCacheEntry {
   /** SHA-256 hex digest of the image base64 data */
   id: string;
   /** OCR-generated text description */

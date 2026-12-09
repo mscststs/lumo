@@ -11,7 +11,7 @@
  * instead of surfacing a spurious "already exists" error.
  */
 
-export const OFFSCREEN_PAGE = 'offscreen.html';
+const OFFSCREEN_PAGE = 'offscreen.html';
 
 /** True when this platform can host the runtime at all (Chrome/Edge 109+). */
 export function canHostOffscreenDocument(): boolean {

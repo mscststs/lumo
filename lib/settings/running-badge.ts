@@ -50,7 +50,7 @@ export function normalizeRunningBadge(raw: unknown): RunningBadgeMode {
  * predicate over raw slot state used to be the risk — it counted slots, this
  * counts conversations.
  */
-export interface BadgeTurnState {
+interface BadgeTurnState {
   /** One unit of work: the conversation being answered. */
   conversationId: string;
   /** Whether a panel is displaying it right now. */

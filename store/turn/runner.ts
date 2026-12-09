@@ -84,7 +84,7 @@ export interface TurnRunnerInput {
   tabId?: number;
 }
 
-export interface TurnRunnerPorts {
+interface TurnRunnerPorts {
   dispatch: (action: SlotTransition) => void;
   save: (conversation: Conversation, options?: { create?: boolean }) => Promise<void>;
   saveDraft: (conversation: Conversation) => Promise<void>;

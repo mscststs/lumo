@@ -44,7 +44,7 @@ export interface BackupManifest {
 }
 
 /** A conversation record inside `conversations/records/`. */
-export interface BackupConversationEntry {
+interface BackupConversationEntry {
   id: string;
   file: string;
 }
@@ -56,7 +56,7 @@ export interface BackupConversationEntry {
  * ids contain `:` (`conversation:message:toolCall:index`) and would be invalid
  * paths on Windows. The id lives here and is what the record references.
  */
-export interface BackupConversationBlobEntry {
+interface BackupConversationBlobEntry {
   id: string;
   file: string;
   mimeType: string;
@@ -70,7 +70,7 @@ export interface BackupConversationIndex {
 }
 
 /** A stored file inside `files/data/`. */
-export interface BackupFileEntry {
+interface BackupFileEntry {
   name: string;
   file: string;
   mimeType: string;

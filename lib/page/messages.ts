@@ -137,7 +137,7 @@ export interface PageElementInfo {
   disabled?: boolean;
 }
 
-export interface PageResolveRefResponse {
+interface PageResolveRefResponse {
   ok: true;
   element: PageElementInfo;
 }
@@ -152,7 +152,7 @@ export interface PageActResponse {
   checked?: boolean;
 }
 
-export interface PageErrorResponse {
+interface PageErrorResponse {
   ok: false;
   error: string;
 }

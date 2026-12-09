@@ -63,7 +63,7 @@ export function isIgnoredPackagePath(path: string): boolean {
   return IGNORED_FILES.has(base);
 }
 
-export type UnpackResult =
+type UnpackResult =
   | { ok: true; files: PackageFile[] }
   | { ok: false; error: string };
 

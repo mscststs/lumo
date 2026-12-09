@@ -17,7 +17,7 @@ const EXTENSION_ID_RE = /^[a-p]{32}$/;
  * never connect; duplicates are collapsed so one extension cannot open two
  * sessions under the same name.
  */
-export function normalizeExtensionProviders(value: unknown): McpExtensionProviderConfig[] {
+function normalizeExtensionProviders(value: unknown): McpExtensionProviderConfig[] {
   if (!Array.isArray(value)) return [];
   const seen = new Set<string>();
   const result: McpExtensionProviderConfig[] = [];

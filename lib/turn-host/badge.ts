@@ -24,7 +24,7 @@ export const BADGE_BACKGROUND_COLOR = '#2563eb';
 export const BADGE_TEXT_COLOR = '#ffffff';
 
 /** The subset of `chrome.action` this module touches. */
-export interface BadgeActionApi {
+interface BadgeActionApi {
   setBadgeText?: (details: { text: string }) => void | Promise<void>;
   setBadgeBackgroundColor?: (details: { color: string }) => void | Promise<void>;
   setBadgeTextColor?: (details: { color: string }) => void | Promise<void>;

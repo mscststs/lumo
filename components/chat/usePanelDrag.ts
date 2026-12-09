@@ -12,7 +12,7 @@ import { dragOffsets, dropPosition } from '@/lib/platform/panel-order';
 const DRAG_THRESHOLD_PX = 4;
 
 /** One motion value per slot, holding its live horizontal offset. */
-export type PanelOffsets = ReadonlyMap<number, MotionValue<number>>;
+type PanelOffsets = ReadonlyMap<number, MotionValue<number>>;
 
 /**
  * Suppresses text selection and forces the grabbing cursor document-wide.
@@ -39,7 +39,7 @@ function lockDocumentForDrag(): () => void {
   };
 }
 
-export interface UsePanelDragOptions {
+interface UsePanelDragOptions {
   /** Slots left to right, i.e. the current visual order. */
   order: readonly number[];
   /** Outer width of each panel, keyed by slot. Used to decide drop targets. */
@@ -50,7 +50,7 @@ export interface UsePanelDragOptions {
   enabled: boolean;
 }
 
-export interface UsePanelDragResult {
+interface UsePanelDragResult {
   /**
    * Live horizontal offset per slot, for the caller to bind to `style.x`.
    *

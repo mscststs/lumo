@@ -62,7 +62,7 @@ interface StoredBlob {
 }
 
 /** A screenshot blob as it exists in the database, for export/import. */
-export type StoredConversationBlob = StoredBlob;
+type StoredConversationBlob = StoredBlob;
 
 /** An image content entry inside a `CallToolResult`. */
 interface ToolImageContent {
@@ -366,7 +366,7 @@ export async function clearConversations(): Promise<void> {
  * than a render-only `lumo-blob:` marker, so a backup can write these records
  * back without going through the save path and re-deriving every blob.
  */
-export interface ConversationDataBundle {
+interface ConversationDataBundle {
   conversations: Conversation[];
   blobs: StoredConversationBlob[];
 }
@@ -385,7 +385,7 @@ export async function exportConversationData(): Promise<ConversationDataBundle> 
   );
 }
 
-export interface ImportConversationDataResult {
+interface ImportConversationDataResult {
   imported: number;
   skipped: number;
 }

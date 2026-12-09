@@ -9,7 +9,7 @@
  * SVG is deliberately excluded — it is text, so returning its source is more
  * useful than an `image/svg+xml` block, which the provider APIs reject.
  */
-export const VISION_IMAGE_TYPES: ReadonlySet<string> = new Set([
+const VISION_IMAGE_TYPES: ReadonlySet<string> = new Set([
   'image/png',
   'image/jpeg',
   'image/jpg',

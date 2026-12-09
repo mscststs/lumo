@@ -36,7 +36,7 @@ export interface RankableTab {
   lastAccessed?: number;
 }
 
-export interface MentionTabScope {
+interface MentionTabScope {
   /**
    * The window the picker is open in (the side panel's own window).
    *

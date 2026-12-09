@@ -34,7 +34,7 @@ export function normalizeChatScrollMode(raw: unknown): ChatScrollMode {
 }
 
 /** Geometry needed to place an anchored transcript. */
-export interface AnchorLayoutMetrics {
+interface AnchorLayoutMetrics {
   /** Visible height of the transcript element. */
   clientHeight: number;
   /**
@@ -51,7 +51,7 @@ export interface AnchorLayoutMetrics {
   topPadding?: number;
 }
 
-export interface AnchorLayout {
+interface AnchorLayout {
   /** Room to reserve below the transcript so the anchor can reach the top. */
   spacerHeight: number;
   /** Offset that puts the anchor's top edge at the viewport top. */

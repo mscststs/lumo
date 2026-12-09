@@ -21,7 +21,7 @@ import {
 } from '@/lib/settings/panel-scope-mode';
 
 /** Whether this platform's side panel can follow the active tab at all. */
-export function supportsTabScopedPanel(): boolean {
+function supportsTabScopedPanel(): boolean {
   return typeof chrome !== 'undefined' && Boolean(chrome.sidePanel?.setOptions);
 }
 

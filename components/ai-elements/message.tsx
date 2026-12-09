@@ -160,7 +160,7 @@ export const messageToolbarTriggerClass =
  * every label in a message row is spelled the same way at the call site; the
  * surface itself (portal, delay, motion, chrome) comes from `ui/tooltip`.
  */
-export function MessageToolbarTooltipContent({
+function MessageToolbarTooltipContent({
   className,
   ...props
 }: React.ComponentPropsWithoutRef<typeof TooltipContent>) {

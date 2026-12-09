@@ -25,7 +25,7 @@ export interface ActiveTabInfo {
   url?: string;
 }
 
-export interface RuntimeContext {
+interface RuntimeContext {
   /** Local time to report, or `undefined` when the user turned it off. */
   now?: Date;
   tab?: ActiveTabInfo;

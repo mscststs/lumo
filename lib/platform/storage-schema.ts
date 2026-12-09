@@ -169,7 +169,7 @@ export type StorageKey = keyof StorageSchema;
 // 3. Field definition & registry
 // ---------------------------------------------------------------------------
 
-export interface StorageFieldDef<K extends StorageKey> {
+interface StorageFieldDef<K extends StorageKey> {
   /** The chrome.storage.local key name */
   key: K;
   /** Default value when nothing is stored */

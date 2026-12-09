@@ -104,7 +104,7 @@ export function planSkillPackage(discovered: DiscoveredSkill): SkillPlan {
   };
 }
 
-export type InstallOutcome =
+type InstallOutcome =
   | { status: 'installed'; installed: InstalledSkill }
   | { status: 'skipped'; skipped: SkippedSkill };
 
@@ -140,7 +140,7 @@ async function writePackage(pkg: SkillPackage, stagingDir: string): Promise<void
  * directory is invisible to the index and to the file manager, and reporting it
  * would turn a successful install into an error.
  */
-export async function discardDirectory(dir: string): Promise<void> {
+async function discardDirectory(dir: string): Promise<void> {
   try {
     const files = await fileStorage.listByPrefix(dir);
     for (const file of files) {

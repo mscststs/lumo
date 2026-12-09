@@ -186,7 +186,7 @@ export type HostEvent =
   | { type: 'reply'; requestId: string; ok: boolean; value?: unknown; error?: string };
 
 /** Commands whose result the caller awaits. */
-export type HostRequestCommand = Extract<
+type HostRequestCommand = Extract<
   HostCommand,
   { type: 'stop' | 'dequeue' | 'release' | 'detach' }
 >;

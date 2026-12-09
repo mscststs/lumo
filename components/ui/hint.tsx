@@ -64,9 +64,9 @@ import { cn } from '@/lib/shared/utils';
  * share the row's skip-delay instead (the message timestamp). It is ignored in
  * tap mode, where no provider is involved.
  */
-export type HintTrigger = React.ReactElement | ((mode: PointerMode) => React.ReactElement);
+type HintTrigger = React.ReactElement | ((mode: PointerMode) => React.ReactElement);
 
-export interface HintProps {
+interface HintProps {
   /** The control that reveals the panel; may differ per pointer mode. */
   trigger: HintTrigger;
   /** The panel's content. */

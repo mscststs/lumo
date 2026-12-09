@@ -15,7 +15,7 @@ import {
  */
 const PROBE_TIMEOUT_MS = 2000;
 
-export interface ProbeOutcome {
+interface ProbeOutcome {
   ok: boolean;
   response?: ProbeResponse;
   /** Human-readable reason when `ok` is false. */

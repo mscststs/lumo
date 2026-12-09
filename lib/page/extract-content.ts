@@ -2,7 +2,7 @@ import { Readability, isProbablyReaderable } from '@mozilla/readability';
 import TurndownService from 'turndown';
 import type { PageReadMode } from './messages';
 
-export interface ExtractOptions {
+interface ExtractOptions {
   doc: Document;
   mode: PageReadMode;
   selector?: string;
@@ -10,7 +10,7 @@ export interface ExtractOptions {
   includeLinks: boolean;
 }
 
-export interface ExtractSuccess {
+interface ExtractSuccess {
   resolvedMode: 'article' | 'full';
   markdown: string;
   title: string;
@@ -21,7 +21,7 @@ export interface ExtractSuccess {
   lang?: string;
 }
 
-export type ExtractResult = ExtractSuccess | { error: string };
+type ExtractResult = ExtractSuccess | { error: string };
 
 /**
  * Below this, Readability's "article" is a husk rather than a page.

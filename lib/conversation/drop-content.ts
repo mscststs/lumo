@@ -8,7 +8,7 @@
  *   - mixed text + images          -> preserved as an HTML attachment
  */
 
-export interface DroppedContent {
+interface DroppedContent {
   type: 'image' | 'html' | 'text';
   /** Original HTML fragment (for mixed-content drops and fallbacks). */
   html?: string;
@@ -37,7 +37,7 @@ export function classifyDroppedContent(htmlData: string, textData: string): Drop
   return { type: 'text', text: textData ?? '' };
 }
 
-export function parseDroppedHtml(html: string): { images: string[]; text: string } {
+function parseDroppedHtml(html: string): { images: string[]; text: string } {
   const doc = parseDocument(html);
   if (doc) {
     const images = Array.from(doc.querySelectorAll('img'))

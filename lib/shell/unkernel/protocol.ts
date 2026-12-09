@@ -32,12 +32,12 @@ export interface VmExecRequest {
   surface: ToolSurface;
 }
 
-export interface VmAbortRequest {
+interface VmAbortRequest {
   type: 'abort';
   id: string;
 }
 
-export interface VmPingRequest {
+interface VmPingRequest {
   type: 'ping';
 }
 
@@ -79,7 +79,7 @@ export interface ExecErrorMessage {
   code?: string;
 }
 
-export interface PongMessage {
+interface PongMessage {
   type: 'pong';
   uptimeMs: number;
   cpus: number;

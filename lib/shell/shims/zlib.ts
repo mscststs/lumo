@@ -22,7 +22,13 @@ export function gunzipSync(input: Uint8Array | ArrayBuffer, _options?: unknown):
   return fflateGunzipSync(bytes);
 }
 
-/** The subset of zlib constants used by just-bash's gzip command. */
+/**
+ * The subset of zlib constants used by just-bash's gzip command.
+ *
+ * Exported for a consumer no source scan can see: `wxt.config.ts` aliases
+ * `node:zlib` to this module, and just-bash's bundle imports `constants` from it
+ * by name. `scripts/check-dead-exports.mjs` allowlists it for exactly that reason.
+ */
 export const constants = {
   Z_NO_COMPRESSION: 0,
   Z_BEST_SPEED: 1,

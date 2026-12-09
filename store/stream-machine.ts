@@ -66,7 +66,7 @@ export const initialStreamState: StreamState = {
  * They live on the action rather than in a parallel channel because a second
  * channel would have to be kept in sync with the state machine's own ordering.
  */
-export interface SlotEffects {
+interface SlotEffects {
   /** Rows the slot appended to the transcript with this transition. */
   appended?: ChatMessage[];
   /** The queue entry this transition consumed. */
@@ -76,7 +76,7 @@ export interface SlotEffects {
 /** A reducer transition plus the slot effects it carries. */
 export type SlotTransition = StreamAction & SlotEffects;
 
-export type StreamAction =
+type StreamAction =
   /**
    * A fresh turn: clear everything from the previous one *and* enter the
    * streaming phase. Sending is what starts the phase — the composer must show

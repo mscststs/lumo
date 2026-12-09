@@ -42,7 +42,7 @@ export interface ExecContext {
 }
 
 /** Stop a kernel nobody has used for this long; booting again is cheap. */
-export const IDLE_STOP_MS = 10 * 60_000;
+const IDLE_STOP_MS = 10 * 60_000;
 
 let kernel: GuestKernel | null = null;
 let vfsAdapter: UnkernelVfs | null = null;
@@ -58,7 +58,7 @@ const connected = new Set<chrome.runtime.Port>();
  * Null outside an execution, which is exactly what tells a command that it has
  * no mount to work against.
  */
-export function commandSnapshot(): CommandSnapshot | null {
+function commandSnapshot(): CommandSnapshot | null {
   if (!current) return null;
   const { conversationId, gateway, attachments, signal, kernel: vm, vfs } = current;
   return {
@@ -83,7 +83,7 @@ export function commandSnapshot(): CommandSnapshot | null {
 }
 
 /** The running script, for the executor and the abort path. */
-export function currentExec(): ExecContext | null {
+function currentExec(): ExecContext | null {
   return current;
 }
 

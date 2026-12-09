@@ -16,7 +16,7 @@ import type { WebMcpToolInfo } from './types';
  * Report the full list of tools available on the current page.
  * Sent on initial discovery and whenever the toolset changes.
  */
-export interface WebMcpToolsReportMessage {
+interface WebMcpToolsReportMessage {
   type: 'webmcp:tools-report';
   tools: WebMcpToolInfo[];
   pageTitle: string;
@@ -27,7 +27,7 @@ export interface WebMcpToolsReportMessage {
  * Notify background that the content script is alive and monitoring.
  * Used as a heartbeat / initial handshake.
  */
-export interface WebMcpHeartbeatMessage {
+interface WebMcpHeartbeatMessage {
   type: 'webmcp:heartbeat';
   hasModelContext: boolean;
   pageTitle: string;
@@ -37,7 +37,7 @@ export interface WebMcpHeartbeatMessage {
 /**
  * Content script is being unloaded (page navigation / close).
  */
-export interface WebMcpUnloadMessage {
+interface WebMcpUnloadMessage {
   type: 'webmcp:unload';
 }
 
@@ -75,7 +75,7 @@ export function isWebMcpContentMessage(
 /**
  * Request the content script to re-report its current tool list.
  */
-export interface WebMcpRequestToolsMessage {
+interface WebMcpRequestToolsMessage {
   type: 'webmcp:request-tools';
 }
 
@@ -93,7 +93,7 @@ export interface WebMcpRequestToolsMessage {
  * `webmcp-timeout.ts`); the bridge uses it instead of a fixed timeout so a
  * long-running page tool can be granted the time its caller asked for.
  */
-export interface WebMcpExecuteToolMessage {
+interface WebMcpExecuteToolMessage {
   type: 'webmcp:execute-tool';
   toolName: string;
   args: Record<string, unknown>;
@@ -101,7 +101,7 @@ export interface WebMcpExecuteToolMessage {
   timeoutMs?: number;
 }
 
-export type WebMcpBackgroundMessage =
+type WebMcpBackgroundMessage =
   | WebMcpRequestToolsMessage
   | WebMcpExecuteToolMessage;
 

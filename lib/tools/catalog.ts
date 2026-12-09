@@ -19,7 +19,7 @@ import { mcpRegistry, mcpToModelOutput } from '@/lib/mcp/registry';
 import type { AnyTool } from '@/lib/mcp/types';
 import { SHELL_TOOL_NAME, defaultShellToolDescriptor } from '@/lib/shell/descriptor';
 
-export interface ToolDescriptor {
+interface ToolDescriptor {
   name: string;
   description: string;
   inputSchema: unknown;

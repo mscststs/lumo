@@ -27,10 +27,10 @@ export const FILE_DATA_PREFIX = 'files/data/';
  * Structural, not a product limit: it is the point beyond which a synchronous
  * inflate would exhaust the options page rather than produce a usable backup.
  */
-export const MAX_BACKUP_EXPANDED_BYTES = 1024 * 1024 * 1024;
+const MAX_BACKUP_EXPANDED_BYTES = 1024 * 1024 * 1024;
 
 /** Ceiling on entry count, so a million empty files cannot stall the import. */
-export const MAX_BACKUP_FILES = 50_000;
+const MAX_BACKUP_FILES = 50_000;
 
 export type BackupErrorCode =
   | 'not-zip'

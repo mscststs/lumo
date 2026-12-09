@@ -7,7 +7,7 @@
  */
 
 export const GUEST_HOME = '/home/lumo';
-export const GUEST_TMP = '/tmp';
+const GUEST_TMP = '/tmp';
 export const GUEST_RUN = '/run/lumo';
 
 /**

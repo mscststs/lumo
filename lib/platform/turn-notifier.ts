@@ -75,7 +75,7 @@ function bodyKey(failed: boolean, hasTitle: boolean): string {
     : 'notification.turnComplete.message';
 }
 
-export interface TurnNotificationOptions {
+interface TurnNotificationOptions {
   /** Conversation title, used to tell one finished reply from another. */
   title?: string;
   /** The turn ended in a failure rather than a reply. */

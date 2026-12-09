@@ -43,7 +43,7 @@ interface MentionCache {
 // Hook
 // ---------------------------------------------------------------------------
 
-export interface UseMentionResolverOptions {
+interface UseMentionResolverOptions {
   settings: MentionSettings;
   /** Callback to add an attachment to the input's chip strip. */
   addAttachment: (attachment: TextAttachment) => void;

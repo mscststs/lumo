@@ -7,7 +7,7 @@
 import { zipSync, strToU8 } from 'fflate';
 import { fileStorage } from '@/lib/files/storage';
 
-export interface ZipFileEntry {
+interface ZipFileEntry {
   /** Full file name (used as path inside the zip) */
   name: string;
   /** Optional: override the path inside zip (strip prefix, etc.) */
@@ -86,7 +86,7 @@ export async function downloadAsZip(
  * Create a zip Blob from file entries (without triggering download).
  * Useful for MCP tools that need more control over the download process.
  */
-export async function createZipBlob(
+async function createZipBlob(
   files: ZipFileEntry[],
 ): Promise<{ blob: Blob; includedFiles: string[]; failedFiles: string[] }> {
   const zipData: Record<string, Uint8Array> = {};

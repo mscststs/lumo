@@ -37,7 +37,7 @@ export interface ComboboxOption {
   description?: string;
 }
 
-export interface ComboboxProps {
+interface ComboboxProps {
   value: string;
   onChange: (value: string) => void;
   /** Fired after a row is picked, with that row, once the value has been set. */

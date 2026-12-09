@@ -368,7 +368,7 @@ function enotempty(path: string): Error {
   });
 }
 
-export interface LumoFileSystemOptions {
+interface LumoFileSystemOptions {
   /** Files written by the shell are associated with this conversation. */
   conversationId?: string;
 }
@@ -1020,7 +1020,7 @@ export class LumoFileSystem implements IFileSystem {
 }
 
 /** Factory signature required by `Bash`'s `fs` option when a factory is used. */
-export function createLumoFileSystemFactory(
+function createLumoFileSystemFactory(
   options: LumoFileSystemOptions = {},
 ): FileSystemFactory {
   return (_initialFiles?: InitialFiles) => new LumoFileSystem(options) as unknown as IFileSystem;

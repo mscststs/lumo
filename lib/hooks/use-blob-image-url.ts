@@ -8,7 +8,7 @@ import { resolveBlobUrl } from '@/lib/conversation/store';
  * nullable URL made every expand flash a "screenshot unavailable" notice before
  * the bytes arrived, reporting a permanent failure for what was a normal read.
  */
-export type BlobImageState =
+type BlobImageState =
   | { status: 'loading' }
   | { status: 'ready'; url: string }
   /** The record referenced a blob that is no longer stored. */

@@ -358,7 +358,7 @@ export function initWebMcpManager(): void {
 /**
  * Request a specific tab to re-report its tools.
  */
-export async function requestToolsFromTab(tabId: number): Promise<void> {
+async function requestToolsFromTab(tabId: number): Promise<void> {
   try {
     await chrome.tabs.sendMessage(tabId, { type: 'webmcp:request-tools' });
   } catch {
@@ -369,13 +369,13 @@ export async function requestToolsFromTab(tabId: number): Promise<void> {
 /**
  * Check if WebMCP is currently active.
  */
-export function isWebMcpActive(): boolean {
+function isWebMcpActive(): boolean {
   return webmcpActive;
 }
 
 /**
  * Get in-memory tab states (background-only, for fast access).
  */
-export function getTabStatesInMemory(): WebMcpTabState[] {
+function getTabStatesInMemory(): WebMcpTabState[] {
   return Array.from(tabStates.values());
 }

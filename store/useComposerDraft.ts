@@ -66,12 +66,12 @@ import {
  */
 export const SAVE_DEBOUNCE_MS = 300;
 
-export interface UseComposerDraftOptions {
+interface UseComposerDraftOptions {
   /** Storage slot — the panel's identity, not its screen position. */
   slot: number;
 }
 
-export interface UseComposerDraftReturn {
+interface UseComposerDraftReturn {
   /** Whether the stored draft has been read; the composer mounts after this. */
   isReady: boolean;
   /** The restored draft, for the composer's initial state. */

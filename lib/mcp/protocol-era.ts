@@ -33,7 +33,7 @@
 export type ProtocolEra = 'modern' | 'legacy';
 
 /** Classification result; `unknown` means "not enough information" (never cached). */
-export type EraVerdict = ProtocolEra | 'unknown';
+type EraVerdict = ProtocolEra | 'unknown';
 
 /**
  * Version advertised by the era probe.
@@ -203,7 +203,7 @@ export async function probeProtocolEra(
 
 // ─── Persisted era cache ────────────────────────────────────────────────────
 
-export interface McpProtocolEraRecord {
+interface McpProtocolEraRecord {
   era: ProtocolEra;
   /** Last time the era was learned or re-confirmed, for bounded eviction. */
   updatedAt: number;

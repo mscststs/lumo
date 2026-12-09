@@ -26,7 +26,7 @@ import { PROMPT_SECTIONS, type PromptContext } from '@/lib/prompt/sections';
 import { readActiveTab, type ActiveTabInfo } from '@/lib/prompt/runtime-context';
 import type { ShellEngine } from '@/lib/shell/engine';
 
-export interface TurnPromptInput {
+interface TurnPromptInput {
   /** The user's prompt, or the conversation's snapshot of it. */
   base?: string;
   /** Whether the shell tool set replaced the flat MCP tool list. */

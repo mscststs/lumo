@@ -57,7 +57,7 @@ import type {
   TextAttachment,
 } from '@/types';
 
-export interface UseChatStreamReturn {
+interface UseChatStreamReturn {
   conversations: ConversationMeta[];
   currentConversation: Conversation | null;
   isHistoryOpen: boolean;
@@ -124,7 +124,7 @@ export interface UseChatStreamReturn {
   handleClosePanel: () => Promise<QueuedUserInput[]>;
 }
 
-export interface UseChatStreamOptions {
+interface UseChatStreamOptions {
   /** Panel identifier for independent conversation state. Default 0. */
   panelId?: number;
   /** Session IDs occupied by other panels (for conflict detection on restore) */

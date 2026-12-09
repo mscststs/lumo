@@ -43,14 +43,14 @@ export interface SnapshotOptions {
   usage?: TokenUsageStats;
 }
 
-export interface TurnPersistencePorts {
+interface TurnPersistencePorts {
   save: (conversation: Conversation, options?: { create?: boolean }) => Promise<void>;
   saveDraft: (conversation: Conversation) => Promise<void>;
   open: (conversation: Conversation) => Promise<void>;
   onSaveError: (error: Error) => void;
 }
 
-export interface TurnPersistenceInput {
+interface TurnPersistenceInput {
   conversation: Conversation;
   turn: AssistantTurn;
   variants?: ChatMessageVariant[];

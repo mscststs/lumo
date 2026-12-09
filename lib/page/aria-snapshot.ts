@@ -61,7 +61,7 @@ export interface SnapshotOptions {
   assignRefs?: boolean;
 }
 
-export interface SnapshotResult {
+interface SnapshotResult {
   snapshot: string;
   root: AriaNode;
   refCount: number;

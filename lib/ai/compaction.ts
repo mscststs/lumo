@@ -54,8 +54,8 @@ export const MIN_KEEP_RECENT_TOKENS = 1024;
 /** Upper bound, matching the model context-window ceiling. */
 export const MAX_COMPACTION_TOKENS = 10_000_000;
 /** A reserve below 1% is meaningless; at 90% almost nothing would be sendable. */
-export const MIN_RESERVE_PERCENT = 1;
-export const MAX_RESERVE_PERCENT = 90;
+const MIN_RESERVE_PERCENT = 1;
+const MAX_RESERVE_PERCENT = 90;
 
 /**
  * Reserve choices offered by the options page, in display order.
@@ -177,7 +177,7 @@ export function isReservePreset(reserve: ReserveAmount): boolean {
   return RESERVE_PRESETS.some((preset) => reserveKey(preset) === reserveKey(reserve));
 }
 
-export function isKeepRecentPreset(value: number): boolean {
+function isKeepRecentPreset(value: number): boolean {
   return (KEEP_RECENT_TOKEN_PRESETS as readonly number[]).includes(value);
 }
 
@@ -193,7 +193,7 @@ export function isKeepRecentPreset(value: number): boolean {
 export const COMPACTION_SUMMARY_PREFIX = `The conversation history before this point was compacted into the following summary:\n\n<summary>\n`;
 export const COMPACTION_SUMMARY_SUFFIX = `\n</summary>`;
 
-export const SUMMARY_SYSTEM_PROMPT = `You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.
+const SUMMARY_SYSTEM_PROMPT = `You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.
 
 Do NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.`;
 
@@ -324,7 +324,7 @@ export function shouldCompact(
   );
 }
 
-export interface CompactionPlan {
+interface CompactionPlan {
   /** First stored message that stays verbatim. */
   firstKeptMessageId: string;
   /** Messages folded into the checkpoint. */
@@ -348,7 +348,7 @@ export type CompactionEvent =
   | { phase: 'failed'; tokensBefore: number; error: unknown };
 
 /** Index of the first kept message, or `-1` when the boundary is gone. */
-export function firstKeptIndex(conv: Conversation): number {
+function firstKeptIndex(conv: Conversation): number {
   if (!conv.compaction) return -1;
   return conv.messages.findIndex((m) => m.id === conv.compaction!.firstKeptMessageId);
 }

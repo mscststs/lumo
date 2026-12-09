@@ -84,7 +84,7 @@ export interface TurnEngine {
 }
 
 /** Conversation persistence the inline engine writes through. */
-export interface InlineEnginePorts {
+interface InlineEnginePorts {
   save(conversation: Conversation, options?: { create?: boolean }): Promise<Conversation | null>;
   saveDraft(conversation: Conversation): Promise<void>;
   open(conversation: Conversation | null): Promise<void>;

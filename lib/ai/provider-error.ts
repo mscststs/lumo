@@ -8,7 +8,7 @@ import { APICallError, getErrorMessage } from '@ai-sdk/provider';
  * so writing a provider code into it could make a real API failure look like a
  * user-initiated abort.
  */
-export interface ProviderErrorInfo {
+interface ProviderErrorInfo {
   /** Provider error code, e.g. `insufficient_quota`, `server_error`. */
   code?: string;
   /** HTTP status when the provider or SDK reported one. */
@@ -231,7 +231,7 @@ function isStorageFailure(error: Error): boolean {
  * failure that motivated this carries `code: 'server_error'` and mentions `402`
  * only inside a sentence, so matching alone read it as a transient server error.
  */
-export function categorizeError(error: Error): ChatErrorCategory {
+function categorizeError(error: Error): ChatErrorCategory {
   // Before anything provider-shaped: a storage fault has no provider code or
   // status, and its message would be misread by the text heuristics below.
   if (isStorageFailure(error)) return 'storage';

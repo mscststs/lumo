@@ -25,14 +25,14 @@ export const AUTHORIZE_CHANNEL = 'lumo:authorize';
 export const PROBE_VERSION = 1;
 export const MCP_PORT_NAME = 'lumo:mcp';
 
-export interface ProbeRequest {
+interface ProbeRequest {
   channel: typeof PROBE_CHANNEL;
   version: number;
   id?: string;
   client?: { id: string; name: string; version: string };
 }
 
-export interface AuthorizeRequest {
+interface AuthorizeRequest {
   channel: typeof AUTHORIZE_CHANNEL;
   version: number;
   id?: string;

@@ -97,7 +97,7 @@ export const MAX_CREDENTIAL_ENTRIES = 32;
  * which stopped requiring authorization (or which the user just made public) is
  * re-probed within the hour instead of being written off forever.
  */
-export const AUTHORIZATION_REQUIREMENT_TTL_MS = 60 * 60 * 1000;
+const AUTHORIZATION_REQUIREMENT_TTL_MS = 60 * 60 * 1000;
 
 /**
  * Why an authorization attempt ended without credentials.

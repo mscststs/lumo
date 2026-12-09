@@ -40,7 +40,7 @@ import {
  *   set — otherwise the reasoning block every other protocol shows would stay
  *   empty on Gemini.
  */
-export interface ResolvedModel {
+interface ResolvedModel {
   model: LanguageModel;
   /** `ProviderMetadata` is the request-side provider options bag in ai v7. */
   providerOptions?: ProviderMetadata;

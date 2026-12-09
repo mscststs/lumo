@@ -29,7 +29,7 @@
 import { fileStorage, getPreviewCategory, inferMimeType } from '@/lib/files/storage';
 
 /** What a dropped file may become. `'unsupported'` is dropped on the floor. */
-export type DroppedFileKind = 'text' | 'image' | 'unsupported';
+type DroppedFileKind = 'text' | 'image' | 'unsupported';
 
 /**
  * The MIME type to treat a dropped file as.
@@ -42,7 +42,7 @@ export type DroppedFileKind = 'text' | 'image' | 'unsupported';
  * `text/plain`), so it is the fallback rather than the primary.
  */
 /** The only two properties classification needs; a `Blob` plus a path satisfies it. */
-export interface DroppedFileLike {
+interface DroppedFileLike {
   name: string;
   type: string;
 }

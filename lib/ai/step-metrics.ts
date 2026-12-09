@@ -84,10 +84,10 @@
 import type { ChatMessagePart, TokenUsageStep } from '@/types';
 
 /** Minimum generation window before a rate is worth showing. */
-export const RATE_MIN_WINDOW_MS = 250;
+const RATE_MIN_WINDOW_MS = 250;
 
 /** Minimum gap between live metric emissions (UI refresh budget). */
-export const LIVE_METRICS_INTERVAL_MS = 100;
+const LIVE_METRICS_INTERVAL_MS = 100;
 
 /** Conservative chars-per-token ratio for non-CJK text. */
 const CHARS_PER_TOKEN = 4;
@@ -126,7 +126,7 @@ export interface StepMetrics {
 }
 
 /** Timings persisted on a completed usage step. */
-export type StepTiming = Pick<TokenUsageStep, 'ttftMs' | 'generationMs'>;
+type StepTiming = Pick<TokenUsageStep, 'ttftMs' | 'generationMs'>;
 
 /** Monotonic clock for durations; `Date.now()` can jump with system time. */
 export function nowMs(): number {

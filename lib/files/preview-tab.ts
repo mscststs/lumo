@@ -6,7 +6,7 @@
  * page previews behave identically.
  */
 
-export interface FilePreviewTabResult {
+interface FilePreviewTabResult {
   url: string;
   tab: chrome.tabs.Tab;
   reused: boolean;

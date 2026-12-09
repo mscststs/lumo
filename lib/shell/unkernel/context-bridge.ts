@@ -27,7 +27,7 @@ import { latin1FromBytes } from '@/lib/shared/encoding';
 import type { LumoFileSystem } from '../vfs';
 import type { HostCommandContext } from './types';
 
-export interface BridgeContextOptions {
+interface BridgeContextOptions {
   host: HostCommandContext;
   fs: LumoFileSystem;
   /** The guest cwd translated to a library path (`/home/lumo` -> `/`). */

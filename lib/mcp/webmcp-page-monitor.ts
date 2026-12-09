@@ -43,7 +43,7 @@ const DEFAULT_RECONCILE_INTERVAL_MS = 10_000;
 const BRIDGE_RETRY_INTERVAL_MS = 2_000;
 const BRIDGE_RETRY_ATTEMPTS = 15;
 
-export interface WebMcpPageMonitorOptions {
+interface WebMcpPageMonitorOptions {
   /** Delay before the first report. */
   initialDelayMs?: number;
   /** Visible-only reconciliation interval. */

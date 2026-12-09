@@ -46,7 +46,7 @@ export interface WireCompactionConfig {
   summaryMessageCount: number;
 }
 
-export interface WireCompactionInput {
+interface WireCompactionInput {
   messages: ModelMessage[];
   model: LanguageModel;
   providerOptions?: ProviderMetadata;
@@ -62,7 +62,7 @@ export interface WireCompactionInput {
 }
 
 /** What a successful in-memory fold hands back to the loop. */
-export interface WireCompactionResult {
+interface WireCompactionResult {
   messages: ModelMessage[];
   summary: string;
 }

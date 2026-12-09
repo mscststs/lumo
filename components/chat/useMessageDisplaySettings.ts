@@ -18,7 +18,7 @@ import {
 } from '@/lib/conversation/message-toolbar';
 import type { MessageToolbarSettings, UISettings } from '@/types';
 
-export interface MessageDisplaySettings {
+interface MessageDisplaySettings {
   toolbar: MessageToolbarSettings;
   autoCollapseReasoning: boolean;
   /** Whether the TTFT metric is shown (live row + step ledger). */

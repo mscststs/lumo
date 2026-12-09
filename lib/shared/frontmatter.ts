@@ -14,14 +14,14 @@
  */
 import { load as loadYaml } from 'js-yaml';
 
-export interface FrontmatterDocument {
+interface FrontmatterDocument {
   /** Parsed frontmatter mapping, or `{}` when the file has none. */
   data: Record<string, unknown>;
   /** Everything after the closing delimiter, or the whole file when there is none. */
   body: string;
 }
 
-export type FrontmatterResult =
+type FrontmatterResult =
   | { ok: true; document: FrontmatterDocument }
   | { ok: false; error: string };
 

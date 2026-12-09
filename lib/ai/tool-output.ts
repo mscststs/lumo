@@ -16,7 +16,7 @@
 
 import { parseBlobRef } from '@/lib/platform/blob-ref';
 
-export type NormalizedToolOutput =
+type NormalizedToolOutput =
   | { kind: 'empty' }
   | { kind: 'image'; url: string; caption?: string }
   /**
@@ -192,7 +192,7 @@ export function safeStringify(value: unknown): string {
  * here returns `undefined` and renders exactly as it always has, so the
  * heuristic can never make an ordinary call worse.
  */
-export interface ToolCallDescription {
+interface ToolCallDescription {
   /** i18n key for the call's label, shown instead of the raw tool name. */
   labelKey: string;
   /** The subject of the call — for a skill, its name. */

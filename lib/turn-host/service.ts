@@ -242,7 +242,7 @@ function rejectionOnAbort(signal: AbortSignal, describe: () => Error): Promise<n
  * cancellation rejects the race immediately, the reply goes out, and the orphaned
  * tool promise is discarded.
  */
-export async function invokeTool(
+async function invokeTool(
   request: Extract<BridgeRequest, { [BRIDGE_MARKER]: 'tools:invoke' }>,
 ): Promise<unknown> {
   // Register the cancellation handle before any await: a `tools:cancel` can

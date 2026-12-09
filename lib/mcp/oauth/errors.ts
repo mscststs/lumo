@@ -30,7 +30,7 @@ export interface AuthorizationChallenge {
  */
 export type AuthorizationRequiredReason = 'sign-in' | 'insufficient-scope';
 
-export interface AuthorizationRequiredOptions {
+interface AuthorizationRequiredOptions {
   challenge?: AuthorizationChallenge;
   reason?: AuthorizationRequiredReason;
   cause?: unknown;
