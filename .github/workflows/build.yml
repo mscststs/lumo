@@ -42,9 +42,15 @@ jobs:
       - run: npm run i18n:manifest -- --check
 
       # The layering contract is a gate, not a document: `check:deps` holds the
-      # rules, `test` runs the whole suite (including `tests/architecture.test.ts`),
-      # and `compile` catches type errors that no test happens to exercise.
+      # rules, `test` runs the whole suite (including `tests/architecture.test.ts`
+      # and `tests/code-health.test.ts`), and `compile` catches type errors that no
+      # test happens to exercise.
+      #
+      # `check:code` is also run directly: it is the ratchet that keeps function
+      # complexity and unnecessary exports from growing, and naming it here makes
+      # the failure appear as its own step instead of inside a failing test.
       - run: npm run check:deps
+      - run: npm run check:code
       - run: npm run compile
       - run: npm test
 
