@@ -93,6 +93,15 @@ const openPanelSlot = vi.fn(async (_area: unknown, _slot: number) => {});
 vi.mock('@/lib/platform/panel-storage', () => ({
   releasePanelSlot: (area: unknown, slot: number) => releasePanelSlot(area, slot),
   openPanelSlot: (area: unknown, slot: number) => openPanelSlot(area, slot),
+  // Scope-keyed layout helpers: the component reads/writes through these, and the
+  // storage module keeps owning the "which key" rule (see panel-storage.ts).
+  readScopeOrder: async (_scope: unknown, windowDefault: readonly number[]) => [
+    ...windowDefault,
+  ],
+  // The order still lands in the same place these tests assert on; the "which key
+  // per scope" rule is covered directly in tests/panel-scope.test.ts.
+  writeScopeOrder: async (_scope: unknown, order: number[]) => setLayout({ order }),
+  writeVisibleLayout: vi.fn(async () => {}),
 }));
 
 function stubContainerWidth(width: number) {

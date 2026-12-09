@@ -6,6 +6,7 @@ import type { BusySendBehavior } from '@/lib/settings/busy-send';
 import type { ChatScrollMode } from '@/lib/settings/chat-scroll';
 import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
 import type { RunningBadgeMode } from '@/lib/settings/running-badge';
+import type { PanelScopeMode } from '@/lib/settings/panel-scope-mode';
 
 /**
  * Which wire protocol to talk to the provider with.
@@ -322,6 +323,12 @@ export interface UISettings {
    * turn the user can already see counts. See `lib/running-badge.ts`.
    */
   runningBadge: RunningBadgeMode;
+  /**
+   * What one side panel is *about*: its window (`'window'`, the default) or the
+   * active tab (`'tab'`). Chrome gives a window one panel surface, so this is a
+   * scope setting, not a count. See `lib/settings/panel-scope-mode.ts`.
+   */
+  panelScope: PanelScopeMode;
 }
 
 // Slash-command settings live in `lib/slash-commands.ts` and are re-exported

@@ -388,7 +388,11 @@
       "visibilityShow": "Tampilkan",
       "visibilityStreaming": "Selama streaming",
       "languageSearch": "Cari bahasa",
-      "languageAutoDesc": "Ikuti bahasa browser"
+      "languageAutoDesc": "Ikuti bahasa browser",
+      "panelScope": "Cakupan panel samping",
+      "panelScopeDesc": "Apakah panel samping milik jendelanya atau mengikuti tab aktif. Dengan cakupan per tab, setiap tab menyimpan percakapan, tata letak terbagi, dan drafnya sendiri; berpindah tab tidak menghentikan balasan yang sedang berjalan.",
+      "panelScope_window": "Jendela",
+      "panelScope_tab": "Tab"
     },
     "execution": {
       "title": "Eksekusi",

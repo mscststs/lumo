@@ -10,6 +10,7 @@
 
 import 'fake-indexeddb/auto';
 import { describe, it, expect, beforeEach } from 'vitest';
+import { windowScope } from '@/lib/platform/panel-scope';
 import {
   COMPOSER_DRAFT_TTL_MS,
   composerDraftKey,
@@ -57,8 +58,18 @@ beforeEach(async () => {
 
 describe('composer draft identity', () => {
   it('keys a draft by window and slot, not by position or conversation', () => {
-    expect(composerDraftKey(7, 0)).toBe('7:0');
-    expect(parseComposerDraftKey('7:2')).toEqual({ windowId: 7, slot: 2 });
+    expect(composerDraftKey(windowScope(7), 0)).toBe('7:0');
+    expect(parseComposerDraftKey('7:2')).toEqual({ scope: { windowId: 7, tabId: null }, slot: 2 });
+  });
+
+  it('gives a tab-scoped panel its own record, and parses it back', () => {
+    // Tab mode must never let one tab's half-written message appear in another.
+    const key = composerDraftKey({ windowId: 7, tabId: 34 }, 1);
+    expect(key).toBe('7.t34:1');
+    expect(parseComposerDraftKey(key)).toEqual({
+      scope: { windowId: 7, tabId: 34 },
+      slot: 1,
+    });
   });
 
   it('rejects keys it did not write', () => {
@@ -115,7 +126,7 @@ describe('normalizeComposerDraft', () => {
 
 describe('draft store', () => {
   it('round-trips text, images and attachments', async () => {
-    const id = composerDraftKey(7, 1);
+    const id = composerDraftKey(windowScope(7), 1);
     await saveComposerDraft(id, {
       text: 'half a question',
       images: [DATA_URL],
@@ -130,29 +141,29 @@ describe('draft store', () => {
   });
 
   it('keeps panels and windows apart', async () => {
-    await saveComposerDraft(composerDraftKey(7, 0), {
+    await saveComposerDraft(composerDraftKey(windowScope(7), 0), {
       text: 'window 7 slot 0',
       images: [],
       textAttachments: [],
     });
-    await saveComposerDraft(composerDraftKey(7, 1), {
+    await saveComposerDraft(composerDraftKey(windowScope(7), 1), {
       text: 'window 7 slot 1',
       images: [],
       textAttachments: [],
     });
-    await saveComposerDraft(composerDraftKey(8, 0), {
+    await saveComposerDraft(composerDraftKey(windowScope(8), 0), {
       text: 'window 8 slot 0',
       images: [],
       textAttachments: [],
     });
 
-    expect((await loadComposerDraft(composerDraftKey(7, 0)))?.text).toBe('window 7 slot 0');
-    expect((await loadComposerDraft(composerDraftKey(7, 1)))?.text).toBe('window 7 slot 1');
-    expect((await loadComposerDraft(composerDraftKey(8, 0)))?.text).toBe('window 8 slot 0');
+    expect((await loadComposerDraft(composerDraftKey(windowScope(7), 0)))?.text).toBe('window 7 slot 0');
+    expect((await loadComposerDraft(composerDraftKey(windowScope(7), 1)))?.text).toBe('window 7 slot 1');
+    expect((await loadComposerDraft(composerDraftKey(windowScope(8), 0)))?.text).toBe('window 8 slot 0');
   });
 
   it('deletes the record when the composer is emptied', async () => {
-    const id = composerDraftKey(7, 0);
+    const id = composerDraftKey(windowScope(7), 0);
     await saveComposerDraft(id, { text: 'sent', images: [], textAttachments: [] });
     await saveComposerDraft(id, { text: '   ', images: [], textAttachments: [] });
 
@@ -161,14 +172,14 @@ describe('draft store', () => {
   });
 
   it('removes a record on request', async () => {
-    const id = composerDraftKey(7, 0);
+    const id = composerDraftKey(windowScope(7), 0);
     await saveComposerDraft(id, { text: 'draft', images: [], textAttachments: [] });
     await removeComposerDraft(id);
     expect(await loadComposerDraft(id)).toBeNull();
   });
 
   it('reads a corrupt record as no draft rather than throwing', async () => {
-    const id = composerDraftKey(7, 0);
+    const id = composerDraftKey(windowScope(7), 0);
     await putRaw({ id, text: 42, images: 'nope', textAttachments: {}, updatedAt: 'soon' });
     expect(await loadComposerDraft(id)).toBeNull();
   });
@@ -177,9 +188,9 @@ describe('draft store', () => {
 describe('pruneComposerDrafts', () => {
   it('collects expired, window-less and unaddressable records only', async () => {
     const now = Date.now();
-    const liveWindow = composerDraftKey(7, 0);
-    const expired = composerDraftKey(7, 1);
-    const closedWindow = composerDraftKey(9, 0);
+    const liveWindow = composerDraftKey(windowScope(7), 0);
+    const expired = composerDraftKey(windowScope(7), 1);
+    const closedWindow = composerDraftKey(windowScope(9), 0);
 
     await saveComposerDraft(liveWindow, { text: 'mine', images: [], textAttachments: [] });
     await putRaw({
@@ -207,7 +218,7 @@ describe('pruneComposerDrafts', () => {
 
   it('keeps a draft inside the retention window', async () => {
     const now = Date.now();
-    const id = composerDraftKey(7, 0);
+    const id = composerDraftKey(windowScope(7), 0);
     await putRaw({
       id,
       text: 'recent',

@@ -38,6 +38,7 @@ import { MAX_RETRIES, retryDelay } from '@/lib/ai/retry-policy';
 import { decideStreamFailure } from '@/lib/ai/stream-failure';
 import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/prompt/system-prompt';
 import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
+import { readTab } from '@/lib/prompt/runtime-context';
 import { resolveShellEngine, type ShellEngine } from '@/lib/shell/engine';
 import { initMcpRegistry, startMcpRuntime } from '@/lib/mcp';
 import { compactTurn, type SummarizeMessages } from '@/lib/ai/turn-compaction';
@@ -73,6 +74,14 @@ export interface TurnRunnerInput {
   turn?: AssistantTurn | null;
   /** Regeneration variants to attach to the finished turn. */
   variants?: ChatMessageVariant[];
+  /**
+   * Default target tab for this turn's page tools (tab-scoped panels only).
+   *
+   * Resolved from the slot's scope once, when the runner is created, and handed
+   * to every step: a turn must keep acting on the tab it belongs to even if the
+   * user switches tabs while it runs.
+   */
+  tabId?: number;
 }
 
 export interface TurnRunnerPorts {
@@ -287,6 +296,12 @@ export class TurnRunner {
       programmatic: this.programmaticTools,
       shellEngine: this.shellEngine,
       injectCurrentTime: promptSettings.injectCurrentTime !== false,
+      // A tab-scoped conversation reports *its* tab as the current page, not
+      // whatever the focused window happens to show: the tools it may call act on
+      // the bound tab, so the prompt must describe the same page they do.
+      ...(this.input.tabId !== undefined
+        ? { readTab: () => readTab(this.input.tabId!) }
+        : {}),
     });
   }
 
@@ -316,6 +331,7 @@ export class TurnRunner {
         system: this.system,
         signal: this.session.signal,
         conversationId: conversation.id,
+        ...(this.input.tabId !== undefined ? { tabId: this.input.tabId } : {}),
         isVision: this.input.model.isVision,
         maxSteps: this.maxSteps,
         programmaticTools: this.programmaticTools,

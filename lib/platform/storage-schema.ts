@@ -79,6 +79,10 @@ import {
   normalizeClosePanelBehavior,
 } from '@/lib/settings/close-panel';
 import { DEFAULT_RUNNING_BADGE, normalizeRunningBadge } from '@/lib/settings/running-badge';
+import {
+  DEFAULT_PANEL_SCOPE_MODE,
+  normalizePanelScopeMode,
+} from '@/lib/settings/panel-scope-mode';
 import { DEFAULT_CHAT_SCROLL_MODE, normalizeChatScrollMode } from '@/lib/settings/chat-scroll';
 import {
   DEFAULT_MESSAGE_TOOLBAR,
@@ -224,6 +228,7 @@ const DEFAULT_UI_SETTINGS: UISettings = {
   turnNotification: DEFAULT_TURN_NOTIFICATION,
   closePanelBehavior: DEFAULT_CLOSE_PANEL_BEHAVIOR,
   runningBadge: DEFAULT_RUNNING_BADGE,
+  panelScope: DEFAULT_PANEL_SCOPE_MODE,
 };
 
 /**
@@ -341,6 +346,9 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // A config that predates this setting lands on the mode this build is
       // designed around: show background work, stay quiet about visible work.
       runningBadge: normalizeRunningBadge(raw.runningBadge),
+      // A config that predates this setting must keep the shipped behaviour:
+      // one panel per window, shared by every tab.
+      panelScope: normalizePanelScopeMode(raw.panelScope),
       };
     },
   },

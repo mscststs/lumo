@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { storage } from '@/lib/platform/storage';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
-import { windowConversationKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
-import { useWindowId } from '@/lib/platform/window-id';
+import { scopeConversationKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
+import { scopeKey } from '@/lib/platform/panel-scope';
+import { usePanelScope } from '@/lib/hooks/use-panel-scope';
 import {
   clearConversations,
   deleteConversation,
@@ -30,12 +31,16 @@ interface UseConversationsOptions {
 /**
  * Owns the conversation list and the currently open conversation.
  *
- * ## Window isolation
+ * ## Scope isolation
  *
  * The conversation pointer is stored in `chrome.storage.session` under a
- * window-scoped key (`w${windowId}_currentConversationId_${slot}`). This ensures:
+ * scope-scoped key (`w${windowId}_currentConversationId_${slot}`, or
+ * `w${windowId}.t${tabId}_…` when the panel follows the active tab). This
+ * ensures:
  * - Different windows maintain independent conversation selections
- * - A new window always starts with a blank chat (no session key exists yet)
+ * - Different tabs do too, when the panel is tab-scoped
+ * - A new window (or a new tab, in tab mode) starts with a blank chat (no
+ *   session key exists yet)
  * - Closing and reopening a side panel in the same session resumes the chat
  *
  * The local storage key is NOT written back for conversations (unlike model
@@ -55,7 +60,7 @@ interface UseConversationsOptions {
  */
 export function useConversations(options?: UseConversationsOptions) {
   const panelId = options?.panelId ?? 0;
-  const windowId = useWindowId();
+  const scope = usePanelScope();
   const occupiedSessionIds = options?.occupiedSessionIds;
 
   const [conversations, setConversations] = useState<ConversationMeta[]>([]);
@@ -74,9 +79,13 @@ export function useConversations(options?: UseConversationsOptions) {
   const occupiedRef = useRef(occupiedSessionIds);
   occupiedRef.current = occupiedSessionIds;
 
-  // Track the windowId in a ref for callbacks that shouldn't re-run on windowId change
-  const windowIdRef = useRef(windowId);
-  windowIdRef.current = windowId;
+  // The scope as a stable dependency string: callbacks must not re-run because a
+  // new equal-by-value scope object was published.
+  const scopeId = scope ? scopeKey(scope) : null;
+
+  // Track the scope in a ref for callbacks that shouldn't re-run on scope change
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
 
   const refreshList = useCallback(async () => {
     setConversations(await listConversationMeta());
@@ -84,8 +93,9 @@ export function useConversations(options?: UseConversationsOptions) {
 
   // Initialize: load conversation list and restore current conversation
   useEffect(() => {
-    // Wait for windowId to be resolved before initializing
-    if (windowId == null) return;
+    // Wait for the scope to be resolved before initializing
+    const resolved = scopeRef.current;
+    if (!resolved) return;
 
     let cancelled = false;
 
@@ -95,8 +105,8 @@ export function useConversations(options?: UseConversationsOptions) {
         if (cancelled) return;
         setConversations(list);
 
-        // Try to restore from session storage (window-scoped)
-        const sessionKey = windowConversationKey(windowId, panelId);
+        // Try to restore from session storage (scope-scoped)
+        const sessionKey = scopeConversationKey(resolved, panelId);
         const sessionResult = await chrome.storage.session.get(sessionKey);
         const currentId = sessionResult[sessionKey] as string | null | undefined;
 
@@ -123,7 +133,7 @@ export function useConversations(options?: UseConversationsOptions) {
     return () => {
       cancelled = true;
     };
-  }, [windowId, panelId]);
+  }, [scopeId, panelId]);
 
   // IndexedDB has no `onChanged`; this counter is the cross-context signal.
   useStorageWatch<number>(
@@ -171,9 +181,9 @@ export function useConversations(options?: UseConversationsOptions) {
   /** Makes `conversation` the open one (pass `null` to start a fresh chat). */
   const open = useCallback(async (conversation: Conversation | null) => {
     setCurrent(conversation);
-    const wId = windowIdRef.current;
-    if (wId != null) {
-      const sessionKey = windowConversationKey(wId, panelId);
+    const current = scopeRef.current;
+    if (current) {
+      const sessionKey = scopeConversationKey(current, panelId);
       await sessionPanelStorage.set({ [sessionKey]: conversation?.id ?? null });
     }
   }, [panelId]);
@@ -188,9 +198,9 @@ export function useConversations(options?: UseConversationsOptions) {
       return null;
     }
     setCurrent(conversation);
-    const wId = windowIdRef.current;
-    if (wId != null) {
-      const sessionKey = windowConversationKey(wId, panelId);
+    const current = scopeRef.current;
+    if (current) {
+      const sessionKey = scopeConversationKey(current, panelId);
       await sessionPanelStorage.set({ [sessionKey]: conversation.id });
     }
     return conversation;
@@ -207,9 +217,9 @@ export function useConversations(options?: UseConversationsOptions) {
     if (currentRef.current?.id !== id) return false;
 
     setCurrent(null);
-    const wId = windowIdRef.current;
-    if (wId != null) {
-      const sessionKey = windowConversationKey(wId, panelId);
+    const currentScope = scopeRef.current;
+    if (currentScope) {
+      const sessionKey = scopeConversationKey(currentScope, panelId);
       await sessionPanelStorage.set({ [sessionKey]: null });
     }
     return true;
@@ -217,9 +227,9 @@ export function useConversations(options?: UseConversationsOptions) {
 
   const clearAll = useCallback(async () => {
     await clearConversations();
-    const wId = windowIdRef.current;
-    if (wId != null) {
-      const sessionKey = windowConversationKey(wId, panelId);
+    const current = scopeRef.current;
+    if (current) {
+      const sessionKey = scopeConversationKey(current, panelId);
       await sessionPanelStorage.set({ [sessionKey]: null });
     }
     setConversations([]);

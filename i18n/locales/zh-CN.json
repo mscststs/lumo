@@ -388,7 +388,11 @@
       "visibilityShow": "显示",
       "visibilityStreaming": "流式过程中",
       "languageSearch": "搜索语言",
-      "languageAutoDesc": "跟随浏览器语言"
+      "languageAutoDesc": "跟随浏览器语言",
+      "panelScope": "侧边栏作用域",
+      "panelScopeDesc": "侧边栏归属于窗口，还是跟随当前标签页。选择标签页时，每个标签页各自保留对话、分屏布局和草稿；切换标签页不会中断正在进行的回复。",
+      "panelScope_window": "窗口",
+      "panelScope_tab": "标签页"
     },
     "execution": {
       "title": "执行",

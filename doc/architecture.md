@@ -9,7 +9,7 @@ and [`shell-unkernel.md`](shell-unkernel.md).
 
 ```
 side panel (view) ──Port lumo:turn──► offscreen document ──sendMessage──► service worker
-                                       turn host + Linux VM               chrome.* + built-ins
+   one document, one scope per tab     turn host + Linux VM               chrome.* + built-ins
 ```
 
 Three contexts with different capabilities, so "can this code run here?" is a
@@ -33,7 +33,7 @@ shared → platform → { settings, files } → { ai, conversation, prompt, mcp,
 | Folder | Rule | Examples |
 |---|---|---|
 | `lib/shared` | a **leaf**: no import of any other layer | `utils`, `encoding`, `hash`, `csv`, `frontmatter`, `abort`, `constants`, `image-payload` |
-| `lib/platform` | extension runtime adapters; may import a domain's **types** only | `storage`, `storage-schema`, `theme`, `runtime-bridge/-storage/-identity`, `event-bus`, `panel-order`, `extension-info`, `page-bootstrap` |
+| `lib/platform` | extension runtime adapters; may import a domain's **types** only | `storage`, `storage-schema`, `theme`, `runtime-bridge/-storage/-identity`, `event-bus`, `panel-order`, `panel-scope`/`panel-scope-store`/`active-tab`, `background-turns`, `extension-info`, `page-bootstrap` |
 | `lib/settings` | persisted preferences as value objects + their normalizers | `max-steps`, `busy-send`, `chat-scroll`, `close-panel`, `paste-threshold`, `running-badge`, `turn-notification`, `storage-usage` |
 | `lib/files` | the file library: storage, edits, MIME, preview tab, zip | `storage`, `edit`, `image-types`, `preview-tab`, `zip-download`, `maintenance` |
 | `lib/ai` | providers and the turn pipeline | `chat` (entry), `agent-loop`, `compaction-summary`, `model-images`, `provider-*`, `ocr*`, `image-projection` |

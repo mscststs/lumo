@@ -392,7 +392,11 @@
       "visibilityShow": "إظهار",
       "visibilityStreaming": "أثناء البث",
       "languageSearch": "ابحث عن لغة",
-      "languageAutoDesc": "اتبع لغة المتصفح"
+      "languageAutoDesc": "اتبع لغة المتصفح",
+      "panelScope": "نطاق اللوحة الجانبية",
+      "panelScopeDesc": "هل تنتمي اللوحة الجانبية إلى نافذتها أم تتبع علامة التبويب النشطة. في وضع علامة التبويب يحتفظ كل تبويب بمحادثته وتخطيطه المقسم ومسودته؛ وتغيير علامة التبويب لا يوقف الرد الجاري.",
+      "panelScope_window": "النافذة",
+      "panelScope_tab": "علامة تبويب"
     },
     "execution": {
       "title": "التنفيذ",

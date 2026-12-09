@@ -22,7 +22,9 @@ import { cn } from '@/lib/shared/utils';
 import { Button } from '@/components/ui/button';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import { normalizeMessage, toolPartName } from '@/lib/conversation/message-parts';
-import { panelConversationKey } from '@/lib/platform/panel-storage';
+import { panelConversationKey, scopeConversationKey, scopeLayoutKey } from '@/lib/platform/panel-storage';
+import { parseScopeKey, type PanelScope } from '@/lib/platform/panel-scope';
+import { resolveWindowPanelScope } from '@/lib/platform/panel-scope-resolve';
 import { primarySlot } from '@/lib/platform/panel-order';
 import { getConversation } from '@/lib/conversation/store';
 import { conversationTitle } from '@/lib/conversation/title';
@@ -32,6 +34,21 @@ import type { PanelLayout } from '@/lib/platform/panel-order';
 import type { Conversation, ChatMessage, ChatMessagePart, TokenUsageStats } from '@/types';
 import { SettingsHeader } from './components/SettingsHeader';
 import type { ToolPart } from '@/lib/conversation/message-parts';
+
+const LAYOUT_KEY_SUFFIX = '_splitViewVisible';
+
+/**
+ * The scope a session layout key belongs to, or `null`.
+ *
+ * Layout keys are the only per-scope entries a panel writes for every open
+ * window, which is what makes them the debug view's discovery signal
+ * (`w12_splitViewVisible`, or `w12.t34_splitViewVisible` when the panel follows
+ * the active tab).
+ */
+function scopeOfLayoutKey(key: string): PanelScope | null {
+  if (!key.endsWith(LAYOUT_KEY_SUFFIX)) return null;
+  return parseScopeKey(key.slice(0, -LAYOUT_KEY_SUFFIX.length));
+}
 
 /**
  * Debug entry representing one logical "card" in the timeline.
@@ -221,16 +238,17 @@ export function ChatDebugPage() {
         }
 
         // Fallback: `getContexts` may return [] in some Chrome builds or
-        // during dev mode. Scan session storage for window-scoped layout
-        // keys (`w<id>_splitViewVisible`) — if a side panel wrote one, its
-        // window is (or recently was) active.
+        // during dev mode. Scan session storage for the per-scope layout keys a
+        // panel writes — if one exists, its window is (or recently was) active.
+        // Parsed rather than pattern-matched, so a tab-scoped key
+        // (`w12.t34_splitViewVisible`) is attributed to window 12.
         if (sidePanelWindowIds.length === 0) {
           try {
             const allSession = await chrome.storage.session.get(null);
             const windowIds = new Set<number>();
             for (const key of Object.keys(allSession)) {
-              const m = /^w(\d+)_/.exec(key);
-              if (m) windowIds.add(Number(m[1]));
+              const scope = scopeOfLayoutKey(key);
+              if (scope) windowIds.add(scope.windowId);
             }
             sidePanelWindowIds = [...windowIds];
           } catch { /* session scan failed; proceed with empty list */ }
@@ -286,8 +304,8 @@ export function ChatDebugPage() {
             const allSession = await chrome.storage.session.get(null);
             const windowIds = new Set<number>();
             for (const key of Object.keys(allSession)) {
-              const m = /^w(\d+)_/.exec(key);
-              if (m) windowIds.add(Number(m[1]));
+              const scope = scopeOfLayoutKey(key);
+              if (scope) windowIds.add(scope.windowId);
             }
             ids = [...windowIds];
           } catch { /* ignore */ }
@@ -317,7 +335,8 @@ export function ChatDebugPage() {
     return () => chrome.storage.onChanged.removeListener(listener);
   }, []);
 
-  // Load visible layout for the target window
+  // Load the visible layout of the target window's panel — whichever scope it is
+  // showing (window-scoped, or the tab scope when the panel follows tabs).
   useEffect(() => {
     if (targetWindowId == null) {
       // Fallback: read from local storage (legacy / no active panel)
@@ -326,33 +345,43 @@ export function ChatDebugPage() {
       });
       return;
     }
-    const key = `w${targetWindowId}_splitViewVisible`;
-    void chrome.storage.session.get(key).then((result) => {
-      const layout = result[key] as PanelLayout | undefined;
-      if (layout?.order) {
-        applyLayout(layout.order);
-      } else {
+    let cancelled = false;
+    void resolveWindowPanelScope(targetWindowId)
+      .then((scope) => chrome.storage.session.get(scopeLayoutKey(scope)))
+      .then((result) => {
+        if (cancelled) return;
+        const layout = Object.values(result)[0] as PanelLayout | undefined;
+        if (layout?.order) {
+          applyLayout(layout.order);
+          return;
+        }
         // Fallback to local
         void storage.getSplitViewVisible().then((l) => applyLayout(l.order));
-      }
-    }).catch(() => {
-      void storage.getSplitViewVisible().then((l) => applyLayout(l.order));
-    });
+      })
+      .catch(() => {
+        void storage.getSplitViewVisible().then((l) => applyLayout(l.order));
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [windowResolved, targetWindowId, applyLayout]);
 
-  // Watch for layout changes from the target window
+  // Watch for layout changes from the target window, in any of its scopes: a tab
+  // switch changes which scope's layout is authoritative.
   useEffect(() => {
     if (targetWindowId == null) return;
-    const key = `w${targetWindowId}_splitViewVisible`;
     const listener = (
       changes: { [k: string]: chrome.storage.StorageChange },
       areaName: string,
     ) => {
       if (areaName !== 'session') return;
-      if (!(key in changes)) return;
-      const newLayout = changes[key]?.newValue as PanelLayout | undefined;
-      if (newLayout?.order && newLayout.order.length > 0) {
-        applyLayout(newLayout.order);
+      for (const [key, change] of Object.entries(changes)) {
+        if (scopeOfLayoutKey(key)?.windowId !== targetWindowId) continue;
+        const newLayout = change.newValue as PanelLayout | undefined;
+        if (newLayout?.order && newLayout.order.length > 0) {
+          applyLayout(newLayout.order);
+          return;
+        }
       }
     };
     chrome.storage.onChanged.addListener(listener);
@@ -379,8 +408,10 @@ export function ChatDebugPage() {
     let currentId: string | null | undefined = null;
 
     if (targetWindowId != null) {
-      // Read from session storage for the target window
-      const sessionKey = `w${targetWindowId}_${panelConversationKey(panelId)}`;
+      // Read the pointer for the scope that window's panel is showing — the same
+      // key the panel itself restores from.
+      const scope = await resolveWindowPanelScope(targetWindowId);
+      const sessionKey = scopeConversationKey(scope, panelId);
       const sessionResult = await chrome.storage.session.get(sessionKey);
       currentId = sessionResult[sessionKey] as string | null | undefined;
     }

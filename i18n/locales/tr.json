@@ -388,7 +388,11 @@
       "visibilityShow": "Göster",
       "visibilityStreaming": "Akış sırasında",
       "languageSearch": "Dil ara",
-      "languageAutoDesc": "Tarayıcı dilini takip et"
+      "languageAutoDesc": "Tarayıcı dilini takip et",
+      "panelScope": "Kenar paneli kapsamı",
+      "panelScopeDesc": "Kenar panelinin kendi penceresine mi ait olduğu yoksa etkin sekmeyi mi izlediği. Sekme kapsamında her sekme kendi sohbetini, bölünmüş düzenini ve taslağını korur; sekme değiştirmek süren yanıtı durdurmaz.",
+      "panelScope_window": "Pencere",
+      "panelScope_tab": "Sekme"
     },
     "execution": {
       "title": "Yürütme",

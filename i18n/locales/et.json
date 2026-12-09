@@ -388,7 +388,11 @@
       "visibilityShow": "Kuva",
       "visibilityStreaming": "Voogedastuse ajal",
       "languageSearch": "Otsi keelt",
-      "languageAutoDesc": "Järgi brauseri keelt"
+      "languageAutoDesc": "Järgi brauseri keelt",
+      "panelScope": "Külgpaneeli ulatus",
+      "panelScopeDesc": "Kas külgpaneel kuulub oma aknale või järgib aktiivset vahelehte. Vahelehe režiimis on igal vahelehel oma vestlus, jaotatud paigutus ja mustand; vahelehe vahetamine ei peata käimasolevat vastust.",
+      "panelScope_window": "Aken",
+      "panelScope_tab": "Vaheleht"
     },
     "execution": {
       "title": "Käivitamine",

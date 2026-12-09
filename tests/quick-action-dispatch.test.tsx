@@ -74,6 +74,9 @@ vi.mock('@/lib/platform/use-storage-watch', () => ({ useStorageWatch: () => {} }
 vi.mock('@/lib/platform/panel-storage', () => ({
   releasePanelSlot: vi.fn(),
   openPanelSlot: vi.fn(),
+  readScopeOrder: async (_scope: unknown, windowDefault: readonly number[]) => [...windowDefault],
+  writeScopeOrder: vi.fn(),
+  writeVisibleLayout: vi.fn(),
 }));
 
 /**

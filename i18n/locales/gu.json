@@ -388,7 +388,11 @@
       "visibilityShow": "બતાવો",
       "visibilityStreaming": "સ્ટ્રીમિંગ દરમિયાન",
       "languageSearch": "ભાષા શોધો",
-      "languageAutoDesc": "બ્રાઉઝરની ભાષાને અનુસરો"
+      "languageAutoDesc": "બ્રાઉઝરની ભાષાને અનુસરો",
+      "panelScope": "સાઇડ પેનલનો વ્યાપ",
+      "panelScopeDesc": "સાઇડ પેનલ તેની વિન્ડોનું છે કે સક્રિય ટૅબને અનુસરે છે. ટૅબ મોડમાં દરેક ટૅબ પોતાની વાતચીત, વિભાજિત લેઆઉટ અને ડ્રાફ્ટ રાખે છે; ટૅબ બદલવાથી ચાલુ જવાબ અટકતો નથી.",
+      "panelScope_window": "વિન્ડો",
+      "panelScope_tab": "ટૅબ"
     },
     "execution": {
       "title": "અમલ",

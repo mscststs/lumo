@@ -389,7 +389,11 @@
       "visibilityShow": "Mostrar",
       "visibilityStreaming": "Durante la transmisión",
       "languageSearch": "Buscar idiomas",
-      "languageAutoDesc": "Seguir el idioma del navegador"
+      "languageAutoDesc": "Seguir el idioma del navegador",
+      "panelScope": "Ámbito del panel lateral",
+      "panelScopeDesc": "Si el panel lateral pertenece a su ventana o sigue la pestaña activa. Por pestaña, la conversación, el diseño dividido y el borrador son independientes; cambiar de pestaña no interrumpe una respuesta en curso.",
+      "panelScope_window": "Ventana",
+      "panelScope_tab": "Pestaña"
     },
     "execution": {
       "title": "Ejecución",

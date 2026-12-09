@@ -388,7 +388,11 @@
       "visibilityShow": "Onyesha",
       "visibilityStreaming": "Wakati wa utiririshaji",
       "languageSearch": "Tafuta lugha",
-      "languageAutoDesc": "Fuata lugha ya kivinjari"
+      "languageAutoDesc": "Fuata lugha ya kivinjari",
+      "panelScope": "Wigo wa paneli ya pembeni",
+      "panelScopeDesc": "Iwapo paneli ya pembeni ni ya dirisha lake au inafuata kichupo kinachotumika. Kwa mpangilio wa kichupo, kila kichupo kina mazungumzo, mpangilio uliogawanywa na rasimu yake; kubadilisha kichupo hakusitishi jibu linaloendelea.",
+      "panelScope_window": "Dirisha",
+      "panelScope_tab": "Kichupo"
     },
     "execution": {
       "title": "Utekelezaji",

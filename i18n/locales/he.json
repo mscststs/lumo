@@ -389,7 +389,11 @@
       "visibilityShow": "הצגה",
       "visibilityStreaming": "במהלך הזרמה",
       "languageSearch": "חיפוש שפה",
-      "languageAutoDesc": "לעקוב אחר שפת הדפדפן"
+      "languageAutoDesc": "לעקוב אחר שפת הדפדפן",
+      "panelScope": "היקף פאנל הצד",
+      "panelScopeDesc": "האם פאנל הצד שייך לחלון שלו או עוקב אחר הכרטיסייה הפעילה. במצב לפי כרטיסייה, לכל כרטיסייה יש שיחה, פריסה מפוצלת וטיוטה נפרדות; מעבר בין כרטיסיות לא עוצר תשובה שרצה.",
+      "panelScope_window": "חלון",
+      "panelScope_tab": "כרטיסייה"
     },
     "execution": {
       "title": "ביצוע",

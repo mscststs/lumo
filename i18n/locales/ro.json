@@ -389,7 +389,11 @@
       "visibilityShow": "Afișează",
       "visibilityStreaming": "În timpul streamingului",
       "languageSearch": "Caută limba",
-      "languageAutoDesc": "Urmează limba browserului"
+      "languageAutoDesc": "Urmează limba browserului",
+      "panelScope": "Aria panoului lateral",
+      "panelScopeDesc": "Dacă panoul lateral aparține ferestrei sale sau urmează fila activă. Pe filă, fiecare filă își păstrează conversația, aspectul divizat și ciorna; schimbarea filei nu oprește un răspuns în curs.",
+      "panelScope_window": "Fereastră",
+      "panelScope_tab": "Filă"
     },
     "execution": {
       "title": "Execuție",

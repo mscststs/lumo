@@ -388,7 +388,11 @@
       "visibilityShow": "표시",
       "visibilityStreaming": "스트리밍 중",
       "languageSearch": "언어 검색",
-      "languageAutoDesc": "브라우저 언어 따르기"
+      "languageAutoDesc": "브라우저 언어 따르기",
+      "panelScope": "사이드 패널 범위",
+      "panelScopeDesc": "사이드 패널을 창에 속하게 할지, 현재 탭을 따라가게 할지 선택합니다. 탭 단위에서는 탭마다 대화, 분할 레이아웃, 임시 저장이 따로 유지되며 탭을 전환해도 진행 중인 응답은 중단되지 않습니다.",
+      "panelScope_window": "창",
+      "panelScope_tab": "탭"
     },
     "execution": {
       "title": "실행",

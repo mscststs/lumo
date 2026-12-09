@@ -388,7 +388,11 @@
       "visibilityShow": "Näytä",
       "visibilityStreaming": "Suoratoiston aikana",
       "languageSearch": "Hae kieltä",
-      "languageAutoDesc": "Seuraa selaimen kieltä"
+      "languageAutoDesc": "Seuraa selaimen kieltä",
+      "panelScope": "Sivupaneelin laajuus",
+      "panelScopeDesc": "Kuuluuko sivupaneeli omaan ikkunaansa vai seuraako se aktiivista välilehteä. Välilehtikohtaisesti jokaisella välilehdellä on oma keskustelu, jaettu asettelu ja luonnos; välilehden vaihtaminen ei keskeytä käynnissä olevaa vastausta.",
+      "panelScope_window": "Ikkuna",
+      "panelScope_tab": "Välilehti"
     },
     "execution": {
       "title": "Suoritus",

@@ -12,7 +12,8 @@
  */
 
 import { getConversation, saveConversation } from '@/lib/conversation/store';
-import { sessionPanelStorage, windowConversationKey } from '@/lib/platform/panel-storage';
+import { sessionPanelStorage, scopeConversationKey } from '@/lib/platform/panel-storage';
+import type { PanelScope } from '@/lib/platform/panel-scope';
 import { storage } from '@/lib/platform/storage';
 import type { Conversation } from '@/types';
 
@@ -55,19 +56,31 @@ export class TurnHostStorage {
   }
 
   /**
-   * Persist the window-scoped pointer a reopened panel restores from.
+   * Persist the scope-scoped pointer a reopened panel restores from.
    *
    * Best-effort by nature: the caller adopts the record in memory first, and
-   * without a window id there is nowhere to write it.
+   * without a resolved scope there is nowhere to write it.
    */
   async remember(
-    windowId: number | null,
+    scope: PanelScope | null,
     panelId: number,
     conversationId: string | null,
   ): Promise<void> {
-    if (windowId == null) return;
+    if (!scope) return;
     await sessionPanelStorage.set({
-      [windowConversationKey(windowId, panelId)]: conversationId,
+      [scopeConversationKey(scope, panelId)]: conversationId,
     });
+  }
+
+  /**
+   * Drop a scope's pointer because the conversation moved to another scope.
+   *
+   * Called when a slot is adopted by another scope (see `TurnHost.attach`). The
+   * conversation record itself is untouched — only "which chat was open here",
+   * which would otherwise point at a slot that no longer owns it.
+   */
+  async forgetPointer(scope: PanelScope | null, panelId: number): Promise<void> {
+    if (!scope) return;
+    await sessionPanelStorage.remove(scopeConversationKey(scope, panelId));
   }
 }

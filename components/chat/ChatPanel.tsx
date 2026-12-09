@@ -8,6 +8,10 @@ import { ChatMessageList } from '@/components/chat/ChatMessageList';
 import { CompactionNotice } from '@/components/chat/CompactionNotice';
 import { ConversationFiles } from '@/components/chat/ConversationFiles';
 import { ConversationHistory } from '@/components/chat/ConversationHistory';
+import { useBackgroundTurns } from '@/lib/hooks/use-background-turns';
+import { usePanelScope } from '@/lib/hooks/use-panel-scope';
+import { focusTab } from '@/lib/platform/focus-tab';
+import { owningTabToFocus } from '@/lib/platform/background-turns';
 import { useModelSelection } from '@/store/useModelSelection';
 import { useChatStream } from '@/store/useChatStream';
 import { useComposerDraft } from '@/store/useComposerDraft';
@@ -316,9 +320,10 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   );
 
   const onNewChat = () => {
-    // Queued messages come back to the composer: they were written for the
-    // conversation being left, and dropping them would lose the user's text.
-    void handleNewChat().then((items) => restoreQueued(items));
+    // Nothing comes back to the composer: leaving a conversation does not stop it,
+    // so messages queued behind it still belong to that turn (`+` is a switch, not
+    // a cancel). Only Stop, a withdrawn entry and a released panel hand text back.
+    void handleNewChat();
     requestAnimationFrame(() => {
       chatInputRef.current?.focus();
     });
@@ -562,17 +567,44 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     (c) => !occupiedSessionIds.includes(c.id) || c.id === currentConversation?.id,
   );
 
+  /** Turns running anywhere in the extension, including orphaned ones. */
+  const backgroundTurns = useBackgroundTurns();
+  const scope = usePanelScope();
+  const runningIds = useMemo(
+    () => new Set(backgroundTurns.map((turn) => turn.conversationId)),
+    [backgroundTurns],
+  );
+
   /**
-   * Wrap handleSelectConversation to prevent selecting occupied sessions
+   * Wrap handleSelectConversation to prevent selecting occupied sessions, and to
+   * send the user to a background turn's own tab *when that tab would show it*.
+   *
+   * The test is `owningTabToFocus`, not "does the tab exist". A conversation
+   * the user parked by switching chats in that very panel still has a live tab,
+   * but that tab is now showing the conversation they moved to — going there
+   * lands on the wrong chat. Only a turn whose tab is merely not in front (or one
+   * that is visible in another window) is worth travelling to; otherwise the turn
+   * is adopted into this panel, which the host does by re-binding the slot.
    */
   const handleSelectConversationFiltered = useCallback(
     async (id: string) => {
       if (occupiedSessionIds.includes(id) && id !== currentConversation?.id) {
         return; // Cannot select a session occupied by another panel
       }
-      restoreQueued(await handleSelectConversation(id));
+      const background = backgroundTurns.find((turn) => turn.conversationId === id);
+      const tabToFocus = owningTabToFocus(background, scope?.tabId ?? null);
+      if (tabToFocus !== null && (await focusTab(tabToFocus))) {
+        return;
+      }
+      await handleSelectConversation(id);
     },
-    [occupiedSessionIds, currentConversation?.id, handleSelectConversation, restoreQueued],
+    [
+      occupiedSessionIds,
+      currentConversation?.id,
+      backgroundTurns,
+      scope?.tabId,
+      handleSelectConversation,
+    ],
   );
 
   // ─── File reference (from ConversationFiles panel, or an options-page drag) ─
@@ -787,6 +819,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
           <ConversationHistory
             conversations={filteredConversations}
             currentId={currentConversation?.id ?? null}
+            runningIds={runningIds}
             onSelect={handleSelectConversationFiltered}
             onDelete={handleDeleteConversation}
             onClearAll={handleClearAllConversations}

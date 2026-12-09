@@ -388,7 +388,11 @@
       "visibilityShow": "Show",
       "visibilityStreaming": "During streaming",
       "languageSearch": "Search languages",
-      "languageAutoDesc": "Follow your browser language"
+      "languageAutoDesc": "Follow your browser language",
+      "panelScope": "Side Panel Scope",
+      "panelScopeDesc": "Whether the side panel belongs to its window or follows the active tab. Per-tab keeps a separate conversation, split layout and draft for each tab; switching tabs never stops a running reply.",
+      "panelScope_window": "Window",
+      "panelScope_tab": "Tab"
     },
     "execution": {
       "title": "Execution",

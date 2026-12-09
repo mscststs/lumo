@@ -20,6 +20,7 @@ import type { StepMetrics } from '@/lib/ai/step-metrics';
 import type { ChatErrorInfo } from '@/lib/ai/provider-error';
 import type { BusySendBehavior } from '@/lib/settings/busy-send';
 import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
+import type { PanelScope } from '@/lib/platform/panel-scope';
 import type {
   ChatMessage,
   ChatMessagePart,
@@ -79,27 +80,45 @@ export interface TurnModelSelection {
 }
 
 export type HostCommand =
+  /**
+   * Bind this port to its slot.
+   *
+   * `scope` is the panel's identity: a window (`tabId: null`) or, when the panel
+   * follows the active tab, one tab. A tab-scoped slot is a *different* slot —
+   * the host must never hand a tab's running turn to another tab's panel.
+   *
+   * `scope` can be `null` for a client that attached before the document
+   * resolved its window; that binding is keyed by the port until a scoped attach
+   * migrates it (see `TurnHost.attach`).
+   */
   | {
       type: 'attach';
-      windowId: number | null;
+      scope: PanelScope | null;
       panelId: number;
       conversationId: string | null;
       closeBehavior: ClosePanelBehavior;
       panelVisible: boolean;
     }
+  /**
+   * Leave this slot without necessarily stopping it.
+   *
+   * Answerable on purpose: the client posts it and only disconnects once the reply
+   * lands, so "detach then disconnect" cannot arrive in the wrong order. A
+   * disconnect the host sees first is indistinguishable from a closed panel, and
+   * the panel would then be judged by `closePanelBehavior`.
+   */
   | { type: 'detach'; interrupt: boolean }
   | { type: 'visibility'; visible: boolean }
   | { type: 'select'; conversationId: string | null }
   | ({ type: 'send'; content: QueuedUserInput; busySend: BusySendBehavior } & TurnModelSelection)
   | { type: 'stop' }
-  | { type: 'abandon' }
   /**
    * Close the panel for good: stop its turn and drop the slot from the host.
    *
-   * Distinct from `abandon`, which only empties the slot because the panel is
-   * staying (a switch or a new chat). Slot ids are reused by the layout, so a
-   * released slot must not leave a running turn behind for the next panel that
-   * lands on that id.
+   * Distinct from `select`, which only empties the slot because the panel is
+   * staying (a switch or a new chat) — and which now parks a running reply instead
+   * of stopping it. Slot ids are reused by the layout, so a released slot must not
+   * leave a running turn behind for the next panel that lands on that id.
    */
   | { type: 'release' }
   | ({ type: 'retry' } & Pick<TurnModelSelection, 'provider' | 'model'>)
@@ -110,6 +129,34 @@ export type HostCommand =
   | { type: 'forget'; conversationId: string }
   /** Every conversation is gone (clear all): blank every slot. */
   | { type: 'forgetAll' };
+
+/**
+ * One turn the host is running, reported to every attached panel.
+ *
+ * A tab-scoped panel only ever shows its own tab's slot, so without this list a
+ * turn that kept running after its tab was closed would be invisible: no badge
+ * on the panel, no way to click back into it. `scope` is what the panel needs to
+ * decide between "go to that tab" and "take the conversation over here".
+ */
+export interface RunningTurnInfo {
+  conversationId: string;
+  scope: PanelScope;
+  panelId: number;
+  /** When the current turn started, so the list can be ordered by age. */
+  startedAt: number;
+  /** Whether a panel is attached to this slot right now. */
+  attached: boolean;
+  /**
+   * The slot was parked: its panel moved to another conversation, and this reply
+   * kept running in the background.
+   *
+   * This is what tells a reader whether going to the owning tab would actually
+   * show this reply. A detached-but-unparked slot still owns its scope's
+   * conversation pointer, so its tab shows it again on return; a parked slot does
+   * not — that tab's panel is showing something else.
+   */
+  parked: boolean;
+}
 
 export type HostEvent =
   | { type: 'snapshot'; snapshot: SlotSnapshot }
@@ -128,21 +175,29 @@ export type HostEvent =
    * picked another). The panel follows it by loading that record.
    */
   | { type: 'conversation'; conversationId: string | null }
+  /**
+   * Every turn the host is running, across all scopes in this extension.
+   *
+   * Sent to every attached panel whenever the set changes. Panels use it to mark
+   * background work in the conversation list, and the one that owns a slot
+   * ignores its own entry (it already renders it).
+   */
+  | { type: 'host-state'; running: RunningTurnInfo[] }
   | { type: 'reply'; requestId: string; ok: boolean; value?: unknown; error?: string };
 
 /** Commands whose result the caller awaits. */
 export type HostRequestCommand = Extract<
   HostCommand,
-  { type: 'stop' | 'abandon' | 'dequeue' | 'release' }
+  { type: 'stop' | 'dequeue' | 'release' | 'detach' }
 >;
 
 /** Whether a command expects a `reply`. */
 export function expectsReply(command: HostCommand): command is HostRequestCommand {
   return (
     command.type === 'stop' ||
-    command.type === 'abandon' ||
     command.type === 'dequeue' ||
-    command.type === 'release'
+    command.type === 'release' ||
+    command.type === 'detach'
   );
 }
 

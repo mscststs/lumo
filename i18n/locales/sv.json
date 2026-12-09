@@ -388,7 +388,11 @@
       "visibilityShow": "Visa",
       "visibilityStreaming": "Under strömning",
       "languageSearch": "Sök språk",
-      "languageAutoDesc": "Följ webbläsarens språk"
+      "languageAutoDesc": "Följ webbläsarens språk",
+      "panelScope": "Sidopanelens omfattning",
+      "panelScopeDesc": "Om sidopanelen tillhör sitt fönster eller följer den aktiva fliken. Per flik behåller varje flik sin egen konversation, delade layout och utkast; att byta flik stoppar inte ett pågående svar.",
+      "panelScope_window": "Fönster",
+      "panelScope_tab": "Flik"
     },
     "execution": {
       "title": "Utförande",

@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool } from '@/lib/mcp/types';
+import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, McpToolExecutionContext } from '@/lib/mcp/types';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { consoleLog, attachedTabs } from '@/lib/mcp/session-store';
 
@@ -96,7 +96,10 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
     }));
   }
 
-  getAITools(): Record<string, AnyTool> {
+  getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
+    /** The tool's explicit `tabId`, else the turn's tab (tab-scoped panels). */
+    const target = (tabId?: number): Promise<number> =>
+      this.getTargetTabId(tabId ?? context?.tabId);
     return {
       debug_session: tool({
         description:
@@ -109,7 +112,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
         execute: async (params: any) => {
           switch (params.action) {
             case 'attach': {
-              const targetTabId = await this.getTargetTabId(params.tabId);
+              const targetTabId = await target(params.tabId);
               await this.ensureAttached(targetTabId);
               return { success: true, tabId: targetTabId, message: 'Debugger attached successfully' };
             }
@@ -148,7 +151,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
-          const targetTabId = await this.getTargetTabId(params.tabId);
+          const targetTabId = await target(params.tabId);
           switch (params.action) {
             case 'click': {
               const btn = params.button || 'left';
@@ -234,7 +237,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
-          const targetTabId = await this.getTargetTabId(params.tabId);
+          const targetTabId = await target(params.tabId);
           switch (params.target) {
             case 'device': {
               await this.sendCommand(targetTabId, 'Emulation.setDeviceMetricsOverride', {

@@ -81,6 +81,15 @@ export interface BrokeredServer {
 /** Context that travels with one tool invocation. */
 export interface ToolInvokeContext {
   conversationId?: string;
+  /**
+   * The tab this conversation is about, when the panel is tab-scoped.
+   *
+   * It is the *default* target for page-level tools: without it a turn keeps
+   * acting on whatever tab happens to be active, which after a tab switch is a
+   * different page than the one the user was talking about. Absent (window
+   * scope), tools resolve the active tab exactly as before.
+   */
+  tabId?: number;
 }
 
 export type BridgeResponse<T> = { ok: true; value: T } | { ok: false; error: string };

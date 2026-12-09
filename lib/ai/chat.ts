@@ -171,6 +171,14 @@ export interface ChatStreamOptions {
   /** Conversation ID for the current stream (passed to tools for file association) */
   conversationId?: string;
   /**
+   * Default target tab for the tools of this stream.
+   *
+   * Only set when the side panel is tab-scoped: page tools then act on the tab
+   * the conversation belongs to instead of whichever tab is active by the time
+   * the model reaches for one.
+   */
+  tabId?: number;
+  /**
    * Cap on tool-loop steps for this turn. `0` (the default) means no cap. Read
    * from the user's UI settings per turn, so changing it takes effect on the
    * next message rather than on the next reload. See `lib/max-steps.ts`.
@@ -256,6 +264,7 @@ export async function chatStream({
   enableTools = true,
   isVision = true,
   conversationId,
+  tabId,
   maxSteps = DEFAULT_MAX_STEPS,
   programmaticTools = false,
   shellEngine = 'just-bash',
@@ -307,7 +316,10 @@ export async function chatStream({
     // when OCR is enabled: the loop OCRs their output before it reaches the model.
     const allTools: ToolSet = enableTools
       ? filterToolsByVision(
-          mcpRegistry.getAllAITools({ conversationId }),
+          mcpRegistry.getAllAITools({
+            ...(conversationId ? { conversationId } : {}),
+            ...(tabId !== undefined ? { tabId } : {}),
+          }),
           isVision || (await isOcrAvailable()),
         )
       : {};
@@ -317,7 +329,10 @@ export async function chatStream({
     const tools: ToolSet = programmatic
       ? buildProgrammaticToolSet(
           allTools,
-          { ...(conversationId ? { conversationId } : {}) },
+          {
+            ...(conversationId ? { conversationId } : {}),
+            ...(tabId !== undefined ? { tabId } : {}),
+          },
           shellEngine,
         )
       : allTools;

@@ -29,15 +29,29 @@ describe('running badge policy', () => {
   });
 
   it('counts only turns the user cannot see in the default mode', () => {
+    // The caller passes running turns only (that is what the host collects), so
+    // the filter here is visibility, not liveness.
     const turns = [
-      { isStreaming: true, isCompacting: false, panelVisible: true },
-      { isStreaming: true, isCompacting: false, panelVisible: false },
-      { isStreaming: false, isCompacting: true, panelVisible: false },
-      { isStreaming: false, isCompacting: false, panelVisible: false },
+      { conversationId: 'watched', attached: true },
+      { conversationId: 'abc', attached: false },
+      { conversationId: 'def', attached: false },
     ];
     expect(countBadgedTurns('background', turns)).toBe(2);
     expect(countBadgedTurns('always', turns)).toBe(3);
     expect(countBadgedTurns('never', turns)).toBe(0);
+  });
+
+  it('counts conversations, not slots, so a duplicate reference is one unit of work', () => {
+    // Two slots can hold the same conversation id for a moment (an orphan and the
+    // view that adopted it). The badge answers "how many replies", and a
+    // conversation has one — the history list's dots are keyed the same way, which
+    // is what keeps the two numbers from drifting apart.
+    const turns = [
+      { conversationId: 'abc', attached: false },
+      { conversationId: 'abc', attached: false },
+      { conversationId: 'def', attached: false },
+    ];
+    expect(countBadgedTurns('background', turns)).toBe(2);
   });
 
   it('formats a glanceable number', () => {

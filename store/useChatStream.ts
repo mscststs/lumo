@@ -39,7 +39,9 @@ import {
 import { selectStreamingMessage } from '@/store/stream-machine';
 import { useCompactionNotice } from '@/store/useCompactionNotice';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
-import { useWindowId } from '@/lib/platform/window-id';
+import { usePanelScope } from '@/lib/hooks/use-panel-scope';
+import { getPanelScope } from '@/lib/platform/panel-scope-store';
+import { sameScope, scopeKey } from '@/lib/platform/panel-scope';
 import { canHostOffscreenDocument, ensureOffscreenDocument } from '@/lib/turn-host/ensure';
 import { canReachTurnHost, TurnHostClient } from '@/store/turn/host-client';
 import { InlineTurnEngine, type AttachInfo, type TurnEngine } from '@/store/turn/engine';
@@ -96,8 +98,15 @@ export interface UseChatStreamReturn {
    * own words, so the caller puts it back into the composer.
    */
   handleStop: () => Promise<QueuedUserInput[]>;
-  handleNewChat: () => Promise<QueuedUserInput[]>;
-  handleSelectConversation: (id: string) => Promise<QueuedUserInput[]>;
+  /**
+   * Open a blank chat.
+   *
+   * Nothing is returned: a reply that is still running keeps running in the
+   * background (`doc/panel-scope.md`), so no queued message is ever withdrawn from
+   * it — they stay in that conversation's queue, where its own turn drains them.
+   */
+  handleNewChat: () => Promise<void>;
+  handleSelectConversation: (id: string) => Promise<void>;
   handleDequeue: (id: string) => Promise<QueuedUserInput | null>;
   handleDeleteConversation: (id: string) => Promise<void>;
   handleDeleteMessage: (messageId: string) => Promise<void>;
@@ -124,7 +133,8 @@ export interface UseChatStreamOptions {
 
 export function useChatStream(options?: UseChatStreamOptions): UseChatStreamReturn {
   const panelId = options?.panelId ?? 0;
-  const windowId = useWindowId();
+  const scope = usePanelScope();
+  const scopeId = scope ? scopeKey(scope) : null;
   const {
     conversations,
     current: currentConversation,
@@ -261,9 +271,9 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
         console.error('[Lumo] Failed to start the turn host:', error);
         return;
       }
-      if (!isReady) return;
+      if (!isReady || !scope) return;
       const info: AttachInfo = {
-        windowId,
+        scope,
         panelId,
         conversationId: currentConversation?.id ?? null,
         closeBehavior: closePanelBehavior,
@@ -277,7 +287,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
     engine,
     hosted,
     isReady,
-    windowId,
+    scopeId,
     panelId,
     currentConversation?.id,
     closePanelBehavior,
@@ -304,11 +314,17 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
    * Leaving the panel is a view event, not a turn event — *if* the whole panel is
    * leaving.
    *
-   * Two different things unmount this hook, and they must not be confused:
+   * Three different things unmount this hook, and they must not be confused:
    *
    * - the document going away (side panel closed). `closePanelBehavior` decides
    *   whether the turn keeps running, and the hosted engine is what makes
    *   "continue" possible at all;
+   * - **the scope changing** (tab mode: the user switched tabs). The panel is
+   *   still on screen, it is just about another tab now, so the turn belongs to a
+   *   background slot and must keep running: detach only, never release. This is
+   *   why the comparison is against the *module-level* scope rather than a React
+   *   value — that one is written synchronously by the tab event, before this
+   *   commit, so it cannot lag the unmount it is deciding for;
    * - the layout taking this panel off screen (the window got narrower, or the
    *   column was closed). Nothing can show the turn and nothing can stop it from
    *   the UI, so it is released here: stopped, the partial reply persisted as
@@ -322,6 +338,14 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
    */
   const behaviorRef = useRef<ClosePanelBehavior>(closePanelBehavior);
   behaviorRef.current = closePanelBehavior;
+  /**
+   * The scope whose slot this engine is attached to, updated on every render.
+   *
+   * Read by the cleanup below to tell "this panel is leaving" from "this panel is
+   * now about another tab".
+   */
+  const attachedScopeRef = useRef(scope);
+  attachedScopeRef.current = scope;
   useEffect(() => {
     let unloading = false;
     const detachOnUnload = () => {
@@ -337,6 +361,21 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
       window.removeEventListener('pagehide', detachOnUnload);
       window.removeEventListener('beforeunload', detachOnUnload);
       if (unloading) return;
+      // The scope moved: this panel unmounted because another tab took the
+      // stage, not because its column closed. Keep the turn running and only
+      // drop the view — `detach` in the host clears the port binding, so the
+      // subsequent disconnect cannot be mistaken for a closed panel.
+      if (!sameScope(attachedScopeRef.current, getPanelScope())) {
+        engine.detachAndClose(false);
+        return;
+      }
+      if (engine.snapshot()?.isStreaming) {
+        // Diagnostic, matching the queue-drop log the host keeps: this path is
+        // "the column was closed or the layout narrowed", the only place a turn is
+        // stopped without the user asking. Seeing it in a log is what makes
+        // "my reply vanished" explainable instead of mysterious.
+        console.info('[Lumo] A running turn was stopped because its panel was released.');
+      }
       void engine.release().catch((error) => {
         console.error('[Lumo] Failed to release the panel turn:', error);
       });
@@ -456,24 +495,30 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
     [engine],
   );
 
-  const handleNewChat = useCallback(async (): Promise<QueuedUserInput[]> => {
-    // The queue is returned before anything is cleared: those messages never
-    // reached the model, and dropping them with the conversation would lose the
-    // user's work.
-    const abandoned = await engine.abandon().catch(() => [] as QueuedUserInput[]);
+  /**
+   * Leaving a conversation does not stop it.
+   *
+   * The host parks a reply that is still streaming and keeps running it (the
+   * badge, the completion notification and the history list's running dot all
+   * still track it), so nothing is returned to the composer: messages queued
+   * behind that turn were written for *that* conversation and stay in its queue,
+   * where the running turn still delivers them.
+   *
+   * The `abandon` command is therefore not sent here. It would abort the turn,
+   * and its whole purpose is "throw this slot away" — which is what deleting or
+   * closing still means, not what switching chats means.
+   */
+  const handleNewChat = useCallback(async (): Promise<void> => {
     await openConversation(null);
-    return abandoned;
-  }, [engine, openConversation]);
+  }, [openConversation]);
 
   const handleSelectConversation = useCallback(
-    async (id: string): Promise<QueuedUserInput[]> => {
+    async (id: string): Promise<void> => {
       setIsHistoryOpen(false);
-      if (id === currentConversation?.id) return [];
-      const abandoned = await engine.abandon().catch(() => [] as QueuedUserInput[]);
+      if (id === currentConversation?.id) return;
       await openConversationById(id);
-      return abandoned;
     },
-    [currentConversation?.id, engine, openConversationById],
+    [currentConversation?.id, openConversationById],
   );
 
   const handleDeleteConversation = useCallback(

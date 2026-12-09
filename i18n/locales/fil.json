@@ -388,7 +388,11 @@
       "visibilityShow": "Ipakita",
       "visibilityStreaming": "Habang nag-stream",
       "languageSearch": "Maghanap ng wika",
-      "languageAutoDesc": "Sundin ang wika ng browser"
+      "languageAutoDesc": "Sundin ang wika ng browser",
+      "panelScope": "Saklaw ng side panel",
+      "panelScopeDesc": "Kung ang side panel ay kabilang sa window nito o sumusunod sa aktibong tab. Kapag per-tab, may sariling pag-uusap, split na layout at draft ang bawat tab; hindi pinapatigil ng pagpalit ng tab ang tumatakbong sagot.",
+      "panelScope_window": "Window",
+      "panelScope_tab": "Tab"
     },
     "execution": {
       "title": "Pagpapatupad",

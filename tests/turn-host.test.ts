@@ -109,6 +109,8 @@ function createHost() {
   return host;
 }
 const { TurnHostClient } = await import('@/store/turn/host-client');
+const { tabScope, windowScope } = await import('@/lib/platform/panel-scope');
+type PanelScope = import('@/lib/platform/panel-scope').PanelScope;
 const { installRemoteStorage } = await import('@/lib/platform/runtime-storage');
 const { getConversation } = await import('@/lib/conversation/store');
 
@@ -220,13 +222,13 @@ const badgeCounts = () =>
     .map((call) => Number(call.count));
 
 const attachInfo = (overrides: Partial<{
-  windowId: number | null;
+  scope: PanelScope | null;
   panelId: number;
   conversationId: string | null;
   closeBehavior: 'continue' | 'stop';
   panelVisible: boolean;
 }> = {}) => ({
-  windowId: 1,
+  scope: windowScope(1) as PanelScope | null,
   panelId: 0,
   conversationId: null as string | null,
   closeBehavior: 'continue' as const,
@@ -390,6 +392,262 @@ describe('turn host over the port protocol', () => {
     client.dispose();
   });
 
+  it('gives each tab its own slot and keeps a tab turn alive when its panel detaches', async () => {
+    const host = createHost();
+    const tabA = new TurnHostClient();
+    // The user chose "interrupt when the panel closes" — switching tabs must not
+    // be mistaken for closing the panel.
+    tabA.attach(attachInfo({ scope: tabScope(1, 11), closeBehavior: 'stop' }));
+    await sleep(20);
+    await tabA.send(sendInput('tab A task'));
+    await sleep(60);
+    const conversationId = tabA.snapshot()!.conversationId!;
+    streams[0]!.update([
+      { type: 'text', text: 'still going', state: 'streaming' },
+    ] as ChatMessagePart[]);
+    await sleep(40);
+
+    // Tab switch: the panel unmounts with an explicit detach, never a release.
+    tabA.detachAndClose(false);
+    await sleep(400);
+
+    expect(streams[0]!.aborted).toBe(false);
+    expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(true);
+
+    // Tab B gets a slot of its own, on a blank conversation.
+    const tabB = new TurnHostClient();
+    tabB.attach(attachInfo({ scope: tabScope(1, 22) }));
+    await sleep(60);
+    expect(tabB.snapshot()?.conversationId).toBeNull();
+    expect(host.snapshotFor('w1.t22:p0')?.isStreaming).toBe(false);
+
+    // Coming back to tab A replays the live turn instead of restarting it.
+    const back = new TurnHostClient();
+    back.attach(attachInfo({ scope: tabScope(1, 11), conversationId }));
+    await sleep(80);
+    expect(back.snapshot()?.isStreaming).toBe(true);
+    expect(back.snapshot()?.parts[0]).toMatchObject({ text: 'still going' });
+    expect(streams).toHaveLength(1);
+
+    streams[0]!.finish('done while away');
+    await sleep(80);
+    expect(back.snapshot()?.isStreaming).toBe(false);
+
+    tabB.dispose();
+    back.dispose();
+  });
+
+  it('adopts a background turn when its conversation is opened in another tab', async () => {
+    const host = createHost();
+    const closed = new TurnHostClient();
+    closed.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+    await closed.send(sendInput('orphaned task'));
+    await sleep(60);
+    const conversationId = closed.snapshot()!.conversationId!;
+
+    // The tab is closed. Nothing detaches explicitly, so the turn is simply left
+    // running in the host.
+    closed.detachAndClose(false);
+    await sleep(360);
+    expect(streams[0]!.aborted).toBe(false);
+
+    // The user finds it in another tab's history and opens it. The turn moves
+    // with the conversation instead of being duplicated or restarted — even
+    // though that tab's panel is already attached to a blank chat of its own.
+    const taker = new TurnHostClient();
+    taker.attach(attachInfo({ scope: tabScope(1, 22) }));
+    await sleep(60);
+    expect(taker.snapshot()?.conversationId).toBeNull();
+
+    taker.attach(attachInfo({ scope: tabScope(1, 22), conversationId }));
+    await sleep(100);
+
+    expect(taker.snapshot()?.isStreaming).toBe(true);
+    expect(taker.snapshot()?.conversationId).toBe(conversationId);
+    expect(streams).toHaveLength(1);
+    // One owner: the slot was re-keyed, not copied.
+    expect(host.snapshotFor('w1.t11:p0')).toBeNull();
+    expect(host.snapshotFor('w1.t22:p0')?.conversationId).toBe(conversationId);
+
+    streams[0]!.finish('finished in the new tab');
+    await sleep(80);
+    expect(taker.snapshot()?.isStreaming).toBe(false);
+    taker.dispose();
+  });
+
+  it('keeps a running reply when the panel switches to another conversation', async () => {
+    const host = createHost();
+    const client = new TurnHostClient();
+    client.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+    await client.send(sendInput('long task'));
+    await sleep(60);
+    const conversationId = client.snapshot()!.conversationId!;
+    streams[0]!.update([
+      { type: 'text', text: 'streaming', state: 'streaming' },
+    ] as ChatMessagePart[]);
+    await sleep(40);
+
+    const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
+
+    // The user opens another chat from the history: same panel, same slot.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
+    await sleep(100);
+
+    // The view moved on...
+    expect(client.snapshot()?.conversationId).toBeNull();
+    expect(client.snapshot()?.isStreaming).toBe(false);
+    expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(false);
+    // ...and the reply did not: it is parked, not aborted.
+    expect(streams[0]!.aborted).toBe(false);
+    const parked = getBackgroundTurns().filter((turn) => turn.conversationId === conversationId);
+    expect(parked).toHaveLength(1);
+    // `parked` is what tells a reader that going to that tab would show the wrong
+    // conversation: its panel has moved on to another chat.
+    expect(parked[0]).toMatchObject({ attached: false, parked: true, panelId: 0 });
+
+    // Coming back adopts the parked slot: the same stream, not a restart.
+    client.attach(attachInfo({ scope: tabScope(1, 11), conversationId }));
+    await sleep(120);
+    expect(client.snapshot()?.isStreaming).toBe(true);
+    expect(client.snapshot()?.parts[0]).toMatchObject({ text: 'streaming' });
+    expect(streams).toHaveLength(1);
+    expect(getBackgroundTurns().filter((turn) => turn.conversationId === conversationId)).toHaveLength(1);
+
+    streams[0]!.finish('done');
+    await sleep(140);
+    expect(client.snapshot()?.isStreaming).toBe(false);
+    expect(getBackgroundTurns().filter((turn) => turn.conversationId === conversationId)).toHaveLength(0);
+    client.dispose();
+  });
+
+  it('adopts a parked conversation from another tab without blanking the tab it left', async () => {
+    const host = createHost();
+    const tabA = new TurnHostClient();
+    tabA.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+    await tabA.send(sendInput('long task'));
+    await sleep(60);
+    const conversationId = tabA.snapshot()!.conversationId!;
+
+    // Tab 11's panel moves to another chat; the pointer follows the panel (that
+    // write is the panel's job in production, simulated here).
+    storageData.set('session', {
+      ...(storageData.get('session') ?? {}),
+      'w1.t11_currentConversationId': 'another-chat',
+    });
+    tabA.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
+    await sleep(100);
+    expect(streams[0]!.aborted).toBe(false);
+
+    // Another tab picks the running conversation out of its history: it is
+    // adopted there, mid-stream.
+    const tabB = new TurnHostClient();
+    tabB.attach(attachInfo({ scope: tabScope(1, 22), conversationId }));
+    await sleep(120);
+    expect(tabB.snapshot()?.isStreaming).toBe(true);
+    expect(tabB.snapshot()?.conversationId).toBe(conversationId);
+    expect(streams).toHaveLength(1);
+
+    // The tab it was parked in keeps pointing at the chat its panel is showing:
+    // the adopted slot no longer owns that pointer, so adopting must not clear it.
+    expect((storageData.get('session') ?? {})['w1.t11_currentConversationId']).toBe('another-chat');
+
+    streams[0]!.finish('done');
+    await sleep(100);
+    tabB.dispose();
+  });
+
+  it('detaches before it disconnects, so the ordering cannot read as a closed panel', async () => {
+    const host = createHost();
+    const client = new TurnHostClient();
+    // "Interrupt when the panel closes" — the policy a mis-ordered disconnect
+    // would apply to a turn the user only navigated away from.
+    client.attach(attachInfo({ closeBehavior: 'stop' }));
+    await sleep(20);
+    await client.send(sendInput('long task'));
+    await sleep(60);
+
+    client.detachAndClose(false);
+
+    // The 300 ms fallback never gets a chance: the detach is answered, and the
+    // disconnect happens after that. A few event-loop turns is all it takes.
+    await sleep(40);
+    expect(host.debugState()[0]?.attached).toBe(false);
+    expect(streams[0]!.aborted).toBe(false);
+
+    await sleep(400);
+    expect(streams[0]!.aborted).toBe(false);
+    expect(host.snapshotFor('w1:p0')?.isStreaming).toBe(true);
+
+    streams[0]!.finish('done');
+    await sleep(80);
+  });
+
+  it('keeps the badge count and the published running list in step', async () => {
+    // The toolbar count and the history list's dots are two views of one
+    // collection; this is the assertion that they cannot drift.
+    const host = createHost();
+    const client = new TurnHostClient();
+    client.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+    await client.send(sendInput('visible work'));
+    await sleep(70);
+
+    const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
+    // Watched: `background` mode keeps it off the badge, but the list still reports
+    // it (the panel may want to mark it elsewhere).
+    expect(badgeCounts().at(-1)).toBe(0);
+    expect(getBackgroundTurns()).toHaveLength(1);
+
+    // Parked after switching chats: it becomes background work, so the badge
+    // counts it and the list marks it parked.
+    await client.select(null);
+    await sleep(80);
+    expect(badgeCounts().at(-1)).toBe(1);
+    expect(getBackgroundTurns()).toMatchObject([{ parked: true, attached: false }]);
+
+    // Settling clears both.
+    streams[0]!.finish('done');
+    await sleep(140);
+    expect(badgeCounts().at(-1)).toBe(0);
+    expect(getBackgroundTurns()).toHaveLength(0);
+    client.dispose();
+  });
+
+  it('publishes background turns so another panel can find them', async () => {
+    const host = createHost();
+    const tabA = new TurnHostClient();
+    tabA.attach(attachInfo({ scope: tabScope(1, 11) }));
+    await sleep(20);
+    await tabA.send(sendInput('background work'));
+    await sleep(60);
+    const conversationId = tabA.snapshot()!.conversationId!;
+    tabA.detachAndClose(false);
+    await sleep(360);
+
+    const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
+    const tabB = new TurnHostClient();
+    tabB.attach(attachInfo({ scope: tabScope(1, 22) }));
+    await sleep(80);
+
+    const running = getBackgroundTurns();
+    expect(running).toHaveLength(1);
+    expect(running[0]).toMatchObject({
+      conversationId,
+      attached: false,
+      scope: { windowId: 1, tabId: 11 },
+      panelId: 0,
+    });
+    expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(true);
+
+    streams[0]!.finish('done');
+    await sleep(120);
+    expect(getBackgroundTurns()).toHaveLength(0);
+    tabB.dispose();
+  });
+
   it('handles two panels independently', async () => {
     const host = createHost();
     const first = new TurnHostClient();
@@ -416,10 +674,12 @@ describe('turn host over the port protocol', () => {
     second.dispose();
   });
 
-  it('abandoning clears the slot conversation so the next send starts fresh', async () => {
+  it('switching to a new chat clears the slot conversation so the next send starts fresh', async () => {
     // The `+` regression: the panel went blank but the host kept the old id, so
     // the next message continued the conversation the user had left and the view
-    // was pulled straight back to it.
+    // was pulled straight back to it. (The wire command is `select`, not a
+    // dedicated "abandon": leaving a conversation is a switch, and it parks a
+    // running reply instead of stopping one.)
     const host = createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
@@ -430,13 +690,15 @@ describe('turn host over the port protocol', () => {
     const conversationId = client.snapshot()!.conversationId!;
     expect(conversationId).toBeTruthy();
 
-    await client.abandon();
+    await client.select(null);
     await sleep(40);
 
     expect(client.snapshot()?.conversationId).toBeNull();
-    expect(host.debugState()[0]?.snapshot.conversationId).toBeNull();
     // The host agrees with the view: a new chat is a new chat.
+    expect(host.snapshotFor('w1:p0')?.conversationId).toBeNull();
     expect(client.snapshot()?.isStreaming).toBe(false);
+    // The reply that was running is parked, not lost — the view simply moved on.
+    expect(host.debugBackground()).toMatchObject({ parked: 1, running: 1, orphaned: 1 });
     client.dispose();
   });
 
@@ -555,7 +817,9 @@ describe('turn host over the port protocol', () => {
     await client.send(sendInput('first'));
     await sleep(60);
     await client.send(sendInput('queued behind it'));
-    await sleep(40);
+    // One coalescing window (32 ms) plus slack: under parallel test load a 40 ms
+    // wait leaves too little margin and reads as a product flake.
+    await sleep(90);
     expect(client.snapshot()?.queued.map((item) => item.text)).toEqual(['queued behind it']);
 
     const returned = await client.stop();

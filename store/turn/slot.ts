@@ -59,6 +59,13 @@ export interface SlotPorts {
   load(conversationId: string): Promise<Conversation | null>;
   /** Whether the panel showing this slot is on screen. */
   isPanelVisible(): boolean;
+  /**
+   * Default tab for page tools, when the panel is tab-scoped.
+   *
+   * Read per turn rather than captured at construction: the same slot can be
+   * re-bound to another scope, and the next turn must follow the new one.
+   */
+  targetTabId?(): number | undefined;
 }
 
 /** What `send` needs, resolved by the panel before the port hop. */
@@ -103,7 +110,16 @@ export class TurnSlot {
    */
   private cached: SlotSnapshot;
 
-  constructor(private readonly ports: SlotPorts) {
+  /**
+   * @param startSeq Snapshot sequence to continue from.
+   *
+   * A slot that replaces another one on the same view (the host parks a running
+   * conversation and gives the panel a fresh slot) must not restart the sequence
+   * at zero: the client drops any snapshot older than the one it holds, so it
+   * would never see the new slot at all.
+   */
+  constructor(private readonly ports: SlotPorts, startSeq = 0) {
+    this.seq = startSeq;
     this.cached = this.buildSnapshot();
   }
 
@@ -273,8 +289,25 @@ export class TurnSlot {
    * Flushes before aborting so a teardown does not depend on the stream's abort
    * path getting a chance to settle, and returns the queue for the same reason
    * `stop` does.
+   *
+   * `abandon` tells the view it now shows no conversation; `releaseConversation`
+   * is the same teardown *without* that notification, for the one caller that
+   * does it in order to select another conversation. Emitting "this slot has no
+   * conversation" a tick before "it has this one" makes the panel follow the empty
+   * state and then fight its way back. Every destructive caller (deleted, cleared,
+   * released) keeps the notification, because there the view genuinely has to move
+   * off the conversation.
    */
   abandon(): QueuedUserInput[] {
+    return this.teardown(true);
+  }
+
+  /** Tear the slot down silently: another conversation is selected immediately. */
+  releaseConversation(): QueuedUserInput[] {
+    return this.teardown(false);
+  }
+
+  private teardown(notify: boolean): QueuedUserInput[] {
     const abandoned = this.takeQueue();
     const runner = this.runner;
     if (runner) {
@@ -301,7 +334,7 @@ export class TurnSlot {
     this.conversationId = null;
     this.conversation = null;
     this.publish();
-    if (previous !== null) this.ports.conversation(null);
+    if (previous !== null && notify) this.ports.conversation(null);
     return abandoned;
   }
 
@@ -614,7 +647,8 @@ export class TurnSlot {
     // A stop during the pre-flight save must not resurrect the turn.
     if (this.stopRequested || this.disposed) return;
     this.runner?.abort();
-    const runner = new TurnRunner(input, {
+    const tabId = this.ports.targetTabId?.();
+    const runner = new TurnRunner(tabId !== undefined ? { ...input, tabId } : input, {
       dispatch: (action) => this.apply(action),
       save: (conversation, options) => this.ports.save(conversation, options),
       saveDraft: (conversation) => this.ports.saveDraft(conversation),

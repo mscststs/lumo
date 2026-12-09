@@ -4,7 +4,14 @@ import { ChatPanel, type ChatPanelHandle } from '@/components/chat/ChatPanel';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import { useContextMenuPending } from '@/store/useContextMenuPending';
 import { storage } from '@/lib/platform/storage';
-import { openPanelSlot, releasePanelSlot, windowVisibleLayoutKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
+import {
+  openPanelSlot,
+  readScopeOrder,
+  releasePanelSlot,
+  writeScopeOrder,
+  writeVisibleLayout,
+} from '@/lib/platform/panel-storage';
+import { scopeKey } from '@/lib/platform/panel-scope';
 import {
   addPanel,
   equalRatios,
@@ -17,7 +24,7 @@ import {
 } from '@/lib/platform/panel-order';
 import { routeQuickAction, type PanelRoutingState } from '@/lib/prompt/quick-action-routing';
 import { usePanelDrag } from '@/components/chat/usePanelDrag';
-import { useWindowId } from '@/lib/platform/window-id';
+import { usePanelScope } from '@/lib/hooks/use-panel-scope';
 import type { UISettings } from '@/types';
 
 /** Minimum width for each panel in pixels */
@@ -102,7 +109,11 @@ function computeMaxPanels(containerWidth: number, userMax: 1 | 2 | 3): number {
  * - Divider drag bypasses transitions for real-time feedback.
  */
 export function SplitView() {
-  const windowId = useWindowId();
+  const scope = usePanelScope();
+  const scopeId = scope ? scopeKey(scope) : null;
+  /** Callbacks read the scope from a ref so their identity never changes. */
+  const scopeRef = useRef(scope);
+  scopeRef.current = scope;
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
   const [maxSplitPanels, setMaxSplitPanels] = useState<1 | 2 | 3>(1);
@@ -178,15 +189,24 @@ export function SplitView() {
 
   // ─── Persistence ──────────────────────────────────────────────────────────
 
-  // Load initial settings and the persisted panel order
+  /**
+   * Restore the layout for this scope.
+   *
+   * Where the order comes from — and what a scope that has never been seen opens
+   * on — is `readScopeOrder`'s decision, not this component's: a window scope
+   * keeps the global default, a tab scope remembers its own or starts on one
+   * panel.
+   */
   useEffect(() => {
+    const current = scope;
     (async () => {
       const [settings, layout] = await Promise.all([
         storage.getUISettings(),
         storage.getSplitViewLayout(),
       ]);
       setMaxSplitPanels(settings.maxSplitPanels ?? 1);
-      const restored = normalizeOrder(layout.order, settings.maxSplitPanels ?? 1);
+      const orderValue = await readScopeOrder(current, layout.order);
+      const restored = normalizeOrder(orderValue, settings.maxSplitPanels ?? 1);
       setOrder(restored);
       setRatios(equalRatios(restored));
       setIsLayoutRestored(true);
@@ -195,12 +215,12 @@ export function SplitView() {
         initialLoadRef.current = false;
       });
     })();
-  }, []);
+  }, [scopeId]);
 
   /** Applies a new order and persists it, skipping no-op writes. */
   const persistOrder = useCallback((next: number[]) => {
     setOrder((prev) => (isSameOrder(prev, next) ? prev : next));
-    void storage.setSplitViewLayout({ order: next });
+    void writeScopeOrder(scopeRef.current, next);
   }, []);
 
   // Watch for settings changes
@@ -364,12 +384,9 @@ export function SplitView() {
   // by the position the user sees. Written to session storage under a window-scoped
   // key so each window's layout is independently queryable.
   useEffect(() => {
-    if (!isLayoutRestored || windowId == null) return;
-    const key = windowVisibleLayoutKey(windowId);
-    void sessionPanelStorage.set({ [key]: { order: visibleOrder } });
-    // Also write to local for backward compat / single-window case
-    void storage.setSplitViewVisible({ order: visibleOrder });
-  }, [visibleOrder, isLayoutRestored, windowId]);
+    if (!isLayoutRestored) return;
+    void writeVisibleLayout(scope, visibleOrder);
+  }, [visibleOrder, isLayoutRestored, scopeId]);
 
   // Ensure panels respect minimum width
   const availableWidth = containerWidth - (visibleCount - 1) * DIVIDER_WIDTH;
@@ -410,10 +427,13 @@ export function SplitView() {
     if (current.length >= maxSplitPanels) return;
     const added = addPanel(current);
     if (!added) return;
-    void openPanelSlot(chrome.storage.local, added.slot, windowId ?? undefined);
+    // Without a resolved scope (a panel rendered outside the side panel root) the
+    // local default key is the right target: it is the same one such a panel
+    // restores from.
+    void openPanelSlot(chrome.storage.local, added.slot, scopeRef.current ?? undefined);
     setRatios((prev) => ratiosForOrder(prev, added.order));
     persistOrder(added.order);
-  }, [maxSplitPanels, persistOrder, windowId]);
+  }, [maxSplitPanels, persistOrder]);
 
   /**
    * Manual close (X): permanently removes a panel from the layout.
@@ -442,7 +462,7 @@ export function SplitView() {
     panelHandlesRef.current.get(slot)?.closePanel();
 
     const next = removePanel(current, slot);
-    await releasePanelSlot(chrome.storage.local, slot, windowId ?? undefined);
+    await releasePanelSlot(chrome.storage.local, slot, scopeRef.current ?? undefined);
 
     setSessionIds((prev) => {
       if (!(slot in prev)) return prev;
@@ -452,7 +472,7 @@ export function SplitView() {
     });
     setRatios((prev) => ratiosForOrder(prev, next));
     persistOrder(next);
-  }, [persistOrder, windowId]);
+  }, [persistOrder]);
 
   // ─── Session tracking ─────────────────────────────────────────────────────
 

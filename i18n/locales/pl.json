@@ -390,7 +390,11 @@
       "visibilityShow": "Pokaż",
       "visibilityStreaming": "Podczas strumieniowania",
       "languageSearch": "Szukaj języka",
-      "languageAutoDesc": "Używaj języka przeglądarki"
+      "languageAutoDesc": "Używaj języka przeglądarki",
+      "panelScope": "Zakres panelu bocznego",
+      "panelScopeDesc": "Czy panel boczny należy do swojego okna, czy podąża za aktywną kartą. W trybie karty każda karta zachowuje własną rozmowę, podzielony układ i wersję roboczą; przełączenie karty nie zatrzymuje trwającej odpowiedzi.",
+      "panelScope_window": "Okno",
+      "panelScope_tab": "Karta"
     },
     "execution": {
       "title": "Wykonywanie",

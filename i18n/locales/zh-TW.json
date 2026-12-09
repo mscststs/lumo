@@ -388,7 +388,11 @@
       "visibilityShow": "顯示",
       "visibilityStreaming": "串流過程中",
       "languageSearch": "搜尋語言",
-      "languageAutoDesc": "跟隨瀏覽器語言"
+      "languageAutoDesc": "跟隨瀏覽器語言",
+      "panelScope": "側邊欄作用域",
+      "panelScopeDesc": "側邊欄歸屬於視窗，還是跟隨目前分頁。選擇分頁時，每個分頁各自保留對話、分割版面與草稿；切換分頁不會中斷正在進行的回覆。",
+      "panelScope_window": "視窗",
+      "panelScope_tab": "分頁"
     },
     "execution": {
       "title": "執行",

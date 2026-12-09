@@ -16,8 +16,10 @@
  *
  * ## What the key is, and what it deliberately is not
  *
- * `${windowId}:${slot}` — the same identity pair `lib/panel-storage.ts` uses for
- * every other per-panel pointer:
+ * `${scope}:${slot}` — the same identity pair `lib/platform/panel-storage.ts`
+ * uses for every other per-panel pointer. The scope is a window
+ * (`${windowId}`) or, when the panel follows the active tab, a tab
+ * (`${windowId}.t${tabId}`):
  *
  * - **Not the screen position.** Panels can be reordered; a draft keyed by
  *   position would swap between panels on a drag, and a draft keyed by position
@@ -30,12 +32,14 @@
  *   the moment the panel reopened on a blank chat.
  *
  * Keeping the window in the key is what stops two browser windows from
- * overwriting each other's draft, exactly as `windowConversationKey` does.
+ * overwriting each other's draft, exactly as `scopeConversationKey` does; the tab
+ * component does the same for two tabs of one window.
  *
  * This module stays free of IndexedDB, React and i18next so it can be imported
  * by the store layer, the components and tests alike.
  */
 
+import { draftScopeKey, type PanelScope } from '@/lib/platform/panel-scope';
 import type { TextAttachment } from '@/types';
 
 /** The composer state worth restoring. `caret` is not: a fresh caret is correct. */
@@ -48,7 +52,7 @@ export interface ComposerDraftContent {
 
 /** A {@link ComposerDraftContent} as persisted, with its storage key and age. */
 export interface ComposerDraft extends ComposerDraftContent {
-  /** `${windowId}:${slot}`, the IndexedDB primary key. */
+  /** `${scope}:${slot}`, the IndexedDB primary key. */
   id: string;
   updatedAt: number;
 }
@@ -65,24 +69,29 @@ export interface ComposerDraft extends ComposerDraftContent {
 export const COMPOSER_DRAFT_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Storage key for one panel's draft. */
-export function composerDraftKey(windowId: number, slot: number): string {
-  return `${windowId}:${slot}`;
+export function composerDraftKey(scope: PanelScope, slot: number): string {
+  return `${draftScopeKey(scope)}:${slot}`;
 }
 
 /**
  * Parses a key back into its parts.
  *
- * Used by the pruner, which must tell which window a surviving record belonged
- * to. A malformed key returns `null` and is treated as garbage rather than
- * guessed at.
+ * Used by the pruner, which must tell which window (and, in tab mode, which tab)
+ * a surviving record belonged to. A malformed key returns `null` and is treated
+ * as garbage rather than guessed at. The window-only shape written by earlier
+ * builds parses as a window scope, so no existing record is orphaned.
  */
-export function parseComposerDraftKey(id: string): { windowId: number; slot: number } | null {
-  const match = /^(\d+):(\d+)$/.exec(id);
+export function parseComposerDraftKey(
+  id: string,
+): { scope: PanelScope; slot: number } | null {
+  const match = /^(\d+)(?:\.t(\d+))?:(\d+)$/.exec(id);
   if (!match) return null;
   const windowId = Number(match[1]);
-  const slot = Number(match[2]);
+  const tabId = match[2] === undefined ? null : Number(match[2]);
+  const slot = Number(match[3]);
   if (!Number.isSafeInteger(windowId) || !Number.isSafeInteger(slot)) return null;
-  return { windowId, slot };
+  if (tabId !== null && !Number.isSafeInteger(tabId)) return null;
+  return { scope: { windowId, tabId }, slot };
 }
 
 /** Whether the composer holds anything the user would lose. */

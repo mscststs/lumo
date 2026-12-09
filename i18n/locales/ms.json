@@ -388,7 +388,11 @@
       "visibilityShow": "Tunjukkan",
       "visibilityStreaming": "Semasa penstriman",
       "languageSearch": "Cari bahasa",
-      "languageAutoDesc": "Ikut bahasa pelayar"
+      "languageAutoDesc": "Ikut bahasa pelayar",
+      "panelScope": "Skop panel sisi",
+      "panelScopeDesc": "Sama ada panel sisi milik tetingkapnya atau mengikut tab aktif. Dalam mod setiap tab, setiap tab menyimpan perbualan, susun atur berpecah dan draf sendiri; menukar tab tidak menghentikan balasan yang sedang berjalan.",
+      "panelScope_window": "Tetingkap",
+      "panelScope_tab": "Tab"
     },
     "execution": {
       "title": "Pelaksanaan",

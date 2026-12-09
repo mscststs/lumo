@@ -388,7 +388,11 @@
       "visibilityShow": "दिखाएँ",
       "visibilityStreaming": "स्ट्रीमिंग के दौरान",
       "languageSearch": "भाषा खोजें",
-      "languageAutoDesc": "ब्राउज़र की भाषा का पालन करें"
+      "languageAutoDesc": "ब्राउज़र की भाषा का पालन करें",
+      "panelScope": "साइड पैनल का दायरा",
+      "panelScopeDesc": "क्या साइड पैनल अपनी विंडो का है या सक्रिय टैब का अनुसरण करता है। टैब मोड में हर टैब की अपनी बातचीत, विभाजित लेआउट और ड्राफ़्ट रहते हैं; टैब बदलने पर चल रहा उत्तर नहीं रुकता।",
+      "panelScope_window": "विंडो",
+      "panelScope_tab": "टैब"
     },
     "execution": {
       "title": "निष्पादन",

@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool } from '@/lib/mcp/types';
+import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, McpToolExecutionContext } from '@/lib/mcp/types';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { attachedTabs } from '@/lib/mcp/session-store';
 import { applyOutputLimit, DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
@@ -324,7 +324,16 @@ export class PageInteractMcpServer implements IMcpServer {
     }));
   }
 
-  getAITools(): Record<string, AnyTool> {
+  getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
+    /**
+     * The tool's explicit `tabId`, else the turn's tab.
+     *
+     * A tab-scoped side panel starts its turns with a target tab, and that has to
+     * survive the user switching tabs: resolving "the active tab" per tool call
+     * would silently point the agent at the page it is no longer talking about.
+     */
+    const target = (tabId?: number): Promise<number> =>
+      this.getTargetTabId(tabId ?? context?.tabId);
     return {
       page_read: tool({
         description:
@@ -409,7 +418,7 @@ export class PageInteractMcpServer implements IMcpServer {
           useCDP: z.boolean().optional().describe('Force using CDP Runtime.evaluate (bypasses CSP, auto-attaches debugger)'),
         }),
         execute: async ({ code, tabId, useCDP }) => {
-          const targetTabId = await this.getTargetTabId(tabId);
+          const targetTabId = await target(tabId);
 
           if (useCDP) {
             return this.evaluateViaCDP(targetTabId, code);
@@ -501,7 +510,7 @@ export class PageInteractMcpServer implements IMcpServer {
         execute: async ({ ref, selector, tabId, frameId }) => {
           if (ref) return this.actOnRef(tabId, 'click', ref);
           if (!selector) return { error: 'Provide either ref or selector' };
-          const targetTabId = await this.getTargetTabId(tabId);
+          const targetTabId = await target(tabId);
           return this.executeOnTab(targetTabId, (sel: string) => {
             const el = document.querySelector(sel) as HTMLElement;
             if (!el) return { error: `Element not found: ${sel}` };
@@ -538,7 +547,7 @@ export class PageInteractMcpServer implements IMcpServer {
             case 'text': {
               if (params.ref) return this.actOnRef(params.tabId, 'fill', params.ref, { value: params.value });
               if (!params.selector) return { error: 'Provide either ref or selector' };
-              const targetTabId = await this.getTargetTabId(params.tabId);
+              const targetTabId = await target(params.tabId);
               return this.executeOnTab(targetTabId, (sel: string, val: string) => {
                 const el = document.querySelector(sel) as HTMLInputElement | HTMLTextAreaElement;
                 if (!el) return { error: `Element not found: ${sel}` };
@@ -561,7 +570,7 @@ export class PageInteractMcpServer implements IMcpServer {
             case 'select': {
               if (params.ref) return this.actOnRef(params.tabId, 'select-option', params.ref, { value: params.value });
               if (!params.selector) return { error: 'Provide either ref or selector' };
-              const targetTabId = await this.getTargetTabId(params.tabId);
+              const targetTabId = await target(params.tabId);
               return this.executeOnTab(targetTabId, (sel: string, val: string) => {
                 const el = document.querySelector(sel) as HTMLSelectElement;
                 if (!el) return { error: `Element not found: ${sel}` };
@@ -587,7 +596,7 @@ export class PageInteractMcpServer implements IMcpServer {
                 });
               }
               if (!params.selector) return { error: 'Provide either ref or selector' };
-              const targetTabId = await this.getTargetTabId(params.tabId);
+              const targetTabId = await target(params.tabId);
               return this.executeOnTab(targetTabId, (sel: string, shouldCheck: boolean | null) => {
                 const el = document.querySelector(sel) as HTMLInputElement;
                 if (!el) return { error: `Element not found: ${sel}` };
@@ -600,7 +609,7 @@ export class PageInteractMcpServer implements IMcpServer {
               }, [params.selector, params.checked !== undefined ? params.checked : null]);
             }
             case 'batch': {
-              const targetTabId = await this.getTargetTabId(params.tabId);
+              const targetTabId = await target(params.tabId);
               return this.executeOnTab(targetTabId, (fieldList: Array<{ selector: string; value: string }>) => {
                 const results: Array<{ selector: string; success: boolean; error?: string }> = [];
                 for (const field of fieldList) {
@@ -644,7 +653,7 @@ export class PageInteractMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
-          const targetTabId = await this.getTargetTabId(params.tabId);
+          const targetTabId = await target(params.tabId);
           switch (params.action) {
             case 'type': {
               return this.executeOnTab(targetTabId, (txt: string, sel: string) => {
@@ -705,7 +714,7 @@ export class PageInteractMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ condition, timeout, tabId }) => {
-          const targetTabId = await this.getTargetTabId(tabId);
+          const targetTabId = await target(tabId);
           const maxTime = timeout || 5000;
           const startTime = Date.now();
 
@@ -765,7 +774,7 @@ export class PageInteractMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
-          const targetTabId = await this.getTargetTabId(params.tabId);
+          const targetTabId = await target(params.tabId);
 
           switch (params.scope) {
             case 'viewport': {
@@ -843,7 +852,7 @@ export class PageInteractMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ tabId }) => {
-          const targetTabId = await this.getTargetTabId(tabId);
+          const targetTabId = await target(tabId);
           const frames = await chrome.webNavigation.getAllFrames({ tabId: targetTabId });
           if (!frames) return { error: 'Could not get frames for tab' };
           return {

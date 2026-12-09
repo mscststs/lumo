@@ -389,7 +389,11 @@
       "visibilityShow": "Mostra",
       "visibilityStreaming": "Durant la transmissió",
       "languageSearch": "Cerca un idioma",
-      "languageAutoDesc": "Segueix l'idioma del navegador"
+      "languageAutoDesc": "Segueix l'idioma del navegador",
+      "panelScope": "Abast del plafó lateral",
+      "panelScopeDesc": "Si el plafó lateral pertany a la seva finestra o segueix la pestanya activa. Amb l'abast per pestanya, cada pestanya manté la seva conversa, la disposició dividida i l'esborrany; canviar de pestanya no atura una resposta en curs.",
+      "panelScope_window": "Finestra",
+      "panelScope_tab": "Pestanya"
     },
     "execution": {
       "title": "Execució",

@@ -388,7 +388,11 @@
       "visibilityShow": "Hiện",
       "visibilityStreaming": "Trong khi truyền",
       "languageSearch": "Tìm ngôn ngữ",
-      "languageAutoDesc": "Theo ngôn ngữ trình duyệt"
+      "languageAutoDesc": "Theo ngôn ngữ trình duyệt",
+      "panelScope": "Phạm vi bảng bên",
+      "panelScopeDesc": "Bảng bên thuộc về cửa sổ của nó hay đi theo thẻ đang hoạt động. Ở chế độ theo thẻ, mỗi thẻ giữ cuộc trò chuyện, bố cục chia đôi và bản nháp riêng; chuyển thẻ không dừng câu trả lời đang chạy.",
+      "panelScope_window": "Cửa sổ",
+      "panelScope_tab": "Thẻ"
     },
     "execution": {
       "title": "Thực thi",

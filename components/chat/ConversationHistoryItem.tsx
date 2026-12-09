@@ -10,6 +10,14 @@ import type { ConversationMeta } from '@/lib/conversation/store';
 interface ConversationHistoryItemProps {
   conversation: ConversationMeta;
   isActive: boolean;
+  /**
+   * A turn for this conversation is running in the background host.
+   *
+   * Shown as a quiet dot rather than a label: it exists so the user can find a
+   * reply that is being written in another tab (or in a tab that is already
+   * closed), not to explain itself.
+   */
+  isRunning?: boolean;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
 }
@@ -17,6 +25,7 @@ interface ConversationHistoryItemProps {
 export function ConversationHistoryItem({
   conversation,
   isActive,
+  isRunning = false,
   onSelect,
   onDelete,
 }: ConversationHistoryItemProps) {
@@ -49,8 +58,16 @@ export function ConversationHistoryItem({
             isConfirming ? 'pe-14' : 'pe-7',
           )}
         >
-          <span className="text-xs font-medium truncate min-w-0">
-            {conversationTitle(conversation.title, t)}
+          <span className="text-xs font-medium truncate min-w-0 flex items-center gap-1.5">
+            {isRunning && (
+              <span
+                className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary animate-pulse"
+                role="img"
+                aria-label={t('sidebar.tool.running')}
+                title={t('sidebar.tool.running')}
+              />
+            )}
+            <span className="truncate min-w-0">{conversationTitle(conversation.title, t)}</span>
           </span>
           <span className="text-[0.625rem] text-muted-foreground shrink-0 tabular-nums">
             {formatRelative(conversation.updatedAt)}

@@ -3,6 +3,8 @@ import { ThemeInit } from '@/lib/platform/theme';
 import { FontSizeInit } from '@/lib/platform/font-size';
 import { emitEvent } from '@/lib/platform/event-bus';
 import { WindowIdContext, useWindowIdInit } from '@/lib/platform/window-id';
+import { usePanelScope, usePanelScopeSync } from '@/lib/hooks/use-panel-scope';
+import { scopeKey } from '@/lib/platform/panel-scope';
 import { SplitView } from '@/components/chat/SplitView';
 import { AppDirection } from '@/components/direction-provider';
 
@@ -17,9 +19,20 @@ import { AppDirection } from '@/components/direction-provider';
  * open/close over the event bus. Consumers (e.g. the options page's drag
  * affordance) otherwise could only infer it from focus events, which are not
  * fired the moment the panel opens.
+ *
+ * ## Scope
+ *
+ * The window is resolved first, then the scope (window or the active tab) is
+ * derived from it and the `panelScope` setting. Nothing renders until both are
+ * known, and the chat tree is keyed by the scope so a scope change remounts the
+ * layout instead of swapping conversations under a live panel. The old panels'
+ * unmount is what tells the host to keep their turns running: see
+ * `useChatStream`'s teardown.
  */
 export default function App() {
   const windowId = useWindowIdInit();
+  usePanelScopeSync(windowId);
+  const scope = usePanelScope();
 
   useEffect(() => {
     let closed = false;
@@ -46,7 +59,7 @@ export default function App() {
       <div className="h-dvh w-full bg-background overflow-hidden">
         <ThemeInit />
         <FontSizeInit />
-        <SplitView />
+        {scope && <SplitView key={scopeKey(scope)} />}
       </div>
     </WindowIdContext.Provider>
     </AppDirection>

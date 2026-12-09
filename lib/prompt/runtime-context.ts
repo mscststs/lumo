@@ -55,15 +55,37 @@ export async function readActiveTab(): Promise<ActiveTabInfo | undefined> {
   try {
     if (typeof chrome === 'undefined' || !chrome.tabs?.query) return undefined;
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    if (!tab?.id) return undefined;
-    return {
-      id: tab.id,
-      ...(tab.title ? { title: clip(tab.title, MAX_TITLE_CHARS) } : {}),
-      ...(tab.url ? { url: clip(tab.url, MAX_URL_CHARS) } : {}),
-    };
+    return tab ? toActiveTabInfo(tab) : undefined;
   } catch {
     return undefined;
   }
+}
+
+/**
+ * One tab by id.
+ *
+ * The reader a tab-scoped panel must use: its conversation is bound to a tab, so
+ * "the page I am talking about" is that tab even when the user is looking at
+ * another one — and even when another window has focus, which
+ * `readActiveTab`'s `lastFocusedWindow` query would report instead.
+ */
+export async function readTab(tabId: number): Promise<ActiveTabInfo | undefined> {
+  try {
+    if (typeof chrome === 'undefined' || !chrome.tabs?.get) return undefined;
+    return toActiveTabInfo(await chrome.tabs.get(tabId));
+  } catch {
+    // A closed tab means there is no page to report, not a failed turn.
+    return undefined;
+  }
+}
+
+function toActiveTabInfo(tab: chrome.tabs.Tab): ActiveTabInfo | undefined {
+  if (!tab.id) return undefined;
+  return {
+    id: tab.id,
+    ...(tab.title ? { title: clip(tab.title, MAX_TITLE_CHARS) } : {}),
+    ...(tab.url ? { url: clip(tab.url, MAX_URL_CHARS) } : {}),
+  };
 }
 
 /**

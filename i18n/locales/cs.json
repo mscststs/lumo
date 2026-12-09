@@ -390,7 +390,11 @@
       "visibilityShow": "Zobrazit",
       "visibilityStreaming": "Během streamování",
       "languageSearch": "Hledat jazyk",
-      "languageAutoDesc": "Podle jazyka prohlížeče"
+      "languageAutoDesc": "Podle jazyka prohlížeče",
+      "panelScope": "Rozsah postranního panelu",
+      "panelScopeDesc": "Zda postranní panel patří ke svému oknu, nebo sleduje aktivní kartu. V režimu karty má každá karta vlastní konverzaci, rozdělené rozvržení a koncept; přepnutí karty nezastaví probíhající odpověď.",
+      "panelScope_window": "Okno",
+      "panelScope_tab": "Karta"
     },
     "execution": {
       "title": "Provádění",

@@ -389,7 +389,11 @@
       "visibilityShow": "Mostrar",
       "visibilityStreaming": "Durante a transmissão",
       "languageSearch": "Pesquisar idiomas",
-      "languageAutoDesc": "Seguir o idioma do navegador"
+      "languageAutoDesc": "Seguir o idioma do navegador",
+      "panelScope": "Escopo do painel lateral",
+      "panelScopeDesc": "Se o painel lateral pertence à janela ou segue a aba ativa. Por aba, a conversa, o layout dividido e o rascunho são independentes; trocar de aba não interrompe uma resposta em andamento.",
+      "panelScope_window": "Janela",
+      "panelScope_tab": "Aba"
     },
     "execution": {
       "title": "Execução",

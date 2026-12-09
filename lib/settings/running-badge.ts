@@ -41,34 +41,44 @@ export function normalizeRunningBadge(raw: unknown): RunningBadgeMode {
     : DEFAULT_RUNNING_BADGE;
 }
 
-/** What the count needs to know about one turn slot. */
+/**
+ * What the count needs to know about one running turn.
+ *
+ * Deliberately the same shape the host reports to every panel (`RunningTurnInfo`,
+ * structurally): the badge and the history list's running markers are two views of
+ * one list, so they cannot disagree about how much work is in flight. A second
+ * predicate over raw slot state used to be the risk — it counted slots, this
+ * counts conversations.
+ */
 export interface BadgeTurnState {
-  isStreaming: boolean;
-  isCompacting: boolean;
-  /** Whether the panel showing this turn is on screen (as the panel reported). */
-  panelVisible: boolean;
+  /** One unit of work: the conversation being answered. */
+  conversationId: string;
+  /** Whether a panel is displaying it right now. */
+  attached: boolean;
 }
 
 /**
  * How many turns the badge should count.
  *
- * Compaction counts as running work: it can take a while, it is not visible as
- * output, and a user who closed the panel should still see that something is
- * happening.
+ * One per **conversation**, not per slot: a reply is a unit of work, and a
+ * conversation has one, however many slots happen to reference it. Compaction
+ * counts too — it can take a while, shows nothing in the transcript, and a user who
+ * closed the panel should still see that something is happening.
+ *
+ * `'background'` skips the attached ones: a reply the user is watching already has
+ * its own spinner, and a badge next to it would say the same thing twice.
  */
 export function countBadgedTurns(
   mode: RunningBadgeMode,
   turns: Iterable<BadgeTurnState>,
 ): number {
   if (mode === 'never') return 0;
-  let count = 0;
+  const conversations = new Set<string>();
   for (const turn of turns) {
-    const running = turn.isStreaming || turn.isCompacting;
-    if (!running) continue;
-    if (mode === 'background' && turn.panelVisible) continue;
-    count += 1;
+    if (mode === 'background' && turn.attached) continue;
+    conversations.add(turn.conversationId);
   }
-  return count;
+  return conversations.size;
 }
 
 /**

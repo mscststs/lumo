@@ -77,6 +77,13 @@ export async function removeComposerDraft(id: string): Promise<void> {
 export interface PruneComposerDraftsOptions {
   /** Windows the browser still reports; drafts of any other window are stale. */
   liveWindowIds: readonly number[];
+  /**
+   * Tabs the browser still reports.
+   *
+   * Only consulted for tab-scoped drafts, and only when supplied: a caller that
+   * cannot reach `chrome.tabs` must not delete every tab draft it finds.
+   */
+  liveTabIds?: readonly number[] | undefined;
   /** Injected for tests. */
   now?: number;
   /** Injected for tests; defaults to {@link COMPOSER_DRAFT_TTL_MS}. */
@@ -84,7 +91,8 @@ export interface PruneComposerDraftsOptions {
 }
 
 /**
- * Deletes drafts whose window is gone or whose age exceeds the TTL.
+ * Deletes drafts whose window (or tab, in tab mode) is gone or whose age exceeds
+ * the TTL.
  *
  * One pass over the store is cheap — there is at most one record per panel per
  * window — and running it from a panel mount keeps the cleanup free of a
@@ -100,6 +108,7 @@ export async function pruneComposerDrafts(
   const now = options.now ?? Date.now();
   const maxAgeMs = options.maxAgeMs ?? COMPOSER_DRAFT_TTL_MS;
   const live = new Set(options.liveWindowIds);
+  const liveTabs = options.liveTabIds ? new Set(options.liveTabIds) : null;
 
   const records = await withStores([DRAFTS_STORE], 'readonly', (tx) =>
     request(tx.objectStore(DRAFTS_STORE).getAll()),
@@ -119,7 +128,19 @@ export async function pruneComposerDrafts(
     const updatedAt = (raw as { updatedAt?: unknown }).updatedAt;
     const age = typeof updatedAt === 'number' ? now - updatedAt : Number.POSITIVE_INFINITY;
 
-    if (!parsed || age > maxAgeMs || !live.has(parsed.windowId)) stale.push(id);
+    if (!parsed || age > maxAgeMs) {
+      stale.push(id);
+      continue;
+    }
+    if (!live.has(parsed.scope.windowId)) {
+      stale.push(id);
+      continue;
+    }
+    // A tab-scoped draft of a closed tab is unreachable: nothing can show that
+    // tab's panel again, because tab ids are never reused within a session.
+    if (parsed.scope.tabId !== null && liveTabs && !liveTabs.has(parsed.scope.tabId)) {
+      stale.push(id);
+    }
   }
 
   if (stale.length === 0) return 0;

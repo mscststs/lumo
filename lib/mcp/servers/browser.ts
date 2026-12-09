@@ -1,6 +1,6 @@
 import { tool } from 'ai';
 import { z } from 'zod';
-import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, WebMcpTabState } from '@/lib/mcp/types';
+import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, WebMcpTabState, McpToolExecutionContext } from '@/lib/mcp/types';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { WEBMCP_SESSION_KEY } from '@/lib/mcp/webmcp-messages';
 
@@ -123,7 +123,12 @@ export class BrowserMcpServer implements IMcpServer {
     }));
   }
 
-  getAITools(): Record<string, AnyTool> {
+  getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
+    /**
+     * The tool's explicit `tabId`, else the turn's tab (tab-scoped panels), else
+     * the active tab.
+     */
+    const contextTabId = context?.tabId;
     return {
       browser_tabs: tool({
         description:
@@ -296,14 +301,14 @@ export class BrowserMcpServer implements IMcpServer {
       browser_navigate: tool({
         description:
           'Navigate a tab. Actions: goto (navigate to URL), back (go back in history), forward (go forward in history). ' +
-          'All actions wait for the page to finish loading. If no tabId is specified, operates on the active tab.',
+          "All actions wait for the page to finish loading. If no tabId is given, operates on this conversation's tab (the active tab when the side panel follows the window).",
         inputSchema: z.object({
           action: z.enum(['goto', 'back', 'forward']).describe('The action to perform'),
           url: z.string().optional().describe('[goto] URL to navigate to'),
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async (params: any) => {
-          let targetTabId = params.tabId;
+          let targetTabId = params.tabId ?? contextTabId;
           if (!targetTabId) {
             const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
             targetTabId = activeTab?.id;

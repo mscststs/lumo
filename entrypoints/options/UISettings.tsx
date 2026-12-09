@@ -18,6 +18,11 @@ import {
 } from '@/lib/settings/busy-send';
 import { DEFAULT_MESSAGE_TOOLBAR, normalizeMessageToolbar } from '@/lib/conversation/message-toolbar';
 import {
+  DEFAULT_PANEL_SCOPE_MODE,
+  PANEL_SCOPE_MODES,
+  type PanelScopeMode,
+} from '@/lib/settings/panel-scope-mode';
+import {
   CHAT_SCROLL_MODES,
   DEFAULT_CHAT_SCROLL_MODE,
   normalizeChatScrollMode,
@@ -49,6 +54,7 @@ export function UISettingsPage() {
   const [language, setLanguage] = useState<UISettings['language']>('auto');
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [maxSplitPanels, setMaxSplitPanels] = useState<UISettings['maxSplitPanels']>(1);
+  const [panelScope, setPanelScope] = useState<PanelScopeMode>(DEFAULT_PANEL_SCOPE_MODE);
   const [sendKey, setSendKey] = useState<UISettings['sendKey']>('enter');
   const [busySend, setBusySend] = useState<BusySendBehavior>(DEFAULT_BUSY_SEND);
   const [chatScrollMode, setChatScrollMode] = useState<ChatScrollMode>(DEFAULT_CHAT_SCROLL_MODE);
@@ -66,6 +72,7 @@ export function UISettingsPage() {
       setLanguage(settings.language);
       setFontSize(settings.fontSize ?? DEFAULT_FONT_SIZE);
       setMaxSplitPanels(settings.maxSplitPanels ?? 1);
+      setPanelScope(settings.panelScope ?? DEFAULT_PANEL_SCOPE_MODE);
       setSendKey(settings.sendKey ?? 'enter');
       setBusySend(settings.busySend ?? DEFAULT_BUSY_SEND);
       setChatScrollMode(normalizeChatScrollMode(settings.chatScrollMode));
@@ -100,6 +107,13 @@ export function UISettingsPage() {
     setMaxSplitPanels(panels);
     const settings = await storage.getUISettings();
     await storage.setUISettings({ ...settings, maxSplitPanels: panels });
+  };
+
+  const handlePanelScopeChange = async (val: string) => {
+    const mode: PanelScopeMode = val === 'tab' ? 'tab' : 'window';
+    setPanelScope(mode);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, panelScope: mode });
   };
 
   const handleSendKeyChange = async (val: string) => {
@@ -203,6 +217,24 @@ export function UISettingsPage() {
 
         {/* Side panel and composer behaviour. */}
         <SettingsGroup title={t('options.ui.groupSidebar')}>
+          <SettingRow
+            label={t('options.ui.panelScope')}
+            description={t('options.ui.panelScopeDesc')}
+          >
+            <Select value={panelScope} onValueChange={handlePanelScopeChange}>
+              <SelectTrigger className="w-40" aria-label={t('options.ui.panelScope')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PANEL_SCOPE_MODES.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {t(`options.ui.panelScope_${mode}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingRow>
+
           <SettingRow
             label={t('options.ui.maxSplitPanels')}
             description={t('options.ui.maxSplitPanelsDesc')}

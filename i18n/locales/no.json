@@ -388,7 +388,11 @@
       "visibilityShow": "Vis",
       "visibilityStreaming": "Under strømming",
       "languageSearch": "Søk språk",
-      "languageAutoDesc": "Følg nettleserens språk"
+      "languageAutoDesc": "Følg nettleserens språk",
+      "panelScope": "Omfang for sidepanelet",
+      "panelScopeDesc": "Om sidepanelet tilhører vinduet sitt eller følger den aktive fanen. Per fane beholder hver fane sin egen samtale, delte layout og kladd; når du bytter fane, stopper ikke et svar som pågår.",
+      "panelScope_window": "Vindu",
+      "panelScope_tab": "Fane"
     },
     "execution": {
       "title": "Utførelse",

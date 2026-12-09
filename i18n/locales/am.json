@@ -388,7 +388,11 @@
       "visibilityShow": "አሳይ",
       "visibilityStreaming": "በዥረት ጊዜ",
       "languageSearch": "ቋንቋ ፈልግ",
-      "languageAutoDesc": "የአሳሹን ቋንቋ ተከተል"
+      "languageAutoDesc": "የአሳሹን ቋንቋ ተከተል",
+      "panelScope": "የጎን ፓነል ወሰን",
+      "panelScopeDesc": "የጎን ፓነሉ የመስኮቱ ነው ወይስ ንቁውን ትር ይከተላል። በትር ሁነታ እያንዳንዱ ትር የራሱን ውይይት፣ የተከፈለ አቀማመጥና ረቂቅ ይይዛል፤ ትር መቀየር በሂደት ላይ ያለውን ምላሽ አያቋርጥም።",
+      "panelScope_window": "መስኮት",
+      "panelScope_tab": "ትር"
     },
     "execution": {
       "title": "አፈጻጸም",

@@ -222,6 +222,13 @@ export interface McpAuthError {
 export interface McpToolExecutionContext {
   /** The conversation ID associated with the current stream */
   conversationId?: string;
+  /**
+   * Default target tab for tools that act on a page.
+   *
+   * Set when the side panel is tab-scoped. A tool's explicit `tabId` argument
+   * still wins; this only replaces the "whatever is active" fallback.
+   */
+  tabId?: number;
 }
 
 /**

@@ -388,7 +388,11 @@
       "visibilityShow": "Tonen",
       "visibilityStreaming": "Tijdens streamen",
       "languageSearch": "Taal zoeken",
-      "languageAutoDesc": "Volg de browsertaal"
+      "languageAutoDesc": "Volg de browsertaal",
+      "panelScope": "Bereik van het zijpaneel",
+      "panelScopeDesc": "Of het zijpaneel bij zijn venster hoort of de actieve tab volgt. Per tabblad houdt elk tabblad een eigen gesprek, gesplitste indeling en concept; van tabblad wisselen stopt een lopend antwoord niet.",
+      "panelScope_window": "Venster",
+      "panelScope_tab": "Tabblad"
     },
     "execution": {
       "title": "Uitvoering",

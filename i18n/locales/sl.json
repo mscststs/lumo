@@ -390,7 +390,11 @@
       "visibilityShow": "Prikaži",
       "visibilityStreaming": "Med pretakanjem",
       "languageSearch": "Iskanje jezika",
-      "languageAutoDesc": "Sledi jeziku brskalnika"
+      "languageAutoDesc": "Sledi jeziku brskalnika",
+      "panelScope": "Obseg stranske plošče",
+      "panelScopeDesc": "Ali stranska plošča pripada svojemu oknu ali sledi dejavnemu zavihku. V načinu zavihka ima vsak zavihek svoj pogovor, razdeljeno postavitev in osnutek; preklop zavihka ne ustavi odgovora, ki se izvaja.",
+      "panelScope_window": "Okno",
+      "panelScope_tab": "Zavihek"
     },
     "execution": {
       "title": "Izvajanje",

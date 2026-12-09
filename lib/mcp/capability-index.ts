@@ -118,7 +118,8 @@ function renderBuiltinSection(): string {
     '',
     ...rows,
     '',
-    '`page_*` and `browser_navigate` act on the active tab unless `tabId` is given.',
+    '`page_*` and `browser_navigate` act on the tab this conversation belongs to ' +
+      "(the active tab when the side panel follows the window); `tabId` overrides it.", 
   ].join('\n');
 }
 

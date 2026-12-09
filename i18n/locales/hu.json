@@ -388,7 +388,11 @@
       "visibilityShow": "Megjelenítés",
       "visibilityStreaming": "Streamelés közben",
       "languageSearch": "Nyelv keresése",
-      "languageAutoDesc": "A böngésző nyelvének követése"
+      "languageAutoDesc": "A böngésző nyelvének követése",
+      "panelScope": "Az oldalsáv hatóköre",
+      "panelScopeDesc": "Hogy az oldalsáv az ablakához tartozik-e, vagy az aktív lapot követi. Laponkénti módban minden lap saját beszélgetést, osztott elrendezést és piszkozatot tart; a lapváltás nem állítja le a futó választ.",
+      "panelScope_window": "Ablak",
+      "panelScope_tab": "Lap"
     },
     "execution": {
       "title": "Végrehajtás",

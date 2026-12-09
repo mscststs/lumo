@@ -1,8 +1,9 @@
 import { useState, useCallback, useEffect } from 'react';
 import { storage } from '@/lib/platform/storage';
 import { useStorageWatch, useStorageWatchMultiple } from '@/lib/platform/use-storage-watch';
-import { panelModelKey, windowModelKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
-import { useWindowId } from '@/lib/platform/window-id';
+import { panelModelKey, scopeModelKey, sessionPanelStorage } from '@/lib/platform/panel-storage';
+import { scopeKey } from '@/lib/platform/panel-scope';
+import { usePanelScope } from '@/lib/hooks/use-panel-scope';
 import type { ProviderConfig, ModelConfig, OcrSettings } from '@/types';
 
 export interface ModelOption {
@@ -53,24 +54,27 @@ interface UseModelSelectionOptions {
 /**
  * Hook that manages provider/model selection state and persistence.
  *
- * ## Window isolation
+ * ## Scope isolation
  *
- * Each window maintains its own model selection in `chrome.storage.session`,
- * keyed by `w${windowId}_selectedModel_${slot}`. This prevents switching a model
- * in one window from affecting another.
+ * Each window — and, when the panel follows the active tab, each tab — maintains
+ * its own model selection in `chrome.storage.session`, keyed by
+ * `w${windowId}_selectedModel_${slot}` (or `w${windowId}.t${tabId}_…`). This
+ * prevents switching a model in one window from affecting another.
  *
  * On every change, the selection is also written back to `chrome.storage.local`
  * under the canonical key (`selectedModel` / `selectedModel_N`), so a newly
  * opened window inherits the most recent choice as its default.
  *
  * On initialization:
- * 1. Try to read from session storage (this window's key) — handles side panel
- *    re-open within the same browser session.
- * 2. Fall back to the local default — handles a brand new window.
+ * 1. Try to read from session storage (this scope's key) — handles side panel
+ *    re-open within the same browser session, and a tab that already has a
+ *    model of its own.
+ * 2. Fall back to the local default — handles a brand new window or tab.
  */
 export function useModelSelection(options?: UseModelSelectionOptions): UseModelSelectionReturn {
   const panelId = options?.panelId ?? 0;
-  const windowId = useWindowId();
+  const scope = usePanelScope();
+  const scopeId = scope ? scopeKey(scope) : null;
   const localKey = panelModelKey(panelId);
 
   const [providers, setProviders] = useState<ProviderConfig[]>([]);
@@ -100,10 +104,10 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
     }, []),
   );
 
-  // Watch for model selection changes for THIS window+panel's session key
+  // Watch for model selection changes for THIS scope's session key
   useEffect(() => {
-    if (windowId == null) return;
-    const sessionKey = windowModelKey(windowId, panelId);
+    if (!scope) return;
+    const sessionKey = scopeModelKey(scope, panelId);
 
     const listener = (
       changes: { [key: string]: chrome.storage.StorageChange },
@@ -121,7 +125,7 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
 
     chrome.storage.onChanged.addListener(listener);
     return () => chrome.storage.onChanged.removeListener(listener);
-  }, [windowId, panelId]);
+  }, [scopeId, panelId]);
 
   const loadData = useCallback(async () => {
     try {
@@ -131,9 +135,9 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
       type ModelSelection = { providerId: string; modelId: string } | null | undefined;
       let selectedModel: ModelSelection = null;
 
-      // 1. Try session storage (window-scoped) if windowId is available
-      if (windowId != null) {
-        const sessionKey = windowModelKey(windowId, panelId);
+      // 1. Try session storage (scope-scoped) if the scope is resolved
+      if (scope) {
+        const sessionKey = scopeModelKey(scope, panelId);
         const sessionResult = await chrome.storage.session.get(sessionKey);
         selectedModel = sessionResult[sessionKey] as ModelSelection;
       }
@@ -157,7 +161,7 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
     } finally {
       setIsLoaded(true);
     }
-  }, [windowId, panelId, localKey]);
+  }, [scopeId, panelId, localKey]);
 
   const getSelectedProvider = useCallback((): ProviderConfig | undefined => {
     return providers.find((p) => p.id === selectedProviderId);
@@ -186,15 +190,15 @@ export function useModelSelection(options?: UseModelSelectionOptions): UseModelS
 
     const selection = { providerId, modelId };
 
-    // Write to session storage (window-scoped) if windowId is known
-    if (windowId != null) {
-      const sessionKey = windowModelKey(windowId, panelId);
+    // Write to session storage (scope-scoped) if the scope is resolved
+    if (scope) {
+      const sessionKey = scopeModelKey(scope, panelId);
       await sessionPanelStorage.set({ [sessionKey]: selection });
     }
 
     // Always write back to local as the global default for new windows
     await chrome.storage.local.set({ [localKey]: selection });
-  }, [windowId, panelId, localKey]);
+  }, [scopeId, panelId, localKey]);
 
   const allModels: ModelOption[] = providers.flatMap((p) =>
     p.models.map((m) => ({

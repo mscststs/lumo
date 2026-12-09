@@ -390,7 +390,11 @@
       "visibilityShow": "Rodyti",
       "visibilityStreaming": "Transliacijos metu",
       "languageSearch": "Ieškoti kalbos",
-      "languageAutoDesc": "Sekti naršyklės kalbą"
+      "languageAutoDesc": "Sekti naršyklės kalbą",
+      "panelScope": "Šoninio skydelio apimtis",
+      "panelScopeDesc": "Ar šoninis skydelis priklauso savo langui, ar seka aktyvų skirtuką. Skirtuko režimu kiekvienas skirtukas turi atskirą pokalbį, padalintą išdėstymą ir juodraštį; perjungus skirtuką vykstantis atsakymas nesustabdomas.",
+      "panelScope_window": "Langas",
+      "panelScope_tab": "Skirtukas"
     },
     "execution": {
       "title": "Vykdymas",

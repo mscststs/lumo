@@ -16,9 +16,19 @@
 
 import { TURN_HOST_PORT, type HostCommand, type HostEvent, type SlotSnapshot } from '@/lib/turn-host/protocol';
 import { consumePortError } from '@/lib/platform/runtime-errors';
+import { setBackgroundTurns } from '@/lib/platform/background-turns';
 import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
 import type { AttachInfo, SlotSendInput, TurnEngine } from './engine';
+import { sameScope } from '@/lib/platform/panel-scope';
 
+/**
+ * Backstop for `detachAndClose`, in case the reply never arrives.
+ *
+ * The detach is answered these days, so the disconnect normally happens as soon
+ * as the host confirms. This timer only covers a host that died mid-flight; it is
+ * long enough for a round trip and short enough not to hold the panel.
+ */
+const DETACH_CLOSE_FALLBACK_MS = 300;
 /** Reconnect delay after the host document went away (extension reload). */
 const RECONNECT_MS = 400;
 /** How long a fresh connection waits for its first snapshot before retrying. */
@@ -92,7 +102,7 @@ export class TurnHostClient implements TurnEngine {
     if (this.released) return;
     const changed =
       !this.info ||
-      this.info.windowId !== info.windowId ||
+      !sameScope(this.info.scope, info.scope) ||
       this.info.panelId !== info.panelId ||
       this.info.conversationId !== info.conversationId ||
       this.info.closeBehavior !== info.closeBehavior;
@@ -109,6 +119,25 @@ export class TurnHostClient implements TurnEngine {
   detach(interrupt: boolean): void {
     if (this.released) return;
     this.postCommand({ type: 'detach', interrupt });
+  }
+
+  detachAndClose(interrupt: boolean): void {
+    if (this.released) {
+      this.dispose();
+      return;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(fallback);
+      this.dispose();
+    };
+    // The reply is the ordering guarantee: the host has handled the detach before
+    // the port disappears. `detach` stays fire-and-forget for `pagehide`, where
+    // the document is dying and nothing could await it.
+    const fallback = setTimeout(finish, DETACH_CLOSE_FALLBACK_MS);
+    void this.request<void>({ type: 'detach', interrupt }).catch(() => undefined).finally(finish);
   }
 
   setVisible(visible: boolean): void {
@@ -128,10 +157,6 @@ export class TurnHostClient implements TurnEngine {
 
   stop(): Promise<QueuedUserInput[]> {
     return this.request<QueuedUserInput[]>({ type: 'stop' });
-  }
-
-  abandon(): Promise<QueuedUserInput[]> {
-    return this.request<QueuedUserInput[]>({ type: 'abandon' });
   }
 
   release(): Promise<QueuedUserInput[]> {
@@ -183,6 +208,11 @@ export class TurnHostClient implements TurnEngine {
     this.reconnectTimer = null;
     this.handshakeTimer = null;
     this.rejectPending(new Error('The turn host connection was closed'));
+    // `clearBackgroundTurns` is deliberately *not* called here: on a scope switch
+    // the outgoing client is disposed while the incoming one is already attached,
+    // and clearing would wipe the list the new panel just received. The list is
+    // module state in this document — it dies with the document, and every attach
+    // re-publishes it.
     try {
       this.port?.disconnect();
     } catch {
@@ -292,6 +322,9 @@ export class TurnHostClient implements TurnEngine {
         return;
       case 'conversation':
         for (const listener of [...this.conversationListeners]) listener(event.conversationId);
+        return;
+      case 'host-state':
+        setBackgroundTurns(event.running);
         return;
       case 'reply': {
         const waiter = this.pending.get(event.requestId);

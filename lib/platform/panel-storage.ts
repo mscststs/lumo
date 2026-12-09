@@ -17,11 +17,13 @@
  * streams. Slots are now allowed to be sparse (`{0, 2}` is fine), so closing a
  * panel touches only its own keys.
  *
- * ## Window isolation
+ * ## Scope isolation
  *
- * Runtime per-panel state (current conversation, model selection) is scoped per
- * window via a `w${windowId}_` prefix and stored in `chrome.storage.session`.
- * This prevents one window's side panel from clobbering another's selections.
+ * Runtime per-panel state (current conversation, model selection, layout) is
+ * scoped by {@link PanelScope} and stored in `chrome.storage.session`. A window
+ * scope keys `w${windowId}_…`, a tab scope keys `w${windowId}.t${tabId}_…` — one
+ * window's side panel therefore cannot clobber another's, and in tab mode one
+ * tab's cannot clobber another's either.
  *
  * The `local` keys (unsuffixed) remain as the **global default**: whenever a
  * panel changes its model, it also writes back to local so the next new window
@@ -29,7 +31,9 @@
  * a new window always starts with a blank chat.
  */
 
-import { MAX_SLOT_ID } from '@/lib/platform/panel-order';
+import { defaultOrder, MAX_SLOT_ID } from '@/lib/platform/panel-order';
+import { isTabScope, scopeKey, type PanelScope } from '@/lib/platform/panel-scope';
+import { storage } from '@/lib/platform/storage';
 import { storageGet, storageRemove, storageSet } from '@/lib/platform/runtime-storage';
 
 /** Minimal slice of a chrome.storage area these helpers need. */
@@ -52,26 +56,38 @@ export function panelModelKey(slot: number): string {
 }
 
 /**
- * Window-scoped conversation key for session storage.
- * Format: `w${windowId}_currentConversationId` or `w${windowId}_currentConversationId_${slot}`
+ * Scope-scoped conversation key for session storage.
+ * Format: `${scopeKey}_currentConversationId[_${slot}]`, e.g. `w1_…` or `w1.t23_…`
  */
-export function windowConversationKey(windowId: number, slot: number): string {
-  return `w${windowId}_${panelConversationKey(slot)}`;
+export function scopeConversationKey(scope: PanelScope, slot: number): string {
+  return `${scopeKey(scope)}_${panelConversationKey(slot)}`;
 }
 
 /**
- * Window-scoped model selection key for session storage.
- * Format: `w${windowId}_selectedModel` or `w${windowId}_selectedModel_${slot}`
+ * Scope-scoped model selection key for session storage.
+ * Format: `${scopeKey}_selectedModel[_${slot}]`
  */
-export function windowModelKey(windowId: number, slot: number): string {
-  return `w${windowId}_${panelModelKey(slot)}`;
+export function scopeModelKey(scope: PanelScope, slot: number): string {
+  return `${scopeKey(scope)}_${panelModelKey(slot)}`;
 }
 
 /**
- * Window-scoped splitViewVisible key for session storage.
+ * Scope-scoped split-view layout key for session storage.
  */
-export function windowVisibleLayoutKey(windowId: number): string {
-  return `w${windowId}_splitViewVisible`;
+export function scopeLayoutKey(scope: PanelScope): string {
+  return `${scopeKey(scope)}_splitViewVisible`;
+}
+
+/**
+ * Scope-scoped *intended* panel order for session storage.
+ *
+ * Only tab scopes read this: a window scope keeps restoring the global
+ * `splitViewLayout` from local storage, which is the behaviour it always had.
+ * A tab that has never been seen therefore opens with one panel instead of
+ * inheriting whatever the last window's split looked like.
+ */
+export function scopeOrderKey(scope: PanelScope): string {
+  return `${scopeKey(scope)}_splitViewOrder`;
 }
 
 // ─── Storage area accessors ─────────────────────────────────────────────────
@@ -90,7 +106,7 @@ export const localPanelStorage: PanelStorageArea = {
 };
 
 /**
- * `chrome.storage.session`, for window-scoped runtime state.
+ * `chrome.storage.session`, for scope-scoped runtime state.
  */
 export const sessionPanelStorage: PanelStorageArea = {
   get: (keys) => storageGet('session', keys),
@@ -110,10 +126,10 @@ export const sessionPanelStorage: PanelStorageArea = {
 export async function openPanelSlot(
   storageArea: PanelStorageArea,
   slot: number,
-  windowId?: number,
+  scope?: PanelScope,
 ): Promise<void> {
-  if (windowId != null) {
-    await sessionPanelStorage.set({ [windowConversationKey(windowId, slot)]: null });
+  if (scope) {
+    await sessionPanelStorage.set({ [scopeConversationKey(scope, slot)]: null });
   } else {
     await storageArea.set({ [panelConversationKey(slot)]: null });
   }
@@ -134,10 +150,10 @@ export async function openPanelSlot(
 export async function releasePanelSlot(
   storageArea: PanelStorageArea,
   slot: number,
-  windowId?: number,
+  scope?: PanelScope,
 ): Promise<void> {
-  if (windowId != null) {
-    await sessionPanelStorage.remove(windowConversationKey(windowId, slot));
+  if (scope) {
+    await sessionPanelStorage.remove(scopeConversationKey(scope, slot));
   } else {
     await storageArea.remove(panelConversationKey(slot));
   }
@@ -151,11 +167,11 @@ export async function releasePanelSlot(
  * and the next panel to restore one would come up on a conversation the user
  * just deleted.
  *
- * Resets both the session-scoped keys (all windows) and the local defaults.
+ * Resets both the session-scoped keys (every window and tab scope) and the local
+ * defaults.
  *
  * @returns The local keys that were reset, for logging/tests.
- */
-export async function resetPanelConversations(
+ */export async function resetPanelConversations(
   storageArea: PanelStorageArea,
 ): Promise<string[]> {
   const keys = Array.from({ length: MAX_SLOT_ID + 1 }, (_, slot) =>
@@ -168,12 +184,13 @@ export async function resetPanelConversations(
     await storageArea.set(Object.fromEntries(occupied.map((key) => [key, null])));
   }
 
-  // Also clear any session-scoped conversation keys across all windows.
-  // Session storage keys are prefixed `w${id}_`, so we fetch all and filter.
+  // Also clear any session-scoped conversation keys across every scope.
+  // Session storage keys are prefixed `w${id}` or `w${id}.t${tabId}`, so we
+  // fetch all and filter.
   try {
     const allSession = await chrome.storage.session.get(null);
     const sessionConvKeys = Object.keys(allSession).filter((k) =>
-      /^w\d+_currentConversationId/.test(k),
+      /^w\d+(?:\.t\d+)?_currentConversationId/.test(k),
     );
     if (sessionConvKeys.length > 0) {
       await chrome.storage.session.remove(sessionConvKeys);
@@ -207,7 +224,7 @@ interface PanelModelSelection {
  * model when the key is absent, and it is the single place that policy should
  * live.
  *
- * Also clears stale selections from session storage across all windows.
+ * Also clears stale selections from session storage across every scope.
  *
  * @param providers The provider list *after* the deletion.
  * @returns The panel keys that were cleared, for logging/tests.
@@ -232,7 +249,7 @@ export async function pruneStaleModelSelections(
   try {
     const allSession = await chrome.storage.session.get(null);
     const sessionModelKeys = Object.keys(allSession).filter((k) =>
-      /^w\d+_selectedModel/.test(k),
+      /^w\d+(?:\.t\d+)?_selectedModel/.test(k),
     );
     const staleSession = sessionModelKeys.filter((key) => {
       const selection = allSession[key] as PanelModelSelection | null | undefined;
@@ -248,4 +265,112 @@ export async function pruneStaleModelSelections(
   }
 
   return stale;
+}
+
+/**
+ * Carry a scope's per-panel state over to another scope of the same window.
+ *
+ * Only called when the panel's scope *kind* changes — the `panelScope` setting
+ * moving between window and tab. A tab switch is not a migration: two tabs are
+ * two independent scopes and must not exchange state.
+ *
+ * Existing values in `to` always win. A tab that already has a conversation of
+ * its own keeps it; the user's last window-level conversation does not silently
+ * replace it. Keys the target does not have yet are filled in, which is what
+ * makes the switch look like "the same conversation is now tab-scoped" instead
+ * of "my chat vanished and a blank one appeared".
+ *
+ * Awaited by the resolver before the new scope is published, so the panel that
+ * mounts afterwards restores from keys that are already there.
+ */
+export async function copyScopeState(from: PanelScope, to: PanelScope): Promise<void> {
+  if (scopeKey(from) === scopeKey(to)) return;
+
+  const sources: string[] = [];
+  const targets: string[] = [];
+  for (let slot = 0; slot <= MAX_SLOT_ID; slot += 1) {
+    sources.push(scopeConversationKey(from, slot), scopeModelKey(from, slot));
+    targets.push(scopeConversationKey(to, slot), scopeModelKey(to, slot));
+  }
+  sources.push(scopeLayoutKey(from), scopeOrderKey(from));
+  targets.push(scopeLayoutKey(to), scopeOrderKey(to));
+
+  const [sourceValues, targetValues] = await Promise.all([
+    sessionPanelStorage.get(sources),
+    sessionPanelStorage.get(targets),
+  ]);
+
+  const moved: Record<string, unknown> = {};
+  sources.forEach((sourceKey, index) => {
+    const targetKey = targets[index]!;
+    if (targetValues[targetKey] !== undefined) return;
+    const value = sourceValues[sourceKey];
+    if (value !== undefined) moved[targetKey] = value;
+  });
+
+  if (Object.keys(moved).length > 0) await sessionPanelStorage.set(moved);
+}
+
+// ─── Split-view layout, per scope ───────────────────────────────────────────
+
+/**
+ * The panel order a scope opens with.
+ *
+ * A window scope keeps the historical rule: the global `splitViewLayout` is the
+ * default, so a new window opens on the split the user last used. A tab scope is
+ * a workspace of its own — it restores the order it last had, and a tab that has
+ * never been seen opens on a single panel, which is what "a new tab behaves like
+ * a new window" means here.
+ *
+ * Kept here rather than in the component so "which key owns which scope's layout"
+ * has exactly one answer.
+ */
+export async function readScopeOrder(
+  scope: PanelScope | null,
+  windowDefault: readonly number[],
+): Promise<number[]> {
+  if (!scope || !isTabScope(scope)) return [...windowDefault];
+  const key = scopeOrderKey(scope);
+  try {
+    const stored = await sessionPanelStorage.get(key);
+    const order = (stored[key] as { order?: unknown } | undefined)?.order;
+    return Array.isArray(order) ? (order as number[]) : defaultOrder(1);
+  } catch {
+    // Unreadable session storage: the single-panel default cannot surprise anyone.
+    return defaultOrder(1);
+  }
+}
+
+/**
+ * Persist the order a scope is showing.
+ *
+ * A window scope keeps writing the global default (so the next window inherits
+ * it); a tab scope writes only its own session key, so one tab's split never
+ * shows up in another.
+ */
+export async function writeScopeOrder(
+  scope: PanelScope | null,
+  order: number[],
+): Promise<void> {
+  if (scope && isTabScope(scope)) {
+    await sessionPanelStorage.set({ [scopeOrderKey(scope)]: { order } });
+    return;
+  }
+  await storage.setSplitViewLayout({ order });
+}
+
+/**
+ * Publish the visible layout for whoever names panels by screen position.
+ *
+ * Only a window scope also writes the global copy: that is the backward
+ * compatible single-window contract other pages still read, and writing it from a
+ * tab scope would let one tab overwrite another's idea of the layout.
+ */
+export async function writeVisibleLayout(
+  scope: PanelScope | null,
+  order: number[],
+): Promise<void> {
+  if (!scope) return;
+  await sessionPanelStorage.set({ [scopeLayoutKey(scope)]: { order } });
+  if (!isTabScope(scope)) await storage.setSplitViewVisible({ order });
 }

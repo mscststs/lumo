@@ -103,7 +103,14 @@ export class BrokeredMcpServer implements IMcpServer {
             serverId,
             toolName,
             params,
-            ...(context?.conversationId ? { context: { conversationId: context.conversationId } } : {}),
+            ...(context?.conversationId || context?.tabId !== undefined
+              ? {
+                  context: {
+                    ...(context.conversationId ? { conversationId: context.conversationId } : {}),
+                    ...(context.tabId !== undefined ? { tabId: context.tabId } : {}),
+                  },
+                }
+              : {}),
             ...(options?.abortSignal ? { signal: options.abortSignal } : {}),
           });
         },

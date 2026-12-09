@@ -390,7 +390,11 @@
       "visibilityShow": "Zobraziť",
       "visibilityStreaming": "Počas streamovania",
       "languageSearch": "Hľadať jazyk",
-      "languageAutoDesc": "Podľa jazyka prehliadača"
+      "languageAutoDesc": "Podľa jazyka prehliadača",
+      "panelScope": "Rozsah bočného panela",
+      "panelScopeDesc": "Či bočný panel patrí svojmu oknu alebo sleduje aktívnu kartu. V režime karty má každá karta vlastnú konverzáciu, rozdelené rozloženie a koncept; prepnutie karty nezastaví prebiehajúcu odpoveď.",
+      "panelScope_window": "Okno",
+      "panelScope_tab": "Karta"
     },
     "execution": {
       "title": "Vykonávanie",

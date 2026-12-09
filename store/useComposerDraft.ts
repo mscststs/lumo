@@ -43,7 +43,7 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useWindowId } from '@/lib/platform/window-id';
+import { usePanelScope } from '@/lib/hooks/use-panel-scope';
 import {
   composerDraftKey,
   isComposerDraftEmpty,
@@ -128,7 +128,18 @@ function pruneStaleDraftsOnce(): Promise<void> {
     // it as "nothing is live" would delete every draft on the machine.
     if (liveWindowIds.length === 0) return;
 
-    await pruneComposerDrafts({ liveWindowIds });
+    // Tab-scoped drafts die with their tab. `undefined` (not `[]`) when the tabs
+    // API is unreachable, so an unavailable probe never reads as "no tabs live".
+    let liveTabIds: number[] | undefined;
+    try {
+      const tabs = await chrome.tabs.query({});
+      const ids = tabs.map((tab) => tab.id).filter((id): id is number => typeof id === 'number');
+      liveTabIds = ids.length > 0 ? ids : undefined;
+    } catch {
+      liveTabIds = undefined;
+    }
+
+    await pruneComposerDrafts({ liveWindowIds, liveTabIds });
   })().catch((error: unknown) => {
     console.error('[Lumo] Failed to prune composer drafts:', error);
   });
@@ -137,13 +148,13 @@ function pruneStaleDraftsOnce(): Promise<void> {
 
 export function useComposerDraft(options: UseComposerDraftOptions): UseComposerDraftReturn {
   const { slot } = options;
-  const windowId = useWindowId();
+  const scope = usePanelScope();
 
   const [draft, setDraft] = useState<ComposerDraft | null>(null);
   const [isReady, setIsReady] = useState(false);
 
-  /** `null` until the window id resolves; the read and every write gate on it. */
-  const key = windowId == null ? null : composerDraftKey(windowId, slot);
+  /** `null` until the scope resolves; the read and every write gate on it. */
+  const key = scope == null ? null : composerDraftKey(scope, slot);
   const keyRef = useRef<string | null>(key);
   keyRef.current = key;
 

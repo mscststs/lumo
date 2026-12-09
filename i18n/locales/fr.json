@@ -389,7 +389,11 @@
       "visibilityShow": "Afficher",
       "visibilityStreaming": "Pendant le streaming",
       "languageSearch": "Rechercher une langue",
-      "languageAutoDesc": "Suivre la langue du navigateur"
+      "languageAutoDesc": "Suivre la langue du navigateur",
+      "panelScope": "Portée du panneau latéral",
+      "panelScopeDesc": "Le panneau latéral appartient à sa fenêtre ou suit l'onglet actif. Par onglet, la conversation, la disposition divisée et le brouillon restent distincts ; changer d'onglet n'interrompt pas une réponse en cours.",
+      "panelScope_window": "Fenêtre",
+      "panelScope_tab": "Onglet"
     },
     "execution": {
       "title": "Exécution",

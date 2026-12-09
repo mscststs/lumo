@@ -388,7 +388,11 @@
       "visibilityShow": "Anzeigen",
       "visibilityStreaming": "Während des Streamings",
       "languageSearch": "Sprachen suchen",
-      "languageAutoDesc": "Browsersprache folgen"
+      "languageAutoDesc": "Browsersprache folgen",
+      "panelScope": "Geltungsbereich des Seitenleisten-Panels",
+      "panelScopeDesc": "Ob die Seitenleiste zum Fenster gehört oder dem aktiven Tab folgt. Pro Tab bleiben Gespräch, geteiltes Layout und Entwurf getrennt; ein Tab-Wechsel bricht keine laufende Antwort ab.",
+      "panelScope_window": "Fenster",
+      "panelScope_tab": "Tab"
     },
     "execution": {
       "title": "Ausführung",

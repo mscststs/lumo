@@ -35,6 +35,32 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 
 - Closing the panel disconnects the view. The slot keeps running, and the next
   attach replays a full snapshot (so a reopened panel lands mid-stream).
+- A slot is keyed by `(scope, panelId)` — a window, or one tab when the panel
+  follows the active tab (`doc/panel-scope.md`). Switching tabs *detaches* the
+  view and leaves the slot running; closing a split column *releases* it, which
+  stops the turn. The engine keeps those two apart (`detachAndClose` vs
+  `release`), and a scope switch never applies `closePanelBehavior`.
+- Switching to **another conversation** in the same panel parks the running slot
+  rather than aborting it: the panel's key moves to a fresh slot, the running one
+  becomes an un-attachable `#orphan` that keeps streaming (badge, notification and
+  the history list's running dot keep tracking it). Opening that conversation
+  again adopts the parked slot, so the reply is still there, mid-stream.
+  `abandon` — the command that really stops a turn — is therefore sent only by
+  delete/clear/release, never by navigation.
+- A parked slot is reported to every panel with `parked: true`. That flag is what
+  keeps "go to the owning tab" honest: the tab is still open, but its panel is
+  showing the conversation the user moved to, so the reply has to be adopted
+  instead of travelled to (`owningTabToFocus`).
+- The running list is republished whenever its identity changes, and forced on
+  attach and when a panel becomes visible. Those two forced paths are the
+  reconciliation: `host-state` is event-driven, so a message lost to a dying port
+  would otherwise leave a conversation marked as running (or unmarked) until the
+  next unrelated change.
+- `detachAndClose` posts `detach` and disconnects ~50 ms later. That delay is a
+  timing compromise, not protocol semantics: Chrome delivers port messages
+  asynchronously, and a disconnect the host sees first is indistinguishable from a
+  closed panel. The robust form would be a `detach` reply the client awaits; the
+  panel is unmounting, so it keeps the bounded delay instead.
 - `closePanelBehavior: 'stop'` restores the old behaviour: detach aborts the
   turn and persists it as interrupted.
 - The worker owns everything the offscreen document cannot do: it only receives
@@ -61,7 +87,7 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 | `turn/persistence.ts` | Turn snapshots, throttled/forced checkpoints, teardown flush, final save | conversation + part types |
 | `turn/runner.ts` | The turn itself: prompt prep, `chatStream` wiring, retries, overflow recovery, pre-send and between-step compaction | `lib/*`, `store/storage`, session, persistence |
 | `turn/slot.ts` | One panel slot: queue, busy-send policy, retry/regenerate/compact, runner lifetime | runner, persistence, the slot's ports |
-| `turn/host.ts` | Offscreen: Port server, slot table, coalesced snapshots, attach/detach policy | slot, `lib/turn-host`, `host-storage` |
+| `turn/host.ts` | Offscreen: Port server, per-scope slot table, coalesced snapshots, attach/detach policy, adoption of a detached slot, running-turn broadcast | slot, `lib/host-storage`, `lib/turn-host` |
 | `turn/host-storage.ts` | The conversation writes the host owns: authoritative vs durability-only, revision bump, window pointer | conversation-store, panel-storage |
 | `turn/host-client.ts` | Panel: reconnect, `seq` ordering, command requests | protocol |
 | `turn/engine.ts` | The contract both engines implement + the inline engine | slot |

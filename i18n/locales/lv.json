@@ -389,7 +389,11 @@
       "visibilityShow": "Rādīt",
       "visibilityStreaming": "Straumēšanas laikā",
       "languageSearch": "Meklēt valodu",
-      "languageAutoDesc": "Sekot pārlūka valodai"
+      "languageAutoDesc": "Sekot pārlūka valodai",
+      "panelScope": "Sānu paneļa tvērums",
+      "panelScopeDesc": "Vai sānu panelis pieder savam logam vai seko aktīvajai cilnei. Cilnes režīmā katrai cilnei ir sava saruna, sadalītais izkārtojums un melnraksts; cilnes maiņa neaptur notiekošo atbildi.",
+      "panelScope_window": "Logs",
+      "panelScope_tab": "Cilne"
     },
     "execution": {
       "title": "Izpilde",

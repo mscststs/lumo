@@ -389,7 +389,11 @@
       "visibilityShow": "Mostra",
       "visibilityStreaming": "Durante lo streaming",
       "languageSearch": "Cerca lingue",
-      "languageAutoDesc": "Segui la lingua del browser"
+      "languageAutoDesc": "Segui la lingua del browser",
+      "panelScope": "Ambito del pannello laterale",
+      "panelScopeDesc": "Se il pannello laterale appartiene alla sua finestra o segue la scheda attiva. Per scheda, ogni scheda mantiene la propria conversazione, il layout diviso e la bozza; cambiare scheda non interrompe una risposta in corso.",
+      "panelScope_window": "Finestra",
+      "panelScope_tab": "Scheda"
     },
     "execution": {
       "title": "Esecuzione",

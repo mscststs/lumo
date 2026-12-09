@@ -17,13 +17,20 @@
  */
 
 import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
+import type { PanelScope } from '@/lib/platform/panel-scope';
 import type { SlotSnapshot, TurnModelSelection } from '@/lib/turn-host/protocol';
 import { TurnSlot } from './slot';
 import type { CompactionNotice, Conversation, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
 
-/** Where a panel is, and how it wants its turn treated when it goes away. */
+/**
+ * Where a panel is, and how it wants its turn treated when it goes away.
+ *
+ * `scope` identifies the slot in the host's table: a window, or one tab. `null`
+ * is only used by the inline engine's callers before the document resolved its
+ * window; the hosted client always attaches with a resolved scope.
+ */
 export interface AttachInfo {
-  windowId: number | null;
+  scope: PanelScope | null;
   panelId: number;
   conversationId: string | null;
   closeBehavior: ClosePanelBehavior;
@@ -44,11 +51,21 @@ export interface TurnEngine {
   onConversation(listener: (conversationId: string | null) => void): () => void;
   attach(info: AttachInfo): void;
   detach(interrupt: boolean): void;
+  /**
+   * Detach and drop the connection, in that order.
+   *
+   * Used when the panel unmounts for a reason that is not "this slot is gone":
+   * the scope moved to another tab. The host has to hear the detach *before* the
+   * port disappears, because a bare disconnect is indistinguishable from a closed
+   * panel and would apply `closePanelBehavior` to a turn the user only navigated
+   * away from. Chrome delivers port messages asynchronously, so the engine
+   * decides how to sequence the two.
+   */
+  detachAndClose(interrupt: boolean): void;
   setVisible(visible: boolean): void;
   select(conversationId: string | null, conversation?: Conversation | null): void;
   send(input: SlotSendInput): Promise<void>;
   stop(): Promise<QueuedUserInput[]>;
-  abandon(): Promise<QueuedUserInput[]>;
   /**
    * Close the panel for good: stop the turn and drop the slot.
    *
@@ -159,8 +176,10 @@ export class InlineTurnEngine implements TurnEngine {
     if (this.released) return;
     this.visible = info.panelVisible;
     this.slot.setPanelVisible(info.panelVisible);
+    // `select` abandons the outgoing conversation itself, silently. There is no
+    // host here to park a running reply in, so leaving a conversation still stops
+    // it — the one thing the hosted engine does differently.
     if (info.conversationId !== this.slot.currentConversationId) {
-      this.slot.abandon();
       this.slot.select(info.conversationId, null);
     }
   }
@@ -171,13 +190,23 @@ export class InlineTurnEngine implements TurnEngine {
     if (interrupt) this.slot.stop();
   }
 
+  detachAndClose(interrupt: boolean): void {
+    // The inline slot lives in this document, so closing the connection and
+    // detaching are the same act; nothing can outlive it either way.
+    this.detach(interrupt);
+  }
+
   setVisible(visible: boolean): void {
     this.visible = visible;
     this.slot.setPanelVisible(visible);
   }
 
   select(conversationId: string | null, conversation: Conversation | null = null): void {
-    if (conversationId !== this.slot.currentConversationId) this.slot.abandon();
+    // Silent: the `select` right below is the notification the view should follow,
+    // and an intermediate "no conversation" makes it drop back to a blank chat.
+    if (conversationId !== this.slot.currentConversationId) {
+      this.slot.releaseConversation();
+    }
     this.slot.select(conversationId, conversation);
   }
 
@@ -187,10 +216,6 @@ export class InlineTurnEngine implements TurnEngine {
 
   async stop(): Promise<QueuedUserInput[]> {
     return this.slot.stop();
-  }
-
-  async abandon(): Promise<QueuedUserInput[]> {
-    return this.slot.abandon();
   }
 
   async release(): Promise<QueuedUserInput[]> {

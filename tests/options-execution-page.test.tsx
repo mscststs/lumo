@@ -8,6 +8,10 @@
  * Personalization page even though none of them change how Lumo looks. Moving
  * them is a pure re-parenting, so the thing worth guarding is exactly that: each
  * row renders on the page that owns it, and no longer on the page it left.
+ *
+ * The same rule settles where the panel *scope* goes: it describes the sidebar's
+ * workspace (which tab a panel is about), not what the agent is allowed to do, so
+ * it belongs beside the split-panel count.
  */
 import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
@@ -104,6 +108,12 @@ afterAll(() => {
 });
 
 describe('execution settings page', () => {
+  it('does not carry the panel scope row', async () => {
+    render(<ExecutionSettingsPage />);
+    await screen.findByText('options.execution.maxSteps');
+    expect(screen.queryByText('options.execution.panelScope')).toBeNull();
+  });
+
   it('renders every execution row', async () => {
     render(<ExecutionSettingsPage />);
     for (const key of EXECUTION_KEYS) {
@@ -155,6 +165,9 @@ describe('personalization page', () => {
     expect(screen.getByText('options.ui.sendKey')).toBeTruthy();
     expect(screen.getByText('options.ui.ttftVisibility')).toBeTruthy();
     expect(screen.getByText('options.ui.throughputVisibility')).toBeTruthy();
+    // The sidebar's workspace rows: whose panel, then how many.
+    expect(screen.getByText('options.ui.panelScope')).toBeTruthy();
+    expect(screen.getByText('options.ui.maxSplitPanels')).toBeTruthy();
     for (const key of EXECUTION_KEYS) {
       expect(screen.queryByText(key)).toBeNull();
     }

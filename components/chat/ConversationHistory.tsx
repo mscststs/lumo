@@ -11,6 +11,8 @@ import type { ConversationMeta } from '@/lib/conversation/store';
 interface ConversationHistoryProps {
   conversations: ConversationMeta[];
   currentId: string | null;
+  /** Conversations whose turn is still running somewhere in the extension. */
+  runningIds?: ReadonlySet<string>;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   onClearAll: () => void;
@@ -20,6 +22,7 @@ interface ConversationHistoryProps {
 export function ConversationHistory({
   conversations,
   currentId,
+  runningIds,
   onSelect,
   onDelete,
   onClearAll,
@@ -134,6 +137,7 @@ export function ConversationHistory({
               key={conversation.id}
               conversation={conversation}
               isActive={conversation.id === currentId}
+              isRunning={runningIds?.has(conversation.id) ?? false}
               onSelect={onSelect}
               onDelete={onDelete}
             />

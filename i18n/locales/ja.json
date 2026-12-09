@@ -388,7 +388,11 @@
       "visibilityShow": "表示",
       "visibilityStreaming": "ストリーミング中",
       "languageSearch": "言語を検索",
-      "languageAutoDesc": "ブラウザーの言語に従う"
+      "languageAutoDesc": "ブラウザーの言語に従う",
+      "panelScope": "サイドパネルのスコープ",
+      "panelScopeDesc": "サイドパネルをウィンドウに属させるか、現在のタブに追従させるかを選びます。タブ単位では、タブごとに会話・分割レイアウト・下書きが独立し、タブを切り替えても実行中の返信は止まりません。",
+      "panelScope_window": "ウィンドウ",
+      "panelScope_tab": "タブ"
     },
     "execution": {
       "title": "実行",
