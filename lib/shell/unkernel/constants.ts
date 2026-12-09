@@ -58,3 +58,26 @@ export function toStorageCwd(guestCwd: string): string {
   if (guestCwd.startsWith(`${GUEST_HOME}/`)) return guestCwd.slice(GUEST_HOME.length);
   return guestCwd;
 }
+
+/**
+ * Map a guest *path argument* back to the library, before it is resolved.
+ *
+ * `toStorageCwd` covers the process's working directory; this covers the other
+ * half of what the kernel gives a process — its root. A bridged command runs
+ * outside the guest's mount namespace, so an absolute argument arrives in the
+ * guest's coordinates (`~/out.txt` reaches us as `/home/lumo/out.txt`, because
+ * the guest shell expanded it) while the file it names lives at the library
+ * root. Projecting the prefix here is the equivalent of `chroot`, and the same
+ * reason `proot` rewrites path *syscall arguments* and not shell argv: only this
+ * layer knows what a path is.
+ *
+ * Only a leading `GUEST_HOME` is projected. Relative arguments stay relative (so
+ * `home/lumo/x` still names that library path), `/tmp` is bind-mounted at the same
+ * name in the library, and `/skills` is already the library's `skills/` in the
+ * guest.
+ */
+export function toStorageArg(path: string): string {
+  if (path === GUEST_HOME) return '/';
+  if (path.startsWith(`${GUEST_HOME}/`)) return path.slice(GUEST_HOME.length);
+  return path;
+}

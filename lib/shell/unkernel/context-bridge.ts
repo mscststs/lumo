@@ -7,13 +7,18 @@
  * surface to fabricate from an unkernel `HostCommandContext`, which is why the
  * experimental backend reuses those implementations instead of re-writing them.
  *
- * Two shapes need translation and are the only places bugs can hide:
+ * Three shapes need translation, and they are the only places bugs can hide:
  *
  *  - **stdin** — just-bash commands read a latin1 byte string; the guest gives a
  *    pull stream of bytes.
  *  - **cwd** — the guest's `/home/lumo` is the library's `/`, and `/tmp` is the
  *    library's `/tmp` (the host bind-mounts it), so a command that resolves a
  *    relative path must be handed the library path, not the guest path.
+ *  - **root** — a bridged command runs outside the guest's mount namespace, so an
+ *    absolute argument (`curl -o ~/x`, `node ~/s.js`) is still in guest
+ *    coordinates. `libraryView` projects the `/home/lumo` prefix inside
+ *    `resolvePath`, which is the only entry point commands use to turn an
+ *    argument into a library path.
  */
 
 import type { ByteString } from 'just-bash';

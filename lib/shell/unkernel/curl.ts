@@ -11,6 +11,13 @@
  * -w --max-time`. Redirects are followed by default because the browser's
  * `fetch` is the transport (documented on the tool description); `-L` is
  * accepted as a no-op.
+ *
+ * `-o` and `-d @` also accept the stream targets scripts are written with
+ * (`/dev/null`, `/dev/stdout`, `/dev/stderr`, `/dev/stdin`): the guest has those
+ * devices for real, the host command only has the shell's virtual namespace, so
+ * they are resolved here rather than becoming library paths. Only `-w` output
+ * reaches stdout when the body goes to `/dev/null`, which is what makes
+ * `curl -s -o /dev/null -w '%{http_code}'` a status probe.
  */
 
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
@@ -37,6 +44,25 @@ interface CurlOptions {
 }
 
 const VALUE_FLAGS = new Set(['-X', '-H', '-d', '-o', '-A', '-u', '-w', '-m', '-b']);
+
+/**
+ * `-o` values that name a stream rather than a path.
+ *
+ * `curl -s -o /dev/null -w '%{http_code}'` and `-o /dev/stdout` are the two
+ * idioms every script copied from the internet uses. The guest has those devices
+ * for real, but the host command only has the shell's virtual namespace, so they
+ * are routed here instead of being handed to the library as file names.
+ */
+const STREAM_OUTPUTS: Readonly<Record<string, 'null' | 'stdout' | 'stderr'>> = {
+  '/dev/null': 'null',
+  '/dev/stdout': 'stdout',
+  '/dev/fd/1': 'stdout',
+  '/dev/stderr': 'stderr',
+  '/dev/fd/2': 'stderr',
+};
+
+/** `-d @…` targets that mean "read standard input". */
+const STDIN_TARGETS = new Set(['-', '/dev/stdin', '/dev/fd/0']);
 
 function parseArgs(args: readonly string[]): CurlOptions {
   const options: CurlOptions = {
@@ -267,7 +293,7 @@ export async function runCurl(
   // `-d @file` / `-d @-`: curl reads a file or stdin instead of the literal.
   if (options.data && options.data.length > 1 && options.data[0] === 0x40 /* @ */) {
     const target = new TextDecoder().decode(options.data.subarray(1));
-    if (target === '-') {
+    if (STDIN_TARGETS.has(target)) {
       options.data = stdin;
     } else {
       try {
@@ -314,45 +340,85 @@ export async function runCurl(
   const status = response.status;
   const fail = options.failOnError && status >= 400;
 
-  let out = '';
-  if (options.includeHeaders || options.headOnly) {
-    out += headerBlock(status, response.statusText, response.headers);
-  }
-  if (!options.headOnly && !fail) {
-    out += decoded.text;
-  }
-  if (options.writeOut !== undefined) {
-    out += options.writeOut
-      .replace(/%\{http_code\}/g, String(status))
-      .replace(/\\n/g, '\n');
-  }
+  const headersOut =
+    options.includeHeaders || options.headOnly
+      ? headerBlock(status, response.statusText, response.headers)
+      : '';
+  const payload = !options.headOnly && !fail ? decoded.text : '';
+  const writeOut = (options.writeOut ?? '')
+    .replace(/%\{http_code\}/g, String(status))
+    .replace(/\\n/g, '\n');
+  // The body only reaches stdout when no `-o` is given (or it names stdout), so
+  // `-o file -w '%{http_code}'` prints the code and nothing else.
+  const stdoutBody = { stdout: headersOut + payload + writeOut, exitCode: 0 };
 
   if (fail) {
     return {
-      stdout: options.writeOut ? out : '',
+      stdout: options.writeOut ? `${headersOut}${writeOut}` : '',
       stderr: `curl: (22) The requested URL returned error: ${status}\n${warnings.join('')}`,
       exitCode: 22,
     };
   }
 
+  // `-O` takes the name from the URL before the stream routing below, so it still
+  // writes a file (and can never be mistaken for a device path).
   if (options.remoteName) {
-    const name = new URL(options.url).pathname.split('/').filter(Boolean).pop() ?? 'index.html';
-    options.output = name;
-  }
-  if (options.output && options.output !== '-') {
-    const target = ctx.fs.resolvePath(ctx.cwd, options.output);
-    const parent = target.replace(/\/[^/]*$/, '') || '/';
-    await ctx.fs.mkdir(parent, { recursive: true }).catch(() => undefined);
-    await ctx.fs.writeFile(target, body);
-    return { stdout: options.writeOut ? out : '', stderr: warnings.join(''), exitCode: 0 };
+    options.output = new URL(options.url).pathname.split('/').filter(Boolean).pop() ?? 'index.html';
   }
 
-  return {
-    stdout: out,
-    stderr: warnings.join(''),
-    exitCode: 0,
-    ...(decoded.binary ? { stdoutKind: 'bytes' as const } : {}),
-  };
+  const stream = options.output ? STREAM_OUTPUTS[options.output] : undefined;
+  if (stream === 'null') {
+    // `-o /dev/null`: the body is fetched and thrown away, only `-w` is printed.
+    return { stdout: writeOut, stderr: warnings.join(''), exitCode: 0 };
+  }
+  if (stream === 'stderr') {
+    return {
+      stdout: writeOut,
+      stderr: warnings.join('') + headersOut + payload,
+      exitCode: 0,
+    };
+  }
+  if (stream === 'stdout' || !options.output || options.output === '-') {
+    return {
+      ...stdoutBody,
+      stderr: warnings.join(''),
+      ...(decoded.binary ? { stdoutKind: 'bytes' as const } : {}),
+    };
+  }
+
+  await writeBodyToFile(ctx, options, headersOut, body);
+  return { stdout: writeOut, stderr: warnings.join(''), exitCode: 0 };
+}
+
+/**
+ * Write the response to `-o`'s path.
+ *
+ * `-i`/`-I` put the status line and headers into the *file*, which is what curl
+ * does; they are not an extra copy for stdout (`-w` is what prints). `-I` writes
+ * headers only, since a HEAD response has no body to keep.
+ */
+async function writeBodyToFile(
+  ctx: ResolvedCommandContext,
+  options: CurlOptions,
+  headersOut: string,
+  body: Uint8Array,
+): Promise<void> {
+  const target = ctx.fs.resolvePath(ctx.cwd, options.output!);
+  const parent = target.replace(/\/[^/]*$/, '') || '/';
+  await ctx.fs.mkdir(parent, { recursive: true }).catch(() => undefined);
+  if (!headersOut) {
+    await ctx.fs.writeFile(target, body);
+    return;
+  }
+  const headers = new TextEncoder().encode(headersOut);
+  await ctx.fs.writeFile(target, options.headOnly ? headers : concatBytes(headers, body));
+}
+
+function concatBytes(head: Uint8Array, tail: Uint8Array): Uint8Array {
+  const out = new Uint8Array(head.length + tail.length);
+  out.set(head, 0);
+  out.set(tail, head.length);
+  return out;
 }
 
 /** `wget` is the other name scripts reach for; same transport, quieter CLI. */

@@ -12,6 +12,7 @@
 | 共享 | 所有窗口、侧边栏与多开面板共享同一个 Linux 实例（同一份文件、进程与 page cache） |
 | 文件系统 | 现有 IndexedDB 文件库挂载到 `/home/lumo`（`$HOME`）；`/tmp` bind 到库的 `tmp/`；`/` 是机器自身的根，不是文件库 |
 | 网络 | guest 不挂载网络设备（只有 `lo`，无默认路由）；`curl`/`wget`/`node`/`mcp` 由宿主实现 |
+| curl `-o` | `-o file` 时 body（含 `-i` 的响应头、`-I` 只写头）进入文件，stdout 只有 `-w` 的输出；`-o /dev/null`、`-o /dev/stdout`、`-o /dev/stderr` 按设备处理 |
 | 并发 | 全局串行 exec：归属、缓存与会话标签因此确定；一个窗口的长脚本会让其它窗口排队 |
 | 回退 | 未选择 `unkernel`、或平台缺少 offscreen / JSPI 时，完全走 just-bash |
 
@@ -69,6 +70,21 @@ just-bash 浏览器构建暴露 81 个命令（`getCommandNames()`）。
 宿主命令的路径空间是**库**（与 just-bash 的 VFS 同语义）：`file notes.md`、`file /notes.md`
 都可用，而 `file /etc/hostname` 报 ENOENT —— guest 的 `/etc` 不属于库。这不是缺口，是与
 just-bash 一致的行为；镜像里的命令才看得到 guest 的真实 `/etc`。
+
+宿主命令的**绝对路径参数按 guest 视角解释**：`curl -o ~/out.txt`（guest 的 bash 展开成
+`/home/lumo/out.txt`）与 `node /home/lumo/s.js` 都落在库的 `out.txt`、`s.js`，因为桥在
+`resolvePath` 里把 guest 的 root（`/home/lumo`）投影到库根 —— 相当于 `chroot`，而不是改写
+argv。相对路径不做投影（`file home/lumo/x` 仍是那个库路径），`/tmp` 因为绑定挂载在两侧同名，
+`/skills` 在 guest 里已指向 `$HOME/skills`，都无需特例。
+
+这条投影在 `resolvePath` 里对**所有**调用生效，因此库内真实存在的 `home/lumo/**` 路径无法通过
+这个视图访问（取舍：脚本里 `~/x` 远比库内的 `home/lumo/x` 常见）。受它影响的调用面是
+`zip`、`mcp --output`、`node` 的 `fs.*`、`curl -O`、`mv`/`cp` 的目的地；改动 `toStorageArg`
+时需要逐条回归。
+
+`/dev/null` 与 `/dev/zero` 是 VFS 的**写入黑洞**，两个层次都放行：`libraryView` 把对它们的写
+当作"丢弃"（不置脏、不落库），`curl -o /dev/null` 额外在 CLI 层短路，因为 `-w` 输出与 body
+的分离是 curl 的参数语义，不是路径语义。
 
 Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`node`、`mcp`、`yq`、
 `zip` 由宿主实现；`tar`、`unzip`、`iconv` 用镜像原生。

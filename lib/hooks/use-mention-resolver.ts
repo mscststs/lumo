@@ -6,14 +6,25 @@
  * cache is refreshed each time the `@` trigger activates (transitions from no
  * trigger to an active trigger), so the list stays current across separate
  * invocations without constant polling.
+ *
+ * ## Window scope
+ *
+ * `chrome.tabs.query` answers with **every** window's tabs, and each window has
+ * its own active tab — so "active first" alone is not an order (see
+ * `lib/prompt/mention-candidates.ts`). The list is therefore derived, not stored:
+ * the tab array comes from the fetch, the ranking is recomputed from the panel's
+ * live window id. That also covers the first `@` of a fresh panel, whose window
+ * id resolves *after* the first fetch has already been requested.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { v4 as uuidv4 } from 'uuid';
 import { fileStorage, type FileMetadata } from '@/lib/mcp';
 import { fileRefContent } from '@/lib/conversation/file-drag';
 import { buildPageContextAttachment, type PageContext } from '@/lib/conversation/page-context';
+import { useWindowId } from '@/lib/platform/window-id';
+import { rankMentionTabs } from '@/lib/prompt/mention-candidates';
 import { MENTION_PREFIX, type MentionSettings } from '@/lib/prompt/mention-commands';
 import type { ActiveTrigger } from '@/lib/prompt/input-trigger';
 import type { SuggestionOption } from '@/lib/hooks/use-suggestion-menu';
@@ -62,6 +73,27 @@ export function useMentionResolver({
   addAttachmentRef.current = addAttachment;
 
   /**
+   * The window this picker is open in, from the panel root.
+   *
+   * It is what makes the head of the list "my window" instead of "the lowest
+   * window id". One source, no fallback: the panel provides it, and a composer
+   * mounted without one gets the documented degradation (every window treated
+   * alike, never a guessed favourite) rather than a second answer that can
+   * disagree with the first.
+   */
+  const windowId = useWindowId();
+
+  /**
+   * Ranked tabs, derived from the cached query rather than stored already
+   * sorted: the window id resolves asynchronously, and a tab switch between the
+   * fetch and the keystroke must still be reflected in the first row.
+   */
+  const rankedTabs = useMemo(
+    () => rankMentionTabs(cache.tabs, { windowId }),
+    [cache.tabs, windowId],
+  );
+
+  /**
    * Fetches fresh data for a new trigger session.
    *
    * `session` is compared against `sessionRef` so that a stale fetch landing
@@ -78,15 +110,10 @@ export function useMentionResolver({
           ? fileStorage.listFiles({ includeTemp: false }).catch(() => [] as FileMetadata[])
           : Promise.resolve([] as FileMetadata[]),
       ]);
-      // Only apply if this is still the current session.
+      // Only apply if this is still the current session. The tabs are stored in
+      // the browser's own order; `rankedTabs` is what orders them for display.
       if (session === sessionRef.current) {
-        // Sort: active tab first, then the rest in original order.
-        const sorted = [...tabs].sort((a, b) => {
-          if (a.active && !b.active) return -1;
-          if (!a.active && b.active) return 1;
-          return 0;
-        });
-        setCache({ tabs: sorted, files });
+        setCache({ tabs, files });
       }
     },
     [settings.tabsEnabled, settings.filesEnabled],
@@ -111,9 +138,9 @@ export function useMentionResolver({
       const needle = trigger.query.toLowerCase();
       const results: SuggestionOption[] = [];
 
-      // Tabs
+      // Tabs — own window first, its active tab leading; other windows appended.
       if (settings.tabsEnabled) {
-        for (const tab of cache.tabs) {
+        for (const tab of rankedTabs) {
           if (!tab.id) continue;
           const title = tab.title ?? '';
           const url = tab.url ?? '';
@@ -184,7 +211,7 @@ export function useMentionResolver({
 
       return results;
     },
-    [settings, cache, t],
+    [settings, rankedTabs, cache.files, t],
   );
 
   return resolve;

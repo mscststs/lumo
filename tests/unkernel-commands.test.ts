@@ -131,10 +131,17 @@ beforeAll(async () => {
     return originalFetch(input, init);
   }) as typeof fetch;
 
-  server = createServer((request, response) => {
+  server = createServer(async (request, response) => {
     if (request.url === '/missing') {
       response.writeHead(404, { 'content-type': 'text/plain' });
       response.end('nope');
+      return;
+    }
+    if (request.url === '/echo') {
+      const chunks: Buffer[] = [];
+      for await (const chunk of request) chunks.push(chunk as Buffer);
+      response.writeHead(200, { 'content-type': 'text/plain' });
+      response.end(`${request.method} ${Buffer.concat(chunks).toString()}`);
       return;
     }
     response.writeHead(200, { 'content-type': 'text/plain', 'x-test': 'yes' });
@@ -249,6 +256,69 @@ describe('Linux host commands', () => {
     const headers = await run('curl', ['-s', '-i', `${baseUrl}/hello`]);
     expect(headers.stdout()).toContain('HTTP/1.1 200 OK');
     expect(headers.stdout()).toContain('x-test: yes');
+  });
+
+  it('curl -o /dev/null discards the body and keeps only -w output', async () => {
+    const result = await run('curl', [
+      '-s',
+      '-o',
+      '/dev/null',
+      '-w',
+      '%{http_code}',
+      `${baseUrl}/hello`,
+    ]);
+    expect(result.ctx.name).toBe('curl');
+    expect(result.stdout()).toBe('200');
+    expect(result.stderr()).toBe('');
+    // The device is a sink, not a file: the library must not grow `dev/null`.
+    expect(await fileStorage.getMetadata('dev/null')).toBeNull();
+  });
+
+  it('curl -o /dev/stdout and -d @/dev/stdin behave like the devices', async () => {
+    const streamed = await run('curl', ['-s', '-o', '/dev/stdout', `${baseUrl}/hello`]);
+    expect(streamed.stdout()).toBe('hello from server');
+
+    const posted = await run('curl', ['-s', '-d', '@/dev/stdin', `${baseUrl}/echo`], {
+      stdin: 'payload',
+    });
+    expect(posted.stdout()).toBe('POST payload');
+
+    // `-o file -w …` prints the code only; the body lives in the file.
+    const saved = await run('curl', [
+      '-s',
+      '-o',
+      'saved.txt',
+      '-w',
+      '%{http_code}',
+      `${baseUrl}/hello`,
+    ]);
+    expect(saved.stdout()).toBe('200');
+    expect(await fileStorage.readFileAsText('saved.txt')).toBe('hello from server');
+
+    // `-O` still names the file from the URL (it must not fall into the
+    // stdout branch above).
+    const remote = await run('curl', ['-s', '-O', `${baseUrl}/hello`]);
+    expect(remote.stdout()).toBe('');
+    expect(await fileStorage.readFileAsText('hello')).toBe('hello from server');
+  });
+
+  it('resolves guest-absolute paths against the library root', async () => {
+    // `~` is expanded by the guest shell, so the bridge sees `/home/lumo/...`.
+    const saved = await run('curl', ['-s', '-o', '/home/lumo/home.txt', `${baseUrl}/hello`]);
+    expect(saved.stdout()).toBe('');
+    expect(await fileStorage.readFileAsText('home.txt')).toBe('hello from server');
+    expect(await fileStorage.getMetadata('home/lumo/home.txt')).toBeNull();
+
+    const read = await run('curl', ['-s', '-d', '@/home/lumo/dir/b.txt', `${baseUrl}/echo`]);
+    expect(read.stdout()).toBe('POST gamma\n');
+
+    // The same projection is what makes an absolute path inside `node -e` work.
+    const node = await run('node', [
+      '-e',
+      "console.log(require('fs').readFileSync('/home/lumo/cfg.yml', 'utf8').split('\\n')[0])",
+    ]);
+    expect(node.stdout()).toBe('a: x\n');
+    expect(node.stderr()).toBe('');
   });
 
   it('blocks package managers and direct network clients', async () => {

@@ -40,6 +40,20 @@ export interface SyncFsHost {
   snapshotSync?: () => VfsSnapshotEntry[];
   /** Re-read the index when another writer changed the store. */
   refresh?: () => Promise<void>;
+  /**
+   * The host's path resolver, when it has one.
+   *
+   * It is the only layer that knows what an absolute path means for this
+   * filesystem — the Linux bridge projects the guest root (`/home/lumo/x` is the
+   * library's `x`) here — so a synchronous script must go through it rather than
+   * resolving on its own.
+   *
+   * Optional because a host can be a plain VFS (the just-bash fallback, and the
+   * bridge's own tests). Whenever it is present it is used: the fallback below is
+   * for hosts that genuinely have no projection, and a host that has one but does
+   * not expose it would disagree with every other command about `/home/lumo`.
+   */
+  resolvePath?: (base: string, path: string) => string;
   readFileBuffer(path: string): Promise<Uint8Array>;
   writeFile(path: string, content: string | Uint8Array, options?: unknown): Promise<void>;
   mkdir(path: string, options?: { recursive?: boolean }): Promise<void>;
@@ -368,7 +382,12 @@ export class SyncFileBridge {
 
   private pathOf(payload: Record<string, unknown>, key = 'path'): string {
     const base = typeof payload.cwd === 'string' ? payload.cwd : '/';
-    return resolveVfsPath(base, String(payload[key] ?? ''));
+    const path = String(payload[key] ?? '');
+    // The host owns the meaning of an absolute path; resolving locally would lose
+    // the guest-root projection and send `/home/lumo/x` into the library's `home`.
+    // The local resolver is only for a host that has no projection at all.
+    if (typeof this.fs.resolvePath === 'function') return this.fs.resolvePath(base, path);
+    return resolveVfsPath(base, path);
   }
 
   private entry(path: string): Entry | undefined {

@@ -21,6 +21,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { Bash } from 'just-bash/browser';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { createNodeCommand } from '@/lib/shell/node-command';
+import { SyncFileBridge, type SyncFsHost } from '@/lib/shell/runtime/sync-fs';
 import { fileStorage } from '@/lib/files/storage';
 
 const originalFetch = globalThis.fetch;
@@ -313,5 +314,58 @@ describe('synchronous fs', () => {
     expect(result.stderr).toBe('');
     expect(result.stdout).toContain('true\n');
     expect(result.stdout).toContain('use `await fs.readFile(...)`');
+  });
+});
+
+describe('the synchronous view of a bridged filesystem', () => {
+  /** Only what `prepare()` and one call touch: the bridge is otherwise host-agnostic. */
+  function bridgeOver(resolvePath: (base: string, path: string) => string) {
+    const fs = {
+      snapshotSync: () => [
+        { path: '/', kind: 'dir', size: 0, mtime: 0, mode: 0o755 },
+        { path: '/notes.md', kind: 'file', size: 2, mtime: 0, mode: 0o644 },
+      ],
+      resolvePath,
+      readFileBuffer: async () => new TextEncoder().encode('hi'),
+      writeFile: async () => undefined,
+      mkdir: async () => undefined,
+      rm: async () => undefined,
+      mv: async () => undefined,
+      cp: async () => undefined,
+      chmod: async () => undefined,
+      utimes: async () => undefined,
+    };
+    return new SyncFileBridge({ fs: fs as unknown as SyncFsHost });
+  }
+
+  it('asks the host to resolve a path instead of resolving it locally', async () => {
+    const seen: string[] = [];
+    const bridge = bridgeOver((base, path) => {
+      seen.push(`${base}|${path}`);
+      // What the Linux bridge does: the guest's root is the library's root.
+      return path.startsWith('/home/lumo/') ? path.slice('/home/lumo'.length) : path;
+    });
+    await bridge.prepare({ contents: false });
+    // `readFileSync('/home/lumo/notes.md')` inside `node`.
+    expect(bridge.call('exists', { path: '/home/lumo/notes.md' })).toBe(true);
+    expect(seen).toEqual(['/|/home/lumo/notes.md']);
+  });
+
+  it('falls back to local resolution when the host has no resolver', async () => {
+    const fs = {
+      snapshotSync: () => [{ path: '/notes.md', kind: 'file', size: 2, mtime: 0, mode: 0o644 }],
+      readFileBuffer: async () => new TextEncoder().encode('hi'),
+      writeFile: async () => undefined,
+      mkdir: async () => undefined,
+      rm: async () => undefined,
+      mv: async () => undefined,
+      cp: async () => undefined,
+      chmod: async () => undefined,
+      utimes: async () => undefined,
+    };
+    const bridge = new SyncFileBridge({ fs: fs as unknown as SyncFsHost });
+    await bridge.prepare({ contents: false });
+    expect(bridge.call('exists', { path: '/notes.md' })).toBe(true);
+    expect(bridge.call('exists', { path: 'missing.md' })).toBe(false);
   });
 });
