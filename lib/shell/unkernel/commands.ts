@@ -21,8 +21,6 @@
 import type { ExecResult, ResolvedCommandContext } from 'just-bash/browser';
 import { bytesFromLatin1, textFromBytes } from '@/lib/shared/encoding';
 import type { ToolGateway } from '@/lib/tools/gateway';
-import type { ShellAttachment } from '../images';
-import type { LumoFileSystem } from '../vfs';
 import { createArchiveCommands } from '../archive-command';
 import { runMcpCli } from '../mcp-cli';
 import { createNodeCommand } from '../node-command';
@@ -39,6 +37,7 @@ import {
   runStrings,
   runTree,
 } from './view-commands';
+import type { ShellAttachment } from '../images';
 import type { GuestKernel, HostCommand, HostCommandContext } from './types';
 
 export interface CommandSnapshot {

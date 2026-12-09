@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, McpToolExecutionContext } from '@/lib/mcp/types';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { attachedTabs } from '@/lib/mcp/session-store';
-import { applyOutputLimit, DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
+import { DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
 import type {
   PageActAction,
   PageRequest,

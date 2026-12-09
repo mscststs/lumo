@@ -37,10 +37,6 @@ export function ShellToolInput({ input }: { input: unknown }) {
 }
 
 /** Whether the output is a shell result at all (used to choose a renderer). */
-function isShellResult(output: unknown): boolean {
-  return parseShellResult(output) !== null;
-}
-
 /**
  * Open a spilled output file in the preview tab.
  *

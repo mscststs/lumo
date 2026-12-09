@@ -295,17 +295,6 @@ function parseCallback(responseUrl: string): AuthorizationCallback {
  */
 const LOCK_WAIT_MS = 5_000;
 
-/** `chrome.identity` is missing: the extension needs reloading, not a retry. */
-class IdentityUnavailableError extends Error {
-  constructor(cause: unknown) {
-    super(
-      'chrome.identity is unavailable — reload the extension so the identity permission takes effect',
-      { cause },
-    );
-    this.name = 'IdentityUnavailableError';
-  }
-}
-
 /**
  * Run the whole authorization, opening the consent window when needed.
  *

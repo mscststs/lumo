@@ -4,7 +4,7 @@
  * Bundles multiple files (from IndexedDB) into a zip archive and triggers
  * a browser download via chrome.downloads or fallback <a> element.
  */
-import { zipSync, strToU8 } from 'fflate';
+import { zipSync } from 'fflate';
 import { fileStorage } from '@/lib/files/storage';
 
 interface ZipFileEntry {
@@ -80,35 +80,4 @@ export async function downloadAsZip(
     totalFiles: Object.keys(zipData).length,
     failedFiles,
   };
-}
-
-/**
- * Create a zip Blob from file entries (without triggering download).
- * Useful for MCP tools that need more control over the download process.
- */
-async function createZipBlob(
-  files: ZipFileEntry[],
-): Promise<{ blob: Blob; includedFiles: string[]; failedFiles: string[] }> {
-  const zipData: Record<string, Uint8Array> = {};
-  const includedFiles: string[] = [];
-  const failedFiles: string[] = [];
-
-  for (const entry of files) {
-    const blob = await fileStorage.readFileAsBlob(entry.name);
-    if (!blob) {
-      failedFiles.push(entry.name);
-      continue;
-    }
-
-    const arrayBuffer = await blob.arrayBuffer();
-    const uint8 = new Uint8Array(arrayBuffer);
-    const pathInZip = entry.zipPath ?? entry.name;
-    zipData[pathInZip] = uint8;
-    includedFiles.push(entry.name);
-  }
-
-  const zipped = zipSync(zipData, { level: 6 });
-  const blob = new Blob([zipped], { type: 'application/zip' });
-
-  return { blob, includedFiles, failedFiles };
 }

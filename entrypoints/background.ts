@@ -2,7 +2,7 @@ import { mcpRegistry, initBuiltinMcpServers, registerMcpCollectors } from '@/lib
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
 import { registerContextMenus } from '@/lib/prompt/context-menu';
 import { registerTurnHostService } from '@/lib/turn-host/service';
-import { parseTurnNotificationId } from '@/lib/shared/constants';
+import { parseTurnNotificationId } from '@/lib/shared/turn-notification-id';
 import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/lib/platform/storage';
 
 /**

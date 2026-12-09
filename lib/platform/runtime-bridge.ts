@@ -25,7 +25,7 @@
 
 import type { McpServerInfo, McpServerStatus, McpToolDefinition } from '@/lib/mcp/types';
 import type { TurnNotificationMode } from '@/lib/settings/turn-notification';
-import type { TurnNotificationTarget } from '@/lib/shared/constants';
+import type { TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import type { StorageAreaName, StorageChange } from '@/lib/platform/runtime-storage';
 
 /** Envelope key. Deliberately disjoint from every other message bus. */

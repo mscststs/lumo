@@ -103,8 +103,7 @@ describe('useProviderDiscovery', () => {
   });
 
   it('probes every listing of the catalog when the dialog opens', async () => {
-    let latest: Discovery | undefined;
-    render(<Harness open configured={[]} onRender={(value) => (latest = value)} />);
+    render(<Harness open configured={[]} onRender={() => {}} />);
 
     await waitFor(() => expect(probed.length).toBeGreaterThan(0));
     expect(probed.sort()).toEqual([...ALL_IDS].sort());

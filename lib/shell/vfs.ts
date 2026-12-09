@@ -24,10 +24,8 @@ import type {
   CpOptions,
   CreateExclusiveOptions,
   FileContent,
-  FileSystemFactory,
   FsStat,
   IFileSystem,
-  InitialFiles,
   MkdirOptions,
   RmOptions,
 } from 'just-bash/browser';
@@ -49,7 +47,6 @@ interface DirentEntry {
 import {
   fileStorage,
   inferMimeType,
-  type DirectoryRecord,
   type FileMetadata,
 } from '@/lib/files/storage';
 import { onEvent } from '@/lib/platform/event-bus-core';
@@ -1019,12 +1016,6 @@ export class LumoFileSystem implements IFileSystem {
   }
 }
 
-/** Factory signature required by `Bash`'s `fs` option when a factory is used. */
-function createLumoFileSystemFactory(
-  options: LumoFileSystemOptions = {},
-): FileSystemFactory {
-  return (_initialFiles?: InitialFiles) => new LumoFileSystem(options) as unknown as IFileSystem;
-}
 
 /** Named store directories the shell treats as temporary space. */
 export const TMP_DIR = 'tmp';

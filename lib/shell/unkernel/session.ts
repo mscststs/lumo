@@ -82,11 +82,6 @@ function commandSnapshot(): CommandSnapshot | null {
   };
 }
 
-/** The running script, for the executor and the abort path. */
-function currentExec(): ExecContext | null {
-  return current;
-}
-
 export function setCurrentExec(context: ExecContext | null): void {
   current = context;
 }

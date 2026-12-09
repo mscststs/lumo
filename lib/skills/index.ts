@@ -26,7 +26,6 @@ import {
   baseName,
   fileStorage,
   parentDirPath,
-  type FileMetadata,
 } from '@/lib/files/storage';
 import { SKILL_FILE_NAME, SKILLS_DIR } from './constants';
 import { parseFrontmatter } from '@/lib/shared/frontmatter';

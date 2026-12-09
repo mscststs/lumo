@@ -25,21 +25,6 @@ export const AUTHORIZE_CHANNEL = 'lumo:authorize';
 export const PROBE_VERSION = 1;
 export const MCP_PORT_NAME = 'lumo:mcp';
 
-interface ProbeRequest {
-  channel: typeof PROBE_CHANNEL;
-  version: number;
-  id?: string;
-  client?: { id: string; name: string; version: string };
-}
-
-interface AuthorizeRequest {
-  channel: typeof AUTHORIZE_CHANNEL;
-  version: number;
-  id?: string;
-  /** Present so the provider's approval card can name the host. */
-  client?: { id: string; name: string; version: string };
-}
-
 export interface ExtensionServiceInfo {
   namespace: string;
   name: string;

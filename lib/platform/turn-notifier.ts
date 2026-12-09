@@ -19,7 +19,7 @@
  */
 
 import i18n from '@/i18n';
-import { turnNotificationId, type TurnNotificationTarget } from '@/lib/shared/constants';
+import { turnNotificationId, type TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import {
   shouldNotifyTurnComplete,
   type TurnNotificationMode,

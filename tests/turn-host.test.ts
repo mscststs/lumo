@@ -258,7 +258,7 @@ beforeEach(() => {
 
 describe('turn host over the port protocol', () => {
   it('publishes the stream to the attached panel and persists the settled turn', async () => {
-    const host = createHost();
+    createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
     await sleep(20);
@@ -293,7 +293,7 @@ describe('turn host over the port protocol', () => {
     // The reported bug: after switching conversations, the sent message stayed
     // invisible until the turn settled, because only the end of a turn told the
     // panel to re-read the conversation.
-    const host = createHost();
+    createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
     await sleep(20);
@@ -523,7 +523,7 @@ describe('turn host over the port protocol', () => {
   });
 
   it('adopts a parked conversation from another tab without blanking the tab it left', async () => {
-    const host = createHost();
+    createHost();
     const tabA = new TurnHostClient();
     tabA.attach(attachInfo({ scope: tabScope(1, 11) }));
     await sleep(20);
@@ -563,7 +563,7 @@ describe('turn host over the port protocol', () => {
     // The reported bug: send in A, `+` (A parks and keeps running), send B, then
     // travel A -> B -> A. The client kept rendering the slot it had left, so B's
     // just-sent row appeared at the bottom of A.
-    const host = createHost();
+    createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ scope: tabScope(1, 11) }));
     await sleep(20);
@@ -651,7 +651,7 @@ describe('turn host over the port protocol', () => {
   it('keeps the badge count and the published running list in step', async () => {
     // The toolbar count and the history list's dots are two views of one
     // collection; this is the assertion that they cannot drift.
-    const host = createHost();
+    createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ scope: tabScope(1, 11) }));
     await sleep(20);
@@ -837,7 +837,7 @@ describe('turn host over the port protocol', () => {
     await sleep(20);
     await client.send(sendInput('slow question'));
     await sleep(60);
-    expect(host.debugState()[0]?.snapshot.panelVisible).toBe(true);
+    expect(host.debugState()[0]?.attached).toBe(true);
 
     // The panel closed. Whether this is a real close or a StrictMode remount is
     // still undecided for `DISCONNECT_GRACE_MS`, but the user stopped being able
@@ -845,7 +845,11 @@ describe('turn host over the port protocol', () => {
     // exactly that. A turn settling inside the window must not be judged watched.
     client.dispose();
     await sleep(10);
-    expect(host.debugState()[0]?.snapshot.panelVisible).toBe(false);
+    // The snapshot stopped carrying a copy of this fact: the host owns it and
+    // reports it on `host-state` (`visible`), which the badge and the completion
+    // notification both read.
+    expect(host.debugState()[0]?.attached).toBe(false);
+    expect(badgeCounts().at(-1)).toBe(1);
 
     // The turn itself is untouched: `closePanelBehavior: 'continue'` still owns
     // the destructive decision.
@@ -878,7 +882,7 @@ describe('turn host over the port protocol', () => {
   });
 
   it('shows the toolbar badge only while a turn runs without a visible panel', async () => {
-    const host = createHost();
+    createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
     await sleep(40);
@@ -903,7 +907,7 @@ describe('turn host over the port protocol', () => {
   });
 
   it('answers stop with the queue the composer has to restore', async () => {
-    const host = createHost();
+    createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
     await sleep(20);

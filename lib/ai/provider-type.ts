@@ -6,7 +6,6 @@ import type {
   StoredProviderType,
 } from '@/types';
 import {
-  REASONING_EFFORT_DEFAULT,
   normalizeReasoningEffort,
 } from '@/lib/ai/reasoning-effort';
 import { deriveOpenCodeSession, openCodeBaseUrl, openCodeModelsUrl } from '@/lib/ai/opencode';
@@ -276,6 +275,6 @@ export async function resolveProviderSessionId(
 }
 
 /** Whether the provider speaks one of the OpenAI wire protocols. */
-export function isOpenAIProvider(type: ProviderType): boolean {
+function isOpenAIProvider(type: ProviderType): boolean {
   return type === 'openai-chat' || type === 'openai-responses';
 }

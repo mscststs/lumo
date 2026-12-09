@@ -12,8 +12,8 @@
  * - Notify other contexts of state changes
  */
 
-import type { WebMcpTabState, WebMcpToolInfo } from './types';
-import type { WebMcpContentMessage } from './webmcp-messages';
+import type { WebMcpTabState } from './types';
+import type { WebMcpContentMessage, WebMcpRequestToolsMessage } from './webmcp-messages';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
 import { storage } from '@/lib/platform/storage';
 
@@ -360,22 +360,9 @@ export function initWebMcpManager(): void {
  */
 async function requestToolsFromTab(tabId: number): Promise<void> {
   try {
-    await chrome.tabs.sendMessage(tabId, { type: 'webmcp:request-tools' });
+    const request: WebMcpRequestToolsMessage = { type: 'webmcp:request-tools' };
+    await chrome.tabs.sendMessage(tabId, request);
   } catch {
     // Tab may not have the content script - ignore
   }
-}
-
-/**
- * Check if WebMCP is currently active.
- */
-function isWebMcpActive(): boolean {
-  return webmcpActive;
-}
-
-/**
- * Get in-memory tab states (background-only, for fast access).
- */
-function getTabStatesInMemory(): WebMcpTabState[] {
-  return Array.from(tabStates.values());
 }

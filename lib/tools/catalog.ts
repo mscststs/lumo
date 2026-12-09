@@ -26,8 +26,6 @@ interface ToolDescriptor {
   toModelOutput: (options: { toolCallId: string; input: unknown; output: unknown }) => unknown;
 }
 
-type ModelOutputFn = ToolDescriptor['toModelOutput'];
-
 /**
  * Declarations for every tool this installation knows about.
  *

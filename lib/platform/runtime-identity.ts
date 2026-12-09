@@ -24,10 +24,6 @@ export function installRemoteIdentity(launcher: LaunchFn | null): void {
 }
 
 /** True when this context owns the real `chrome.identity` API. */
-function hasNativeIdentity(): boolean {
-  return typeof chrome !== 'undefined' && Boolean(chrome.identity?.launchWebAuthFlow);
-}
-
 /**
  * The redirect URI this install is registered under.
  *

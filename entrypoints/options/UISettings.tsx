@@ -37,7 +37,6 @@ import { SettingRow } from './components/SettingRow';
 import { SettingsGroup } from './components/SettingsGroup';
 import { SettingsHeader } from './components/SettingsHeader';
 import type {
-  SendKey,
   Theme,
   FontSize,
   UISettings,
@@ -49,7 +48,7 @@ import type {
 import { applyLanguage } from '@/i18n';
 
 export function UISettingsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { theme, setTheme } = useTheme();
   const [language, setLanguage] = useState<UISettings['language']>('auto');
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);

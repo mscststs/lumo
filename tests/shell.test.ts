@@ -102,7 +102,7 @@ function fakeServer(options: {
   };
 }
 
-async function shell(options?: { tools?: Record<string, AnyTool> }) {
+async function shell(_options?: { tools?: Record<string, AnyTool> }) {
   const fs = new LumoFileSystem();
   await fs.refresh();
   return new Bash({

@@ -177,10 +177,6 @@ export function isReservePreset(reserve: ReserveAmount): boolean {
   return RESERVE_PRESETS.some((preset) => reserveKey(preset) === reserveKey(reserve));
 }
 
-function isKeepRecentPreset(value: number): boolean {
-  return (KEEP_RECENT_TOKEN_PRESETS as readonly number[]).includes(value);
-}
-
 // ---------------------------------------------------------------------------
 // Prompt shape (mirrors pi's structured checkpoint)
 // ---------------------------------------------------------------------------

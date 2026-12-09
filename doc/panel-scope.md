@@ -131,19 +131,22 @@ history list jump to the wrong chat:
 |---|---|---|
 | identity | `scope`, `panelId` | which tab/window the slot belongs to |
 | ownership | `parked` | whether it still owns that scope's conversation pointer |
-| presentation | `attached` | whether a panel is displaying it right now |
+| presentation | `visible` | whether the user can see it (panel attached *and* on screen) |
 
-`attached: false` means two opposite things: the user switched *tabs* (the slot
+`visible: false` means two opposite things: the user switched *tabs* (the slot
 still owns that tab's pointer, so returning shows the reply), or the user switched
 *conversations* in that same panel (the pointer now names another chat, so
-returning shows the wrong one). `parked` is the difference.
+returning shows the wrong one). `parked` is the difference. `visible` is one field
+on purpose: the badge and the completion notification used to ask two different
+questions ("is a panel attached?" vs "is the panel on screen?") and disagreed for a
+panel in a background window.
 
 So selecting a running conversation follows one rule
 (`owningTabToFocus`, `lib/platform/background-turns.ts`):
 
 | slot state | what the user expects | action |
 |---|---|---|
-| `attached` | it is on screen somewhere | go to that tab/window (`lib/platform/focus-tab.ts`) |
+| `visible` | it is on screen somewhere | go to that tab/window (`lib/platform/focus-tab.ts`) |
 | detached, not parked | that tab restores it from its pointer | go to that tab |
 | parked | that tab is showing a different chat | **do not travel** — adopt it here |
 | tab gone | nowhere to go | adopt it here |

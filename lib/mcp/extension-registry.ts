@@ -34,7 +34,7 @@ export function initExtensionProviders(settings: McpSettings): void {
 export function syncExtensionProviders(settings: McpSettings): void {
   const wanted = new Set(settings.extensionProviders.map((config) => config.id));
 
-  for (const [id, server] of servers) {
+  for (const id of servers.keys()) {
     if (wanted.has(id)) continue;
     servers.delete(id);
     mcpRegistry.unregister(registryId(id));

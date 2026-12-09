@@ -31,7 +31,7 @@ import { conversationTitle } from '@/lib/conversation/title';
 import { safeStringify } from '@/lib/ai/tool-output';
 import { storage } from '@/lib/platform/storage';
 import type { PanelLayout } from '@/lib/platform/panel-order';
-import type { Conversation, ChatMessage, ChatMessagePart, TokenUsageStats } from '@/types';
+import type { Conversation, ChatMessagePart, TokenUsageStats } from '@/types';
 import { SettingsHeader } from './components/SettingsHeader';
 import type { ToolPart } from '@/lib/conversation/message-parts';
 

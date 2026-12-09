@@ -89,8 +89,6 @@ export interface SlotSnapshot {
    * when the slot starts leaving the conversation.
    */
   appended: ChatMessage[];
-  /** Whether the panel showing this slot is on screen (as last reported). */
-  panelVisible: boolean;
 }
 
 /** Model selection a turn (or a retry) runs with. */

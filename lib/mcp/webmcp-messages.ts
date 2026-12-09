@@ -75,7 +75,7 @@ export function isWebMcpContentMessage(
 /**
  * Request the content script to re-report its current tool list.
  */
-interface WebMcpRequestToolsMessage {
+export interface WebMcpRequestToolsMessage {
   type: 'webmcp:request-tools';
 }
 
@@ -93,17 +93,13 @@ interface WebMcpRequestToolsMessage {
  * `webmcp-timeout.ts`); the bridge uses it instead of a fixed timeout so a
  * long-running page tool can be granted the time its caller asked for.
  */
-interface WebMcpExecuteToolMessage {
+export interface WebMcpExecuteToolMessage {
   type: 'webmcp:execute-tool';
   toolName: string;
   args: Record<string, unknown>;
   executionId: string;
   timeoutMs?: number;
 }
-
-type WebMcpBackgroundMessage =
-  | WebMcpRequestToolsMessage
-  | WebMcpExecuteToolMessage;
 
 // ============================================================================
 // Background → Content Script response for tool execution

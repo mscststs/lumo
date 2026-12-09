@@ -75,7 +75,7 @@ export function ModelDialog({
   const [saving, setSaving] = useState(false);
   const [modelOptions, setModelOptions] = useState<Map<string, FetchedModel> | null>(null);
   const [fetchingModels, setFetchingModels] = useState(false);
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [, setFetchError] = useState<string | null>(null);
 
   useEffect(() => {
     setValue(draft);

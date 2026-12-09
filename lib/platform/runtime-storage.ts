@@ -71,10 +71,6 @@ let nativeHandler:
   | null = null;
 
 /** True when this context owns the real `chrome.storage` API. */
-function hasNativeStorage(): boolean {
-  return typeof chrome !== 'undefined' && Boolean(chrome.storage?.local);
-}
-
 /** Install (or clear) the offscreen host's bridge. */
 export function installRemoteStorage(adapter: RemoteStorageAdapter | null): void {
   remote = adapter;

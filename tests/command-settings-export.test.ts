@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { STORAGE_FIELDS, EXPORTABLE_KEYS, type StorageSchema } from '@/lib/platform/storage-schema';
+import { STORAGE_FIELDS, EXPORTABLE_KEYS } from '@/lib/platform/storage-schema';
 import { DEFAULT_COMMAND_SETTINGS, normalizeCommandSettings } from '@/lib/prompt/slash-commands';
 
 describe('commandSettings in the storage registry', () => {

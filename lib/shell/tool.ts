@@ -34,7 +34,6 @@ import {
   SHELL_INPUT_SCHEMA,
   shellToolDescription,
   SHELL_TOOL_NAME,
-  shellToolDescriptor,
   type ShellToolContext,
 } from './descriptor';
 

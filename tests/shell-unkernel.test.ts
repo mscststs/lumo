@@ -85,7 +85,7 @@ describe.skipIf(!enabled)('unkernel backend (integration)', () => {
       return originalFetch(input, init);
     }) as typeof fetch;
 
-    server = createServer((request, response) => {
+    server = createServer((_request, response) => {
       response.writeHead(200, { 'content-type': 'text/plain', 'x-test': 'yes' });
       response.end('hello from server');
     });

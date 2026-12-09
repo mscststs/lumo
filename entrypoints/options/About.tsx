@@ -20,7 +20,7 @@ import { useStorageUsage } from './about/useStorageUsage';
  * which no other settings page could answer.
  */
 export function AboutPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { setTheme } = useTheme();
   const usage = useStorageUsage();
 

@@ -39,6 +39,7 @@ import { decideStreamFailure } from '@/lib/ai/stream-failure';
 import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/prompt/system-prompt';
 import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
 import { readTab } from '@/lib/prompt/runtime-context';
+import type { TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import { resolveShellEngine, type ShellEngine } from '@/lib/shell/engine';
 import { initMcpRegistry, startMcpRuntime } from '@/lib/mcp';
 import { compactTurn, type SummarizeMessages } from '@/lib/ai/turn-compaction';
@@ -117,7 +118,7 @@ interface TurnRunnerPorts {
    * The notification id carries it, which is what lets the click return the user to
    * the finished reply instead of focusing whichever window is already in front.
    */
-  notificationTarget?: () => { windowId: number | null; tabId: number | null } | null;
+  notificationTarget?: () => TurnNotificationTarget | null;
 }
 
 export class TurnRunner {
@@ -749,7 +750,7 @@ export class TurnRunner {
   }
 
   /** The window/tab the notification should take the user back to. */
-  private notificationTarget(): { windowId: number | null; tabId: number | null } | null {
+  private notificationTarget(): TurnNotificationTarget | null {
     return this.ports.notificationTarget?.() ?? null;
   }
 

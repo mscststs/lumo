@@ -5,7 +5,7 @@
  * handling in `./model-images`, summary arithmetic in `./compaction-summary`.
  */
 
-import { streamText, convertToModelMessages, type ModelMessage, type ToolSet, type UIMessage } from 'ai';
+import { convertToModelMessages, type ToolSet, type UIMessage } from 'ai';
 import type {
   ModelConfig,
   ProviderConfig,
@@ -18,11 +18,6 @@ import { resolveReasoningEffort } from '@/lib/ai/reasoning-effort';
 import { toError } from '@/lib/ai/provider-error';
 import type { CompactionEvent } from '@/lib/ai/compaction';
 import type { StepMetrics } from '@/lib/ai/step-metrics';
-import {
-  compactifyImageData,
-  estimateCharsToTokens,
-  measureModelMessagesChars,
-} from '@/lib/prompt/size';
 import { normalizeProviderType, resolveBaseUrl, resolveProviderSessionId } from '@/lib/ai/provider-type';
 import {
   projectImagesForNonVision,
@@ -30,7 +25,6 @@ import {
   filterToolsByVision,
   isOcrAvailable,
 } from '@/lib/ai/image-projection';
-import { buildUserParts } from '@/lib/conversation/user-message';
 import { mcpRegistry } from '@/lib/mcp';
 import { buildProgrammaticToolSet } from '@/lib/shell/tool';
 import type { ShellEngine } from '@/lib/shell/engine';

@@ -34,6 +34,7 @@ import {
 } from '@/store/stream-machine';
 import { TurnRunner, type TurnRunnerInput } from '@/store/turn/runner';
 import { storage } from '@/lib/platform/storage';
+import type { TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import type {
   ChatMessage,
   ChatMessageVariant,
@@ -65,7 +66,7 @@ export interface SlotPorts {
    * `null` when the runtime cannot name a window/tab (the inline engine): the
    * notification is then created under the bare id, as before.
    */
-  notificationTarget?(): { windowId: number | null; tabId: number | null } | null;
+  notificationTarget?(): TurnNotificationTarget | null;
   /**
    * Default tab for page tools, when the panel is tab-scoped.
    *
@@ -162,7 +163,6 @@ export class TurnSlot {
       error: this.stream.error,
       queued: this.queued,
       appended: this.appended,
-      panelVisible: this.panelVisibleFlag,
     };
   }
 

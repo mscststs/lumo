@@ -18,7 +18,7 @@ import { notifyTurnComplete } from '@/lib/platform/turn-notifier';
 import {
   parseTurnNotificationId,
   turnNotificationId,
-} from '@/lib/shared/constants';
+} from '@/lib/shared/turn-notification-id';
 
 function setVisibility(value: 'visible' | 'hidden') {
   Object.defineProperty(document, 'visibilityState', {

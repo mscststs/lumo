@@ -29,6 +29,7 @@ import type {
   McpToolExecutionContext,
   WebMcpTabState,
 } from './types';
+import type { WebMcpExecuteToolMessage } from './webmcp-messages';
 import { mcpRegistry } from './registry';
 import { WEBMCP_SESSION_KEY } from './webmcp-messages';
 import { onStorageChange, storageGet } from '@/lib/platform/runtime-storage';
@@ -255,7 +256,10 @@ export class WebMcpPageServer implements IMcpServer {
         : args;
 
     try {
-      const response = await chrome.tabs.sendMessage(tabId, {
+      // The request shape is a protocol type, not an inline literal: the content
+      // bridge destructures it by name, and a field renamed on one side only used
+      // to fail as "parameter 2 is not of type 'object'".
+      const request: WebMcpExecuteToolMessage = {
         type: 'webmcp:execute-tool',
         executionId,
         toolName,
@@ -264,7 +268,8 @@ export class WebMcpPageServer implements IMcpServer {
         // `executeTool` fail with "parameter 2 is not of type 'object'".
         args: forwarded,
         timeoutMs,
-      });
+      };
+      const response = await chrome.tabs.sendMessage(tabId, request);
 
       if (response && response.success) {
         const raw = response.result;

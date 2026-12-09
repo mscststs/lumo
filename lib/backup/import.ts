@@ -30,9 +30,7 @@ import {
   requireJsonEntry,
 } from './archive';
 import type {
-  BackupConversationIndex,
   BackupDirectoryEntry,
-  BackupFileIndex,
   BackupGroup,
   BackupImportResult,
   BackupInspection,
