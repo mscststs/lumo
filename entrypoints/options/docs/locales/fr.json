@@ -368,7 +368,7 @@
                 [
                   "Serveurs MCP",
                   "Appelés directement par le modèle",
-                  "Joignables comme commandes du shell (`mcp call <server>.<tool>`)"
+                  "Joignables comme commandes du shell (`mcp call <tool>`)"
                 ],
                 [
                   "Composition",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Découvrir un outil, puis ne lire que son schéma\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Enchaîner deux serveurs et ne garder que les titres\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Lancer des appels indépendants en parallèle\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Les captures d’écran vont dans un fichier ; le modèle voit l’image à la lecture suivante\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Découvrir un outil, puis ne lire que son schéma\nmcp find tabs\nmcp describe browser_tabs\n\n# Enchaîner deux serveurs et ne garder que les titres\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Lancer des appels indépendants en parallèle\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Les captures d’écran vont dans un fichier ; le modèle voit l’image à la lecture suivante\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

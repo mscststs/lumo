@@ -368,7 +368,7 @@
                 [
                   "MCP sunucuları",
                   "Model tarafından doğrudan çağrılır",
-                  "Kabuk komutları olarak erişilebilir (`mcp call <server>.<tool>`)"
+                  "Kabuk komutları olarak erişilebilir (`mcp call <tool>`)"
                 ],
                 [
                   "Birleştirme",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Bir aracı keşfedin, sonra yalnızca şemasını okuyun\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# İki sunucuyu zincirleyin ve yalnızca başlıkları koruyun\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Bağımsız çağrıları paralel çalıştırın\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekran görüntüleri dosyaya gider; model görüntüyü sonraki okumada görür\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Bir aracı keşfedin, sonra yalnızca şemasını okuyun\nmcp find tabs\nmcp describe browser_tabs\n\n# İki sunucuyu zincirleyin ve yalnızca başlıkları koruyun\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Bağımsız çağrıları paralel çalıştırın\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekran görüntüleri dosyaya gider; model görüntüyü sonraki okumada görür\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

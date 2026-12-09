@@ -368,7 +368,7 @@
                 [
                   "MCP сервери",
                   "Модел их позива директно",
-                  "Доступни као наредбе љуске (`mcp call <server>.<tool>`)"
+                  "Доступни као наредбе љуске (`mcp call <tool>`)"
                 ],
                 [
                   "Састављање",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Откријте алат, затим прочитајте само његову шему\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Увежите два сервера и задржите само наслове\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Покрените независне позиве паралелно\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Снимци екрана иду у датотеку; модел види слику при следећем читању\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Откријте алат, затим прочитајте само његову шему\nmcp find tabs\nmcp describe browser_tabs\n\n# Увежите два сервера и задржите само наслове\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Покрените независне позиве паралелно\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Снимци екрана иду у датотеку; модел види слику при следећем читању\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

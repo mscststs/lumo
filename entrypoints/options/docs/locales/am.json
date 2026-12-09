@@ -368,7 +368,7 @@
                 [
                   "የMCP አገልጋዮች",
                   "በሞዴሉ በቀጥታ ይጠራሉ",
-                  "እንደ ሼል ትዕዛዞች ይደረስባቸዋል (`mcp call <server>.<tool>`)"
+                  "እንደ ሼል ትዕዛዞች ይደረስባቸዋል (`mcp call <tool>`)"
                 ],
                 [
                   "ማጣመር",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# መሣሪያ ፈልግ፣ ከዚያ ንድፉን ብቻ አንብብ\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# ሁለት አገልጋዮችን አገናኝ እና አርእስቶቹን ብቻ አቆይ\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# ራሳቸውን የቻሉ ጥሪዎችን በትይዩ አስኪድ\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# ምስሎች ወደ ፋይል ይሄዳሉ፤ ሞዴሉ ምስሉን በሚቀጥለው ንባብ ያያል\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# መሣሪያ ፈልግ፣ ከዚያ ንድፉን ብቻ አንብብ\nmcp find tabs\nmcp describe browser_tabs\n\n# ሁለት አገልጋዮችን አገናኝ እና አርእስቶቹን ብቻ አቆይ\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# ራሳቸውን የቻሉ ጥሪዎችን በትይዩ አስኪድ\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# ምስሎች ወደ ፋይል ይሄዳሉ፤ ሞዴሉ ምስሉን በሚቀጥለው ንባብ ያያል\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

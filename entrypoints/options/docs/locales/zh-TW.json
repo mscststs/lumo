@@ -368,7 +368,7 @@
                 [
                   "MCP 伺服器",
                   "由模型直接呼叫",
-                  "以 shell 指令呼叫（`mcp call <server>.<tool>`）"
+                  "以 shell 指令呼叫（`mcp call <tool>`）"
                 ],
                 [
                   "組合方式",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# 先找到工具，再只讀它的 schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# 串接兩個伺服器，只保留標題\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 平行執行互不相依的呼叫\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 截圖寫入檔案；下一次讀取時模型會看到圖片\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# 先找到工具，再只讀它的 schema\nmcp find tabs\nmcp describe browser_tabs\n\n# 串接兩個伺服器，只保留標題\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 平行執行互不相依的呼叫\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 截圖寫入檔案；下一次讀取時模型會看到圖片\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

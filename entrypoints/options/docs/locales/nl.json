@@ -368,7 +368,7 @@
                 [
                   "MCP-servers",
                   "Rechtstreeks door het model aangeroepen",
-                  "Bereikbaar als shellopdrachten (`mcp call <server>.<tool>`)"
+                  "Bereikbaar als shellopdrachten (`mcp call <tool>`)"
                 ],
                 [
                   "Compositie",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Ontdek een tool en lees daarna alleen het schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Koppel twee servers en houd alleen de titels over\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Voer onafhankelijke aanroepen parallel uit\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Schermafbeeldingen gaan naar een bestand; het model ziet de afbeelding bij de volgende lezing\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Ontdek een tool en lees daarna alleen het schema\nmcp find tabs\nmcp describe browser_tabs\n\n# Koppel twee servers en houd alleen de titels over\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Voer onafhankelijke aanroepen parallel uit\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Schermafbeeldingen gaan naar een bestand; het model ziet de afbeelding bij de volgende lezing\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

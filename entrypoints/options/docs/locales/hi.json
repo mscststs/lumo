@@ -368,7 +368,7 @@
                 [
                   "MCP सर्वर",
                   "मॉडल सीधे कॉल करता है",
-                  "शेल कमांड के रूप में उपलब्ध (`mcp call <server>.<tool>`)"
+                  "शेल कमांड के रूप में उपलब्ध (`mcp call <tool>`)"
                 ],
                 [
                   "संयोजन",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# किसी टूल को खोजें, फिर केवल उसका स्कीमा पढ़ें\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# दो सर्वर जोड़ें और केवल शीर्षक रखें\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# स्वतंत्र कॉल समानांतर चलाएँ\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# स्क्रीनशॉट फ़ाइल में जाते हैं; मॉडल अगली बार पढ़ने पर छवि देखता है\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# किसी टूल को खोजें, फिर केवल उसका स्कीमा पढ़ें\nmcp find tabs\nmcp describe browser_tabs\n\n# दो सर्वर जोड़ें और केवल शीर्षक रखें\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# स्वतंत्र कॉल समानांतर चलाएँ\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# स्क्रीनशॉट फ़ाइल में जाते हैं; मॉडल अगली बार पढ़ने पर छवि देखता है\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

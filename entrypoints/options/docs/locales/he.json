@@ -368,7 +368,7 @@
                 [
                   "שרתי MCP",
                   "נקראים ישירות על ידי המודל",
-                  "נגישים כפקודות מעטפת (`mcp call <server>.<tool>`)"
+                  "נגישים כפקודות מעטפת (`mcp call <tool>`)"
                 ],
                 [
                   "הרכבה",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# גלה כלי, ואחר כך קרא רק את הסכמה שלו\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# שרשר שני שרתים והשאר רק את הכותרות\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# הרץ קריאות בלתי תלויות במקביל\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# צילומי מסך נכתבים לקובץ; המודל רואה את התמונה בקריאה הבאה\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# גלה כלי, ואחר כך קרא רק את הסכמה שלו\nmcp find tabs\nmcp describe browser_tabs\n\n# שרשר שני שרתים והשאר רק את הכותרות\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# הרץ קריאות בלתי תלויות במקביל\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# צילומי מסך נכתבים לקובץ; המודל רואה את התמונה בקריאה הבאה\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

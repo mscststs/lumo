@@ -368,7 +368,7 @@
                 [
                   "MCP serverid",
                   "Mudel kutsub otse",
-                  "Kättesaadavad kestakäskudena (`mcp call <server>.<tool>`)"
+                  "Kättesaadavad kestakäskudena (`mcp call <tool>`)"
                 ],
                 [
                   "Koostamine",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Avastage tööriist ja lugege seejärel ainult selle skeemi\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Aheldage kaks serverit ja jätke alles ainult pealkirjad\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Käivitage sõltumatud kutsed paralleelselt\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekraanipildid lähevad faili; mudel näeb pilti järgmisel lugemisel\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Avastage tööriist ja lugege seejärel ainult selle skeemi\nmcp find tabs\nmcp describe browser_tabs\n\n# Aheldage kaks serverit ja jätke alles ainult pealkirjad\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Käivitage sõltumatud kutsed paralleelselt\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekraanipildid lähevad faili; mudel näeb pilti järgmisel lugemisel\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

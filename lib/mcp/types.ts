@@ -39,6 +39,14 @@ export type McpServerStatus =
 export interface McpToolDefinition {
   name: string;
   description: string;
+  /**
+   * What the tool returns, in one line: the kind and the keys a caller extracts.
+   *
+   * Printed by `mcp describe` and carried by `ToolSummary`, because a shell
+   * caller that cannot see the shape guesses it — and a wrong guess (envelope vs
+   * data) costs several failed calls.
+   */
+  returns?: string;
   /** JSON Schema for the tool's input parameters */
   inputSchema: Record<string, unknown>;
 }

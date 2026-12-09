@@ -368,7 +368,7 @@
                 [
                   "Strežniki MCP",
                   "Model jih kliče neposredno",
-                  "Dosegljivi kot ukazi lupine (`mcp call <server>.<tool>`)"
+                  "Dosegljivi kot ukazi lupine (`mcp call <tool>`)"
                 ],
                 [
                   "Sestavljanje",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Poiščite orodje in nato preberite le njegovo shemo\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Povežite dva strežnika in obdržite le naslove\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Izvedite neodvisne klice vzporedno\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Zaslonske slike gredo v datoteko; model sliko vidi ob naslednjem branju\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Poiščite orodje in nato preberite le njegovo shemo\nmcp find tabs\nmcp describe browser_tabs\n\n# Povežite dva strežnika in obdržite le naslove\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Izvedite neodvisne klice vzporedno\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Zaslonske slike gredo v datoteko; model sliko vidi ob naslednjem branju\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

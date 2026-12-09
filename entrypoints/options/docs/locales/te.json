@@ -368,7 +368,7 @@
                 [
                   "MCP సర్వర్‌లు",
                   "మోడల్ నేరుగా కాల్ చేస్తుంది",
-                  "షెల్ కమాండ్‌లుగా చేరుకోవచ్చు (`mcp call <server>.<tool>`)"
+                  "షెల్ కమాండ్‌లుగా చేరుకోవచ్చు (`mcp call <tool>`)"
                 ],
                 [
                   "కూర్పు",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# ఒక సాధనాన్ని కనుగొని, దాని స్కీమాను మాత్రమే చదవండి\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# రెండు సర్వర్‌లను కలిపి, శీర్షికలను మాత్రమే ఉంచండి\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# స్వతంత్ర కాల్‌లను సమాంతరంగా నడపండి\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# స్క్రీన్‌షాట్‌లు ఫైల్‌కు వెళ్తాయి; మోడల్ తదుపరి చదవడంలో చిత్రాన్ని చూస్తుంది\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# ఒక సాధనాన్ని కనుగొని, దాని స్కీమాను మాత్రమే చదవండి\nmcp find tabs\nmcp describe browser_tabs\n\n# రెండు సర్వర్‌లను కలిపి, శీర్షికలను మాత్రమే ఉంచండి\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# స్వతంత్ర కాల్‌లను సమాంతరంగా నడపండి\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# స్క్రీన్‌షాట్‌లు ఫైల్‌కు వెళ్తాయి; మోడల్ తదుపరి చదవడంలో చిత్రాన్ని చూస్తుంది\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

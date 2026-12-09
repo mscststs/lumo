@@ -1,8 +1,21 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, McpToolExecutionContext } from '@/lib/mcp/types';
+import { describeTools } from '@/lib/mcp/tool-descriptors';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { consoleLog, attachedTabs } from '@/lib/mcp/session-store';
+
+/**
+ * What each tool returns, one line each — printed by `mcp describe <tool>`.
+ *
+ * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
+ */
+const TOOL_RETURNS = {
+  debug_session: 'json {success, tabId, message?}',
+  debug_input: 'json {success, ...} (fields depend on the action)',
+  debug_emulate: 'json {success, viewport | conditions | location | emulatedFeatures}',
+  debug_console: 'json {total, returned, messages[]}',
+} as const;
 
 /**
  * DevTools Advanced MCP Server
@@ -89,11 +102,7 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
   }
 
   getTools(): McpToolDefinition[] {
-    return Object.entries(this.getAITools()).map(([name, definition]) => ({
-      name,
-      description: (definition as { description?: string }).description ?? '',
-      inputSchema: toJsonSchema((definition as { inputSchema?: unknown }).inputSchema),
-    }));
+    return describeTools(this.getAITools(), TOOL_RETURNS);
   }
 
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
@@ -342,16 +351,3 @@ export class DevToolsAdvancedMcpServer implements IMcpServer {
   }
 }
 
-/**
- * Render a tool's zod schema as JSON Schema for the settings UI.
- */
-function toJsonSchema(schema: unknown): Record<string, unknown> {
-  if (!schema || typeof schema !== 'object') return { type: 'object', properties: {} };
-  try {
-    const json = z.toJSONSchema(schema as z.ZodType, { io: 'input' }) as Record<string, unknown>;
-    delete json.$schema;
-    return json;
-  } catch {
-    return { type: 'object', properties: {} };
-  }
-}

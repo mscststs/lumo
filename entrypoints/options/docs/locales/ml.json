@@ -368,7 +368,7 @@
                 [
                   "MCP സെർവറുകൾ",
                   "മോഡൽ നേരിട്ട് വിളിക്കുന്നു",
-                  "ഷെൽ കമാന്റുകളായി ലഭ്യം (`mcp call <server>.<tool>`)"
+                  "ഷെൽ കമാന്റുകളായി ലഭ്യം (`mcp call <tool>`)"
                 ],
                 [
                   "സംയോജനം",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# ഒരു ടൂൾ കണ്ടെത്തുക, പിന്നെ അതിന്റെ സ്കീമ മാത്രം വായിക്കുക\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# രണ്ട് സെർവറുകൾ ചെയിൻ ചെയ്ത് ടൈറ്റിലുകൾ മാത്രം സൂക്ഷിക്കുക\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# സ്വതന്ത്ര കോളുകൾ സമാന്തരമായി പ്രവർത്തിപ്പിക്കുക\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# സ്ക്രീൻഷോട്ടുകൾ ഒരു ഫയലിലേക്ക് പോകുന്നു; അടുത്ത വായനയിൽ മോഡൽ ചിത്രം കാണുന്നു\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# ഒരു ടൂൾ കണ്ടെത്തുക, പിന്നെ അതിന്റെ സ്കീമ മാത്രം വായിക്കുക\nmcp find tabs\nmcp describe browser_tabs\n\n# രണ്ട് സെർവറുകൾ ചെയിൻ ചെയ്ത് ടൈറ്റിലുകൾ മാത്രം സൂക്ഷിക്കുക\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# സ്വതന്ത്ര കോളുകൾ സമാന്തരമായി പ്രവർത്തിപ്പിക്കുക\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# സ്ക്രീൻഷോട്ടുകൾ ഒരു ഫയലിലേക്ക് പോകുന്നു; അടുത്ത വായനയിൽ മോഡൽ ചിത്രം കാണുന്നു\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

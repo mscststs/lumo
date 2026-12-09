@@ -368,7 +368,7 @@
                 [
                   "MCP serveri",
                   "Modelis tos izsauc tieši",
-                  "Pieejami kā čaulas komandas (`mcp call <server>.<tool>`)"
+                  "Pieejami kā čaulas komandas (`mcp call <tool>`)"
                 ],
                 [
                   "Kompozīcija",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Atrodiet rīku un pēc tam nolasiet tikai tā shēmu\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Saslēdziet divus serverus ķēdē un paturiet tikai nosaukumus\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Palaidiet neatkarīgus izsaukumus paralēli\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrānuzņēmumi nonāk failā; modelis attēlu ierauga nākamajā nolasīšanas reizē\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Atrodiet rīku un pēc tam nolasiet tikai tā shēmu\nmcp find tabs\nmcp describe browser_tabs\n\n# Saslēdziet divus serverus ķēdē un paturiet tikai nosaukumus\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Palaidiet neatkarīgus izsaukumus paralēli\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrānuzņēmumi nonāk failā; modelis attēlu ierauga nākamajā nolasīšanas reizē\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

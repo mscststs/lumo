@@ -27,6 +27,7 @@ import { parseScopeKey, type PanelScope } from '@/lib/platform/panel-scope';
 import { resolveWindowPanelScope } from '@/lib/platform/panel-scope-resolve';
 import { defaultOrder, primarySlot } from '@/lib/platform/panel-order';
 import { getConversation } from '@/lib/conversation/store';
+import { readTurnRequest, TURN_REQUEST_KEY, type TurnRequest } from '@/lib/prompt/last-request';
 import { conversationTitle } from '@/lib/conversation/title';
 import { safeStringify } from '@/lib/ai/tool-output';
 import { storage } from '@/lib/platform/storage';
@@ -75,16 +76,20 @@ interface DebugEntry {
  * Text chunks between tool calls are merged into single entries,
  * but tool calls always create their own entry.
  */
-function buildTimeline(conversation: Conversation): DebugEntry[] {
+function buildTimeline(conversation: Conversation, request?: TurnRequest): DebugEntry[] {
   const entries: DebugEntry[] = [];
 
-  // System prompt entry
-  if (conversation.systemPrompt) {
+  // System prompt entry. The recorded request is the prompt the model actually
+  // received — derived sections included, and the stored snapshot is its head,
+  // so preferring it loses nothing. The snapshot is the fallback for a
+  // conversation whose last turn ran before this session started.
+  const system = request?.system.trim() || conversation.systemPrompt;
+  if (system) {
     entries.push({
       id: `${conversation.id}-system`,
-      timestamp: conversation.createdAt,
+      timestamp: request?.at ?? conversation.createdAt,
       type: 'system-prompt',
-      content: conversation.systemPrompt,
+      content: system,
     });
   }
 
@@ -521,9 +526,35 @@ export function ChatDebugPage() {
     return t('options.chatDebug.panelMiddle');
   };
 
+  // The request the last turn sent, from session storage. The derived sections
+  // (rules, capability index, programmatic strategy, skills, runtime context)
+  // are never persisted, so this record is the only view of them.
+  const [request, setRequest] = useState<TurnRequest | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setRequest(null);
+    void readTurnRequest(conversation?.id).then((entry) => {
+      if (!cancelled) setRequest(entry ?? null);
+    });
+    return () => { cancelled = true; };
+  }, [conversation?.id]);
+
+  // Live: a turn that finishes while this page is open replaces the record.
+  useEffect(() => {
+    const listener = (
+      changes: { [key: string]: chrome.storage.StorageChange },
+      areaName: string,
+    ) => {
+      if (areaName !== 'session' || !(TURN_REQUEST_KEY in changes)) return;
+      void readTurnRequest(conversation?.id).then((entry) => setRequest(entry ?? null));
+    };
+    chrome.storage.onChanged.addListener(listener);
+    return () => chrome.storage.onChanged.removeListener(listener);
+  }, [conversation?.id]);
+
   const timeline = useMemo(
-    () => (conversation ? buildTimeline(conversation) : []),
-    [conversation],
+    () => (conversation ? buildTimeline(conversation, request ?? undefined) : []),
+    [conversation, request],
   );
 
   /** Aggregate token usage across all assistant messages in the conversation. */
@@ -634,6 +665,19 @@ export function ChatDebugPage() {
               <span>{conversation.providerId} / {conversation.modelId}</span>
               <span>{new Date(conversation.createdAt).toLocaleString()}</span>
               <span>{conversation.messages.length} messages</span>
+              {request && (
+                // The declared tool set is part of what the model received: a tool
+                // missing here (a vision-only tool on a text model) is a fact the
+                // prompt cannot show. Icon and count need no translation; the
+                // names are on hover.
+                <span
+                  className="inline-flex items-center gap-1"
+                  title={request.tools.join('\n')}
+                >
+                  <Wrench className="h-3 w-3" />
+                  {request.tools.length}
+                </span>
+              )}
             </div>
             <p className="text-xs text-muted-foreground/70">{t('options.chatDebug.refreshHint')}</p>
           </div>

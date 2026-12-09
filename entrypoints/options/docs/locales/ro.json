@@ -368,7 +368,7 @@
                 [
                   "Servere MCP",
                   "Apelate direct de model",
-                  "Accesibile ca comenzi de shell (`mcp call <server>.<tool>`)"
+                  "Accesibile ca comenzi de shell (`mcp call <tool>`)"
                 ],
                 [
                   "Compoziție",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Descoperă o unealtă, apoi citește doar schema ei\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Înlănțuie două servere și păstrează doar titlurile\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Rulează apeluri independente în paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Capturile de ecran ajung într-un fișier; modelul vede imaginea la următoarea citire\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Descoperă o unealtă, apoi citește doar schema ei\nmcp find tabs\nmcp describe browser_tabs\n\n# Înlănțuie două servere și păstrează doar titlurile\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Rulează apeluri independente în paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Capturile de ecran ajung într-un fișier; modelul vede imaginea la următoarea citire\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

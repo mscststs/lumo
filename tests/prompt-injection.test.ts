@@ -31,6 +31,7 @@ import {
 import { PROMPT_SECTIONS } from '@/lib/prompt/sections';
 import { CORE_RULES_PROMPT } from '@/lib/prompt/rules';
 import { formatRuntimeContext, formatTimestamp } from '@/lib/prompt/runtime-context';
+import { findToolAcrossServers } from '@/lib/tools/resolve';
 
 /**
  * Programmatic mode adds this much text to every request (system sections plus
@@ -41,6 +42,17 @@ import { formatRuntimeContext, formatTimestamp } from '@/lib/prompt/runtime-cont
  * and the `node` advert in the programmatic section, so neither is duplicated
  * here. The dynamic inventory is unbounded by design because a silently
  * truncated server list is worse than a longer one.
+ *
+ * The programmatic ceiling moved 1100 → 1200 for one addition: a tool's output
+ * is its own text, read with `jq`, and `--json` is the only form that wraps it.
+ * That sentence is the second half of the `7eb7130` lesson — the first half was
+ * the calling convention — so it is grounding, not filler.
+ *
+ * Trimming is allowed; trimming the *grounding* is not. `7eb7130` removed the
+ * capability index's runnable `mcp call` examples as duplication of the `sh`
+ * description's syntax and bought 21% of the prompt with a model that could no
+ * longer place a tool name. The convention sentence in `renderBuiltinSection`
+ * and the resolvability test below are the two halves of that lesson.
  */
 const PROGRAMMATIC_PROMPT_BUDGET = 3400;
 
@@ -81,6 +93,64 @@ describe('capability index', () => {
         expect(CAPABILITY_INDEX_SKELETON).toContain(name);
       }
     }
+  });
+
+  it('makes every name it prints resolvable as a call', () => {
+    // The regression this guards: 7eb7130 deleted the index's runnable
+    // `mcp call` examples to save 21% of the prompt, leaving names that nothing
+    // connected to a call. A name the index prints but a call cannot resolve is
+    // the exact shape of `browser.page_read` — right tool, guessed server.
+    const servers = [
+      new BrowserMcpServer(),
+      new PageInteractMcpServer(),
+      new FileMcpServer(),
+      new NetworkMonitorMcpServer(),
+      new DevToolsAdvancedMcpServer(),
+    ];
+    const surface = {
+      listServers: () => servers.map((server) => ({ id: server.getInfo().id, enabled: true })),
+      listTools: (id: string) =>
+        servers.find((server) => server.getInfo().id === id)?.getTools() ?? [],
+    };
+
+    for (const [id, names] of Object.entries(BUILTIN_SKELETON_TOOLS)) {
+      for (const name of names) {
+        const lookup = findToolAcrossServers(surface, name);
+        expect(lookup.match, `${name} must resolve by its own name`).toBeDefined();
+        // The row's server is where the name actually lives, so the grouping
+        // the model reads is the grouping a lookup produces.
+        expect(lookup.match?.server, name).toBe(id);
+      }
+    }
+  });
+
+  it('declares what every built-in tool returns', () => {
+    // A shell caller sees text and nothing else, so a shape it cannot read is a
+    // shape it guesses. The incident: a model took `--json` (the envelope) as
+    // the norm on its first call, then spent six steps unwrapping data that has
+    // no envelope. `mcp describe <tool>` prints these lines; this test keeps
+    // them from disappearing one server at a time.
+    const servers = [
+      new BrowserMcpServer(),
+      new PageInteractMcpServer(),
+      new FileMcpServer(),
+      new NetworkMonitorMcpServer(),
+      new DevToolsAdvancedMcpServer(),
+    ];
+
+    for (const server of servers) {
+      for (const tool of server.getTools()) {
+        expect(tool.returns, `${server.getInfo().id}.${tool.name}`).toBeTruthy();
+      }
+    }
+  });
+
+  it('states the calling convention once, so a name is usable without a lookup', () => {
+    // Names alone are not enough: the turn has to say how a name becomes a call.
+    // This is the one sentence that does, and the one 7eb7130 removed.
+    expect(CAPABILITY_INDEX_SKELETON).toContain('mcp call <tool>');
+    expect(CAPABILITY_INDEX_SKELETON).toContain('mcp describe <tool>');
+    expect(CAPABILITY_INDEX_SKELETON).toContain('mcp find <keyword>');
   });
 
   it('lists the built-ins once and the unknown servers after them', () => {
@@ -228,7 +298,7 @@ describe('system prompt assembly', () => {
     expect(DEFAULT_SYSTEM_PROMPT.length).toBeLessThan(300);
     expect(CORE_RULES_PROMPT.length).toBeLessThan(700);
     expect(CAPABILITY_INDEX_SKELETON.length).toBeLessThan(1300);
-    expect(PROGRAMMATIC_TOOLS_PROMPT.length).toBeLessThan(1100);
+    expect(PROGRAMMATIC_TOOLS_PROMPT.length).toBeLessThan(1200);
     expect(SHELL_TOOL_DESCRIPTION.length).toBeLessThan(900);
   });
 

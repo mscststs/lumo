@@ -8,6 +8,7 @@ import type {
   McpToolExecutionContext,
   AnyTool,
 } from '@/lib/mcp/types';
+import { describeTools } from '@/lib/mcp/tool-descriptors';
 import { fileStorage, getPreviewCategory, isLikelyTextContent, normalizeDirPath } from '@/lib/files/storage';
 import { downloadAsZip } from '@/lib/files/zip-download';
 import { applyEdits, applyUnifiedDiff } from '@/lib/files/edit';
@@ -20,24 +21,6 @@ import {
 import { applyOutputLimit, DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
 import { base64FromBytes } from '@/lib/shared/encoding';
 import { openFilePreview } from '@/lib/files/preview-tab';
-
-/**
- * Render a tool's zod schema as JSON Schema for the settings UI.
- *
- * Mirrors `page-interact-server.ts`: a tool list is a display concern, so a
- * schema `z.toJSONSchema` cannot represent degrades to a bare object rather
- * than breaking the options page.
- */
-function toJsonSchema(schema: unknown): Record<string, unknown> {
-  if (!schema || typeof schema !== 'object') return { type: 'object', properties: {} };
-  try {
-    const json = z.toJSONSchema(schema as z.ZodType, { io: 'input' }) as Record<string, unknown>;
-    delete json.$schema;
-    return json;
-  } catch {
-    return { type: 'object', properties: {} };
-  }
-}
 
 /**
  * What a file whose record claims `image/*` actually holds.
@@ -81,6 +64,23 @@ function listEntry(f: { name: string; mimeType: string; size: number; createdAt:
     previewable: getPreviewCategory(f.mimeType) !== 'unsupported',
   };
 }
+
+/**
+ * What each tool returns, one line each — printed by `mcp describe <tool>`.
+ *
+ * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
+ */
+const TOOL_RETURNS = {
+  file_read: 'json {name, mimeType, size, content, limit{truncated}} or image',
+  file_write: 'json {success, name, mimeType, size, createdAt, updatedAt, previewUrl}',
+  file_edit: 'json {success, name, size, editsApplied, note?}',
+  file_patch: 'json {success, name, size, hunksApplied, note?}',
+  file_list: 'json {files[], total} or {path, directories, files}',
+  file_move: 'json {success, from, to, moved[], count}',
+  file_delete: 'json {success, deleted}',
+  file_open_preview: 'json {success, message, url}',
+  file_download: 'json {success, message, downloadId}',
+} as const;
 
 /**
  * Built-in File MCP Server.
@@ -138,11 +138,7 @@ export class FileMcpServer implements IMcpServer {
    * removes the class of bug instead of fixing one instance.
    */
   getTools(): McpToolDefinition[] {
-    return Object.entries(this.getAITools()).map(([name, definition]) => ({
-      name,
-      description: (definition as { description?: string }).description ?? '',
-      inputSchema: toJsonSchema((definition as { inputSchema?: unknown }).inputSchema),
-    }));
+    return describeTools(this.getAITools(), TOOL_RETURNS);
   }
 
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {

@@ -39,6 +39,7 @@ import { decideStreamFailure } from '@/lib/ai/stream-failure';
 import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/prompt/system-prompt';
 import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
 import { readTab } from '@/lib/prompt/runtime-context';
+import { recordTurnRequest } from '@/lib/prompt/last-request';
 import type { TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import { resolveShellEngine, type ShellEngine } from '@/lib/shell/engine';
 import { initMcpRegistry, startMcpRuntime } from '@/lib/mcp';
@@ -344,6 +345,17 @@ export class TurnRunner {
         maxSteps: this.maxSteps,
         programmaticTools: this.programmaticTools,
         shellEngine: this.shellEngine,
+        // Diagnostics, not state: the assembled prompt and the declared tool names
+        // exist only for this request, so the debug view gets them here.
+        onRequest: ({ system, tools }) => {
+          void recordTurnRequest({
+            conversationId: conversation.id,
+            at: Date.now(),
+            programmatic: this.programmaticTools,
+            system: system ?? '',
+            tools,
+          });
+        },
         resume: resumeFrom ?? undefined,
         compaction: {
           enabled: this.compactionSettings.enabled,

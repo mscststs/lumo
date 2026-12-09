@@ -368,7 +368,7 @@
                 [
                   "سرورهای MCP",
                   "فراخوانی مستقیم توسط مدل",
-                  "قابل دسترس به‌عنوان فرمان‌های پوسته (`mcp call <server>.<tool>`)"
+                  "قابل دسترس به‌عنوان فرمان‌های پوسته (`mcp call <tool>`)"
                 ],
                 [
                   "ترکیب",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# یک ابزار را کشف کنید، سپس فقط طرح‌وارهٔ آن را بخوانید\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# دو سرور را زنجیر کنید و فقط عنوان‌ها را نگه دارید\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# فراخوانی‌های مستقل را موازی اجرا کنید\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# تصاویر صفحه در یک فایل ذخیره می‌شوند؛ مدل تصویر را در خواندن بعدی می‌بیند\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# یک ابزار را کشف کنید، سپس فقط طرح‌وارهٔ آن را بخوانید\nmcp find tabs\nmcp describe browser_tabs\n\n# دو سرور را زنجیر کنید و فقط عنوان‌ها را نگه دارید\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# فراخوانی‌های مستقل را موازی اجرا کنید\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# تصاویر صفحه در یک فایل ذخیره می‌شوند؛ مدل تصویر را در خواندن بعدی می‌بیند\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

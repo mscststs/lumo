@@ -1,7 +1,18 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool } from '@/lib/mcp/types';
+import { describeTools } from '@/lib/mcp/tool-descriptors';
 import { networkLog } from '@/lib/mcp/session-store';
+
+/**
+ * What each tool returns, one line each — printed by `mcp describe <tool>`.
+ *
+ * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
+ */
+const TOOL_RETURNS = {
+  network_requests: 'json {total, returned, requests[]} (list), a request (get), or {success, clearedCount} (clear)',
+  network_rules: 'json {count, rules[]} (list) or {success, ruleId | removedRuleId | removedCount}',
+} as const;
 
 /**
  * Network Monitor MCP Server
@@ -56,11 +67,7 @@ export class NetworkMonitorMcpServer implements IMcpServer {
   }
 
   getTools(): McpToolDefinition[] {
-    return Object.entries(this.getAITools()).map(([name, definition]) => ({
-      name,
-      description: (definition as { description?: string }).description ?? '',
-      inputSchema: toJsonSchema((definition as { inputSchema?: unknown }).inputSchema),
-    }));
+    return describeTools(this.getAITools(), TOOL_RETURNS);
   }
 
   getAITools(): Record<string, AnyTool> {
@@ -226,16 +233,3 @@ export class NetworkMonitorMcpServer implements IMcpServer {
   }
 }
 
-/**
- * Render a tool's zod schema as JSON Schema for the settings UI.
- */
-function toJsonSchema(schema: unknown): Record<string, unknown> {
-  if (!schema || typeof schema !== 'object') return { type: 'object', properties: {} };
-  try {
-    const json = z.toJSONSchema(schema as z.ZodType, { io: 'input' }) as Record<string, unknown>;
-    delete json.$schema;
-    return json;
-  } catch {
-    return { type: 'object', properties: {} };
-  }
-}

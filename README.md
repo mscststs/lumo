@@ -132,23 +132,41 @@ supports pipes, redirections, variables, functions, loops and globs, plus `grep`
 `sed`, `awk`, `jq`, `find`, `xargs`, `curl`, `node`, `tar`, `zip`/`unzip`,
 `yq` and `iconv`.
 
+A tool is addressed by **its own name** — the server is a lookup, not something
+you have to remember. `<server>.<tool>` is accepted too, and is the only form that
+can settle a name two servers share (WebMCP pages expose short names per tab).
+
+What a call prints is the **tool's own text**. `--raw` is the same thing, and
+`--json` is the only form that wraps it in `{content, isError}` — which is also
+what `node`'s `tools.*` returns. `mcp describe <tool>` prints the return shape
+above the schema, so a script knows it can read `page_read`'s `markdown` field
+without a discovery call.
+
 ```bash
 # Every MCP server — built-in, external, WebMCP and extension providers — is a
-# shell command. Discover a schema before calling it.
+# shell command. Discover the return shape before calling it.
 mcp list
 mcp tools browser
-mcp describe page-interact.page_snapshot
-mcp call page-interact.page_snapshot '{}' --json | jq -r '.content[0].text' | head -20
+mcp describe page_snapshot
+mcp call page_snapshot '{}' | jq -r .snapshot | head -20
+
+# Look at the head of a result without cutting a document in half: --peek counts
+# characters and says how many remain, which `head -c` cannot do.
+mcp call page_read '{"tabId":N}' --peek 200
 
 # `--output` writes image bytes whenever the path names an image (or the
 # result is image-only), so a screenshot tool that also returns a caption
 # still produces a real PNG. `--quiet` keeps the payload out of stdout.
-mcp call page-interact.page_screenshot '{"scope":"viewport"}' --output tmp/shot.png --quiet
+mcp call page_screenshot '{"scope":"viewport"}' --output tmp/shot.png --quiet
 ls -l tmp/shot.png
 
 # Batched calls: one JSON request per line, run in parallel.
-printf '%s\n' '{"target":"browser.browser_tabs","params":{}}' | mcp batch
+printf '%s\n' '{"target":"browser_tabs","params":{}}' | mcp batch
 ```
+
+A name that cannot be placed answers with the next command instead of a verdict:
+a tool under the wrong server names the server that has it, an ambiguous name lists
+the qualified addresses, and an unknown name points at `mcp find <keyword>`.
 
 - **One filesystem.** The shell's `/` is the same IndexedDB store the file tools
   and the Files view use, so `echo hi > notes.md` and `file_read notes.md` name
@@ -181,7 +199,7 @@ printf '%s\n' '{"target":"browser.browser_tabs","params":{}}' | mcp batch
   interpreter and captures stdout/stderr/exit code:
 
   ```js
-  const { stdout } = await exec('mcp call browser.browser_tabs');
+  const { stdout } = await exec('mcp call browser_tabs');
   exec('exit 3', (error, stdout, stderr) => console.log(error?.code));
   ```
 

@@ -368,7 +368,7 @@
                 [
                   "MCP サーバー",
                   "モデルが直接呼び出す",
-                  "シェルコマンドとして呼び出せる（`mcp call <server>.<tool>`）"
+                  "シェルコマンドとして呼び出せる（`mcp call <tool>`）"
                 ],
                 [
                   "組み合わせ",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# ツールを見つけ、そのスキーマだけを読む\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# 2 つのサーバーを連結し、タイトルだけを残す\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 独立した呼び出しを並行して実行する\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# スクリーンショットはファイルに出力され、次に読み取ったときにモデルが画像を見る\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# ツールを見つけ、そのスキーマだけを読む\nmcp find tabs\nmcp describe browser_tabs\n\n# 2 つのサーバーを連結し、タイトルだけを残す\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 独立した呼び出しを並行して実行する\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# スクリーンショットはファイルに出力され、次に読み取ったときにモデルが画像を見る\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

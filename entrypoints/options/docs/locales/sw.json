@@ -368,7 +368,7 @@
                 [
                   "Seva za MCP",
                   "Huitwa moja kwa moja na modeli",
-                  "Hufikiwa kama amri za ganda (`mcp call <server>.<tool>`)"
+                  "Hufikiwa kama amri za ganda (`mcp call <tool>`)"
                 ],
                 [
                   "Ujumuishaji",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Gundua zana, kisha soma skema yake pekee\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Unganisha seva mbili na ubakize vichwa pekee\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Endesha miito huru kwa wakati mmoja\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Picha za skrini huenda kwenye faili; modeli huiona kwenye usomaji unaofuata\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Gundua zana, kisha soma skema yake pekee\nmcp find tabs\nmcp describe browser_tabs\n\n# Unganisha seva mbili na ubakize vichwa pekee\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Endesha miito huru kwa wakati mmoja\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Picha za skrini huenda kwenye faili; modeli huiona kwenye usomaji unaofuata\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

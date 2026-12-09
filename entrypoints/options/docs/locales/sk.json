@@ -368,7 +368,7 @@
                 [
                   "Servery MCP",
                   "Model ich volá priamo",
-                  "Dostupné ako príkazy shellu (`mcp call <server>.<tool>`)"
+                  "Dostupné ako príkazy shellu (`mcp call <tool>`)"
                 ],
                 [
                   "Skladanie",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Nájdite nástroj a prečítajte iba jeho schému\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Zreťazte dva servery a ponechajte iba názvy\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Spustite nezávislé volania paralelne\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Snímky obrazovky idú do súboru; model uvidí obrázok pri ďalšom čítaní\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Nájdite nástroj a prečítajte iba jeho schému\nmcp find tabs\nmcp describe browser_tabs\n\n# Zreťazte dva servery a ponechajte iba názvy\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Spustite nezávislé volania paralelne\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Snímky obrazovky idú do súboru; model uvidí obrázok pri ďalšom čítaní\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

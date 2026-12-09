@@ -368,7 +368,7 @@
                 [
                   "Серверы MCP",
                   "Модель вызывает их напрямую",
-                  "Доступны как команды шелла (`mcp call <server>.<tool>`)"
+                  "Доступны как команды шелла (`mcp call <tool>`)"
                 ],
                 [
                   "Композиция",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Найдите инструмент, затем прочитайте только его схему\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Свяжите два сервера и оставьте только заголовки\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Запустите независимые вызовы параллельно\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Скриншоты сохраняются в файл; модель увидит изображение при следующем чтении\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Найдите инструмент, затем прочитайте только его схему\nmcp find tabs\nmcp describe browser_tabs\n\n# Свяжите два сервера и оставьте только заголовки\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Запустите независимые вызовы параллельно\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Скриншоты сохраняются в файл; модель увидит изображение при следующем чтении\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

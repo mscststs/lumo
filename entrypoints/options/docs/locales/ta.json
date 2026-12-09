@@ -368,7 +368,7 @@
                 [
                   "MCP சேவையகங்கள்",
                   "மாதிரியால் நேரடியாக அழைக்கப்படும்",
-                  "ஷெல் கட்டளைகளாக அணுகக்கூடியவை (`mcp call <server>.<tool>`)"
+                  "ஷெல் கட்டளைகளாக அணுகக்கூடியவை (`mcp call <tool>`)"
                 ],
                 [
                   "இணைவு",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# ஒரு கருவியைக் கண்டறிந்து, அதன் விவரக்குறிப்பை மட்டும் படி\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# இரு சேவையகங்களை இணைத்து தலைப்புகளை மட்டும் வைத்திரு\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# சார்பற்ற அழைப்புகளை இணையாக இயக்கு\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# திரைப்பிடிப்புகள் கோப்பில் சேமிக்கப்படும்; அடுத்த வாசிப்பில் மாதிரி படத்தைக் காணும்\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# ஒரு கருவியைக் கண்டறிந்து, அதன் விவரக்குறிப்பை மட்டும் படி\nmcp find tabs\nmcp describe browser_tabs\n\n# இரு சேவையகங்களை இணைத்து தலைப்புகளை மட்டும் வைத்திரு\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# சார்பற்ற அழைப்புகளை இணையாக இயக்கு\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# திரைப்பிடிப்புகள் கோப்பில் சேமிக்கப்படும்; அடுத்த வாசிப்பில் மாதிரி படத்தைக் காணும்\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

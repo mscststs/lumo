@@ -83,6 +83,9 @@ export class BrokeredMcpServer implements IMcpServer {
     return this.entry.tools.map((definition) => ({
       name: definition.name,
       description: definition.description,
+      // Carried through from the worker's own declaration: the host runs the
+      // turn, so `mcp describe` here must answer exactly as it does there.
+      ...(definition.returns ? { returns: definition.returns } : {}),
       inputSchema: definition.inputSchema,
     }));
   }

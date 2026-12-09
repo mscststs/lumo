@@ -368,7 +368,7 @@
                 [
                   "Server MCP",
                   "Dipanggil langsung oleh model",
-                  "Dapat dijangkau sebagai perintah shell (`mcp call <server>.<tool>`)"
+                  "Dapat dijangkau sebagai perintah shell (`mcp call <tool>`)"
                 ],
                 [
                   "Komposisi",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Temukan alat, lalu baca hanya skemanya\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Rangkai dua server dan simpan hanya judulnya\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan yang independen secara paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan layar masuk ke berkas; model melihat gambarnya pada pembacaan berikutnya\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Temukan alat, lalu baca hanya skemanya\nmcp find tabs\nmcp describe browser_tabs\n\n# Rangkai dua server dan simpan hanya judulnya\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan yang independen secara paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan layar masuk ke berkas; model melihat gambarnya pada pembacaan berikutnya\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

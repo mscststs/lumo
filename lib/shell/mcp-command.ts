@@ -4,8 +4,8 @@
  *   mcp list
  *   mcp find <keyword>
  *   mcp tools <server>
- *   mcp describe <server>.<tool>
- *   mcp call <server>.<tool> '<json>' [--output path] [--quiet] [--raw] [--json]
+ *   mcp describe <tool>
+ *   mcp call <tool> '<json>' [--output path] [--quiet] [--raw] [--json]
  *
  * Resolution, normalization and invocation live in the {@link ToolGateway}; the
  * CLI itself lives in `mcp-cli.ts`, because the same command is also driven

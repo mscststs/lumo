@@ -368,7 +368,7 @@
                 [
                   "MCP-palvelimet",
                   "Malli kutsuu niitä suoraan",
-                  "Käytettävissä komentotulkin komentoina (`mcp call <server>.<tool>`)"
+                  "Käytettävissä komentotulkin komentoina (`mcp call <tool>`)"
                 ],
                 [
                   "Yhdistely",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Etsi työkalu ja lue sitten vain sen skeema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Ketjuta kaksi palvelinta ja pidä vain otsikot\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Aja riippumattomat kutsut rinnakkain\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Kuvakaappaukset menevät tiedostoon; malli näkee kuvan seuraavalla lukukerralla\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Etsi työkalu ja lue sitten vain sen skeema\nmcp find tabs\nmcp describe browser_tabs\n\n# Ketjuta kaksi palvelinta ja pidä vain otsikot\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Aja riippumattomat kutsut rinnakkain\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Kuvakaappaukset menevät tiedostoon; malli näkee kuvan seuraavalla lukukerralla\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

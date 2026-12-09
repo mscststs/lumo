@@ -7,13 +7,32 @@
  *   mcp list
  *   mcp find <keyword>
  *   mcp tools <server>
- *   mcp describe <server>.<tool>
- *   mcp call <server>.<tool> '<json>' [--output path] [--quiet] [--raw] [--json]
+ *   mcp describe <tool>
+ *   mcp call <tool> '<json>' [--output path] [--quiet] [--raw] [--json] [--peek N]
+ *
+ * A tool is addressed by **its own name**. The name is the identity — the registry
+ * refuses to expose two owners of one name, the capability index prints it, and
+ * the tool's own server is a lookup, not something the model has to remember.
+ * `<server>.<tool>` remains accepted, and is the only form that can settle a name
+ * two servers share (WebMCP pages expose short names per tab), so a caller that
+ * already knows the owner loses nothing.
  *
  * Tool schemas are never injected into the system prompt; `mcp describe` prints
  * the one the model needs, which keeps 31 built-ins plus every external server
  * from turning into tens of thousands of prompt tokens. Tool *names* are a
  * different budget and do get injected — see `lib/mcp/capability-index.ts`.
+ *
+ * Every resolution failure is written as a next step, not a verdict: a name under
+ * the wrong server names the server that has it, an ambiguous name lists the
+ * addresses that would work, and an unknown name names `mcp find`.
+ *
+ * What a call prints is the **tool's own text** — `--raw` is that same thing, and
+ * `--json` is the only form that wraps it (`{content, isError}`, which is also
+ * what `node`'s `tools.*` returns). That distinction used to be undocumented, and
+ * a model that learned the envelope from its first `--json` call spent six steps
+ * unwrapping data that had no envelope. `--peek N` exists for the other half of
+ * that habit: reading the first N characters without `head -c` cutting a JSON
+ * document in half.
  *
  * Page-scoped servers (`webmcp:tab<id>`) carry a page identity. A list that
  * renders them as one more aggregate row hides the one thing that matters —
@@ -34,6 +53,11 @@ import {
   type ToolSummary,
 } from '@/lib/tools/gateway';
 import { bytesFromBase64 } from '@/lib/shared/encoding';
+import {
+  findToolAcrossServers,
+  suggestServers,
+  type ToolOwner,
+} from '@/lib/tools/resolve';
 import { IMAGE_EXTENSIONS } from '@/lib/files/image-types';
 import {
   materializeToolImages,
@@ -158,12 +182,19 @@ function help(): ExecResult {
       '  mcp list [--json]',
       '  mcp find <keyword> [--json]',
       '  mcp tools <server> [--json]',
-      '  mcp describe <server>.<tool>',
-      '  mcp call <server>.<tool> [<json>] [--params <json>] [--output <path>] [--quiet] [--raw] [--json]',
+      '  mcp describe <tool>',
+      '  mcp call <tool> [<json>] [--params <json>] [--output <path>] [--quiet] [--raw] [--json] [--peek <chars>]',
+      '  mcp call <server>.<tool> [<json>] [--output <path>] [--quiet] [--raw] [--json] [--peek <chars>]',
       '  mcp call --server <id> --tool <name> [--params <json>]',
       '  mcp batch < <jsonl>',
       '',
       'Notes:',
+      '  - A tool is addressed by its own name; `mcp describe <tool>` prints its return',
+      '    shape and its schema.',
+      '  - `<server>.<tool>` addresses a tool whose name two servers share (WebMCP pages).',
+      "  - Output is the tool's own text (default, same as --raw). --json wraps it in",
+      '    {content, isError} for debugging; node\'s tools.* return that same envelope.',
+      '  - --peek <chars> prints the first N characters and says how many remain.',
       '  - Parameters can be passed positionally, with --params, or on stdin.',
       '  - Images are written under tmp/ and printed as paths.',
       '  - --output writes image bytes when the path is an image (or the result is image-only);',
@@ -181,11 +212,21 @@ interface CallArgs {
   tool?: string;
   params?: string;
   output?: string;
+  /** First N characters of the output instead of all of it. */
+  peek?: number;
   raw: boolean;
   json: boolean;
   quiet: boolean;
   positional: string[];
 }
+
+/** Flags that only set a boolean; the switch below stays about arguments. */
+const BOOLEAN_FLAGS: Readonly<Record<string, 'raw' | 'json' | 'quiet'>> = {
+  '--raw': 'raw',
+  '--json': 'json',
+  '--quiet': 'quiet',
+  '-q': 'quiet',
+};
 
 function parseCallArgs(args: string[]): CallArgs {
   const parsed: CallArgs = { raw: false, json: false, quiet: false, positional: [] };
@@ -208,39 +249,143 @@ function parseCallArgs(args: string[]): CallArgs {
       case '-o':
         parsed.output = args[++i];
         break;
-      case '--raw':
-        parsed.raw = true;
-        break;
-      case '--json':
-        parsed.json = true;
-        break;
-      case '--quiet':
-      case '-q':
-        parsed.quiet = true;
+      case '--peek':
+        parsed.peek = Number.parseInt(args[++i] ?? '', 10);
         break;
       case '--':
         parsed.positional.push(...args.slice(i + 1));
         i = args.length;
         break;
-      default:
-        parsed.positional.push(arg);
-    }
-  }
-
-  if (!parsed.server || !parsed.tool) {
-    const target = parsed.positional.shift();
-    if (target) {
-      const dot = target.indexOf('.');
-      if (dot > 0) {
-        parsed.server = parsed.server ?? target.slice(0, dot);
-        parsed.tool = parsed.tool ?? target.slice(dot + 1);
+      default: {
+        const flag = BOOLEAN_FLAGS[arg];
+        if (flag) parsed[flag] = true;
+        else parsed.positional.push(arg);
       }
     }
   }
+
+  if (!parsed.server || !parsed.tool) applyPositionalTarget(parsed);
   if (!parsed.params && parsed.positional.length > 0) {
     parsed.params = parsed.positional.shift();
   }
   return parsed;
+}
+
+/**
+ * Read the target out of the positional arguments.
+ *
+ * `<server>.<tool>` and a bare `<tool>` both land here; the dot is the only thing
+ * that separates them, and tool names never contain one. The positional is only
+ * consumed when it can be a target: `--tool page_read '{"tabId":7}'` already
+ * names the tool, and the JSON that follows is its parameters.
+ */
+function applyPositionalTarget(parsed: CallArgs): void {
+  const next = parsed.positional[0];
+  if (next === undefined) return;
+  const dot = next.indexOf('.');
+  // A qualified address also names a server the flags left out.
+  if (parsed.tool && !(dot > 0 && !parsed.server)) return;
+
+  parsed.positional.shift();
+  if (dot <= 0) {
+    parsed.tool = parsed.tool ?? next;
+    return;
+  }
+  parsed.server = parsed.server ?? next.slice(0, dot);
+  parsed.tool = parsed.tool ?? next.slice(dot + 1);
+}
+
+/** One callable tool, after name resolution. */
+interface CallTarget {
+  server: string;
+  tool: string;
+}
+
+/** A resolved target, or the sentence that replaces it. */
+type TargetResolution = { target: CallTarget } | { failure: string };
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Turn a target into the one server/tool pair that can execute it.
+ *
+ * Two addresses, one rule: a bare name is looked up across every server (the
+ * common case, and what the prompt teaches), a qualified address is resolved
+ * against the server it names. Every failure comes back as a sentence the model
+ * can act on, because the alternative — `Available: <the wrong server's tools>` —
+ * is what left it retrying `browser.page_read`.
+ */
+function resolveTarget(
+  gateway: ToolGateway,
+  serverQuery: string | undefined,
+  toolQuery: string,
+): TargetResolution {
+  if (serverQuery === undefined) return resolveByToolName(gateway, toolQuery);
+
+  let server: ToolServerSummary;
+  try {
+    server = gateway.resolveServer(serverQuery);
+  } catch (error) {
+    return { failure: serverFailure(gateway, serverQuery, error) };
+  }
+
+  try {
+    const definition = gateway.resolveTool(server.id, toolQuery);
+    return { target: { server: server.id, tool: definition.name } };
+  } catch (error) {
+    return { failure: toolElsewhere(gateway, server.id, toolQuery, error) };
+  }
+}
+
+/** The bare-name path: the name is the identity, so no server has to be known. */
+function resolveByToolName(gateway: ToolGateway, toolQuery: string): TargetResolution {
+  const lookup = findToolAcrossServers(gateway, toolQuery);
+  if (lookup.match) return { target: { server: lookup.match.server, tool: lookup.match.name } };
+  if (lookup.matches.length > 1) return { failure: ambiguousTool(toolQuery, lookup.matches) };
+  return { failure: unknownTool(toolQuery) };
+}
+
+/** The tool exists, just not under the server the caller named. */
+function toolElsewhere(
+  gateway: ToolGateway,
+  serverId: string,
+  toolQuery: string,
+  error: unknown,
+): string {
+  const lookup = findToolAcrossServers(gateway, toolQuery);
+  // Ambiguity *inside* the server that was named is `pickTool`'s own answer, and
+  // it is more precise than a list of addresses the caller never asked about.
+  if (lookup.matches.length > 1 && lookup.matches.every((match) => match.server === serverId)) {
+    return messageOf(error);
+  }
+  if (lookup.match) {
+    return (
+      `${serverId} has no tool "${toolQuery}". It lives on ${lookup.match.server} — ` +
+      `run: mcp call ${lookup.match.name} '<json>'`
+    );
+  }
+  if (lookup.matches.length > 1) return ambiguousTool(toolQuery, lookup.matches);
+  return unknownTool(toolQuery);
+}
+
+/** A name several servers offer: name every address that would work. */
+function ambiguousTool(toolQuery: string, matches: readonly ToolOwner[]): string {
+  const addresses = matches.map((match) => `${match.server}.${match.name}`).join(', ');
+  return `"${toolQuery}" is offered by ${matches.length} servers (${addresses}) — address it as <server>.<tool>`;
+}
+
+/** A name nobody offers: the search is the one command that can place it. */
+function unknownTool(toolQuery: string): string {
+  return `no server has a tool named "${toolQuery}" (try: mcp find ${toolQuery})`;
+}
+
+/** `Unknown server "x". Available: …` plus the one id worth trying. */
+function serverFailure(gateway: ToolGateway, query: string, error: unknown): string {
+  const suggestion = suggestServers(gateway.listServers(), query)[0];
+  const hint = suggestion ? ` Did you mean "${suggestion.id}"?` : '';
+  return `${messageOf(error)}${hint}`;
 }
 
 async function writeOutput(io: McpCliIo, path: string, data: string | Uint8Array): Promise<string> {
@@ -261,13 +406,10 @@ interface CallOutcome {
 
 async function callTool(
   io: McpCliIo,
-  serverQuery: string,
-  toolQuery: string,
+  target: CallTarget,
   params: unknown,
 ): Promise<CallOutcome> {
-  const server = io.gateway.resolveServer(serverQuery);
-  const definition = io.gateway.resolveTool(server.id, toolQuery);
-  const result = await io.gateway.invoke(server.id, definition.name, params, {
+  const result = await io.gateway.invoke(target.server, target.tool, params, {
     ...(io.conversationId ? { conversationId: io.conversationId } : {}),
     ...(io.signal ? { signal: io.signal } : {}),
   });
@@ -340,14 +482,95 @@ async function writeCallOutput(
   return null;
 }
 
+/**
+ * The first `limit` characters, counted in code points.
+ *
+ * `head -c` counts bytes and `slice()` counts UTF-16 units; either can cut a
+ * character in half, and a cut JSON document is worse than no document because
+ * it looks parseable.
+ */
+function clipChars(value: string, limit: number): { text: string; total: number } {
+  const chars = Array.from(value);
+  return { text: chars.slice(0, limit).join(''), total: chars.length };
+}
+
+/** stdout for one call: the MCP envelope, its first text part, or the rendered text. */
+function renderCallOutput(parsed: CallArgs, outcome: CallOutcome): string {
+  if (parsed.json) return JSON.stringify(outcome.content, null, 2) ?? '';
+  if (parsed.raw) return outcome.content.content.find(isTextPart)?.text ?? outcome.text;
+  return outcome.text;
+}
+
+/** A usage error: nothing was called, so nothing is reported as a tool failure. */
+function usageError(message: string): ExecResult {
+  return { stdout: '', stderr: `mcp call: ${message}\n`, exitCode: 2 };
+}
+
+/** `--peek` is one flag with two ways to be wrong. */
+function peekFailure(parsed: CallArgs): ExecResult | undefined {
+  if (parsed.peek === undefined) return undefined;
+  if (!(parsed.peek > 0)) return usageError('--peek expects a positive number of characters');
+  if (parsed.output) return usageError('--peek prints to stdout; use --peek or --output, not both');
+  return undefined;
+}
+
+/**
+ * Turn a finished call into the result the shell sees: error, file, peek, or the
+ * whole thing. Split out of `runCall` so the argument handling and the output
+ * modes are two readable pieces instead of one long ladder.
+ */
+async function finishCall(
+  io: McpCliIo,
+  parsed: CallArgs,
+  target: CallTarget,
+  outcome: CallOutcome,
+): Promise<ExecResult> {
+  const stdout = renderCallOutput(parsed, outcome);
+
+  if (outcome.isError) {
+    return { stdout: '', stderr: `${stdout || 'Tool returned an error.'}\n`, exitCode: 1 };
+  }
+
+  if (parsed.output) {
+    const outputFailure = await writeCallOutput(
+      io,
+      { output: parsed.output, server: target.server, tool: target.tool },
+      outcome,
+    );
+    if (outputFailure) return outputFailure;
+  }
+
+  if (parsed.peek !== undefined) {
+    const peeked = clipChars(stdout, parsed.peek);
+    const remaining = peeked.total - peeked.text.length;
+    return {
+      stdout: parsed.quiet || peeked.text.length === 0 ? '' : `${peeked.text}\n`,
+      stderr:
+        remaining > 0
+          ? `mcp call: peeked ${peeked.text.length} of ${peeked.total} characters — ` +
+            'rerun without --peek, or use --output <path>\n'
+          : '',
+      exitCode: 0,
+    };
+  }
+
+  return {
+    stdout: parsed.quiet || stdout.length === 0 ? '' : `${stdout}\n`,
+    stderr: '',
+    exitCode: 0,
+  };
+}
+
 async function runCall(io: McpCliIo, args: string[]): Promise<ExecResult> {
   const parsed = parseCallArgs(args);
-  if (!parsed.server || !parsed.tool) {
-    return {
-      stdout: '',
-      stderr: 'mcp call: expected <server>.<tool> or --server/--tool\n',
-      exitCode: 2,
-    };
+  if (!parsed.tool) return usageError('expected <tool> or <server>.<tool>');
+
+  const invalid = peekFailure(parsed);
+  if (invalid) return invalid;
+
+  const resolved = resolveTarget(io.gateway, parsed.server, parsed.tool);
+  if ('failure' in resolved) {
+    return { stdout: '', stderr: `mcp call: ${resolved.failure}\n`, exitCode: 1 };
   }
 
   const stdinText = io.stdin.trim();
@@ -356,59 +579,38 @@ async function runCall(io: McpCliIo, args: string[]): Promise<ExecResult> {
   try {
     params = rawParams.length > 0 ? JSON.parse(rawParams) : {};
   } catch (error) {
-    return {
-      stdout: '',
-      stderr: `mcp call: invalid JSON parameters: ${error instanceof Error ? error.message : String(error)}\n`,
-      exitCode: 2,
-    };
+    return usageError(`invalid JSON parameters: ${messageOf(error)}`);
   }
 
   try {
-    const outcome = await callTool(io, parsed.server, parsed.tool, params);
-    const materialized = outcome.content;
+    const outcome = await callTool(io, resolved.target, params);
 
     // The shell tool reads this array after `exec()`; without it the image is
     // written to tmp/ but never reaches the model or the transcript.
     io.attachments?.push(...outcome.attachments);
 
-    let stdout: string;
-    if (parsed.json) {
-      stdout = JSON.stringify(outcome.content, null, 2) ?? '';
-    } else if (parsed.raw) {
-      stdout = materialized.content.find(isTextPart)?.text ?? outcome.text;
-    } else {
-      stdout = outcome.text;
-    }
-
-    if (outcome.isError) {
-      return {
-        stdout: '',
-        stderr: `${stdout || 'Tool returned an error.'}\n`,
-        exitCode: 1,
-      };
-    }
-
-    if (parsed.output) {
-      const outputFailure = await writeCallOutput(
-        io,
-        { output: parsed.output, server: parsed.server, tool: parsed.tool },
-        outcome,
-      );
-      if (outputFailure) return outputFailure;
-    }
-
-    return {
-      stdout: parsed.quiet || stdout.length === 0 ? '' : `${stdout}\n`,
-      stderr: '',
-      exitCode: 0,
-    };
+    return await finishCall(io, parsed, resolved.target, outcome);
   } catch (error) {
+    return { stdout: '', stderr: `mcp call: ${messageOf(error)}\n`, exitCode: 1 };
+  }
+}
+
+/** One `mcp batch` line's address: `target` wins over the explicit pair. */
+function parseBatchTarget(request: {
+  server?: string;
+  tool?: string;
+  target?: string;
+}): { server?: string; tool?: string } {
+  if (request.target === undefined) {
     return {
-      stdout: '',
-      stderr: `mcp call: ${error instanceof Error ? error.message : String(error)}\n`,
-      exitCode: 1,
+      ...(request.server ? { server: request.server } : {}),
+      ...(request.tool ? { tool: request.tool } : {}),
     };
   }
+  const dot = request.target.indexOf('.');
+  return dot <= 0
+    ? { tool: request.target }
+    : { server: request.target.slice(0, dot), tool: request.target.slice(dot + 1) };
 }
 
 /** Run `worker` over `items` with at most `limit` in flight, preserving order. */
@@ -451,21 +653,15 @@ async function runBatch(io: McpCliIo): Promise<ExecResult> {
     try {
       request = JSON.parse(line) as typeof request;
     } catch (error) {
-      throw new Error(
-        `line ${index + 1}: invalid JSON: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      throw new Error(`line ${index + 1}: invalid JSON: ${messageOf(error)}`);
     }
-    const target =
-      request.target ?? (request.server && request.tool ? `${request.server}.${request.tool}` : undefined);
-    if (!target) throw new Error(`line ${index + 1}: expected {server, tool, params} or {target, params}`);
-    const dot = target.indexOf('.');
-    if (dot <= 0) throw new Error(`line ${index + 1}: target must be <server>.<tool>`);
-    return callTool(
-      io,
-      target.slice(0, dot),
-      target.slice(dot + 1),
-      request.params ?? {},
-    );
+    const address = parseBatchTarget(request);
+    if (!address.tool) {
+      throw new Error(`line ${index + 1}: expected {server, tool, params} or {target, params}`);
+    }
+    const resolved = resolveTarget(io.gateway, address.server, address.tool);
+    if ('failure' in resolved) throw new Error(`line ${index + 1}: ${resolved.failure}`);
+    return callTool(io, resolved.target, request.params ?? {});
   });
 
   const output: string[] = [];
@@ -505,6 +701,61 @@ async function runBatch(io: McpCliIo): Promise<ExecResult> {
     stderr: failed > 0 ? `${failed} of ${lines.length} call(s) failed\n` : '',
     exitCode: failed > 0 ? 1 : 0,
   };
+}
+
+/** `mcp tools <server>`: the one subcommand that still needs a server. */
+function runTools(gateway: ToolGateway, rest: string[]): ExecResult {
+  const query = rest.find((arg) => !arg.startsWith('-'));
+  if (!query) return { stdout: '', stderr: 'mcp tools: expected a server\n', exitCode: 2 };
+
+  let server: ToolServerSummary;
+  try {
+    server = gateway.resolveServer(query);
+  } catch (error) {
+    return {
+      stdout: '',
+      stderr: `mcp tools: ${serverFailure(gateway, query, error)}\n`,
+      exitCode: 1,
+    };
+  }
+
+  const tools = gateway.listTools(server.id);
+  if (rest.includes('--json')) {
+    return { stdout: JSON.stringify(tools, null, 2) + '\n', stderr: '', exitCode: 0 };
+  }
+  const header = pageLine(server);
+  const rows = tools.map(
+    (tool: ToolSummary) => `${tool.name.padEnd(34)} ${firstLine(tool.description)}`,
+  );
+  // Expanding a page server repeats which page it is: the id alone
+  // (`webmcp:tab7`) is not enough to know what the tools operate on.
+  const body = header ? `${header.trim()}\n\n${rows.join('\n')}` : rows.join('\n');
+  return { stdout: `${body}\n`, stderr: '', exitCode: 0 };
+}
+
+/**
+ * `mcp describe <tool>` — the schema of the one tool the caller is about to call.
+ *
+ * Accepts the bare name and the qualified address: the schema is identical either
+ * way, and a caller that remembers `page_read` but not its server should not have
+ * to find the server first — that detour is what a failed call turns into.
+ */
+function runDescribe(gateway: ToolGateway, rest: string[]): ExecResult {
+  const query = rest.find((arg) => !arg.startsWith('-'));
+  if (!query) return { stdout: '', stderr: 'mcp describe: expected <tool>\n', exitCode: 2 };
+
+  const dot = query.indexOf('.');
+  const resolved = resolveTarget(
+    gateway,
+    dot > 0 ? query.slice(0, dot) : undefined,
+    dot > 0 ? query.slice(dot + 1) : query,
+  );
+  if ('failure' in resolved) {
+    return { stdout: '', stderr: `mcp describe: ${resolved.failure}\n`, exitCode: 1 };
+  }
+
+  const tool = gateway.resolveTool(resolved.target.server, resolved.target.tool);
+  return { stdout: JSON.stringify(tool, null, 2) + '\n', stderr: '', exitCode: 0 };
 }
 
 /**
@@ -584,51 +835,9 @@ export async function runMcpCli(args: string[], io: McpCliIo): Promise<ExecResul
     return { stdout: `${rows.join('\n')}\n`, stderr: '', exitCode: 0 };
   }
 
-  if (subcommand === 'tools') {
-    const query = rest.find((arg) => !arg.startsWith('-'));
-    if (!query) return { stdout: '', stderr: 'mcp tools: expected a server\n', exitCode: 2 };
-    let server: ToolServerSummary;
-    try {
-      server = gateway.resolveServer(query);
-    } catch (error) {
-      return {
-        stdout: '',
-        stderr: `mcp tools: ${error instanceof Error ? error.message : String(error)}\n`,
-        exitCode: 1,
-      };
-    }
-    const tools = gateway.listTools(server.id);
+  if (subcommand === 'tools') return runTools(gateway, rest);
 
-    if (rest.includes('--json')) {
-      return { stdout: JSON.stringify(tools, null, 2) + '\n', stderr: '', exitCode: 0 };
-    }
-    const header = pageLine(server);
-    const rows = tools.map(
-      (tool: ToolSummary) => `${tool.name.padEnd(34)} ${firstLine(tool.description)}`,
-    );
-    // Expanding a page server repeats which page it is: the id alone
-    // (`webmcp:tab7`) is not enough to know what the tools operate on.
-    const body = header ? `${header.trim()}\n\n${rows.join('\n')}` : rows.join('\n');
-    return { stdout: `${body}\n`, stderr: '', exitCode: 0 };
-  }
-
-  if (subcommand === 'describe' || subcommand === 'schema') {
-    const query = rest.find((arg) => !arg.startsWith('-'));
-    if (!query) return { stdout: '', stderr: 'mcp describe: expected <server>.<tool>\n', exitCode: 2 };
-    const dot = query.indexOf('.');
-    if (dot <= 0) return { stdout: '', stderr: 'mcp describe: expected <server>.<tool>\n', exitCode: 2 };
-    try {
-      const server = gateway.resolveServer(query.slice(0, dot));
-      const tool = gateway.resolveTool(server.id, query.slice(dot + 1));
-      return { stdout: JSON.stringify(tool, null, 2) + '\n', stderr: '', exitCode: 0 };
-    } catch (error) {
-      return {
-        stdout: '',
-        stderr: `mcp describe: ${error instanceof Error ? error.message : String(error)}\n`,
-        exitCode: 1,
-      };
-    }
-  }
+  if (subcommand === 'describe' || subcommand === 'schema') return runDescribe(gateway, rest);
 
   if (subcommand === 'call') {
     return runCall(io, rest);

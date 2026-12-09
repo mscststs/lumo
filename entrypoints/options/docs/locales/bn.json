@@ -368,7 +368,7 @@
                 [
                   "MCP সার্ভার",
                   "মডেল সরাসরি কল করে",
-                  "শেল কমান্ড হিসেবে ব্যবহারযোগ্য (`mcp call <server>.<tool>`)"
+                  "শেল কমান্ড হিসেবে ব্যবহারযোগ্য (`mcp call <tool>`)"
                 ],
                 [
                   "সংযুক্তি",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# একটি টুল খুঁজুন, তারপর শুধু তার schema পড়ুন\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# দুটি সার্ভার শৃঙ্খলাবদ্ধ করুন এবং শুধু শিরোনামগুলো রাখুন\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# স্বাধীন কলগুলো সমান্তরালে চালান\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# স্ক্রিনশট ফাইলে যায়; পরের পড়ায় মডেল ছবিটি দেখে\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# একটি টুল খুঁজুন, তারপর শুধু তার schema পড়ুন\nmcp find tabs\nmcp describe browser_tabs\n\n# দুটি সার্ভার শৃঙ্খলাবদ্ধ করুন এবং শুধু শিরোনামগুলো রাখুন\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# স্বাধীন কলগুলো সমান্তরালে চালান\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# স্ক্রিনশট ফাইলে যায়; পরের পড়ায় মডেল ছবিটি দেখে\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

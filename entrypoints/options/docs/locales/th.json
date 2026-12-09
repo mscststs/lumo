@@ -368,7 +368,7 @@
                 [
                   "เซิร์ฟเวอร์ MCP",
                   "โมเดลเรียกโดยตรง",
-                  "เข้าถึงได้ในรูปคำสั่งเชลล์ (`mcp call <server>.<tool>`)"
+                  "เข้าถึงได้ในรูปคำสั่งเชลล์ (`mcp call <tool>`)"
                 ],
                 [
                   "การประกอบคำสั่ง",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# ค้นหาเครื่องมือ แล้วอ่านเฉพาะสคีมาของมัน\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# ต่อสองเซิร์ฟเวอร์เข้าด้วยกันและเก็บเฉพาะชื่อเรื่อง\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# เรียกงานที่เป็นอิสระต่อกันแบบขนาน\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# ภาพหน้าจอถูกเขียนลงไฟล์ โมเดลจะเห็นภาพในการอ่านครั้งถัดไป\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# ค้นหาเครื่องมือ แล้วอ่านเฉพาะสคีมาของมัน\nmcp find tabs\nmcp describe browser_tabs\n\n# ต่อสองเซิร์ฟเวอร์เข้าด้วยกันและเก็บเฉพาะชื่อเรื่อง\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# เรียกงานที่เป็นอิสระต่อกันแบบขนาน\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# ภาพหน้าจอถูกเขียนลงไฟล์ โมเดลจะเห็นภาพในการอ่านครั้งถัดไป\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

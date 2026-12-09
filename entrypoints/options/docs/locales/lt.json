@@ -368,7 +368,7 @@
                 [
                   "MCP serveriai",
                   "Modelio iškviečiami tiesiogiai",
-                  "Pasiekiami kaip shell komandos (`mcp call <server>.<tool>`)"
+                  "Pasiekiami kaip shell komandos (`mcp call <tool>`)"
                 ],
                 [
                   "Komponavimas",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Raskite įrankį, tada perskaitykite tik jo schemą\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Sujunkite du serverius ir palikite tik pavadinimus\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Vykdykite nepriklausomus iškvietimus lygiagrečiai\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrano kopijos įrašomos į failą; modelis pamato vaizdą per kitą skaitymą\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Raskite įrankį, tada perskaitykite tik jo schemą\nmcp find tabs\nmcp describe browser_tabs\n\n# Sujunkite du serverius ir palikite tik pavadinimus\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Vykdykite nepriklausomus iškvietimus lygiagrečiai\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrano kopijos įrašomos į failą; modelis pamato vaizdą per kitą skaitymą\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

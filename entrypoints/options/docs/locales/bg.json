@@ -368,7 +368,7 @@
                 [
                   "MCP сървъри",
                   "Извикват се директно от модела",
-                  "Достъпни като команди на обвивката (`mcp call <server>.<tool>`)"
+                  "Достъпни като команди на обвивката (`mcp call <tool>`)"
                 ],
                 [
                   "Композиране",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Открийте инструмент, после прочетете само схемата му\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Свържете два сървъра и запазете само заглавията\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Изпълнете независими извиквания паралелно\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Екранните снимки отиват във файл; моделът вижда изображението при следващото четене\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Открийте инструмент, после прочетете само схемата му\nmcp find tabs\nmcp describe browser_tabs\n\n# Свържете два сървъра и запазете само заглавията\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Изпълнете независими извиквания паралелно\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Екранните снимки отиват във файл; моделът вижда изображението при следващото четене\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

@@ -277,9 +277,10 @@ class McpRegistry {
   /**
    * Resolve one tool by server id and tool name.
    *
-   * This is the shell's `mcp call` entry point: it must address a tool by the
-   * server that owns it instead of by its flat name, because external servers
-   * are free to use the same tool name as a built-in.
+   * The last step of every `mcp call`: the CLI resolves a name to an owner
+   * first (`findToolAcrossServers`), and this turns that pair into the executor.
+   * Two servers may offer the same tool name, so the pair — not the name alone —
+   * is what a registry lookup can honour.
    */
   getTool(
     serverId: string,

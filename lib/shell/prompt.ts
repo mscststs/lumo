@@ -29,6 +29,7 @@ const JUST_BASH_PROMPT = `## Programmatic mode
 You have four tools: ${TOOL_LIST}. They share one filesystem (\`/notes.md\` and \`notes.md\` are the same file); \`/skills\` is writable like any other directory.
 
 - Reach for one pipeline before writing a program: it keeps the answer inside the result you read instead of asking you to relay it.
+- A tool prints its own text, so read JSON with \`jq\`: \`mcp call page_read '{"tabId":N}' | jq -r .markdown\`. \`mcp describe <tool>\` prints the shape; \`--json\` and node's \`tools.*\` are the only forms that wrap it.
 - Node is the fallback, not the default: \`node -e '<js>'\` runs in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (sync and async), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Use it for loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
 - Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`) instead of printing everything into the transcript.`;
@@ -38,6 +39,7 @@ const UNKERNEL_PROMPT = `## Programmatic mode
 You have four tools: ${TOOL_LIST}. The shell is a real Linux VM; the shared file library is \`$HOME\` (\`/home/lumo\`). **Paths from the skills index and the file tools are relative to that root**: pass \`skills/wttr-weather/SKILL.md\` to file_read, and run \`sh skills/wttr-weather/wttr.sh\` (cwd is \`$HOME\`) or \`sh ~/skills/...\`. \`~\` expands to \`$HOME\` in the shell. Never prefix a library path with \`/\`: \`/\` is the machine's own root and \`/skills\` is not a library path. \`/tmp\` is the library's \`tmp/\`.
 
 - Reach for one pipeline before writing a program: it keeps the answer inside the result you read instead of asking you to relay it.
+- A tool prints its own text, so read JSON with \`jq\`: \`mcp call page_read '{"tabId":N}' | jq -r .markdown\`. \`mcp describe <tool>\` prints the shape; \`--json\` and node's \`tools.*\` are the only forms that wrap it.
 - Node is the fallback, not the default: \`node -e '<js>'\` runs in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (sync and async), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Use it for loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
 - The VM is shared by every Lumo window and has no guest network: \`curl\`/\`wget\` use the browser, and \`apk add\` is refused: the image already ships what a script needs. Background processes are stopped when the script ends.
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.

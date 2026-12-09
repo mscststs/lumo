@@ -368,7 +368,7 @@
                 [
                   "خوادم MCP",
                   "تُستدعى مباشرة من النموذج",
-                  "يمكن الوصول إليها كأوامر صدفة (`mcp call <server>.<tool>`)"
+                  "يمكن الوصول إليها كأوامر صدفة (`mcp call <tool>`)"
                 ],
                 [
                   "التركيب",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# اكتشف أداة، ثم اقرأ مخططها فقط\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# اربط خادمين واحتفظ بالعناوين فقط\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# نفّذ استدعاءات مستقلة بالتوازي\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# تُكتب لقطات الشاشة إلى ملف؛ ويرى النموذج الصورة عند القراءة التالية\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# اكتشف أداة، ثم اقرأ مخططها فقط\nmcp find tabs\nmcp describe browser_tabs\n\n# اربط خادمين واحتفظ بالعناوين فقط\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# نفّذ استدعاءات مستقلة بالتوازي\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# تُكتب لقطات الشاشة إلى ملف؛ ويرى النموذج الصورة عند القراءة التالية\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

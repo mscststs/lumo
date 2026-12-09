@@ -244,6 +244,15 @@ export interface ChatStreamOptions {
    * snapshot, not a projection that can be rebuilt.
    */
   onCompactBeforeStep?: (request: StepCompactionRequest) => Promise<StepCompactionResult | null>;
+  /**
+   * The request as it will be sent: the assembled system prompt and the tool
+   * names declared to the model.
+   *
+   * A turn derives both per request and stores neither, so this is the only
+   * place either can be observed. The debug view records it; it is called once
+   * per request, not per step.
+   */
+  onRequest?: (request: { system?: string; tools: string[] }) => void;
 }
 
 export async function chatStream({
@@ -271,6 +280,7 @@ export async function chatStream({
   onCompactBeforeStep,
   pullQueuedInput,
   onInputInjected,
+  onRequest,
 }: ChatStreamOptions) {
   // Seed with the resumed parts so an abort or a second failure still reports
   // everything streamed across attempts, not just the current one.
@@ -362,6 +372,10 @@ export async function chatStream({
     } else {
       modelMessages = normalizeImagesForVision(modelMessages);
     }
+
+    // The one point where the assembled prompt and the declared tool names are
+    // both final. Diagnostics only: nothing downstream reads this back.
+    onRequest?.({ system: trimmedSystem, tools: Object.keys(tools) });
 
     const { parts, stoppedReason, usage } = await runAgentLoop({
       model: aiModel,

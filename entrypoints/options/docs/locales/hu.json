@@ -368,7 +368,7 @@
                 [
                   "MCP-szerverek",
                   "A modell közvetlenül hívja őket",
-                  "Héjparancsként érhetők el (`mcp call <server>.<tool>`)"
+                  "Héjparancsként érhetők el (`mcp call <tool>`)"
                 ],
                 [
                   "Összeállítás",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Keress meg egy eszközt, majd csak a sémáját olvasd\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Láncolj össze két szervert, és csak a címeket tartsd meg\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Független hívások párhuzamos futtatása\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# A képernyőképek fájlba kerülnek; a modell a következő olvasáskor látja a képet\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Keress meg egy eszközt, majd csak a sémáját olvasd\nmcp find tabs\nmcp describe browser_tabs\n\n# Láncolj össze két szervert, és csak a címeket tartsd meg\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Független hívások párhuzamos futtatása\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# A képernyőképek fájlba kerülnek; a modell a következő olvasáskor látja a képet\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

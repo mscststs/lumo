@@ -368,7 +368,7 @@
                 [
                   "MCP સર્વર",
                   "મોડેલ સીધા જ કૉલ કરે છે",
-                  "શેલ આદેશો તરીકે પહોંચી શકાય (`mcp call <server>.<tool>`)"
+                  "શેલ આદેશો તરીકે પહોંચી શકાય (`mcp call <tool>`)"
                 ],
                 [
                   "સંયોજન",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# ટૂલ શોધો, પછી ફક્ત તેનું સ્કીમા વાંચો\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# બે સર્વર શૃંખલાબદ્ધ કરો અને ફક્ત શીર્ષકો રાખો\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# સ્વતંત્ર કૉલ સમાંતર ચલાવો\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# સ્ક્રીનશૉટ ફાઇલમાં જાય છે; મોડેલ આગલા વાંચનમાં છબી જુએ છે\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# ટૂલ શોધો, પછી ફક્ત તેનું સ્કીમા વાંચો\nmcp find tabs\nmcp describe browser_tabs\n\n# બે સર્વર શૃંખલાબદ્ધ કરો અને ફક્ત શીર્ષકો રાખો\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# સ્વતંત્ર કૉલ સમાંતર ચલાવો\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# સ્ક્રીનશૉટ ફાઇલમાં જાય છે; મોડેલ આગલા વાંચનમાં છબી જુએ છે\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

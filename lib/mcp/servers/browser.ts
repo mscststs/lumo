@@ -1,8 +1,24 @@
 import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, WebMcpTabState, McpToolExecutionContext } from '@/lib/mcp/types';
+import { describeTools } from '@/lib/mcp/tool-descriptors';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { WEBMCP_SESSION_KEY } from '@/lib/mcp/webmcp-messages';
+
+/**
+ * What each tool returns, one line each — printed by `mcp describe <tool>`.
+ *
+ * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
+ */
+const TOOL_RETURNS = {
+  browser_tabs: 'json tabs[] (list), a tab, or {success, closedTabId}',
+  browser_windows: 'json windows[] (list), a window, or {success, closedWindowId}',
+  browser_navigate: 'json {url, title, status} (goto) or {success, tabId, url, title} (back/forward)',
+  browser_bookmarks: 'json bookmarks[] or {success, deletedId}',
+  browser_history: 'json items[] or {success, deletedUrl}',
+  browser_cookies: 'json cookies[] or {success, name}',
+  browser_downloads: 'json downloads[] or {success, downloadId}',
+} as const;
 
 /**
  * Built-in Browser Core MCP Server
@@ -116,11 +132,7 @@ export class BrowserMcpServer implements IMcpServer {
   }
 
   getTools(): McpToolDefinition[] {
-    return Object.entries(this.getAITools()).map(([name, definition]) => ({
-      name,
-      description: (definition as { description?: string }).description ?? '',
-      inputSchema: toJsonSchema((definition as { inputSchema?: unknown }).inputSchema),
-    }));
+    return describeTools(this.getAITools(), TOOL_RETURNS);
   }
 
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
@@ -513,20 +525,6 @@ export class BrowserMcpServer implements IMcpServer {
         },
       }),
     };
-  }
-}
-
-/**
- * Render a tool's zod schema as JSON Schema for the settings UI.
- */
-function toJsonSchema(schema: unknown): Record<string, unknown> {
-  if (!schema || typeof schema !== 'object') return { type: 'object', properties: {} };
-  try {
-    const json = z.toJSONSchema(schema as z.ZodType, { io: 'input' }) as Record<string, unknown>;
-    delete json.$schema;
-    return json;
-  } catch {
-    return { type: 'object', properties: {} };
   }
 }
 

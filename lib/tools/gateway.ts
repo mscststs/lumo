@@ -37,6 +37,8 @@ export interface ToolServerSummary {
 export interface ToolSummary {
   name: string;
   description: string;
+  /** What the tool returns, in one line. Absent for servers that do not declare it. */
+  returns?: string;
   inputSchema: unknown;
 }
 
@@ -131,6 +133,7 @@ export class McpToolGateway implements ToolGateway {
     return this.requireState(serverId).tools.map((tool) => ({
       name: tool.name,
       description: tool.description,
+      ...(tool.returns ? { returns: tool.returns } : {}),
       inputSchema: tool.inputSchema,
     }));
   }
@@ -143,7 +146,12 @@ export class McpToolGateway implements ToolGateway {
   resolveTool(serverId: string, query: string): ToolSummary {
     const tools = this.requireState(serverId).tools;
     const picked = pickTool(tools, serverId, query);
-    return { name: picked.name, description: picked.description, inputSchema: picked.inputSchema };
+    return {
+      name: picked.name,
+      description: picked.description,
+      ...(picked.returns ? { returns: picked.returns } : {}),
+      inputSchema: picked.inputSchema,
+    };
   }
 
   async invoke(

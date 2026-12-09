@@ -368,7 +368,7 @@
                 [
                   "Máy chủ MCP",
                   "Được mô hình gọi trực tiếp",
-                  "Gọi được như các lệnh shell (`mcp call <server>.<tool>`)"
+                  "Gọi được như các lệnh shell (`mcp call <tool>`)"
                 ],
                 [
                   "Cách kết hợp",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Tìm một công cụ, rồi chỉ đọc lược đồ của nó\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Nối hai máy chủ và chỉ giữ lại tiêu đề\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Chạy song song các lệnh gọi độc lập\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ảnh chụp màn hình được ghi ra tệp; mô hình sẽ thấy ảnh ở lần đọc tiếp theo\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Tìm một công cụ, rồi chỉ đọc lược đồ của nó\nmcp find tabs\nmcp describe browser_tabs\n\n# Nối hai máy chủ và chỉ giữ lại tiêu đề\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Chạy song song các lệnh gọi độc lập\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ảnh chụp màn hình được ghi ra tệp; mô hình sẽ thấy ảnh ở lần đọc tiếp theo\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

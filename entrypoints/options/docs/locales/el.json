@@ -368,7 +368,7 @@
                 [
                   "Διακομιστές MCP",
                   "Καλούνται απευθείας από το μοντέλο",
-                  "Προσβάσιμοι ως εντολές κελύφους (`mcp call <server>.<tool>`)"
+                  "Προσβάσιμοι ως εντολές κελύφους (`mcp call <tool>`)"
                 ],
                 [
                   "Σύνθεση",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Ανακαλύψτε ένα εργαλείο και μετά διαβάστε μόνο το σχήμα του\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Συνδέστε δύο διακομιστές και κρατήστε μόνο τους τίτλους\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Εκτελέστε ανεξάρτητες κλήσεις παράλληλα\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Τα στιγμιότυπα πηγαίνουν σε αρχείο· το μοντέλο βλέπει την εικόνα στην επόμενη ανάγνωση\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Ανακαλύψτε ένα εργαλείο και μετά διαβάστε μόνο το σχήμα του\nmcp find tabs\nmcp describe browser_tabs\n\n# Συνδέστε δύο διακομιστές και κρατήστε μόνο τους τίτλους\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Εκτελέστε ανεξάρτητες κλήσεις παράλληλα\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Τα στιγμιότυπα πηγαίνουν σε αρχείο· το μοντέλο βλέπει την εικόνα στην επόμενη ανάγνωση\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

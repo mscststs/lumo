@@ -3,7 +3,7 @@
  *
  * Programmatic mode exposes four tools, so the model's only map of the browser
  * is the system prompt. Without a map every conversation spends two or three
- * steps on `mcp list` → `mcp tools <server>` → `mcp describe <server>.<tool>`
+ * steps on `mcp list` → `mcp tools <server>` → `mcp describe <tool>`
  * before it can open a tab, and pays that again on the next conversation.
  *
  * Two layers, deliberately:
@@ -18,10 +18,17 @@
  *    It lists every server and every tool name; only schemas are deferred. A
  *    silent cap here is what made a page with tools look empty to the model.
  *
- * Schemas stay out: `mcp describe <server>.<tool>` prints one on demand. The
+ * Schemas stay out: `mcp describe <tool>` prints one on demand. The
  * index costs ~350 tokens where all 31 built-in schemas cost more than ten
  * thousand, which is the line `mcp-command.ts` originally drew — the mistake was
  * dropping tool *names* along with the schemas.
+ *
+ * It prints **names, not addresses**, and states the calling convention once.
+ * A tool's name is its identity (`mcp call page_read`), so repeating
+ * `page-interact.` before every tool would spend ~340 characters teaching a
+ * mapping the model does not need — and the one thing this section cannot
+ * afford is being *silently* unhelpful: the sentence below is the only place a
+ * turn says how a capability turns into a call.
  */
 
 import { mcpRegistry } from './registry';
@@ -116,10 +123,17 @@ function renderBuiltinSection(): string {
   return [
     '## Capabilities',
     '',
+    // The only statement of the calling convention in a turn. It names all three
+    // ways a name becomes a call — plain, qualified, searched — because the
+    // failure this replaced was a correct name under a guessed server.
+    'Call one as `mcp call <tool> \'<json>\'`; `mcp describe <tool>` prints what it ' +
+      'returns and its schema. `<server>.<tool>` addresses a tool whose name two ' +
+      'servers share, and `mcp find <keyword>` places a name you cannot.',
+    '',
     ...rows,
     '',
     '`page_*` and `browser_navigate` act on the tab this conversation belongs to ' +
-      "(the active tab when the side panel follows the window); `tabId` overrides it.", 
+      "(the active tab when the side panel follows the window); `tabId` overrides it.",
   ].join('\n');
 }
 

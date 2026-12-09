@@ -368,7 +368,7 @@
                 [
                   "MCP 서버",
                   "모델이 직접 호출",
-                  "셸 명령으로 접근(`mcp call <server>.<tool>`)"
+                  "셸 명령으로 접근(`mcp call <tool>`)"
                 ],
                 [
                   "조합",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# 도구를 찾은 뒤 그 스키마만 읽기\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# 두 서버를 잇고 제목만 남기기\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 독립적인 호출을 병렬로 실행\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 스크린샷은 파일로 저장되며, 모델은 다음 읽기에서 그 이미지를 봄\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# 도구를 찾은 뒤 그 스키마만 읽기\nmcp find tabs\nmcp describe browser_tabs\n\n# 두 서버를 잇고 제목만 남기기\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 독립적인 호출을 병렬로 실행\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 스크린샷은 파일로 저장되며, 모델은 다음 읽기에서 그 이미지를 봄\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

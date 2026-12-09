@@ -368,7 +368,7 @@
                 [
                   "MCP-servrar",
                   "Anropas direkt av modellen",
-                  "Nåbara som skalkommandon (`mcp call <server>.<tool>`)"
+                  "Nåbara som skalkommandon (`mcp call <tool>`)"
                 ],
                 [
                   "Sammansättning",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Hitta ett verktyg och läs sedan bara dess schema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Kedja två servrar och behåll bara titlarna\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Kör oberoende anrop parallellt\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Skärmbilder hamnar i en fil; modellen ser bilden vid nästa läsning\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Hitta ett verktyg och läs sedan bara dess schema\nmcp find tabs\nmcp describe browser_tabs\n\n# Kedja två servrar och behåll bara titlarna\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Kör oberoende anrop parallellt\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Skärmbilder hamnar i en fil; modellen ser bilden vid nästa läsning\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

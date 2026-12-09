@@ -368,7 +368,7 @@
                 [
                   "Pelayan MCP",
                   "Dipanggil terus oleh model",
-                  "Boleh dicapai sebagai perintah shell (`mcp call <server>.<tool>`)"
+                  "Boleh dicapai sebagai perintah shell (`mcp call <tool>`)"
                 ],
                 [
                   "Komposisi",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Temui alat, kemudian baca skemanya sahaja\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Rangkaikan dua pelayan dan simpan tajuk sahaja\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan bebas secara selari\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan skrin masuk ke fail; model melihat imej itu pada bacaan seterusnya\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Temui alat, kemudian baca skemanya sahaja\nmcp find tabs\nmcp describe browser_tabs\n\n# Rangkaikan dua pelayan dan simpan tajuk sahaja\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan bebas secara selari\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan skrin masuk ke fail; model melihat imej itu pada bacaan seterusnya\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },

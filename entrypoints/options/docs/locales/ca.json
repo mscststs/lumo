@@ -368,7 +368,7 @@
                 [
                   "Servidors MCP",
                   "El model els crida directament",
-                  "Disponibles com a ordres del shell (`mcp call <server>.<tool>`)"
+                  "Disponibles com a ordres del shell (`mcp call <tool>`)"
                 ],
                 [
                   "Composició",
@@ -408,7 +408,7 @@
           "blocks": [
             {
               "kind": "code",
-              "code": "# Descobreix una eina i després llegeix només el seu esquema\nmcp find tabs\nmcp describe browser.browser_tabs\n\n# Encadena dos servidors i queda't només amb els títols\nmcp call browser.browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Executa crides independents en paral·lel\nprintf '%s\\n' \\\n  '{\"target\":\"browser.browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Les captures van a un fitxer; el model veu la imatge a la lectura següent\nmcp call page-interact.page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
+              "code": "# Descobreix una eina i després llegeix només el seu esquema\nmcp find tabs\nmcp describe browser_tabs\n\n# Encadena dos servidors i queda't només amb els títols\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Executa crides independents en paral·lel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Les captures van a un fitxer; el model veu la imatge a la lectura següent\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
             }
           ]
         },
