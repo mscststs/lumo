@@ -33,8 +33,8 @@ shared → platform → { settings, files } → { ai, conversation, prompt, mcp,
 | Folder | Rule | Examples |
 |---|---|---|
 | `lib/shared` | a **leaf**: no import of any other layer | `utils`, `encoding`, `hash`, `csv`, `frontmatter`, `abort`, `constants`, `image-payload` |
-| `lib/platform` | extension runtime adapters; may import a domain's **types** only | `storage`, `storage-schema`, `theme`, `runtime-bridge/-storage/-identity`, `event-bus`, `panel-order`, `panel-scope`/`panel-scope-store`/`active-tab`, `background-turns`, `extension-info`, `page-bootstrap` |
-| `lib/settings` | persisted preferences as value objects + their normalizers | `max-steps`, `busy-send`, `chat-scroll`, `close-panel`, `paste-threshold`, `running-badge`, `turn-notification`, `storage-usage` |
+| `lib/platform` | extension runtime adapters; may import a domain's **types** only | `storage`, `storage-schema`, `theme`, `runtime-bridge/-storage/-identity`, `event-bus`, `panel-order`, `panel-scope`/`panel-scope-store`/`panel-ownership`/`active-tab`, `background-turns`, `extension-info`, `page-bootstrap` |
+| `lib/settings` | persisted preferences as value objects + their normalizers | `max-steps`, `busy-send`, `chat-scroll`, `close-panel`, `panel-scope-mode`, `paste-threshold`, `running-badge`, `turn-notification`, `storage-usage` |
 | `lib/files` | the file library: storage, edits, MIME, preview tab, zip | `storage`, `edit`, `image-types`, `preview-tab`, `zip-download`, `maintenance` |
 | `lib/ai` | providers and the turn pipeline | `chat` (entry), `agent-loop`, `compaction-summary`, `model-images`, `provider-*`, `ocr*`, `image-projection` |
 | `lib/conversation` | transcripts, drafts, attachments | `store`, `message-*`, `draft-store`, `file-import`, `drop-content` |

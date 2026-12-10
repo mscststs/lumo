@@ -2,6 +2,7 @@ import { defineConfig } from 'wxt';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import { themePreloadPlugin } from './lib/build/theme-preload-plugin';
+import { SIDE_PANEL_PATH } from './lib/shared/constants';
 
 // See https://wxt.dev/api/config.html
 export default defineConfig({
@@ -52,7 +53,7 @@ export default defineConfig({
       pages: ['sandbox.html'],
     },
     side_panel: {
-      default_path: 'sidepanel.html',
+      default_path: SIDE_PANEL_PATH,
     },
     action: {
       default_title: '__MSG_actionTitle__',

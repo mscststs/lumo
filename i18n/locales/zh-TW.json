@@ -392,7 +392,17 @@
       "panelScope": "側邊欄作用域",
       "panelScopeDesc": "側邊欄歸屬於視窗，還是跟隨目前分頁。選擇分頁時，每個分頁各自保留對話、分割版面與草稿；切換分頁不會中斷正在進行的回覆。",
       "panelScope_window": "視窗",
-      "panelScope_tab": "分頁"
+      "panelScope_tab": "分頁",
+      "panelNewTab": "側邊欄狀態",
+      "panelNewTabDesc": "同步：所有側邊欄同步開啟或關閉；隔離：每個分頁的側邊欄狀態獨立",
+      "panelNewTab_isolated": "隔離",
+      "panelNewTab_sync": "同步",
+      "panelNewTabEnterTitle": "側邊欄將關閉",
+      "panelNewTabEnterWarning": "切換為「隔離」會關閉目前已開啟的側邊欄，之後可用工具列圖示重新開啟。",
+      "panelNewTabEnterConfirm": "繼續",
+      "panelNewTabReloadWarning": "切回「同步」或「視窗」會重新載入擴充功能（Chrome 無法用其他方式清除分頁層級側邊欄），正在產生的回覆會中斷。",
+      "panelNewTabReloadTitle": "重新載入擴充功能？",
+      "panelNewTabReloadConfirm": "立即重新載入"
     },
     "execution": {
       "title": "執行",

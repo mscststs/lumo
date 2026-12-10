@@ -21,7 +21,13 @@
 
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { readActiveTabId, watchActiveTab, watchClosedTabs } from '@/lib/platform/active-tab';
-import { isTabScope, resolveScope, tabScope, windowScope } from '@/lib/platform/panel-scope';
+import {
+  isTabScope,
+  observeActiveTab,
+  resolveScope,
+  tabScope,
+  windowScope,
+} from '@/lib/platform/panel-scope';
 import { clearScopeState, copyScopeState } from '@/lib/platform/panel-storage';
 import {
   getPanelScope,
@@ -128,15 +134,31 @@ export function usePanelScopeSync(windowId: number | null): void {
       return;
     }
     let cancelled = false;
-    void readActiveTabId(windowId).then((tabId) => {
-      if (!cancelled) setActiveTabId(tabId);
-    });
-    const stop = watchActiveTab(windowId, (tabId) => {
-      if (!cancelled) setActiveTabId(tabId);
-    });
+    /**
+     * A hidden document keeps the tab it had.
+     *
+     * Tab-owned panels leave this document alive while the panel is closed on
+     * another tab; following the strip then would point the view (and its host
+     * slot) at a tab it does not belong to. See `observeActiveTab`.
+     */
+    const commit = (tabId: number | null) => {
+      if (cancelled) return;
+      const visible = document.visibilityState === 'visible';
+      setActiveTabId((previous) => observeActiveTab(previous, tabId, visible));
+    };
+    void readActiveTabId(windowId).then(commit);
+    const stop = watchActiveTab(windowId, commit);
+    // Becoming visible is the one moment a frozen document must catch up: the
+    // active tab now is its own, and the observations it ignored were somebody
+    // else's.
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') void readActiveTabId(windowId).then(commit);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelled = true;
       stop();
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [windowId, resolvedMode]);
 

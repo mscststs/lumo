@@ -51,7 +51,24 @@ export interface TurnEngine {
   onConversation(listener: (conversationId: string | null) => void): () => void;
   /** Another panel took this slot's conversation (a race); the view must move on. */
   onConversationTaken?(listener: (conversationId: string) => void): () => void;
+  /**
+   * Bind this view to its slot.
+   *
+   * Converges rather than replays: the same identity (scope, slot, conversation,
+   * close behaviour) is not re-sent, because only visibility actually changed.
+   */
   attach(info: AttachInfo): void;
+  /**
+   * Bind this view to its slot *unconditionally* — the way back onto the screen.
+   *
+   * A tab-owned panel document stays alive while its tab is in front of somebody
+   * else (`lib/platform/panel-ownership.ts`), so two documents can name the same
+   * `(scope, slot)`. Attaching is what gives the slot to the view that did it, and
+   * `attach` alone would be folded into a visibility update when only visibility
+   * changed — leaving the document the user is looking at mute. This is the one
+   * caller that has to say "I am the one on screen now" and be believed.
+   */
+  reclaim(info: AttachInfo): void;
   detach(interrupt: boolean): void;
   /**
    * The view is gone for good: detach, then drop the connection.
@@ -198,6 +215,14 @@ export class InlineTurnEngine implements TurnEngine {
     if (info.conversationId !== this.slot.currentConversationId) {
       this.slot.select(info.conversationId, null);
     }
+  }
+
+  /**
+   * The same thing as {@link attach} here: this slot lives in this document, so
+   * there is no second view to take it away from.
+   */
+  reclaim(info: AttachInfo): void {
+    this.attach(info);
   }
 
   detach(interrupt: boolean): void {

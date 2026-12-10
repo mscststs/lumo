@@ -394,7 +394,17 @@
       "panelScope": "Šoninio skydelio apimtis",
       "panelScopeDesc": "Ar šoninis skydelis priklauso savo langui, ar seka aktyvų skirtuką. Skirtuko režimu kiekvienas skirtukas turi atskirą pokalbį, padalintą išdėstymą ir juodraštį; perjungus skirtuką vykstantis atsakymas nesustabdomas.",
       "panelScope_window": "Langas",
-      "panelScope_tab": "Skirtukas"
+      "panelScope_tab": "Skirtukas",
+      "panelNewTab": "Šoninio skydelio būsena",
+      "panelNewTabDesc": "Sinchronizuoti: visi šoniniai skydeliai atsidaro arba užsidaro kartu. Atskirti: kiekvienas skirtukas turi savo šoninio skydelio būseną.",
+      "panelNewTab_isolated": "Atskirti",
+      "panelNewTab_sync": "Sinchronizuoti",
+      "panelNewTabEnterTitle": "Šoninis skydelis bus užvertas",
+      "panelNewTabEnterWarning": "„Atskirti“ užveria atidarytą šoninį skydelį; įrankių juostos piktograma jį vėl atidaro.",
+      "panelNewTabEnterConfirm": "Tęsti",
+      "panelNewTabReloadWarning": "Grįžus prie „Sinchronizuoti“ arba „Langas“ plėtinys įkeliamas iš naujo, nes Chrome negali kitaip pašalinti skirtuko skydelio; transliuojamas atsakymas sustos.",
+      "panelNewTabReloadTitle": "Įkelti plėtinį iš naujo?",
+      "panelNewTabReloadConfirm": "Įkelti dabar"
     },
     "execution": {
       "title": "Vykdymas",

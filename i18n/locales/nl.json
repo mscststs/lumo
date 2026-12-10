@@ -392,7 +392,17 @@
       "panelScope": "Bereik van het zijpaneel",
       "panelScopeDesc": "Of het zijpaneel bij zijn venster hoort of de actieve tab volgt. Per tabblad houdt elk tabblad een eigen gesprek, gesplitste indeling en concept; van tabblad wisselen stopt een lopend antwoord niet.",
       "panelScope_window": "Venster",
-      "panelScope_tab": "Tabblad"
+      "panelScope_tab": "Tabblad",
+      "panelNewTab": "Status van het zijpaneel",
+      "panelNewTabDesc": "Synchroniseren: alle zijpanelen openen of sluiten samen. Geïsoleerd: elk tabblad houdt zijn eigen zijpaneelstatus.",
+      "panelNewTab_isolated": "Geïsoleerd",
+      "panelNewTab_sync": "Synchroniseren",
+      "panelNewTabEnterTitle": "Het zijpaneel wordt gesloten",
+      "panelNewTabEnterWarning": "'Geïsoleerd' sluit het zijpaneel dat nu open is; het pictogram in de werkbalk opent het weer.",
+      "panelNewTabEnterConfirm": "Doorgaan",
+      "panelNewTabReloadWarning": "Terug naar 'Synchroniseren' of 'Venster' herlaadt de extensie, omdat Chrome het paneel van een tabblad niet anders kan verwijderen; een antwoord dat nog streamt stopt.",
+      "panelNewTabReloadTitle": "Extensie herladen?",
+      "panelNewTabReloadConfirm": "Nu herladen"
     },
     "execution": {
       "title": "Uitvoering",

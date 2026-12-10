@@ -393,7 +393,17 @@
       "panelScope": "Abast del plafó lateral",
       "panelScopeDesc": "Si el plafó lateral pertany a la seva finestra o segueix la pestanya activa. Amb l'abast per pestanya, cada pestanya manté la seva conversa, la disposició dividida i l'esborrany; canviar de pestanya no atura una resposta en curs.",
       "panelScope_window": "Finestra",
-      "panelScope_tab": "Pestanya"
+      "panelScope_tab": "Pestanya",
+      "panelNewTab": "Estat del plafó lateral",
+      "panelNewTabDesc": "Sincronitza: tots els plafons laterals s'obren o es tanquen alhora. Aïllat: cada pestanya manté el seu propi estat del plafó lateral.",
+      "panelNewTab_isolated": "Aïllat",
+      "panelNewTab_sync": "Sincronitza",
+      "panelNewTabEnterTitle": "El plafó lateral es tancarà",
+      "panelNewTabEnterWarning": "«Aïllat» tanca el plafó lateral obert; la icona de la barra d'eines el torna a obrir.",
+      "panelNewTabEnterConfirm": "Continua",
+      "panelNewTabReloadWarning": "Tornar a «Sincronitza» o «Finestra» recarrega l'extensió, perquè Chrome no pot treure el plafó d'una pestanya d'una altra manera; una resposta en curs s'aturarà.",
+      "panelNewTabReloadTitle": "Voleu recarregar l'extensió?",
+      "panelNewTabReloadConfirm": "Recarrega ara"
     },
     "execution": {
       "title": "Execució",

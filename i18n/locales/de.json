@@ -392,7 +392,17 @@
       "panelScope": "Geltungsbereich des Seitenleisten-Panels",
       "panelScopeDesc": "Ob die Seitenleiste zum Fenster gehört oder dem aktiven Tab folgt. Pro Tab bleiben Gespräch, geteiltes Layout und Entwurf getrennt; ein Tab-Wechsel bricht keine laufende Antwort ab.",
       "panelScope_window": "Fenster",
-      "panelScope_tab": "Tab"
+      "panelScope_tab": "Tab",
+      "panelNewTab": "Zustand der Seitenleiste",
+      "panelNewTabDesc": "Synchron: Alle Seitenleisten-Panels öffnen oder schließen gemeinsam. Isoliert: Jeder Tab behält seinen eigenen Seitenleisten-Zustand.",
+      "panelNewTab_isolated": "Isoliert",
+      "panelNewTab_sync": "Synchron",
+      "panelNewTabEnterTitle": "Die Seitenleiste wird geschlossen",
+      "panelNewTabEnterWarning": "„Isoliert“ schließt die aktuell geöffnete Seitenleiste; das Symbol in der Symbolleiste öffnet sie wieder.",
+      "panelNewTabEnterConfirm": "Weiter",
+      "panelNewTabReloadWarning": "Zurück zu „Synchron“ oder „Fenster“ lädt die Erweiterung neu, weil Chrome das Panel eines Tabs nicht anders entfernen kann; eine laufende Antwort bricht ab.",
+      "panelNewTabReloadTitle": "Erweiterung neu laden?",
+      "panelNewTabReloadConfirm": "Jetzt neu laden"
     },
     "execution": {
       "title": "Ausführung",

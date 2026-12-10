@@ -393,7 +393,17 @@
       "panelScope": "Portée du panneau latéral",
       "panelScopeDesc": "Le panneau latéral appartient à sa fenêtre ou suit l'onglet actif. Par onglet, la conversation, la disposition divisée et le brouillon restent distincts ; changer d'onglet n'interrompt pas une réponse en cours.",
       "panelScope_window": "Fenêtre",
-      "panelScope_tab": "Onglet"
+      "panelScope_tab": "Onglet",
+      "panelNewTab": "État du panneau latéral",
+      "panelNewTabDesc": "Synchroniser : tous les panneaux latéraux s'ouvrent ou se ferment ensemble. Isolé : chaque onglet garde son propre état du panneau latéral.",
+      "panelNewTab_isolated": "Isolé",
+      "panelNewTab_sync": "Synchroniser",
+      "panelNewTabEnterTitle": "Le panneau latéral va se fermer",
+      "panelNewTabEnterWarning": "« Isolé » ferme le panneau latéral ouvert ; l'icône de la barre d'outils le rouvre.",
+      "panelNewTabEnterConfirm": "Continuer",
+      "panelNewTabReloadWarning": "Revenir à « Synchroniser » ou « Fenêtre » recharge l'extension, car Chrome ne peut pas retirer le panneau d'un onglet autrement ; une réponse en cours s'arrête.",
+      "panelNewTabReloadTitle": "Recharger l'extension ?",
+      "panelNewTabReloadConfirm": "Recharger maintenant"
     },
     "execution": {
       "title": "Exécution",

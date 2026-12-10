@@ -142,3 +142,26 @@ export function resolveScope(input: ScopeResolution): PanelScope | null {
   if (activeTabId === undefined) return null;
   return activeTabId == null ? windowScope(windowId) : tabScope(windowId, activeTabId);
 }
+
+/**
+ * Apply a live active-tab observation to a panel document's scope input.
+ *
+ * A tab-scoped panel document used to die the moment the panel closed, so
+ * "follow the window's active tab" was always right. Tab-owned panels
+ * (`lib/platform/panel-ownership.ts`) keep the document alive while the panel is
+ * hidden, and then the active tab is somebody else's tab: following it would
+ * repoint this document — and the host slot its turn is attached to — at a tab it
+ * does not belong to. A document that is not on screen therefore keeps the tab it
+ * had, and re-reads the strip when it becomes visible again.
+ *
+ * Freezing is also what keeps several tab-owned documents safe: each one is
+ * visible on its own tab and frozen at it otherwise, so two of them never claim
+ * the same `(scope, slot)`.
+ */
+export function observeActiveTab(
+  previous: number | null | undefined,
+  observed: number | null,
+  visible: boolean,
+): number | null | undefined {
+  return visible ? observed : previous;
+}

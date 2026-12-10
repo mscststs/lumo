@@ -72,6 +72,8 @@ const settings = {
   turnNotification: DEFAULT_TURN_NOTIFICATION,
   programmaticTools: true,
   shellEngine: 'just-bash',
+  panelScope: 'window',
+  panelNewTab: 'sync',
 };
 
 h.state = settings;
@@ -80,6 +82,8 @@ afterEach(() => {
   cleanup();
   settings.compaction.enabled = true;
   settings.programmaticTools = true;
+  settings.panelScope = 'window';
+  settings.panelNewTab = 'sync';
 });
 
 const EXECUTION_KEYS = [
@@ -99,7 +103,14 @@ const EXECUTION_KEYS = [
 beforeAll(() => {
   captureJspi();
   setJspi(true);
-  (globalThis as unknown as { chrome: unknown }).chrome = { offscreen: {} };
+  // `offscreen` for the shell switch, `runtime.getContexts` for the panel-presence
+  // probe and `storage.session` for the applied panel mode — the last two feed the
+  // sidebar-state row, which disables both controls until the session is known.
+  (globalThis as unknown as { chrome: unknown }).chrome = {
+    offscreen: {},
+    runtime: { getContexts: async () => [] },
+    storage: { session: { get: async () => ({}), set: async () => {} } },
+  };
 });
 
 afterAll(() => {
@@ -158,6 +169,21 @@ describe('execution settings page', () => {
 });
 
 describe('personalization page', () => {
+  it('keeps the sidebar-state controls disabled until the session mode is known', async () => {
+    const chromeStub = (globalThis as unknown as {
+      chrome: { storage: { session: { get: () => Promise<Record<string, unknown>> } } };
+    }).chrome;
+    const read = chromeStub.storage.session.get;
+    chromeStub.storage.session.get = () => new Promise(() => {});
+    try {
+      render(<UISettingsPage />);
+      const scope = await screen.findByRole('combobox', { name: 'options.ui.panelScope' });
+      expect((scope as HTMLButtonElement).disabled).toBe(true);
+    } finally {
+      chromeStub.storage.session.get = read;
+    }
+  });
+
   it('no longer carries execution rows', async () => {
     render(<UISettingsPage />);
     await screen.findByText('options.ui.title');
@@ -171,5 +197,25 @@ describe('personalization page', () => {
     for (const key of EXECUTION_KEYS) {
       expect(screen.queryByText(key)).toBeNull();
     }
+  });
+
+  it('offers the new-tab row only while the panel follows the tab', async () => {
+    render(<UISettingsPage />);
+    await screen.findByText('options.ui.panelScope');
+    // Window scope has no notion of "which tab owns the panel".
+    expect(screen.queryByText('options.ui.panelNewTab')).toBeNull();
+    expect(
+      screen.queryByRole('combobox', { name: 'options.ui.panelNewTab' }),
+    ).toBeNull();
+
+    cleanup();
+    settings.panelScope = 'tab';
+    render(<UISettingsPage />);
+
+    expect(await screen.findByText('options.ui.panelNewTab')).toBeTruthy();
+    const row = await screen.findByRole('combobox', { name: 'options.ui.panelNewTab' });
+    // Enabled only once the applied session mode is known: guessing would either
+    // skip the reload question or ask it about a mode the session is not in.
+    expect((row as HTMLButtonElement).disabled).toBe(false);
   });
 });

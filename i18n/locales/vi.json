@@ -392,7 +392,17 @@
       "panelScope": "Phạm vi bảng bên",
       "panelScopeDesc": "Bảng bên thuộc về cửa sổ của nó hay đi theo thẻ đang hoạt động. Ở chế độ theo thẻ, mỗi thẻ giữ cuộc trò chuyện, bố cục chia đôi và bản nháp riêng; chuyển thẻ không dừng câu trả lời đang chạy.",
       "panelScope_window": "Cửa sổ",
-      "panelScope_tab": "Thẻ"
+      "panelScope_tab": "Thẻ",
+      "panelNewTab": "Trạng thái bảng bên",
+      "panelNewTabDesc": "Đồng bộ: mọi bảng bên mở hoặc đóng cùng nhau. Tách biệt: mỗi tab giữ trạng thái bảng bên riêng.",
+      "panelNewTab_isolated": "Tách biệt",
+      "panelNewTab_sync": "Đồng bộ",
+      "panelNewTabEnterTitle": "Bảng bên sẽ đóng",
+      "panelNewTabEnterWarning": "«Tách biệt» đóng bảng bên đang mở; biểu tượng trên thanh công cụ mở lại.",
+      "panelNewTabEnterConfirm": "Tiếp tục",
+      "panelNewTabReloadWarning": "Quay lại «Đồng bộ» hoặc «Cửa sổ» sẽ tải lại tiện ích, vì Chrome không thể gỡ bảng của tab theo cách khác; câu trả lời đang truyền sẽ dừng.",
+      "panelNewTabReloadTitle": "Tải lại tiện ích?",
+      "panelNewTabReloadConfirm": "Tải lại ngay"
     },
     "execution": {
       "title": "Thực thi",

@@ -392,7 +392,17 @@
       "panelScope": "સાઇડ પેનલનો વ્યાપ",
       "panelScopeDesc": "સાઇડ પેનલ તેની વિન્ડોનું છે કે સક્રિય ટૅબને અનુસરે છે. ટૅબ મોડમાં દરેક ટૅબ પોતાની વાતચીત, વિભાજિત લેઆઉટ અને ડ્રાફ્ટ રાખે છે; ટૅબ બદલવાથી ચાલુ જવાબ અટકતો નથી.",
       "panelScope_window": "વિન્ડો",
-      "panelScope_tab": "ટૅબ"
+      "panelScope_tab": "ટૅબ",
+      "panelNewTab": "સાઇડ પેનલની સ્થિતિ",
+      "panelNewTabDesc": "સમન્વય: બધી સાઇડ પેનલ સાથે ખૂલે છે કે બંધ થાય છે. અલગ: દરેક ટૅબ પોતાની સાઇડ પેનલની સ્થિતિ રાખે છે.",
+      "panelNewTab_isolated": "અલગ",
+      "panelNewTab_sync": "સમન્વય",
+      "panelNewTabEnterTitle": "સાઇડ પેનલ બંધ થશે",
+      "panelNewTabEnterWarning": "「અલગ」 હાલ ખુલ્લી સાઇડ પેનલ બંધ કરે છે; ટૂલબાર આઇકન તેને ફરી ખોલે છે.",
+      "panelNewTabEnterConfirm": "ચાલુ રાખો",
+      "panelNewTabReloadWarning": "「સમન્વય」 કે 「વિન્ડો」 પર પાછા જવાથી એક્સ્ટેન્શન ફરી લોડ થશે, કારણ કે Chrome ટૅબની પૅનલ બીજી કોઈ રીતે દૂર કરી શકતું નથી; સ્ટ્રીમ થતો જવાબ અટકી જશે.",
+      "panelNewTabReloadTitle": "એક્સ્ટેન્શન ફરી લોડ કરવું છે?",
+      "panelNewTabReloadConfirm": "હમણાં લોડ કરો"
     },
     "execution": {
       "title": "અમલ",

@@ -392,7 +392,17 @@
       "panelScope": "Sidopanelens omfattning",
       "panelScopeDesc": "Om sidopanelen tillhör sitt fönster eller följer den aktiva fliken. Per flik behåller varje flik sin egen konversation, delade layout och utkast; att byta flik stoppar inte ett pågående svar.",
       "panelScope_window": "Fönster",
-      "panelScope_tab": "Flik"
+      "panelScope_tab": "Flik",
+      "panelNewTab": "Sidopanelens tillstånd",
+      "panelNewTabDesc": "Synkronisera: alla sidopaneler öppnas eller stängs tillsammans. Isolerad: varje flik har sin egen sidopanelstatus.",
+      "panelNewTab_isolated": "Isolerad",
+      "panelNewTab_sync": "Synkronisera",
+      "panelNewTabEnterTitle": "Sidopanelen stängs",
+      "panelNewTabEnterWarning": "”Isolerad” stänger sidopanelen som är öppen nu; ikonen i verktygsfältet öppnar den igen.",
+      "panelNewTabEnterConfirm": "Fortsätt",
+      "panelNewTabReloadWarning": "Att gå tillbaka till ”Synkronisera” eller ”Fönster” läser om tillägget, eftersom Chrome inte kan ta bort en fliks panel på annat sätt; ett svar som streamas avbryts.",
+      "panelNewTabReloadTitle": "Läs om tillägget?",
+      "panelNewTabReloadConfirm": "Läs om nu"
     },
     "execution": {
       "title": "Utförande",

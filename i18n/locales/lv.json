@@ -393,7 +393,17 @@
       "panelScope": "Sānu paneļa tvērums",
       "panelScopeDesc": "Vai sānu panelis pieder savam logam vai seko aktīvajai cilnei. Cilnes režīmā katrai cilnei ir sava saruna, sadalītais izkārtojums un melnraksts; cilnes maiņa neaptur notiekošo atbildi.",
       "panelScope_window": "Logs",
-      "panelScope_tab": "Cilne"
+      "panelScope_tab": "Cilne",
+      "panelNewTab": "Sānu paneļa stāvoklis",
+      "panelNewTabDesc": "Sinhronizēt: visi sānu paneļi atveras vai aizveras kopā. Atsevišķi: katrai cilnei ir savs sānu paneļa stāvoklis.",
+      "panelNewTab_isolated": "Atsevišķi",
+      "panelNewTab_sync": "Sinhronizēt",
+      "panelNewTabEnterTitle": "Sānu panelis tiks aizvērts",
+      "panelNewTabEnterWarning": "“Atsevišķi” aizver pašlaik atvērto sānu paneli; rīkjoslas ikona to atver vēlreiz.",
+      "panelNewTabEnterConfirm": "Turpināt",
+      "panelNewTabReloadWarning": "Atgriešanās pie “Sinhronizēt” vai “Logs” pārlādē paplašinājumu, jo Chrome citādi nevar noņemt cilnes paneli; straumējamā atbilde apstāsies.",
+      "panelNewTabReloadTitle": "Pārlādēt paplašinājumu?",
+      "panelNewTabReloadConfirm": "Pārlādēt tagad"
     },
     "execution": {
       "title": "Izpilde",

@@ -392,7 +392,17 @@
       "panelScope": "साइड पैनल का दायरा",
       "panelScopeDesc": "क्या साइड पैनल अपनी विंडो का है या सक्रिय टैब का अनुसरण करता है। टैब मोड में हर टैब की अपनी बातचीत, विभाजित लेआउट और ड्राफ़्ट रहते हैं; टैब बदलने पर चल रहा उत्तर नहीं रुकता।",
       "panelScope_window": "विंडो",
-      "panelScope_tab": "टैब"
+      "panelScope_tab": "टैब",
+      "panelNewTab": "साइड पैनल की स्थिति",
+      "panelNewTabDesc": "सिंक: सभी साइड पैनल एक साथ खुलते या बंद होते हैं। पृथक: हर टैब अपनी साइड पैनल स्थिति रखता है।",
+      "panelNewTab_isolated": "पृथक",
+      "panelNewTab_sync": "सिंक",
+      "panelNewTabEnterTitle": "साइड पैनल बंद हो जाएगा",
+      "panelNewTabEnterWarning": "「पृथक」 अभी खुला साइड पैनल बंद कर देता है; टूलबार आइकन उसे फिर खोल देता है।",
+      "panelNewTabEnterConfirm": "जारी रखें",
+      "panelNewTabReloadWarning": "「सिंक」 या 「विंडो」 पर लौटने से एक्सटेंशन फिर से लोड होगा, क्योंकि Chrome टैब का पैनल किसी और तरह नहीं हटा सकता; स्ट्रीम हो रहा उत्तर रुक जाएगा।",
+      "panelNewTabReloadTitle": "एक्सटेंशन फिर से लोड करें?",
+      "panelNewTabReloadConfirm": "अभी लोड करें"
     },
     "execution": {
       "title": "निष्पादन",

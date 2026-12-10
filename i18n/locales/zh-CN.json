@@ -392,7 +392,17 @@
       "panelScope": "侧边栏作用域",
       "panelScopeDesc": "侧边栏归属于窗口，还是跟随当前标签页。选择标签页时，每个标签页各自保留对话、分屏布局和草稿；切换标签页不会中断正在进行的回复。",
       "panelScope_window": "窗口",
-      "panelScope_tab": "标签页"
+      "panelScope_tab": "标签页",
+      "panelNewTab": "侧边栏状态",
+      "panelNewTabDesc": "同步：所有侧边栏同步开启或关闭；隔离：每个标签页的侧边栏状态独立",
+      "panelNewTab_isolated": "隔离",
+      "panelNewTab_sync": "同步",
+      "panelNewTabEnterTitle": "侧边栏将关闭",
+      "panelNewTabEnterWarning": "切换为「隔离」会关闭当前已打开的侧边栏，之后可用工具栏图标重新打开。",
+      "panelNewTabEnterConfirm": "继续",
+      "panelNewTabReloadWarning": "切回「同步」或「窗口」会重新加载扩展（Chrome 无法用其他方式清除标签页级侧边栏），正在生成的回复会中断。",
+      "panelNewTabReloadTitle": "重新加载扩展？",
+      "panelNewTabReloadConfirm": "立即重载"
     },
     "execution": {
       "title": "执行",

@@ -393,7 +393,17 @@
       "panelScope": "היקף פאנל הצד",
       "panelScopeDesc": "האם פאנל הצד שייך לחלון שלו או עוקב אחר הכרטיסייה הפעילה. במצב לפי כרטיסייה, לכל כרטיסייה יש שיחה, פריסה מפוצלת וטיוטה נפרדות; מעבר בין כרטיסיות לא עוצר תשובה שרצה.",
       "panelScope_window": "חלון",
-      "panelScope_tab": "כרטיסייה"
+      "panelScope_tab": "כרטיסייה",
+      "panelNewTab": "מצב פאנל הצד",
+      "panelNewTabDesc": "סנכרן: כל פאנלי הצד נפתחים או נסגרים יחד. מבודד: כל לשונית שומרת על מצב פאנל הצד שלה.",
+      "panelNewTab_isolated": "מבודד",
+      "panelNewTab_sync": "סנכרן",
+      "panelNewTabEnterTitle": "פאנל הצד ייסגר",
+      "panelNewTabEnterWarning": "האפשרות „מבודד” סוגרת את פאנל הצד הפתוח כעת; סמל סרגל הכלים פותח אותו שוב.",
+      "panelNewTabEnterConfirm": "המשך",
+      "panelNewTabReloadWarning": "חזרה ל„סנכרן” או „חלון” טוענת מחדש את התוסף, כי Chrome אינו יכול להסיר פאנל של לשונית בדרך אחרת; תגובה שמוזרמת תיעצר.",
+      "panelNewTabReloadTitle": "לטעון מחדש את התוסף?",
+      "panelNewTabReloadConfirm": "טען מחדש עכשיו"
     },
     "execution": {
       "title": "ביצוע",

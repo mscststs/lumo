@@ -80,7 +80,9 @@ import {
 } from '@/lib/settings/close-panel';
 import { DEFAULT_RUNNING_BADGE, normalizeRunningBadge } from '@/lib/settings/running-badge';
 import {
+  DEFAULT_PANEL_NEW_TAB_MODE,
   DEFAULT_PANEL_SCOPE_MODE,
+  normalizePanelNewTabMode,
   normalizePanelScopeMode,
 } from '@/lib/settings/panel-scope-mode';
 import { DEFAULT_CHAT_SCROLL_MODE, normalizeChatScrollMode } from '@/lib/settings/chat-scroll';
@@ -229,6 +231,7 @@ const DEFAULT_UI_SETTINGS: UISettings = {
   closePanelBehavior: DEFAULT_CLOSE_PANEL_BEHAVIOR,
   runningBadge: DEFAULT_RUNNING_BADGE,
   panelScope: DEFAULT_PANEL_SCOPE_MODE,
+  panelNewTab: DEFAULT_PANEL_NEW_TAB_MODE,
 };
 
 /**
@@ -349,6 +352,10 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // A config that predates this setting must keep the shipped behaviour:
       // one panel per window, shared by every tab.
       panelScope: normalizePanelScopeMode(raw.panelScope),
+      // A config that predates this option lands on the shipped default.
+      // Isolation only takes effect in tab scope, so a window-scoped install
+      // keeps behaving exactly as it did.
+      panelNewTab: normalizePanelNewTabMode(raw.panelNewTab),
       };
     },
   },

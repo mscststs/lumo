@@ -274,6 +274,13 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
    * to a new chat" and abandon the turn this panel was showing.
    */
   const ensuredHostRef = useRef(false);
+  /**
+   * The attach payload for the current view state.
+   *
+   * Kept so a document that comes back on screen can re-attach with the values of
+   * its latest render without recomputing them from a stale closure.
+   */
+  const attachInfoRef = useRef<AttachInfo | null>(null);
   useEffect(() => {
     void (async () => {
       try {
@@ -291,10 +298,18 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
         slot,
         conversationId: currentConversation?.id ?? null,
         closeBehavior: closePanelBehavior,
-        // A mounted panel is one the user can see: nothing renders a panel the
-        // layout has taken off screen, so visibility is the document's alone.
         panelVisible: document.visibilityState === 'visible',
       };
+      // Recorded either way: the visibility effect below needs this payload to
+      // attach with the values of the latest render.
+      attachInfoRef.current = info;
+      // A document that is not on screen does not claim the slot. Tab-owned panels
+      // stay mounted while another tab is in front
+      // (`lib/platform/panel-ownership.ts`), so "mounted" no longer implies "on
+      // screen", and an attach from here would take the slot away from the view
+      // the user is actually looking at. The visibility effect attaches on the way
+      // back.
+      if (!info.panelVisible) return;
       engine.attach(info);
     })();
   }, [
@@ -308,16 +323,29 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
   ]);
 
   /**
-   * Tell the host what the user can actually see.
+   * Tell the host what the user can actually see — and take the slot back when the
+   * document comes back on screen.
    *
-   * Notifications (`'away'`) and the toolbar badge both depend on it. Only a
-   * hidden *document* counts: a panel the layout has taken off screen is
-   * unmounted and its turn already stopped, so there is no such thing as a
-   * panel that is running but not visible.
+   * Notifications (`'away'`) and the toolbar badge both depend on visibility. Only
+   * a hidden *document* counts: a panel the layout has taken off screen is
+   * unmounted and its turn already stopped.
+   *
+   * Claiming the slot on the way back is what keeps the view the user is looking at
+   * the one that owns it. A document can outlive its own visibility (a tab-owned
+   * panel, see `lib/platform/panel-ownership.ts`), and two documents can name the
+   * same `(scope, slot)` — a tab that kept its own panel entry and the window-wide
+   * one. The host gives a slot to the last view that attached, so a plain
+   * `attach` here would be folded into a visibility update (nothing but visibility
+   * changed) and the visible panel would stay mute; `reclaim` is the attach the
+   * host needs to hand it over.
    */
   useEffect(() => {
     const onVisibility = () => {
-      engine.setVisible(document.visibilityState === 'visible');
+      const visible = document.visibilityState === 'visible';
+      engine.setVisible(visible);
+      if (!visible) return;
+      const info = attachInfoRef.current;
+      if (info) engine.reclaim({ ...info, panelVisible: true });
     };
     onVisibility();
     document.addEventListener('visibilitychange', onVisibility);

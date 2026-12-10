@@ -392,7 +392,17 @@
       "panelScope": "사이드 패널 범위",
       "panelScopeDesc": "사이드 패널을 창에 속하게 할지, 현재 탭을 따라가게 할지 선택합니다. 탭 단위에서는 탭마다 대화, 분할 레이아웃, 임시 저장이 따로 유지되며 탭을 전환해도 진행 중인 응답은 중단되지 않습니다.",
       "panelScope_window": "창",
-      "panelScope_tab": "탭"
+      "panelScope_tab": "탭",
+      "panelNewTab": "사이드 패널 상태",
+      "panelNewTabDesc": "동기화: 모든 사이드 패널이 함께 열리고 닫힙니다. 격리: 탭마다 사이드 패널 상태를 따로 유지합니다.",
+      "panelNewTab_isolated": "격리",
+      "panelNewTab_sync": "동기화",
+      "panelNewTabEnterTitle": "사이드 패널이 닫힙니다",
+      "panelNewTabEnterWarning": "‘격리’로 전환하면 열려 있는 사이드 패널이 닫힙니다. 도구 모음 아이콘으로 다시 열 수 있습니다.",
+      "panelNewTabEnterConfirm": "계속",
+      "panelNewTabReloadWarning": "‘동기화’ 또는 ‘창’으로 돌아가면 확장 프로그램이 다시 로드됩니다. Chrome이 탭의 패널을 다른 방법으로 제거할 수 없기 때문이며, 스트리밍 중인 응답은 중단됩니다.",
+      "panelNewTabReloadTitle": "확장 프로그램을 다시 로드할까요?",
+      "panelNewTabReloadConfirm": "지금 다시 로드"
     },
     "execution": {
       "title": "실행",

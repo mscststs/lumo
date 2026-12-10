@@ -394,7 +394,17 @@
       "panelScope": "Rozsah bočného panela",
       "panelScopeDesc": "Či bočný panel patrí svojmu oknu alebo sleduje aktívnu kartu. V režime karty má každá karta vlastnú konverzáciu, rozdelené rozloženie a koncept; prepnutie karty nezastaví prebiehajúcu odpoveď.",
       "panelScope_window": "Okno",
-      "panelScope_tab": "Karta"
+      "panelScope_tab": "Karta",
+      "panelNewTab": "Stav bočného panela",
+      "panelNewTabDesc": "Synchronizovať: všetky bočné panely sa otvárajú alebo zatvárajú spoločne. Izolovať: každá karta má vlastný stav bočného panela.",
+      "panelNewTab_isolated": "Izolovať",
+      "panelNewTab_sync": "Synchronizovať",
+      "panelNewTabEnterTitle": "Bočný panel sa zavrie",
+      "panelNewTabEnterWarning": "„Izolovať“ zavrie práve otvorený bočný panel; ikona na paneli nástrojov ho znova otvorí.",
+      "panelNewTabEnterConfirm": "Pokračovať",
+      "panelNewTabReloadWarning": "Návrat na „Synchronizovať“ alebo „Okno“ znovu načíta rozšírenie, pretože Chrome nevie panel karty odstrániť inak; prebiehajúca odpoveď sa zastaví.",
+      "panelNewTabReloadTitle": "Znovu načítať rozšírenie?",
+      "panelNewTabReloadConfirm": "Načítať teraz"
     },
     "execution": {
       "title": "Vykonávanie",

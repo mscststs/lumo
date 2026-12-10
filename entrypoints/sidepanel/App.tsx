@@ -35,19 +35,38 @@ export default function App() {
   const scope = usePanelScope();
 
   useEffect(() => {
-    let closed = false;
-    emitEvent('sidepanel:opened', {});
-
-    const announceClosed = () => {
-      if (closed) return;
-      closed = true;
-      emitEvent('sidepanel:closed', {});
+    /*
+     * "Open" means on screen, not merely alive.
+     *
+     * A window-owned panel is either shown or gone, so mount and pagehide were a
+     * faithful pair. A tab-owned one (see `lib/platform/panel-ownership.ts`) stays
+     * loaded while another tab is in front of it, so visibility is what the events
+     * have to follow from here.
+     *
+     * Presence does not read this as truth: it re-probes `runtime.getContexts`,
+     * which counts hidden documents on purpose
+     * (`lib/platform/side-panel-presence.ts`). These events are the *trigger*, and
+     * saying "closed" the moment a panel leaves the screen is what keeps the
+     * trigger honest.
+     */
+    let announced: 'opened' | 'closed' | null = null;
+    const announce = (next: 'opened' | 'closed') => {
+      if (announced === next) return;
+      announced = next;
+      emitEvent(next === 'opened' ? 'sidepanel:opened' : 'sidepanel:closed', {});
     };
+    const syncVisibility = () =>
+      announce(document.visibilityState === 'visible' ? 'opened' : 'closed');
+
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
     // `pagehide` is the last reliable moment the document is still alive; the
     // `beforeunload` guard makes the pair idempotent.
+    const announceClosed = () => announce('closed');
     window.addEventListener('pagehide', announceClosed);
     window.addEventListener('beforeunload', announceClosed);
     return () => {
+      document.removeEventListener('visibilitychange', syncVisibility);
       window.removeEventListener('pagehide', announceClosed);
       window.removeEventListener('beforeunload', announceClosed);
     };

@@ -392,7 +392,17 @@
       "panelScope": "Omfang for sidepanelet",
       "panelScopeDesc": "Om sidepanelet tilhører vinduet sitt eller følger den aktive fanen. Per fane beholder hver fane sin egen samtale, delte layout og kladd; når du bytter fane, stopper ikke et svar som pågår.",
       "panelScope_window": "Vindu",
-      "panelScope_tab": "Fane"
+      "panelScope_tab": "Fane",
+      "panelNewTab": "Sidepanelets tilstand",
+      "panelNewTabDesc": "Synkroniser: alle sidepaneler åpnes eller lukkes sammen. Isolert: hver fane har sin egen sidepanelstatus.",
+      "panelNewTab_isolated": "Isolert",
+      "panelNewTab_sync": "Synkroniser",
+      "panelNewTabEnterTitle": "Sidepanelet lukkes",
+      "panelNewTabEnterWarning": "«Isolert» lukker sidepanelet som er åpent nå; ikonet i verktøylinjen åpner det igjen.",
+      "panelNewTabEnterConfirm": "Fortsett",
+      "panelNewTabReloadWarning": "Å gå tilbake til «Synkroniser» eller «Vindu» laster utvidelsen på nytt, fordi Chrome ikke kan fjerne panelet til en fane på annen måte; et svar som strømmer stopper.",
+      "panelNewTabReloadTitle": "Laste utvidelsen på nytt?",
+      "panelNewTabReloadConfirm": "Last på nytt nå"
     },
     "execution": {
       "title": "Utførelse",

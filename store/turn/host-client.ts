@@ -122,9 +122,27 @@ export class TurnHostClient implements TurnEngine {
   }
 
   attach(info: AttachInfo): void {
+    this.bind(info, false);
+  }
+
+  /**
+   * Re-attach even though nothing but visibility changed.
+   *
+   * `attach` folds that case into a `visibility` command, which tells the host
+   * what the slot should report but not *who* is reporting it: a document that
+   * was hidden while another one attached would stay mute on the way back. This
+   * sends the `attach` the host needs to hand the slot over
+   * (`TurnHost.runCommand` → `bindPort`), and is only used when a document
+   * becomes visible.
+   */
+  reclaim(info: AttachInfo): void {
+    this.bind(info, true);
+  }
+
+  private bind(info: AttachInfo, force: boolean): void {
     if (this.parked) return;
     const changed =
-      !this.info ||
+      this.info == null ||
       !sameScope(this.info.scope, info.scope) ||
       this.info.slot !== info.slot ||
       this.info.conversationId !== info.conversationId ||
@@ -135,7 +153,7 @@ export class TurnHostClient implements TurnEngine {
       return;
     }
     // Visibility changes are cheap and idempotent; identity changes re-attach.
-    if (changed) this.postCommand({ type: 'attach', ...info });
+    if (force || changed) this.postCommand({ type: 'attach', ...info });
     else this.postCommand({ type: 'visibility', visible: info.panelVisible });
   }
 

@@ -13,11 +13,78 @@ So "follow the active tab" is not a second panel — it is a different **scope**
 the one panel. Everything per-panel (conversation pointer, split layout, drafts,
 model choice, the turn host's slot table) is keyed by `(scope, slot)`.
 
-The panel document is deliberately **not** tab-specific (`path` stays global).
-A tab-specific path would make every tab switch reload the document — the bundle
-re-parsed, React state lost — and Chromium does not promise that a hidden
-per-tab instance stays alive. One document that re-renders for another scope costs
-nothing and depends on nothing undocumented.
+The panel document is deliberately **not** tab-specific (`path` stays global) in
+both shipped modes. A tab-specific path would make every tab switch reload the
+document — the bundle re-parsed, React state lost — and Chromium does not promise
+that a hidden per-tab instance stays alive. One document that re-renders for
+another scope costs nothing and depends on nothing undocumented.
+
+## Who owns the surface
+
+`uiSettings.panelScope` decides what the panel is *about*; `uiSettings.panelNewTab`
+decides what opening a tab does to it (`'sync'` or `'isolated'`). Only the pair
+`tab` + `isolated` changes the surface itself, and
+`lib/platform/panel-ownership.ts` is the one place that tells Chrome about it:
+
+| mode | registration | a new tab | coming back |
+|---|---|---|---|
+| `window` (default) | extension-wide entry enabled | panel stays open, showing the window's chat | unchanged |
+| `tab` + `isolated` (default) | extension-wide entry **disabled**; a tab gets its own entry as it is activated | panel closes | panel reappears, same document |
+| `tab` + `sync` | extension-wide entry enabled | panel stays open on the new tab's own blank chat | unchanged |
+
+Leaving `tab` + `isolated` is the one direction that is not live: those entries
+cannot be removed, so the switch restores the window-wide entry and reloads the
+extension (see the boundaries below). The settings page asks before writing that
+change, because the reload is destructive; cancelling leaves the stored pair and
+the control untouched. It also asks before the *other* change — entering tab-owned
+panels closes the panel that is open right now — but only while a panel is on
+screen, since otherwise there is nothing to see happen
+(`panelChangeEffect` in `lib/settings/panel-scope-mode.ts`).
+
+A tab is registered when it is created, when it is activated, and when it is
+replaced (`chrome.tabs.onReplaced`): a prerendered or BFCache-restored tab arrives
+under a new id, and Chrome hands the old entry to nobody.
+
+Tab-owned mode uses Chrome's own per-tab panel state instead of any call of ours
+(`lib/platform/panel-ownership.ts` is the only writer):
+`sidePanel.open()` needs a user gesture, so "close it on the new tab and open it
+again on the way back" cannot be written as a pair of API calls. Measured on
+Chrome 156 — the same behaviour the extension relies on, not a documented
+promise:
+
+| observation | result |
+|---|---|
+| switch to a tab with no entry | panel closes; its document stays alive, `visibilityState: 'hidden'` |
+| switch back to a tab whose panel was open | panel reappears, same `documentId` (no reload) |
+| register a tab, never open it | no panel on that tab |
+| user closes the panel (X, `/exit`), then returns | stays closed — Chrome clears that tab's state |
+| `setOptions({ enabled: false })` | closes the open panel immediately |
+| toolbar action click | still opens/toggles the panel (Chrome's `openPanelOnActionClick`) |
+| `setOptions({ tabId, path: '' })` | the tab has no panel; its document is destroyed |
+
+Everything per-tab (conversation pointer, layout, drafts, host slot) is unchanged:
+the key is still `(scope, slot)`, and a tab-owned document simply resolves its
+scope to its own tab. Two rules make that safe:
+
+- **A hidden document keeps its tab** (`observeActiveTab` in `panel-scope.ts`). It
+  is only on screen when its own tab is active, so following the strip while
+  hidden would repoint it — and the host slot its turn is attached to — at another
+  tab. Frozen, several tab-owned documents coexist without ever claiming the same
+  `(scope, slot)`; they also tell the host `panelVisible: false` while hidden, so
+  the badge and the completion notification stay honest.
+- **`sidepanel:opened`/`closed` mean on screen, not merely alive**
+  (`entrypoints/sidepanel/App.tsx` emits them on `visibilitychange`). Presence
+  itself still asks the browser (`runtime.getContexts`, which counts hidden
+  documents) and treats these events as triggers, so the two do not contradict
+  each other — see the presence boundary below.
+- **A hidden document does not claim the host slot.** The view registers its attach
+  payload either way, but only attaches while it is on screen; coming back
+  re-attaches unconditionally (`TurnEngine.reclaim`), because the host gives a slot
+  to the last view that attached and a plain re-attach there would be folded into a
+  visibility update.
+
+The document stays the same one for every mode: `sidepanel.html`, one bundle, and
+in tab-owned mode one instance per tab that ever opened the panel.
 
 ## Identity
 
@@ -249,6 +316,39 @@ string log in an offscreen document nobody opens devtools on.
 - **Tab ids are session-scoped.** A closed tab's scope state is cleared as soon as a
   panel sees the tab close (`clearScopeState`), and everything else is session-scoped
   and inert; composer drafts are additionally pruned when their tab is gone.
+- **Tab-owned panels are one document per owned tab.** Chrome keeps a hidden
+  tab-specific panel document alive, which is what makes the return instant and
+  mid-stream; it also means one full app instance per tab that ever opened the
+  panel. There is no eviction: dropping a tab's registration (`path: ''`) is
+  permanent, and would cost that tab its panel for good. A session that opens the
+  panel on many tabs therefore holds many documents.
+- **Leaving tab-owned mode reloads the extension.** Chrome has no API to remove a
+  tab's entry (navigation, reload, discard and moving a tab between windows all
+  keep it), and only reloading the extension drops the whole set — measured: after
+  a reload, `getOptions({ tabId })` no longer carries a `tabId`. So switching back
+  restores the window-wide entry and reloads. That is deliberate: the alternative
+  is a window holding both models at once, which shows up as one chat rendered by
+  several documents that disagree about progress. The settings page asks for
+  confirmation first, and the dialog names the cost: the offscreen host goes with
+  the reload, so a reply that is streaming right now stops. Cancelling writes
+  nothing — the previous pair stays stored and the control returns to it.
+- **Changing the mode closes the open panel.** Disabling the extension-wide entry
+  is what turns the surface per-tab, and Chrome applies it immediately. Nothing
+  reopens it for you: `open()` needs a user gesture, so the next action click (or
+  the next visit to a tab that owns a panel) is the one that brings it back. The
+  way back does not even have that option: the reload closes every panel, and the
+  window-owned one returns on the next click. Both directions ask first: the reload
+  one is destructive, and the entering one closes a panel the user can see.
+- **Presence is "a panel document exists".** `runtime.getContexts` counts hidden
+  tab-owned documents, so the options page's drag-to-panel affordance can be
+  offered while the panel is not on screen. Being permissive there only leaves an
+  affordance unused (see `lib/platform/side-panel-presence.ts`). The
+  `sidepanel:opened`/`closed` events are on-screen facts and are used as re-probe
+  triggers only; a consumer that needs "visible right now" has to combine the two
+  rather than read either as the answer.
+- **Window scope ignores `panelNewTab`.** With one shared workspace, "which tab
+  owns the panel" has no meaning; the control is hidden and the stored value is
+  kept for whenever the panel returns to tab scope.
 - **A pointer may name a deleted conversation.** The restore path clears it instead
   of re-reading a missing record on every mount, and `forget` clears every scope
   that pointed at the deleted conversation.

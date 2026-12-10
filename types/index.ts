@@ -6,7 +6,7 @@ import type { BusySendBehavior } from '@/lib/settings/busy-send';
 import type { ChatScrollMode } from '@/lib/settings/chat-scroll';
 import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
 import type { RunningBadgeMode } from '@/lib/settings/running-badge';
-import type { PanelScopeMode } from '@/lib/settings/panel-scope-mode';
+import type { PanelNewTabMode, PanelScopeMode } from '@/lib/settings/panel-scope-mode';
 
 /**
  * Which wire protocol to talk to the provider with.
@@ -329,6 +329,14 @@ export interface UISettings {
    * scope setting, not a count. See `lib/settings/panel-scope-mode.ts`.
    */
   panelScope: PanelScopeMode;
+  /**
+   * What a *new tab* does to a tab-scoped panel: keep one state for every tab
+   * (`'sync'`) or let each tab own its own (`'isolated'`, the default). Only
+   * meaningful with `panelScope: 'tab'`; with `'isolated'` the panel is
+   * registered per tab and Chrome itself remembers which tabs have it. See
+   * `lib/platform/panel-ownership.ts`.
+   */
+  panelNewTab: PanelNewTabMode;
 }
 
 // Slash-command settings live in `lib/slash-commands.ts` and are re-exported

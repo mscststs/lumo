@@ -392,7 +392,17 @@
       "panelScope": "Cakupan panel samping",
       "panelScopeDesc": "Apakah panel samping milik jendelanya atau mengikuti tab aktif. Dengan cakupan per tab, setiap tab menyimpan percakapan, tata letak terbagi, dan drafnya sendiri; berpindah tab tidak menghentikan balasan yang sedang berjalan.",
       "panelScope_window": "Jendela",
-      "panelScope_tab": "Tab"
+      "panelScope_tab": "Tab",
+      "panelNewTab": "Status panel samping",
+      "panelNewTabDesc": "Sinkronkan: semua panel samping terbuka atau tertutup bersamaan. Terpisah: setiap tab menyimpan status panel sampingnya sendiri.",
+      "panelNewTab_isolated": "Terpisah",
+      "panelNewTab_sync": "Sinkronkan",
+      "panelNewTabEnterTitle": "Panel samping akan ditutup",
+      "panelNewTabEnterWarning": "«Terpisah» menutup panel samping yang sedang terbuka; ikon di bilah alat membukanya lagi.",
+      "panelNewTabEnterConfirm": "Lanjutkan",
+      "panelNewTabReloadWarning": "Kembali ke «Sinkronkan» atau «Jendela» memuat ulang ekstensi, karena Chrome tidak dapat menghapus panel tab dengan cara lain; balasan yang sedang streaming akan berhenti.",
+      "panelNewTabReloadTitle": "Muat ulang ekstensi?",
+      "panelNewTabReloadConfirm": "Muat Ulang Sekarang"
     },
     "execution": {
       "title": "Eksekusi",

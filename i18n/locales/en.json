@@ -392,7 +392,17 @@
       "panelScope": "Side Panel Scope",
       "panelScopeDesc": "Whether the side panel belongs to its window or follows the active tab. Per-tab keeps a separate conversation, split layout and draft for each tab; switching tabs never stops a running reply.",
       "panelScope_window": "Window",
-      "panelScope_tab": "Tab"
+      "panelScope_tab": "Tab",
+      "panelNewTab": "Side Panel State",
+      "panelNewTabDesc": "Sync: every side panel opens and closes together. Isolated: each tab keeps its own side panel state.",
+      "panelNewTab_isolated": "Isolated",
+      "panelNewTab_sync": "Sync",
+      "panelNewTabEnterTitle": "The side panel will close",
+      "panelNewTabEnterWarning": "Switching to Isolated closes the side panel that is open now; the toolbar icon opens it again.",
+      "panelNewTabEnterConfirm": "Continue",
+      "panelNewTabReloadWarning": "Switching back to Sync or Window reloads the extension, because Chrome cannot drop a tab's panel any other way; a reply that is still streaming stops.",
+      "panelNewTabReloadTitle": "Reload the extension?",
+      "panelNewTabReloadConfirm": "Reload Now"
     },
     "execution": {
       "title": "Execution",

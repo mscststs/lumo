@@ -393,7 +393,17 @@
       "panelScope": "Aria panoului lateral",
       "panelScopeDesc": "Dacă panoul lateral aparține ferestrei sale sau urmează fila activă. Pe filă, fiecare filă își păstrează conversația, aspectul divizat și ciorna; schimbarea filei nu oprește un răspuns în curs.",
       "panelScope_window": "Fereastră",
-      "panelScope_tab": "Filă"
+      "panelScope_tab": "Filă",
+      "panelNewTab": "Starea panoului lateral",
+      "panelNewTabDesc": "Sincronizează: toate panourile laterale se deschid sau se închid împreună. Izolat: fiecare filă își păstrează starea panoului lateral.",
+      "panelNewTab_isolated": "Izolat",
+      "panelNewTab_sync": "Sincronizează",
+      "panelNewTabEnterTitle": "Panoul lateral se va închide",
+      "panelNewTabEnterWarning": "„Izolat” închide panoul lateral deschis; pictograma din bara de instrumente îl redeschide.",
+      "panelNewTabEnterConfirm": "Continuă",
+      "panelNewTabReloadWarning": "Revenirea la „Sincronizează” sau „Fereastră” reîncarcă extensia, deoarece Chrome nu poate elimina panoul unui file altfel; un răspuns în curs de transmitere se oprește.",
+      "panelNewTabReloadTitle": "Reîncărcați extensia?",
+      "panelNewTabReloadConfirm": "Reîncarcă acum"
     },
     "execution": {
       "title": "Execuție",

@@ -392,7 +392,17 @@
       "panelScope": "Külgpaneeli ulatus",
       "panelScopeDesc": "Kas külgpaneel kuulub oma aknale või järgib aktiivset vahelehte. Vahelehe režiimis on igal vahelehel oma vestlus, jaotatud paigutus ja mustand; vahelehe vahetamine ei peata käimasolevat vastust.",
       "panelScope_window": "Aken",
-      "panelScope_tab": "Vaheleht"
+      "panelScope_tab": "Vaheleht",
+      "panelNewTab": "Külgpaneeli olek",
+      "panelNewTabDesc": "Sünkrooni: kõik külgpaneelid avanevad või sulguvad koos. Eraldiseisev: igal vahelehel on oma külgpaneeli olek.",
+      "panelNewTab_isolated": "Eraldiseisev",
+      "panelNewTab_sync": "Sünkrooni",
+      "panelNewTabEnterTitle": "Külgpaneel sulgub",
+      "panelNewTabEnterWarning": "Eraldiseisev sulgeb praegu avatud külgpaneeli; tööriistariba ikoon avab selle uuesti.",
+      "panelNewTabEnterConfirm": "Jätka",
+      "panelNewTabReloadWarning": "Naasmine valikule „Sünkrooni” või „Aken” laadib laienduse uuesti, sest Chrome ei saa vahekaardi paneeli muudmoodi eemaldada; voogesitatav vastus peatub.",
+      "panelNewTabReloadTitle": "Laadida laiendus uuesti?",
+      "panelNewTabReloadConfirm": "Laadi kohe uuesti"
     },
     "execution": {
       "title": "Käivitamine",

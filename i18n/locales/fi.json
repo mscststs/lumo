@@ -392,7 +392,17 @@
       "panelScope": "Sivupaneelin laajuus",
       "panelScopeDesc": "Kuuluuko sivupaneeli omaan ikkunaansa vai seuraako se aktiivista välilehteä. Välilehtikohtaisesti jokaisella välilehdellä on oma keskustelu, jaettu asettelu ja luonnos; välilehden vaihtaminen ei keskeytä käynnissä olevaa vastausta.",
       "panelScope_window": "Ikkuna",
-      "panelScope_tab": "Välilehti"
+      "panelScope_tab": "Välilehti",
+      "panelNewTab": "Sivupaneelin tila",
+      "panelNewTabDesc": "Synkronoi: kaikki sivupanelit avautuvat tai sulkeutuvat yhdessä. Eristetty: jokaisella välilehdellä on oma sivupaneelin tila.",
+      "panelNewTab_isolated": "Eristetty",
+      "panelNewTab_sync": "Synkronoi",
+      "panelNewTabEnterTitle": "Sivupaneeli sulkeutuu",
+      "panelNewTabEnterWarning": "Eristetty sulkee nyt avoinna olevan sivupaneelin; työkalurivin kuvake avaa sen uudelleen.",
+      "panelNewTabEnterConfirm": "Jatka",
+      "panelNewTabReloadWarning": "Palaaminen valintaan Synkronoi tai Ikkuna lataa laajennuksen uudelleen, koska Chrome ei voi poistaa välilehden paneelia muulla tavoin; striimaava vastaus keskeytyy.",
+      "panelNewTabReloadTitle": "Ladataanko laajennus uudelleen?",
+      "panelNewTabReloadConfirm": "Lataa uudelleen"
     },
     "execution": {
       "title": "Suoritus",

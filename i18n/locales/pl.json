@@ -394,7 +394,17 @@
       "panelScope": "Zakres panelu bocznego",
       "panelScopeDesc": "Czy panel boczny należy do swojego okna, czy podąża za aktywną kartą. W trybie karty każda karta zachowuje własną rozmowę, podzielony układ i wersję roboczą; przełączenie karty nie zatrzymuje trwającej odpowiedzi.",
       "panelScope_window": "Okno",
-      "panelScope_tab": "Karta"
+      "panelScope_tab": "Karta",
+      "panelNewTab": "Stan panelu bocznego",
+      "panelNewTabDesc": "Synchronizuj: wszystkie panele boczne otwierają się lub zamykają razem. Oddzielnie: każda karta zachowuje własny stan panelu bocznego.",
+      "panelNewTab_isolated": "Oddzielnie",
+      "panelNewTab_sync": "Synchronizuj",
+      "panelNewTabEnterTitle": "Panel boczny zostanie zamknięty",
+      "panelNewTabEnterWarning": "Opcja „Oddzielnie” zamyka otwarty panel boczny; ikona na pasku narzędzi otwiera go ponownie.",
+      "panelNewTabEnterConfirm": "Kontynuuj",
+      "panelNewTabReloadWarning": "Powrót do „Synchronizuj” lub „Okno” przeładowuje rozszerzenie, ponieważ Chrome nie potrafi inaczej usunąć panelu karty; trwająca odpowiedź zostanie przerwana.",
+      "panelNewTabReloadTitle": "Przeładować rozszerzenie?",
+      "panelNewTabReloadConfirm": "Przeładuj teraz"
     },
     "execution": {
       "title": "Wykonywanie",

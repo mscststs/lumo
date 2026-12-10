@@ -394,7 +394,17 @@
       "panelScope": "Rozsah postranního panelu",
       "panelScopeDesc": "Zda postranní panel patří ke svému oknu, nebo sleduje aktivní kartu. V režimu karty má každá karta vlastní konverzaci, rozdělené rozvržení a koncept; přepnutí karty nezastaví probíhající odpověď.",
       "panelScope_window": "Okno",
-      "panelScope_tab": "Karta"
+      "panelScope_tab": "Karta",
+      "panelNewTab": "Stav postranního panelu",
+      "panelNewTabDesc": "Synchronizovat: všechny postranní panely se otevírají nebo zavírají společně. Izolovat: každá karta má vlastní stav postranního panelu.",
+      "panelNewTab_isolated": "Izolovat",
+      "panelNewTab_sync": "Synchronizovat",
+      "panelNewTabEnterTitle": "Postranní panel se zavře",
+      "panelNewTabEnterWarning": "„Izolovat“ zavře právě otevřený postranní panel; ikona na panelu nástrojů jej znovu otevře.",
+      "panelNewTabEnterConfirm": "Pokračovat",
+      "panelNewTabReloadWarning": "Návrat na „Synchronizovat“ nebo „Okno“ znovu načte rozšíření, protože Chrome neumí panel karty odstranit jinak; probíhající odpověď se zastaví.",
+      "panelNewTabReloadTitle": "Znovu načíst rozšíření?",
+      "panelNewTabReloadConfirm": "Načíst znovu"
     },
     "execution": {
       "title": "Provádění",

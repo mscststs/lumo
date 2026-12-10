@@ -392,7 +392,17 @@
       "panelScope": "Skop panel sisi",
       "panelScopeDesc": "Sama ada panel sisi milik tetingkapnya atau mengikut tab aktif. Dalam mod setiap tab, setiap tab menyimpan perbualan, susun atur berpecah dan draf sendiri; menukar tab tidak menghentikan balasan yang sedang berjalan.",
       "panelScope_window": "Tetingkap",
-      "panelScope_tab": "Tab"
+      "panelScope_tab": "Tab",
+      "panelNewTab": "Keadaan panel sisi",
+      "panelNewTabDesc": "Segerak: semua panel sisi dibuka atau ditutup bersama. Terasing: setiap tab mengekalkan keadaan panel sisinya sendiri.",
+      "panelNewTab_isolated": "Terasing",
+      "panelNewTab_sync": "Segerak",
+      "panelNewTabEnterTitle": "Panel sisi akan ditutup",
+      "panelNewTabEnterWarning": "«Terasing» menutup panel sisi yang terbuka sekarang; ikon bar alat membukanya semula.",
+      "panelNewTabEnterConfirm": "Teruskan",
+      "panelNewTabReloadWarning": "Kembali ke «Segerak» atau «Tetingkap» memuat semula sambungan, kerana Chrome tidak boleh membuang panel tab dengan cara lain; balasan yang sedang distrim akan berhenti.",
+      "panelNewTabReloadTitle": "Muat semula sambungan?",
+      "panelNewTabReloadConfirm": "Muat Semula Sekarang"
     },
     "execution": {
       "title": "Pelaksanaan",

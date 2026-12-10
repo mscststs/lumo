@@ -392,7 +392,17 @@
       "panelScope": "Saklaw ng side panel",
       "panelScopeDesc": "Kung ang side panel ay kabilang sa window nito o sumusunod sa aktibong tab. Kapag per-tab, may sariling pag-uusap, split na layout at draft ang bawat tab; hindi pinapatigil ng pagpalit ng tab ang tumatakbong sagot.",
       "panelScope_window": "Window",
-      "panelScope_tab": "Tab"
+      "panelScope_tab": "Tab",
+      "panelNewTab": "Estado ng side panel",
+      "panelNewTabDesc": "I-sync: sabay na bumubukas o nagsasara ang lahat ng side panel. Hiwalay: may sariling estado ng side panel ang bawat tab.",
+      "panelNewTab_isolated": "Hiwalay",
+      "panelNewTab_sync": "I-sync",
+      "panelNewTabEnterTitle": "Magsasara ang side panel",
+      "panelNewTabEnterWarning": "Isinasara ng «Hiwalay» ang nakabukas na side panel; muling binubuksan ito ng icon sa toolbar.",
+      "panelNewTabEnterConfirm": "Magpatuloy",
+      "panelNewTabReloadWarning": "Ang pagbabalik sa «I-sync» o «Window» ay magre-reload ng extension, dahil hindi maaaring alisin ng Chrome ang panel ng tab sa ibang paraan; hihinto ang tugon na nag-stream.",
+      "panelNewTabReloadTitle": "I-reload ang extension?",
+      "panelNewTabReloadConfirm": "I-reload ngayon"
     },
     "execution": {
       "title": "Pagpapatupad",

@@ -393,7 +393,17 @@
       "panelScope": "Escopo do painel lateral",
       "panelScopeDesc": "Se o painel lateral pertence à janela ou segue a aba ativa. Por aba, a conversa, o layout dividido e o rascunho são independentes; trocar de aba não interrompe uma resposta em andamento.",
       "panelScope_window": "Janela",
-      "panelScope_tab": "Aba"
+      "panelScope_tab": "Aba",
+      "panelNewTab": "Estado do painel lateral",
+      "panelNewTabDesc": "Sincronizar: todos os painéis laterais abrem ou fecham juntos. Isolado: cada separador mantém o próprio estado do painel lateral.",
+      "panelNewTab_isolated": "Isolado",
+      "panelNewTab_sync": "Sincronizar",
+      "panelNewTabEnterTitle": "O painel lateral vai fechar",
+      "panelNewTabEnterWarning": "«Isolado» fecha o painel lateral aberto; o ícone da barra de ferramentas volta a abri-lo.",
+      "panelNewTabEnterConfirm": "Continuar",
+      "panelNewTabReloadWarning": "Voltar para «Sincronizar» ou «Janela» recarrega a extensão, porque o Chrome não consegue remover o painel de um separador de outra forma; uma resposta em transmissão é interrompida.",
+      "panelNewTabReloadTitle": "Recarregar a extensão?",
+      "panelNewTabReloadConfirm": "Recarregar agora"
     },
     "execution": {
       "title": "Execução",

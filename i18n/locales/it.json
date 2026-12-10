@@ -393,7 +393,17 @@
       "panelScope": "Ambito del pannello laterale",
       "panelScopeDesc": "Se il pannello laterale appartiene alla sua finestra o segue la scheda attiva. Per scheda, ogni scheda mantiene la propria conversazione, il layout diviso e la bozza; cambiare scheda non interrompe una risposta in corso.",
       "panelScope_window": "Finestra",
-      "panelScope_tab": "Scheda"
+      "panelScope_tab": "Scheda",
+      "panelNewTab": "Stato del pannello laterale",
+      "panelNewTabDesc": "Sincronizza: tutti i pannelli laterali si aprono o si chiudono insieme. Isolato: ogni scheda mantiene il proprio stato del pannello laterale.",
+      "panelNewTab_isolated": "Isolato",
+      "panelNewTab_sync": "Sincronizza",
+      "panelNewTabEnterTitle": "Il pannello laterale verrà chiuso",
+      "panelNewTabEnterWarning": "«Isolato» chiude il pannello laterale aperto; l'icona nella barra degli strumenti lo riapre.",
+      "panelNewTabEnterConfirm": "Continua",
+      "panelNewTabReloadWarning": "Tornare a «Sincronizza» o «Finestra» ricarica l'estensione, perché Chrome non può rimuovere il pannello di una scheda in altro modo; una risposta in streaming si interrompe.",
+      "panelNewTabReloadTitle": "Ricaricare l'estensione?",
+      "panelNewTabReloadConfirm": "Ricarica ora"
     },
     "execution": {
       "title": "Esecuzione",

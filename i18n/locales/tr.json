@@ -392,7 +392,17 @@
       "panelScope": "Kenar paneli kapsamı",
       "panelScopeDesc": "Kenar panelinin kendi penceresine mi ait olduğu yoksa etkin sekmeyi mi izlediği. Sekme kapsamında her sekme kendi sohbetini, bölünmüş düzenini ve taslağını korur; sekme değiştirmek süren yanıtı durdurmaz.",
       "panelScope_window": "Pencere",
-      "panelScope_tab": "Sekme"
+      "panelScope_tab": "Sekme",
+      "panelNewTab": "Kenar paneli durumu",
+      "panelNewTabDesc": "Senkronize: tüm kenar panelleri birlikte açılır veya kapanır. Yalıtılmış: her sekme kendi kenar paneli durumunu korur.",
+      "panelNewTab_isolated": "Yalıtılmış",
+      "panelNewTab_sync": "Senkronize",
+      "panelNewTabEnterTitle": "Kenar paneli kapanacak",
+      "panelNewTabEnterWarning": "«Yalıtılmış» açık olan kenar panelini kapatır; araç çubuğu simgesi yeniden açar.",
+      "panelNewTabEnterConfirm": "Devam",
+      "panelNewTabReloadWarning": "«Senkronize» veya «Pencere» seçeneğine dönmek uzantıyı yeniden yükler, çünkü Chrome bir sekmenin panelini başka şekilde kaldıramaz; akış halindeki yanıt durur.",
+      "panelNewTabReloadTitle": "Uzantı yeniden yüklensin mi?",
+      "panelNewTabReloadConfirm": "Şimdi Yeniden Yükle"
     },
     "execution": {
       "title": "Yürütme",

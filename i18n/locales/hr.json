@@ -393,7 +393,17 @@
       "panelScope": "Opseg bočne ploče",
       "panelScopeDesc": "Pripada li bočna ploča svom prozoru ili prati aktivnu karticu. U načinu po kartici svaka kartica zadržava vlastiti razgovor, podijeljeni raspored i skicu; promjena kartice ne zaustavlja odgovor koji je u tijeku.",
       "panelScope_window": "Prozor",
-      "panelScope_tab": "Kartica"
+      "panelScope_tab": "Kartica",
+      "panelNewTab": "Stanje bočne ploče",
+      "panelNewTabDesc": "Sinkroniziraj: sve bočne ploče otvaraju se ili zatvaraju zajedno. Izolirano: svaka kartica ima vlastito stanje bočne ploče.",
+      "panelNewTab_isolated": "Izolirano",
+      "panelNewTab_sync": "Sinkroniziraj",
+      "panelNewTabEnterTitle": "Bočna ploča će se zatvoriti",
+      "panelNewTabEnterWarning": "„Izolirano” zatvara otvorenu bočnu ploču; ikona na alatnoj traci otvara je ponovno.",
+      "panelNewTabEnterConfirm": "Nastavi",
+      "panelNewTabReloadWarning": "Povratak na „Sinkroniziraj” ili „Prozor” ponovno učitava proširenje jer Chrome ne može drukčije ukloniti ploču kartice; odgovor koji se struji zaustavit će se.",
+      "panelNewTabReloadTitle": "Ponovno učitati proširenje?",
+      "panelNewTabReloadConfirm": "Učitaj sada"
     },
     "execution": {
       "title": "Izvršavanje",

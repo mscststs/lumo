@@ -36,7 +36,8 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 - Closing the panel disconnects the view. The slot keeps running, and the next
   attach replays a full snapshot (so a reopened panel lands mid-stream).
 - A slot is keyed by `(scope, slot)` — a window, or one tab when the panel
-  follows the active tab (`doc/panel-scope.md`). A view leaving never stops a
+  follows the active tab (and holds that tab while the panel is hidden, in
+  tab-owned mode; `doc/panel-scope.md`). A view leaving never stops a
   turn, whichever way it leaves: switching tabs, a column squeezed out by the
   width, and a column closed with X all leave the slot running. The engine tells
   the three apart only by what happens to the slot *key* — `detachAndClose` keeps

@@ -1,6 +1,7 @@
 import { mcpRegistry, initBuiltinMcpServers, registerMcpCollectors } from '@/lib/mcp';
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
 import { registerContextMenus } from '@/lib/prompt/context-menu';
+import { installPanelOwnership } from '@/lib/platform/panel-ownership';
 import { registerTurnHostService } from '@/lib/turn-host/service';
 import { parseTurnNotificationId } from '@/lib/shared/turn-notification-id';
 import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/lib/platform/storage';
@@ -107,6 +108,16 @@ export default defineBackground(() => {
   chrome.sidePanel
     .setPanelBehavior({ openPanelOnActionClick: true })
     .catch((error: Error) => console.error('Failed to set panel behavior:', error));
+
+  // Apply who owns the panel surface (window vs tab), and keep it in step with
+  // the setting and the tab strip.
+  //
+  // Synchronous listener registration matters here for the same reason as the
+  // collectors above: a freshly created tab can be clicked before the worker has
+  // finished its startup awaits, and an unregistered tab has no panel to open.
+  // No `close()`/`open()` is involved — Chrome's per-tab panel state does the
+  // work (see `lib/platform/panel-ownership.ts`).
+  installPanelOwnership();
 
   // Initialize all built-in MCP servers
   initBuiltinMcpServers().then(() => {

@@ -41,3 +41,12 @@ export const LUMO_ATTACHMENT_MIME = 'application/x-lumo-attachment';
  * never disagree with the browser's compatibility check.
  */
 export const LUMO_INPUT_CHIP_MIME = 'application/x-lumo-input-chip';
+
+/**
+ * The panel document, exactly as `side_panel.default_path` declares it.
+ *
+ * Shared so the manifest and the code that registers per-tab entries cannot drift:
+ * `lib/platform/panel-ownership.ts` names this path on every tab, and one document
+ * is one bundle whether the panel belongs to a window or to a tab.
+ */
+export const SIDE_PANEL_PATH = 'sidepanel.html';

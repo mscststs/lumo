@@ -18,8 +18,15 @@ import {
 } from '@/lib/settings/busy-send';
 import { DEFAULT_MESSAGE_TOOLBAR, normalizeMessageToolbar } from '@/lib/conversation/message-toolbar';
 import {
+  DEFAULT_PANEL_NEW_TAB_MODE,
   DEFAULT_PANEL_SCOPE_MODE,
+  PANEL_NEW_TAB_MODES,
   PANEL_SCOPE_MODES,
+  normalizePanelNewTabMode,
+  panelChangeEffect,
+  usesTabOwnedPanels,
+  type PanelChangeEffect,
+  type PanelNewTabMode,
   type PanelScopeMode,
 } from '@/lib/settings/panel-scope-mode';
 import {
@@ -30,7 +37,10 @@ import {
 } from '@/lib/settings/chat-scroll';
 import { Switch } from '@/components/ui/switch';
 import { storage } from '@/lib/platform/storage';
+import { isTabOwnedInSession } from '@/lib/platform/panel-ownership';
+import { useSidePanelPresence } from '@/lib/platform/side-panel-presence';
 import { PasteThresholdField } from './components/PasteThresholdField';
+import { PanelOwnershipDialog } from './components/PanelOwnershipDialog';
 import { SendKeyBadge } from './components/SendKeyBadge';
 import { LanguagePicker } from '@/components/ui/language-picker';
 import { SettingRow } from './components/SettingRow';
@@ -54,6 +64,27 @@ export function UISettingsPage() {
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [maxSplitPanels, setMaxSplitPanels] = useState<UISettings['maxSplitPanels']>(1);
   const [panelScope, setPanelScope] = useState<PanelScopeMode>(DEFAULT_PANEL_SCOPE_MODE);
+  const [panelNewTab, setPanelNewTab] = useState<PanelNewTabMode>(DEFAULT_PANEL_NEW_TAB_MODE);
+  /**
+   * Whether this browser session is already running tab-owned panels; `null`
+   * until the session record has been read.
+   *
+   * Chrome cannot remove a tab's panel entry, so leaving that mode is deferred to
+   * a reload (`lib/platform/panel-ownership.ts`). While it is `null` both controls
+   * stay disabled instead of guessing: a guess would either skip the reload
+   * question or ask it about a mode the session is not in.
+   */
+  const [sessionTabOwned, setSessionTabOwned] = useState<boolean | null>(null);
+  /** Whether a side panel is on screen right now — see "unknown is not closed". */
+  const panelOpen = useSidePanelPresence();
+  /**
+   * A panel-ownership change with a visible effect, waiting for the user's answer.
+   * Nothing is written while it is pending, so cancelling is free.
+   */
+  const [pendingPanelChange, setPendingPanelChange] = useState<{
+    next: { panelScope: PanelScopeMode; panelNewTab: PanelNewTabMode };
+    effect: Exclude<PanelChangeEffect, null>;
+  } | null>(null);
   const [sendKey, setSendKey] = useState<UISettings['sendKey']>('enter');
   const [busySend, setBusySend] = useState<BusySendBehavior>(DEFAULT_BUSY_SEND);
   const [chatScrollMode, setChatScrollMode] = useState<ChatScrollMode>(DEFAULT_CHAT_SCROLL_MODE);
@@ -67,11 +98,13 @@ export function UISettingsPage() {
   );
 
   useEffect(() => {
+    void isTabOwnedInSession().then(setSessionTabOwned);
     storage.getUISettings().then((settings) => {
       setLanguage(settings.language);
       setFontSize(settings.fontSize ?? DEFAULT_FONT_SIZE);
       setMaxSplitPanels(settings.maxSplitPanels ?? 1);
       setPanelScope(settings.panelScope ?? DEFAULT_PANEL_SCOPE_MODE);
+      setPanelNewTab(settings.panelNewTab ?? DEFAULT_PANEL_NEW_TAB_MODE);
       setSendKey(settings.sendKey ?? 'enter');
       setBusySend(settings.busySend ?? DEFAULT_BUSY_SEND);
       setChatScrollMode(normalizeChatScrollMode(settings.chatScrollMode));
@@ -108,11 +141,55 @@ export function UISettingsPage() {
     await storage.setUISettings({ ...settings, maxSplitPanels: panels });
   };
 
-  const handlePanelScopeChange = async (val: string) => {
-    const mode: PanelScopeMode = val === 'tab' ? 'tab' : 'window';
-    setPanelScope(mode);
+  /** Write the ownership pair; the worker applies it and reloads when it must. */
+  const commitPanelSettings = async (next: {
+    panelScope: PanelScopeMode;
+    panelNewTab: PanelNewTabMode;
+  }) => {
+    setPanelScope(next.panelScope);
+    setPanelNewTab(next.panelNewTab);
+    // Optimistic, and the only value this page can honestly hold: entering is
+    // applied live by the worker, and leaving ends in a reload that re-reads the
+    // truth from `storage.session`.
+    setSessionTabOwned(usesTabOwnedPanels(next));
     const settings = await storage.getUISettings();
-    await storage.setUISettings({ ...settings, panelScope: mode });
+    await storage.setUISettings({ ...settings, ...next });
+  };
+
+  /**
+   * Apply a change, asking first whenever the user would see it happen.
+   *
+   * Leaving tab-owned panels reloads the extension (and stops a streaming reply);
+   * entering closes the panel that is open right now. Entering with nothing open
+   * is silent — a confirmation about a panel the user cannot see is noise.
+   */
+  const requestPanelChange = async (next: {
+    panelScope: PanelScopeMode;
+    panelNewTab: PanelNewTabMode;
+  }) => {
+    // The controls are disabled until the session is known; this is the guard that
+    // makes that a fact rather than an assumption.
+    if (sessionTabOwned === null) return;
+    const effect = panelChangeEffect(sessionTabOwned, next);
+    if (effect === 'reload' || (effect === 'close-panel' && panelOpen === true)) {
+      setPendingPanelChange({ next, effect });
+      return;
+    }
+    await commitPanelSettings(next);
+  };
+
+  const handlePanelScopeChange = async (val: string) => {
+    await requestPanelChange({
+      panelScope: (val === 'tab' ? 'tab' : 'window') as PanelScopeMode,
+      panelNewTab,
+    });
+  };
+
+  const handlePanelNewTabChange = async (val: string) => {
+    await requestPanelChange({
+      panelScope,
+      panelNewTab: normalizePanelNewTabMode(val),
+    });
   };
 
   const handleSendKeyChange = async (val: string) => {
@@ -221,7 +298,11 @@ export function UISettingsPage() {
             description={t('options.ui.panelScopeDesc')}
           >
             <Select value={panelScope} onValueChange={handlePanelScopeChange}>
-              <SelectTrigger className="w-40" aria-label={t('options.ui.panelScope')}>
+              <SelectTrigger
+                className="w-40"
+                aria-label={t('options.ui.panelScope')}
+                disabled={sessionTabOwned === null}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -233,6 +314,36 @@ export function UISettingsPage() {
               </SelectContent>
             </Select>
           </SettingRow>
+
+          {/*
+            Only while the panel follows the tab: with a window-scoped panel
+            "which tab owns it" has no meaning, and the control would be dead
+            weight. The stored value survives the switch, so coming back to tab
+            scope restores the user's choice.
+          */}
+          {panelScope === 'tab' && (
+            <SettingRow
+              label={t('options.ui.panelNewTab')}
+              description={t('options.ui.panelNewTabDesc')}
+            >
+              <Select value={panelNewTab} onValueChange={handlePanelNewTabChange}>
+                <SelectTrigger
+                  className="w-40"
+                  aria-label={t('options.ui.panelNewTab')}
+                  disabled={sessionTabOwned === null}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PANEL_NEW_TAB_MODES.map((mode) => (
+                    <SelectItem key={mode} value={mode}>
+                      {t(`options.ui.panelNewTab_${mode}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </SettingRow>
+          )}
 
           <SettingRow
             label={t('options.ui.maxSplitPanels')}
@@ -443,6 +554,17 @@ export function UISettingsPage() {
           </SettingRow>
         </SettingsGroup>
       </div>
+
+      <PanelOwnershipDialog
+        open={pendingPanelChange !== null}
+        effect={pendingPanelChange?.effect ?? 'reload'}
+        onCancel={() => setPendingPanelChange(null)}
+        onConfirm={() => {
+          const pending = pendingPanelChange;
+          setPendingPanelChange(null);
+          if (pending) void commitPanelSettings(pending.next);
+        }}
+      />
     </div>
   );
 }

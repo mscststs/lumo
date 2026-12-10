@@ -22,6 +22,7 @@ import {
 } from '@/lib/prompt/quick-actions';
 import { loadLocaleBundle, type LocaleBundle } from '@/i18n/load-locale';
 import { resolveLanguage } from '@/i18n/locales';
+import { ensureTabPanel } from '@/lib/platform/panel-ownership';
 import type { PageContext } from '@/lib/conversation/page-context';
 
 // ─── Pending payload contract ────────────────────────────────────────────────
@@ -301,6 +302,12 @@ function handleContextMenuClick(
   // (a slow click handler) or the window is gone. Nothing to recover, but an
   // uncaught rejection would surface as console noise on a perfectly fine click.
   void chrome.sidePanel.open({ tabId }).catch(() => {});
+  // With tab-owned panels the tab needs its own entry, which is normally already
+  // there (registration is eager, see `lib/platform/panel-ownership.ts`). This
+  // only closes the window where a cold start missed it, and it deliberately runs
+  // *after* `open()`: an `await` between the click and `open()` is what makes
+  // Chrome drop the user gesture.
+  void ensureTabPanel(tabId);
   void storePendingAction(info, tab, tabId, action);
 }
 

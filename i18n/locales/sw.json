@@ -392,7 +392,17 @@
       "panelScope": "Wigo wa paneli ya pembeni",
       "panelScopeDesc": "Iwapo paneli ya pembeni ni ya dirisha lake au inafuata kichupo kinachotumika. Kwa mpangilio wa kichupo, kila kichupo kina mazungumzo, mpangilio uliogawanywa na rasimu yake; kubadilisha kichupo hakusitishi jibu linaloendelea.",
       "panelScope_window": "Dirisha",
-      "panelScope_tab": "Kichupo"
+      "panelScope_tab": "Kichupo",
+      "panelNewTab": "Hali ya paneli ya pembeni",
+      "panelNewTabDesc": "Sambamba: paneli zote za pembeni hufunguka au hufungwa pamoja. Tenganishwa: kila kichupo huhifadhi hali yake ya paneli ya pembeni.",
+      "panelNewTab_isolated": "Tenganishwa",
+      "panelNewTab_sync": "Sambamba",
+      "panelNewTabEnterTitle": "Paneli ya pembeni itafungwa",
+      "panelNewTabEnterWarning": "«Tenganishwa» hufunga paneli ya pembeni iliyo wazi sasa; aikoni ya upau wa zana huifungua tena.",
+      "panelNewTabEnterConfirm": "Endelea",
+      "panelNewTabReloadWarning": "Kurudi kwa «Sambamba» au «Dirisha» hupakia upya kiendelezi, kwa sababu Chrome haiwezi kuondoa paneli ya kichupo kwa njia nyingine; jibu linalotiririka litasimama.",
+      "panelNewTabReloadTitle": "Pakia upya kiendelezi?",
+      "panelNewTabReloadConfirm": "Pakia Upya Sasa"
     },
     "execution": {
       "title": "Utekelezaji",

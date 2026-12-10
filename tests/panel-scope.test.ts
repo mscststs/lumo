@@ -3,6 +3,7 @@ import {
   bindingKey,
   draftScopeKey,
   isTabScope,
+  observeActiveTab,
   parseScopeKey,
   resolveScope,
   sameScope,
@@ -100,6 +101,25 @@ describe('resolveScope', () => {
     expect(
       resolveScope({ windowId: 3, mode: 'window', activeTabId: 9, supported: true }),
     ).toEqual({ windowId: 3, tabId: null });
+  });
+});
+
+// ─── scope freeze ───────────────────────────────────────────────────────────
+
+describe('observeActiveTab', () => {
+  it('follows the strip while the panel document is on screen', () => {
+    expect(observeActiveTab(undefined, 9, true)).toBe(9);
+    expect(observeActiveTab(9, 10, true)).toBe(10);
+    expect(observeActiveTab(9, null, true)).toBeNull();
+  });
+
+  it('keeps the tab it had while hidden, so a tab-owned panel cannot be repointed', () => {
+    // The panel is closed on this tab; the window moved on to somebody else's
+    // tab, and following it would move this document (and its host slot) there.
+    expect(observeActiveTab(9, 10, false)).toBe(9);
+    expect(observeActiveTab(9, null, false)).toBe(9);
+    // A document that mounted hidden has no tab yet and must not guess one.
+    expect(observeActiveTab(undefined, 10, false)).toBeUndefined();
   });
 });
 

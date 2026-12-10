@@ -392,7 +392,17 @@
       "panelScope": "Az oldalsáv hatóköre",
       "panelScopeDesc": "Hogy az oldalsáv az ablakához tartozik-e, vagy az aktív lapot követi. Laponkénti módban minden lap saját beszélgetést, osztott elrendezést és piszkozatot tart; a lapváltás nem állítja le a futó választ.",
       "panelScope_window": "Ablak",
-      "panelScope_tab": "Lap"
+      "panelScope_tab": "Lap",
+      "panelNewTab": "Oldalsáv állapota",
+      "panelNewTabDesc": "Szinkron: minden oldalsáv együtt nyílik vagy záródik. Elkülönített: minden lap saját oldalsáv-állapotot tart.",
+      "panelNewTab_isolated": "Elkülönített",
+      "panelNewTab_sync": "Szinkron",
+      "panelNewTabEnterTitle": "Az oldalsáv bezárul",
+      "panelNewTabEnterWarning": "Az „Elkülönített” bezárja a most nyitva lévő oldalsávot; az eszköztár ikonja újra megnyitja.",
+      "panelNewTabEnterConfirm": "Folytatás",
+      "panelNewTabReloadWarning": "A „Szinkron” vagy „Ablak” választása újratölti a bővítményt, mert a Chrome más módon nem tudja eltávolítani egy lap paneljét; a streamelő válasz leáll.",
+      "panelNewTabReloadTitle": "Újratölti a bővítményt?",
+      "panelNewTabReloadConfirm": "Újratöltés most"
     },
     "execution": {
       "title": "Végrehajtás",

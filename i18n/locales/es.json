@@ -393,7 +393,17 @@
       "panelScope": "Ámbito del panel lateral",
       "panelScopeDesc": "Si el panel lateral pertenece a su ventana o sigue la pestaña activa. Por pestaña, la conversación, el diseño dividido y el borrador son independientes; cambiar de pestaña no interrumpe una respuesta en curso.",
       "panelScope_window": "Ventana",
-      "panelScope_tab": "Pestaña"
+      "panelScope_tab": "Pestaña",
+      "panelNewTab": "Estado del panel lateral",
+      "panelNewTabDesc": "Sincronizar: todos los paneles laterales se abren o cierran juntos. Aislado: cada pestaña conserva su propio estado del panel lateral.",
+      "panelNewTab_isolated": "Aislado",
+      "panelNewTab_sync": "Sincronizar",
+      "panelNewTabEnterTitle": "El panel lateral se cerrará",
+      "panelNewTabEnterWarning": "«Aislado» cierra el panel lateral abierto; el icono de la barra de herramientas lo vuelve a abrir.",
+      "panelNewTabEnterConfirm": "Continuar",
+      "panelNewTabReloadWarning": "Volver a «Sincronizar» o «Ventana» recarga la extensión, porque Chrome no puede quitar el panel de una pestaña de otra forma; una respuesta en curso se detendrá.",
+      "panelNewTabReloadTitle": "¿Recargar la extensión?",
+      "panelNewTabReloadConfirm": "Recargar ahora"
     },
     "execution": {
       "title": "Ejecución",

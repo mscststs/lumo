@@ -392,6 +392,46 @@ describe('turn host over the port protocol', () => {
     client.dispose();
   });
 
+  it('hands the slot back to the view that comes on screen, instead of leaving it mute', async () => {
+    createHost();
+    const onScreen = new TurnHostClient();
+    onScreen.attach(attachInfo({ panelVisible: true }));
+    await sleep(20);
+    await onScreen.send(sendInput('first'));
+    await sleep(60);
+    const conversationId = onScreen.snapshot()!.conversationId!;
+
+    // The document that stayed loaded while another tab was in front attaches
+    // last, and the host publishes to the most recent attach. This is the state a
+    // tab-owned panel can reach (`lib/platform/panel-ownership.ts`).
+    const hidden = new TurnHostClient();
+    hidden.attach(attachInfo({ conversationId, panelVisible: false }));
+    await sleep(40);
+    streams[0]!.update([
+      { type: 'text', text: 'while hidden', state: 'streaming' },
+    ] as ChatMessagePart[]);
+    await sleep(60);
+    expect(hidden.snapshot()?.parts[0]).toMatchObject({ text: 'while hidden' });
+
+    // Coming back on screen re-attaches unconditionally, which is what makes the
+    // view the user is looking at the one the slot publishes to again.
+    onScreen.reclaim(attachInfo({ conversationId, panelVisible: true }));
+    await sleep(60);
+    streams[0]!.update([
+      { type: 'text', text: 'while on screen', state: 'streaming' },
+    ] as ChatMessagePart[]);
+    await sleep(60);
+
+    expect(onScreen.snapshot()?.parts[0]).toMatchObject({ text: 'while on screen' });
+    // The hidden document stopped hearing about the turn the moment it lost it.
+    expect(hidden.snapshot()?.parts[0]).toMatchObject({ text: 'while hidden' });
+
+    streams[0]!.finish('done');
+    await sleep(60);
+    onScreen.dispose();
+    hidden.dispose();
+  });
+
   it('gives each tab its own slot and keeps a tab turn alive when its panel detaches', async () => {
     const host = createHost();
     const tabA = new TurnHostClient();

@@ -392,7 +392,17 @@
       "panelScope": "የጎን ፓነል ወሰን",
       "panelScopeDesc": "የጎን ፓነሉ የመስኮቱ ነው ወይስ ንቁውን ትር ይከተላል። በትር ሁነታ እያንዳንዱ ትር የራሱን ውይይት፣ የተከፈለ አቀማመጥና ረቂቅ ይይዛል፤ ትር መቀየር በሂደት ላይ ያለውን ምላሽ አያቋርጥም።",
       "panelScope_window": "መስኮት",
-      "panelScope_tab": "ትር"
+      "panelScope_tab": "ትር",
+      "panelNewTab": "የጎን ፓነል ሁኔታ",
+      "panelNewTabDesc": "ተመሳስል፦ ሁሉም የጎን ፓነሎች አብረው ይከፈታሉ ወይም ይዘጋሉ። የተነጠለ፦ እያንዳንዱ ታብ የራሱን የጎን ፓነል ሁኔታ ይይዛል።",
+      "panelNewTab_isolated": "የተነጠለ",
+      "panelNewTab_sync": "ተመሳስል",
+      "panelNewTabEnterTitle": "የጎን ፓነል ይዘጋል",
+      "panelNewTabEnterWarning": "«የተነጠለ» አሁን ክፍት የሆነውን የጎን ፓነል ይዘጋዋል፤ የመሳሪያ አሞሌው አዶ እንደገና ይከፍተዋል።",
+      "panelNewTabEnterConfirm": "ቀጥል",
+      "panelNewTabReloadWarning": "ወደ «ተመሳስል» ወይም «መስኮት» መመለስ ቅጥያውን ዳግም ይጭናል፤ ምክንያቱም Chrome የታብ ፓነልን በሌላ መንገድ ማስወገድ አይችልም። በመሄድ ላይ ያለ መልስ ይቆማል።",
+      "panelNewTabReloadTitle": "ቅጥያው ዳግም ይጫን?",
+      "panelNewTabReloadConfirm": "አሁን ዳግም ጫን"
     },
     "execution": {
       "title": "አፈጻጸም",

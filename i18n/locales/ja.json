@@ -392,7 +392,17 @@
       "panelScope": "サイドパネルのスコープ",
       "panelScopeDesc": "サイドパネルをウィンドウに属させるか、現在のタブに追従させるかを選びます。タブ単位では、タブごとに会話・分割レイアウト・下書きが独立し、タブを切り替えても実行中の返信は止まりません。",
       "panelScope_window": "ウィンドウ",
-      "panelScope_tab": "タブ"
+      "panelScope_tab": "タブ",
+      "panelNewTab": "サイドパネルの状態",
+      "panelNewTabDesc": "同期：すべてのサイドパネルがまとめて開閉します。分離：タブごとにサイドパネルの状態を保ちます。",
+      "panelNewTab_isolated": "分離",
+      "panelNewTab_sync": "同期",
+      "panelNewTabEnterTitle": "サイドパネルが閉じます",
+      "panelNewTabEnterWarning": "「分離」に切り替えると、開いているサイドパネルが閉じます。ツールバーのアイコンで再度開けます。",
+      "panelNewTabEnterConfirm": "続行",
+      "panelNewTabReloadWarning": "「同期」または「ウィンドウ」に戻すと拡張機能が再読み込みされます。Chrome はタブのパネルを他の方法で削除できないためで、ストリーミング中の応答は中断します。",
+      "panelNewTabReloadTitle": "拡張機能を再読み込みしますか？",
+      "panelNewTabReloadConfirm": "今すぐ再読み込み"
     },
     "execution": {
       "title": "実行",
