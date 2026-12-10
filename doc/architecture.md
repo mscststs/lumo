@@ -36,7 +36,7 @@ shared → platform → { settings, files } → { ai, conversation, prompt, mcp,
 | `lib/platform` | extension runtime adapters; may import a domain's **types** only | `storage`, `storage-schema`, `theme`, `runtime-bridge/-storage/-identity`, `event-bus`, `panel-order`, `panel-scope`/`panel-scope-store`/`panel-ownership`/`active-tab`, `background-turns`, `extension-info`, `page-bootstrap` |
 | `lib/settings` | persisted preferences as value objects + their normalizers | `max-steps`, `busy-send`, `chat-scroll`, `close-panel`, `panel-scope-mode`, `paste-threshold`, `running-badge`, `turn-notification`, `storage-usage` |
 | `lib/files` | the file library: storage, edits, MIME, preview tab, zip | `storage`, `edit`, `image-types`, `preview-tab`, `zip-download`, `maintenance` |
-| `lib/ai` | providers and the turn pipeline | `chat` (entry), `agent-loop`, `compaction-summary`, `model-images`, `provider-*`, `ocr*`, `image-projection` |
+| `lib/ai` | providers and the turn pipeline | `chat` (entry), `agent-loop`, `compaction-summary`, `provider-*`, `ocr*`, `image-support`, `image-capability`, `image-resize`, `wire-profile`, `prompt-images`, `prompt-image-surgery` |
 | `lib/conversation` | transcripts, drafts, attachments | `store`, `message-*`, `draft-store`, `file-import`, `drop-content` |
 | `lib/prompt` | what the model is told, and the composer's vocabulary | `system-prompt`, `sections`, `rules`, `size`, `turn-prompt`, `slash-commands`, `quick-actions`, `context-menu` |
 | `lib/mcp` | the MCP feature: registry, transports, servers | `registry`, `register`, `connect`, `broker-state`, `execution-owner`, `servers/`, `transports/`, `oauth/` |
@@ -74,8 +74,51 @@ The check sits at each trust boundary rather than at one of them:
 | `lib/files/storage.ts` (`writeFile`) | the recorded `mimeType` matches the bytes, so a text body written to `shot.png` is stored as `text/plain` |
 | `lib/mcp/servers/file.ts` (`file_read`) | a path returns an `image` part only when its header decodes; this also covers rows written before the store reconciled types |
 | `lib/shell/mcp-cli.ts` (`--output`) and `lib/shell/images.ts` (spill) | `mcp call --output shot.png` refuses to write text to an image path, and spilled files are named after the real format |
-| `lib/ai/image-projection.ts` | the single prompt-side gate: `normalizeImagesForVision` (vision models) or `projectImagesForNonVision` (the rest), so no `streamText` call carries an undecodable image part |
-| `lib/mcp/registry.ts` (`mcpToModelOutput`) | a tool's `image` part is normalised or downgraded to text before it becomes a model file part |
+| `lib/mcp/registry.ts` (`mcpToModelOutput`) | a tool's `image` part is normalised or downgraded to text before it becomes a model file part; a stored reference (`lumo-blob:`) is passed through untouched for the projection to resolve |
+| `lib/ai/prompt-images.ts` | the single prompt-side gate — `projectPromptImages` — so no `streamText` call carries an image the model cannot consume or the protocol cannot place. It matches both media-type spellings the SDK accepts (`image/png` and a bare `image`), because the latter is resolved from the bytes at send time and would otherwise skip every check |
+
+#### How an image reaches the model
+
+Three facts decide it, and each has exactly one owner:
+
+| Fact | Owner | Values |
+|---|---|---|
+| what the turn can consume | `lib/ai/image-capability.ts`, resolved once per turn by `image-support.ts` | `vision` (the model decodes bytes), `ocr` (a vision model is configured to describe them) |
+| what the protocol can carry | `lib/ai/wire-profile.ts` | `tool-result` (Anthropic, Responses) or `following-user-message` (Chat Completions, whose `tool` messages are text-only) |
+| where each image goes | `lib/ai/prompt-images.ts` | kept and re-typed, moved into a user message after the tool run, or replaced by text |
+
+`projectPromptImages` is idempotent and runs on the whole prompt at every request
+boundary (turn start, each loop step, a durable compaction rebuild, a steered
+message), so history and the live tail follow one rule. Three decisions meet it
+there:
+
+- **References.** A stored tool image is `lumo-blob:<id>` in the transcript
+  (`lib/conversation/store.ts`); the turn host injects `readStoredImage` as the
+  reader, and only the images inside the retention window are re-read.
+- **Window.** Only the most recent completed turn keeps its tool images; older
+  ones become one line of text. Screenshots are the largest thing a prompt
+  carries, and a conversation that re-sent all of them would grow without bound.
+- **Budget.** An image over the byte budget is downscaled (`lib/ai/image-resize.ts`,
+  `createImageBitmap` + `OffscreenCanvas`, EXIF orientation honoured) instead of
+  being dropped: providers reject the whole request, not just the image. The
+  resize leaves one line in the prompt (`[Image resized from 3840x2560 to
+  2000x1333]`) because a scaled screenshot's pixels no longer map onto the page,
+  and a model clicking coordinates would otherwise miss. Where those browser APIs
+  are missing the image degrades to a text note instead — the resize never throws.
+- **Once per turn.** The retention window is decided by the turn's first
+  projection (the stored history) and by a durable rebuild, and by nothing in
+  between: the loop's incremental passes opt out, because the prompt only grows
+  at the end and re-deriving the boundary from a growing array would move it — a
+  message the user sends mid-turn would otherwise evict the previous turn's
+  screenshots. The mechanics of finding and rewriting images live in
+  `lib/ai/prompt-image-surgery.ts`; `prompt-images.ts` holds only the policy, in
+  the order scope → budget → capability → protocol.
+
+A model that cannot consume an image gets text in its place: OCR output when a
+vision model is configured, a placeholder otherwise. Tools are shaped the same
+way: a tool declares what its result may contain (`metadata.outputs`), and
+`filterToolsByImageCapability` plus the shell's `ToolGateway` use that one
+declaration to hide an image-only tool from a turn that cannot read it.
 
 `components/chat/ChatInput.tsx` applies the same rule at paste/upload time, so an
 unusable paste never becomes a thumbnail the model cannot see. `image-types.ts`
