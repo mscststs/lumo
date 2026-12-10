@@ -1,4 +1,5 @@
 import type { IMcpServer, McpServerState, McpToolExecutionContext, AnyTool } from './types';
+import { normalizeToolCallArguments } from './argument-normalization';
 import {
   IMAGE_PAYLOAD_OMITTED,
   normalizeImagePayload,
@@ -143,9 +144,15 @@ function modelPartOf(part: { type?: string; text?: string; data?: unknown }) {
 }
 
 /**
- * Wrap a tool's execute function so its output is always a CallToolResult.
- * External MCP tools (from @ai-sdk/mcp) already ship their own `toModelOutput`,
- * so it is only added for tools that don't define one.
+ * Wrap a tool's execute function so its output is always a CallToolResult and
+ * its input is type-recovered.
+ *
+ * This is the model-facing path (`getAllAITools` feeds `streamText`), including
+ * contexts that run turns locally instead of through the worker's bridge — the
+ * Firefox/fallback engine, where `invokeTool` never sees the call. Those
+ * arguments come straight from the model, so the coercion described in
+ * `lib/mcp/argument-normalization.ts` has to happen here as well as at the
+ * worker's own entry points.
  */
 function wrapToolExecute(originalTool: AnyTool): AnyTool {
   const originalExecute = (originalTool as any).execute;
@@ -154,7 +161,8 @@ function wrapToolExecute(originalTool: AnyTool): AnyTool {
   return {
     ...originalTool,
     execute: async (...args: any[]) => {
-      const result = await originalExecute(...args);
+      const [params, ...rest] = args;
+      const result = await originalExecute(normalizeToolCallArguments(originalTool, params), ...rest);
       return normalizeToCallToolResult(result);
     },
     ...((originalTool as any).toModelOutput == null ? { toModelOutput: mcpToModelOutput } : {}),

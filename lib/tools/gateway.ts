@@ -19,6 +19,7 @@
  */
 
 import { mcpRegistry, normalizeToCallToolResult } from '@/lib/mcp/registry';
+import { normalizeToolCallArguments } from '@/lib/mcp/argument-normalization';
 import type { McpPageContext, McpServerState } from '@/lib/mcp/types';
 import { pickServer, pickTool } from './resolve';
 
@@ -74,6 +75,7 @@ interface ToolInvokeOptions {
 
 /** The subset of an AI SDK tool the gateway needs to execute. */
 interface ExecutableTool {
+  inputSchema?: unknown;
   execute: (
     input: unknown,
     options: {
@@ -176,7 +178,7 @@ export class McpToolGateway implements ToolGateway {
       throw new Error(`Tool "${serverId}.${toolName}" has no local executor.`);
     }
 
-    const raw = await tool.execute(params, {
+    const raw = await tool.execute(normalizeToolCallArguments(tool, params), {
       toolCallId: `gateway-${Date.now()}`,
       messages: [],
       ...(options.signal ? { abortSignal: options.signal } : {}),

@@ -22,6 +22,7 @@
 
 import { mcpRegistry } from '@/lib/mcp/registry';
 import { initMcpRegistry } from '@/lib/mcp';
+import { normalizeToolCallArguments } from '@/lib/mcp/argument-normalization';
 import { normalizeToCallToolResult } from '@/lib/mcp/registry';
 import type { McpServerInfo, McpToolDefinition } from '@/lib/mcp/types';
 import type { AnyTool } from '@/lib/mcp/types';
@@ -274,7 +275,10 @@ async function invokeTool(
     if (typeof execute !== 'function') {
       throw new Error(`Tool "${request.toolName}" cannot be executed`);
     }
-    return execute.call(tool, request.params, {
+    // The parameters arrive as the model wrote them; the tool's own schema is
+    // documentation on this path (see `lib/mcp/argument-normalization.ts`).
+    const params = normalizeToolCallArguments(tool, request.params);
+    return execute.call(tool, params, {
       toolCallId: request.id,
       messages: [],
       abortSignal: controller.signal,

@@ -82,6 +82,29 @@ unusable paste never becomes a thumbnail the model cannot see. `image-types.ts`
 remains the *policy* list (which formats may be attached); `image-payload.ts` is
 the *fact* (what the bytes are).
 
+### Tool arguments
+
+A tool's `inputSchema` is the model-facing declaration, not a runtime gate. The
+host advertises brokered tools as plain JSON Schema without a validator, and the
+worker calls `execute` with the arguments it received, so a built-in tool's zod
+schema is never parsed on that path.
+
+`lib/mcp/argument-normalization.ts` is the one recovery layer, applied wherever
+arguments enter a tool: the registry's model-facing wrapper (`getAllAITools`,
+which also covers turns that run outside the worker), `invokeTool` in
+`lib/turn-host/service.ts`, and `McpToolGateway.invoke` in
+`lib/tools/gateway.ts`.
+
+- a decimal string in an `integer` / `number` field becomes the number it spells;
+- `"true"` / `"false"` in a `boolean` field become booleans;
+- everything else is left untouched, so a genuinely wrong value is rejected by
+the tool that knows what it means (`getTargetTabId` names `tabId` and the value
+it received instead of forwarding it to Chrome's IDL validation).
+
+The declaration sent to the model stays strict, and a conversion is logged
+(`[Lumo MCP] coerced tool arguments: …`) so model-formatting regressions are
+visible rather than silent.
+
 ## 3. Known exceptions and debt
 
 The checker prints these as advisories on every run, so they cannot silently grow:

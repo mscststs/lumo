@@ -89,6 +89,28 @@ function stripStringsAndComments(code: string): string {
 }
 
 /**
+ * Whether a scripting/debugger failure says the target itself is unusable.
+ *
+ * `chrome.scripting` and `chrome.debugger` validate arguments through the
+ * stricter IDL path, so a malformed `tabId` — or a tab that is already gone —
+ * arrives as a plain message. Waiting cannot fix either, and CDP cannot reach
+ * the tab either; without this check `page_wait` reported them as a timeout
+ * after its full deadline, which pointed every investigation at the condition
+ * instead of at the argument.
+ *
+ * A page that merely *forbids* injection is a different case and is left to
+ * fall through to the CDP path, which can still evaluate there.
+ */
+function isFatalTargetError(message: string): boolean {
+  return (
+    /Invalid type:/i.test(message) ||
+    /No tab with id/i.test(message) ||
+    /The tab was closed/i.test(message) ||
+    /Frame with ID .* was removed/i.test(message)
+  );
+}
+
+/**
  * What each tool returns, one line each — printed by `mcp describe <tool>`.
  *
  * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
@@ -160,8 +182,18 @@ export class PageInteractMcpServer implements IMcpServer {
     return this.error;
   }
 
-  private async getTargetTabId(tabId?: number): Promise<number> {
-    if (tabId) return tabId;
+  private async getTargetTabId(tabId?: unknown): Promise<number> {
+    if (tabId !== undefined && tabId !== null) {
+      // The bridge hands tools the arguments exactly as the model wrote them
+      // (see `lib/mcp/argument-normalization.ts`), so a malformed id has to be
+      // named here. Everything below passes it to `chrome.scripting` and
+      // `chrome.debugger`, whose IDL validation says only
+      // "expected integer, found string" — neither the field nor the tool.
+      if (typeof tabId !== 'number' || !Number.isInteger(tabId) || tabId <= 0) {
+        throw new Error(`tabId must be a positive integer (received ${JSON.stringify(tabId)})`);
+      }
+      return tabId;
+    }
     // `lastFocusedWindow` instead of `currentWindow`: tool calls can execute in the
     // service worker (the turn host's privileged broker), which has no window.
     const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -714,7 +746,14 @@ export class PageInteractMcpServer implements IMcpServer {
           tabId: z.number().optional().describe(TAB_ID_DESCRIPTION),
         }),
         execute: async ({ condition, timeout, tabId }) => {
-          const targetTabId = await target(tabId);
+          let targetTabId: number;
+          try {
+            targetTabId = await target(tabId);
+          } catch (error) {
+            // Part of this tool's contract: an unusable target is an error
+            // result, not a thrown failure. A timeout would misdescribe it.
+            return { error: error instanceof Error ? error.message : String(error) };
+          }
           const maxTime = timeout || 5000;
           const startTime = Date.now();
 
@@ -746,7 +785,11 @@ export class PageInteractMcpServer implements IMcpServer {
               return { error: `Timeout waiting for condition: ${condition}`, timeout: maxTime };
             }
             // Function constructor blocked by CSP — fall through to CDP
-          } catch {
+          } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            if (isFatalTargetError(message)) {
+              return { error: `Cannot evaluate the condition on this tab: ${message}` };
+            }
             // executeScript itself failed (restricted page) — fall through to CDP
           }
 
@@ -755,6 +798,9 @@ export class PageInteractMcpServer implements IMcpServer {
             const cdpResult = await this.evaluateViaCDP(targetTabId, condition);
             if (cdpResult.success && cdpResult.result) {
               return { success: true, condition, elapsed: Date.now() - startTime };
+            }
+            if (!cdpResult.success && cdpResult.error && isFatalTargetError(cdpResult.error)) {
+              return { error: `Cannot evaluate the condition on this tab: ${cdpResult.error}` };
             }
             await new Promise((resolve) => setTimeout(resolve, 100));
           }
