@@ -7,6 +7,30 @@ const RED_PNG_DATA =
 const DATA_URL = `data:image/png;base64,${RED_PNG_DATA}`;
 
 describe('normalizeToCallToolResult', () => {
+  it('reports a tool that produced nothing as a defect, not as an empty answer', () => {
+    // `JSON.stringify(undefined) ?? ''` used to produce a *successful* result
+    // whose text was empty — exactly what `mcp call page_screenshot '{"tabId":N}'`
+    // printed while the model kept retrying it.
+    expect(normalizeToCallToolResult(undefined, 'page_screenshot')).toEqual({
+      content: [
+        {
+          type: 'text',
+          text: expect.stringContaining('page_screenshot') as unknown as string,
+        },
+      ],
+      isError: true,
+    });
+    const message = (normalizeToCallToolResult(null, 'page_screenshot').content[0] as unknown as { text: string }).text;
+    expect(message).toContain('without returning a result');
+  });
+
+  it('says so when a tool returns an empty string', () => {
+    expect(normalizeToCallToolResult('', 'echo')).toEqual({
+      content: [{ type: 'text', text: '(the tool returned nothing)' }],
+      isError: false,
+    });
+  });
+
   it('wraps plain text results', () => {
     expect(normalizeToCallToolResult('hello')).toEqual({
       content: [{ type: 'text', text: 'hello' }],

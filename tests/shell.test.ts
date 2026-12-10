@@ -11,6 +11,8 @@ import { readFile } from 'node:fs/promises';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { Bash } from 'just-bash/browser';
 import { fileStorage } from '@/lib/files/storage';
+import { tool } from 'ai';
+import { z } from 'zod';
 import { mcpRegistry } from '@/lib/mcp/registry';
 import type { IMcpServer, McpServerStatus, AnyTool, ToolOutputs } from '@/lib/mcp/types';
 import { LumoFileSystem } from '@/lib/shell/vfs';
@@ -701,6 +703,22 @@ describe('programmatic tool set', () => {
 });
 
 
+/** Run one script through `sh` and read the JSON summary it returns. */
+async function runSh(context: { canViewImages?: boolean }, command: string) {
+  const sh = createShellTool(context) as unknown as {
+    execute: (
+      input: unknown,
+      options: unknown,
+    ) => Promise<{ content: Array<{ type: string; text?: string }> }>;
+  };
+  const result = await sh.execute({ command }, { toolCallId: 'test', messages: [] });
+  return JSON.parse(result.content.find((part) => part.type === 'text')?.text ?? '{}') as {
+    stdout: string;
+    stderr: string;
+    exitCode: number;
+  };
+}
+
 /**
  * The shell's `mcp` surface follows the same capability rule as the flat tool
  * list: a tool whose only answer is an image is not advertised to a model that
@@ -716,21 +734,6 @@ describe('image capability in the shell', () => {
     mcpRegistry.register(
       fakeServer({ tools: { shot: shotTool, echo: echoTool }, outputs: IMAGE_ONLY }),
     );
-  }
-
-  /** Run one script through `sh` and read the JSON summary it returns. */
-  async function runSh(context: { canViewImages?: boolean }, command: string) {
-    const sh = createShellTool(context) as unknown as {
-      execute: (
-        input: unknown,
-        options: unknown,
-      ) => Promise<{ content: Array<{ type: string; text?: string }> }>;
-    };
-    const result = await sh.execute({ command }, { toolCallId: 'test', messages: [] });
-    const summary = JSON.parse(
-      result.content.find((part) => part.type === 'text')?.text ?? '{}',
-    ) as { stdout: string; stderr: string; exitCode: number };
-    return summary;
   }
 
   it('hides an image-only tool from `mcp` when the model cannot read images', async () => {
@@ -751,5 +754,82 @@ describe('image capability in the shell', () => {
     const found = await runSh({ canViewImages: true }, 'mcp find shot');
     expect(found.exitCode).toBe(0);
     expect(found.stdout).toContain('shell-test.shot');
+  });
+});
+
+/**
+ * The argument boundary, end to end through `mcp call`.
+ *
+ * `mcp call` is the path that used to skip the tool's schema: no declared
+ * default arrived, a switch fell through, and the tool answered `undefined`,
+ * which was then reported as a successful empty result. These tests drive the
+ * real shell so the whole chain — gateway, registry wrapper, result shape — is
+ * covered by one call.
+ */
+describe('tool arguments through mcp call', () => {
+  const defaultedTool = tool({
+    description: 'needs a defaulted mode',
+    inputSchema: z.object({ mode: z.enum(['alpha', 'beta']).default('alpha') }),
+    execute: async (params) => ({
+      content: [{ type: 'text' as const, text: JSON.stringify(params) }],
+      isError: false,
+    }),
+  });
+
+  const typedTool = tool({
+    description: 'needs a number',
+    inputSchema: z.object({ count: z.number() }),
+    execute: async (params) => ({
+      content: [{ type: 'text' as const, text: JSON.stringify(params) }],
+      isError: false,
+    }),
+  });
+
+  const silentTool = {
+    description: 'returns nothing',
+    inputSchema: { type: 'object', properties: {} },
+    execute: async () => undefined,
+  } as unknown as AnyTool;
+
+  beforeEach(() => {
+    mcpRegistry.register(
+      fakeServer({
+        tools: {
+          defaulted: defaultedTool as unknown as AnyTool,
+          typed: typedTool as unknown as AnyTool,
+          silent: silentTool,
+        },
+      }),
+    );
+  });
+
+  it('applies the schema default the model relied on', async () => {
+    const result = await runSh({}, 'mcp call shell-test.defaulted');
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain('"mode":"alpha"');
+  });
+
+  it('coerces a numeric string and then parses it', async () => {
+    const result = await runSh({}, `mcp call shell-test.typed '{"count":"7"}'`);
+
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain('"count":7');
+  });
+
+  it('reports a bad argument with the field name instead of running it', async () => {
+    const result = await runSh({}, `mcp call shell-test.typed '{"count":"seven"}'`);
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain('are invalid');
+    expect(result.stderr).toContain('count');
+    expect(result.stderr).toContain('Received:');
+  });
+
+  it('reports a tool that returns nothing as a defect', async () => {
+    const result = await runSh({}, 'mcp call shell-test.silent');
+
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr).toContain('without returning a result');
   });
 });

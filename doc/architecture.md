@@ -127,26 +127,38 @@ the *fact* (what the bytes are).
 
 ### Tool arguments
 
-A tool's `inputSchema` is the model-facing declaration, not a runtime gate. The
-host advertises brokered tools as plain JSON Schema without a validator, and the
-worker calls `execute` with the arguments it received, so a built-in tool's zod
-schema is never parsed on that path.
+A tool's `inputSchema` is a contract, and `lib/mcp/argument-normalization.ts` is
+where it is enforced: `parseToolCallArguments` coerces, then parses with the
+tool's own schema, and every execution boundary calls it — the registry's
+model-facing wrapper (`getAllAITools`, which also covers turns that run outside the
+worker), `invokeTool` in `lib/turn-host/service.ts`, and `McpToolGateway.invoke`
+in `lib/tools/gateway.ts`. The AI SDK already parses on the `streamText` path;
+doing it again there is idempotent, and it is what makes the other two paths
+behave the same.
 
-`lib/mcp/argument-normalization.ts` is the one recovery layer, applied wherever
-arguments enter a tool: the registry's model-facing wrapper (`getAllAITools`,
-which also covers turns that run outside the worker), `invokeTool` in
-`lib/turn-host/service.ts`, and `McpToolGateway.invoke` in
-`lib/tools/gateway.ts`.
+Two stages, for two different faults:
 
-- a decimal string in an `integer` / `number` field becomes the number it spells;
-- `"true"` / `"false"` in a `boolean` field become booleans;
-- everything else is left untouched, so a genuinely wrong value is rejected by
-the tool that knows what it means (`getTargetTabId` names `tabId` and the value
-it received instead of forwarding it to Chrome's IDL validation).
+- **coerce** — a decimal string in an `integer` / `number` field becomes the
+  number it spells, `"true"` / `"false"` become booleans. Only conversions that
+  are lossless and mechanically decidable, and each is logged
+  (`[Lumo MCP] coerced tool arguments: …`) so model-formatting regressions stay
+  visible;
+- **parse** — `.default()`s are applied and a value the tool cannot run is
+  rejected with one message naming the field and echoing the arguments, which is
+  what lets the model fix its own call.
 
-The declaration sent to the model stays strict, and a conversion is logged
-(`[Lumo MCP] coerced tool arguments: …`) so model-formatting regressions are
-visible rather than silent.
+Why both: coercion alone accepts objects a tool cannot use, and parsing alone
+rejects calls that only differ by JSON spelling. The paths that skipped parsing
+are how `mcp call page_screenshot '{"tabId":N}'` lost the schema's
+`default('viewport')`, matched no switch case, returned `undefined`, and had that
+turned into a *successful* empty answer by `normalizeToCallToolResult` — four
+retried steps for a call one missing field away from working. `page_screenshot`
+also keeps a local `?? 'viewport'` guard, and an empty or absent tool result is
+now reported explicitly rather than as an empty text part.
+
+External MCP tools declare plain JSON Schema, which validates but does not
+transform: their `default`s remain their server's business. The guarantee here is
+that a built-in tool's zod contract holds on every path.
 
 ## 3. Known exceptions and debt
 

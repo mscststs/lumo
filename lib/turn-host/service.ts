@@ -22,7 +22,7 @@
 
 import { mcpRegistry } from '@/lib/mcp/registry';
 import { initMcpRegistry } from '@/lib/mcp';
-import { normalizeToolCallArguments } from '@/lib/mcp/argument-normalization';
+import { parseToolCallArguments } from '@/lib/mcp/argument-normalization';
 import { normalizeToCallToolResult } from '@/lib/mcp/registry';
 import type { McpServerInfo, McpToolDefinition } from '@/lib/mcp/types';
 import type { AnyTool } from '@/lib/mcp/types';
@@ -275,9 +275,13 @@ async function invokeTool(
     if (typeof execute !== 'function') {
       throw new Error(`Tool "${request.toolName}" cannot be executed`);
     }
-    // The parameters arrive as the model wrote them; the tool's own schema is
-    // documentation on this path (see `lib/mcp/argument-normalization.ts`).
-    const params = normalizeToolCallArguments(tool, request.params);
+    // The parameters arrive as the model wrote them, so they go through the same
+    // coercion and schema parse as every other execution boundary: a declared
+    // default has to exist here too, and a call the tool cannot run has to become
+    // an error the model can read rather than an executed nonsense call.
+    const prepared = await parseToolCallArguments(tool, request.params, request.toolName);
+    if (!prepared.ok) throw new Error(prepared.message);
+    const params = prepared.value;
     return execute.call(tool, params, {
       toolCallId: request.id,
       messages: [],

@@ -1,11 +1,14 @@
 /**
- * Type recovery at the tool-execution boundary.
+ * The tool-argument boundary: type recovery, then the tool's own schema.
  *
- * A tool's `inputSchema` is not validated on the path from the model to
- * `tool.execute` (see `lib/mcp/argument-normalization.ts`). These tests pin the
- * one fault that reached a user: a model that writes `"tabId": "1666641139"`
- * must not be able to hand `chrome.scripting` a string, while values that are
- * genuinely wrong must still be rejected rather than guessed at.
+ * Two faults reached users, and these tests pin both:
+ *
+ *  - a model that writes `"tabId": "1666641139"` must not hand
+ *    `chrome.scripting` a string (`normalizeToolCallArguments`);
+ *  - a call that omits a field with a declared default must still get that
+ *    default, and a call the tool cannot run must come back as a message naming
+ *    the field — not as a silent empty answer (`parseToolCallArguments`), which
+ *    is what `mcp call page_screenshot '{"tabId":N}'` used to do.
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -15,6 +18,7 @@ import { z } from 'zod';
 import {
   normalizeArguments,
   normalizeToolCallArguments,
+  parseToolCallArguments,
   toolInputJsonSchema,
 } from '@/lib/mcp/argument-normalization';
 import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
@@ -257,5 +261,67 @@ describe('model-facing tool wrapper', () => {
     } finally {
       mcpRegistry.unregister('argument-normalization-test');
     }
+  });
+});
+
+describe('parseToolCallArguments', () => {
+  /** The shape that broke: a defaulted field plus a required one. */
+  const screenshot = tool({
+    inputSchema: z.object({
+      scope: z.enum(['viewport', 'fullpage', 'element']).optional().default('viewport'),
+      tabId: z.number(),
+    }),
+    execute: async () => ({}),
+  });
+
+  it('applies the default the schema declares', async () => {
+    // `mcp call page_screenshot '{"tabId":N}'` used to reach `execute` without
+    // `scope`, so no switch case matched and the tool answered `undefined`.
+    await expect(parseToolCallArguments(screenshot, { tabId: 273205092 })).resolves.toEqual({
+      ok: true,
+      value: { scope: 'viewport', tabId: 273205092 },
+    });
+  });
+
+  it('coerces a transport-shaped value before parsing it', async () => {
+    await expect(parseToolCallArguments(screenshot, { tabId: '273205092' })).resolves.toEqual({
+      ok: true,
+      value: { scope: 'viewport', tabId: 273205092 },
+    });
+  });
+
+  it('rejects a value the schema refuses, naming the field and the arguments', async () => {
+    const parsed = await parseToolCallArguments(screenshot, { tabId: 'abc' }, 'page_screenshot');
+
+    expect(parsed.ok).toBe(false);
+    expect(parsed.message).toContain('Arguments for "page_screenshot" are invalid');
+    expect(parsed.message).toContain('tabId');
+    expect(parsed.message).toContain('Received: {"tabId":"abc"}');
+  });
+
+  it('rejects a missing required field instead of executing a half-formed call', async () => {
+    const parsed = await parseToolCallArguments(screenshot, {}, 'page_screenshot');
+
+    expect(parsed.ok).toBe(false);
+    expect(parsed.message).toContain('tabId');
+  });
+
+  it('keeps an undeclared field the tool happens to read', async () => {
+    // zod strips unknown keys; the coerced input is merged back underneath so a
+    // tool that reads past its declaration keeps working while the declaration
+    // is cleaned up.
+    const parsed = await parseToolCallArguments(screenshot, { tabId: 1, extra: 'kept' });
+    expect(parsed).toMatchObject({ ok: true, value: { tabId: 1, extra: 'kept' } });
+  });
+
+  it('declines to enforce a tool with no schema', async () => {
+    const params = { anything: true };
+    await expect(parseToolCallArguments({}, params)).resolves.toEqual({ ok: true, value: params });
+  });
+
+  it('declines to enforce an unrenderable schema rather than blocking the tool', async () => {
+    const broken = { inputSchema: { not: 'a schema' } };
+    const params = { anything: true };
+    await expect(parseToolCallArguments(broken, params)).resolves.toEqual({ ok: true, value: params });
   });
 });

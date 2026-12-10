@@ -19,7 +19,7 @@
  */
 
 import { mcpRegistry, normalizeToCallToolResult } from '@/lib/mcp/registry';
-import { normalizeToolCallArguments } from '@/lib/mcp/argument-normalization';
+import { parseToolCallArguments } from '@/lib/mcp/argument-normalization';
 import type { McpPageContext, McpServerState, McpToolDefinition } from '@/lib/mcp/types';
 import { pickServer, pickTool } from './resolve';
 
@@ -232,12 +232,18 @@ export class McpToolGateway implements ToolGateway {
       throw new Error(`Tool "${serverId}.${toolName}" has no local executor.`);
     }
 
-    const raw = await tool.execute(normalizeToolCallArguments(tool, params), {
+    // The same contract every execution boundary uses: coerce, then parse with
+    // the tool's own schema, so a declared default exists here too and a call
+    // the tool cannot run is reported instead of executed.
+    const prepared = await parseToolCallArguments(tool, params, toolName);
+    if (!prepared.ok) throw new Error(prepared.message);
+
+    const raw = await tool.execute(prepared.value, {
       toolCallId: `gateway-${Date.now()}`,
       messages: [],
       ...(options.signal ? { abortSignal: options.signal } : {}),
     });
-    const result = normalizeToCallToolResult(raw) as NormalizedToolResult;
+    const result = normalizeToCallToolResult(raw, toolName) as NormalizedToolResult;
     // `normalizeToCallToolResult` preserves an existing CallToolResult, so the
     // structured payload rides along untranslated; keep it addressable.
     const structured = (raw as { structuredContent?: unknown } | null)?.structuredContent;

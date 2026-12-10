@@ -1,5 +1,5 @@
 import type { IMcpServer, McpServerState, McpToolExecutionContext, AnyTool } from './types';
-import { normalizeToolCallArguments } from './argument-normalization';
+import { parseToolCallArguments } from './argument-normalization';
 import { parseBlobRef } from '@/lib/platform/blob-ref';
 import {
   IMAGE_PAYLOAD_OMITTED,
@@ -43,13 +43,32 @@ function parseDataUrl(dataUrl: string): { mimeType: string; data: string } | und
  * the data the caller asked for. Truncated data URLs made it worse, rendering
  * as a blank box sized by a PNG header with no pixels behind it.
  */
-export function normalizeToCallToolResult(result: unknown): {
+export function normalizeToCallToolResult(result: unknown, toolName?: string): {
   content: Array<{ type: string; [key: string]: unknown }>;
   isError: boolean;
 } {
   // Already a CallToolResult
   if (isCallToolResult(result)) {
     return result as { content: Array<{ type: string; [key: string]: unknown }>; isError: boolean };
+  }
+
+  // A tool that produced nothing. `JSON.stringify(undefined) ?? ''` used to turn
+  // this into a *successful* answer whose text was empty — the empty string a
+  // call like `mcp call page_screenshot '{"tabId":N}'` printed, and the reason a
+  // model kept retrying a call that had in fact done nothing. Reaching here means
+  // the tool itself is wrong (`page_screenshot`'s missing scope used to land
+  // exactly here), so it is reported as a defect, not as an answer.
+  if (result == null) {
+    const name = toolName ? `"${toolName}"` : 'The tool';
+    return {
+      content: [
+        {
+          type: 'text',
+          text: `${name} finished without returning a result. This is a defect in the tool, and repeating the same call will not help.`,
+        },
+      ],
+      isError: true,
+    };
   }
 
   // A bare base64 image data-URL
@@ -60,7 +79,12 @@ export function normalizeToCallToolResult(result: unknown): {
         return { content: [{ type: 'image', data: parsed.data, mimeType: parsed.mimeType }], isError: false };
       }
     }
-    return { content: [{ type: 'text', text: result }], isError: false };
+    // An empty string is a valid "nothing to report", but rendering it as an
+    // empty text part leaves the caller with nothing to show or reason about.
+    return {
+      content: [{ type: 'text', text: result.length > 0 ? result : '(the tool returned nothing)' }],
+      isError: false,
+    };
   }
 
   // Error-shaped object from built-in tools: { error: "message" }
@@ -169,7 +193,7 @@ function modelPartOf(part: { type?: string; text?: string; mimeType?: unknown; d
  * `lib/mcp/argument-normalization.ts` has to happen here as well as at the
  * worker's own entry points.
  */
-function wrapToolExecute(originalTool: AnyTool): AnyTool {
+function wrapToolExecute(originalTool: AnyTool, toolName: string): AnyTool {
   const originalExecute = (originalTool as any).execute;
   if (typeof originalExecute !== 'function') return originalTool;
 
@@ -177,8 +201,13 @@ function wrapToolExecute(originalTool: AnyTool): AnyTool {
     ...originalTool,
     execute: async (...args: any[]) => {
       const [params, ...rest] = args;
-      const result = await originalExecute(normalizeToolCallArguments(originalTool, params), ...rest);
-      return normalizeToCallToolResult(result);
+      // The SDK has already parsed this input on the model-facing path; doing it
+      // again is idempotent and keeps one contract for every caller that reaches
+      // a tool object (the bridge, a shell script, a test).
+      const prepared = await parseToolCallArguments(originalTool, params, toolName);
+      if (!prepared.ok) throw new Error(prepared.message);
+      const result = await originalExecute(prepared.value, ...rest);
+      return normalizeToCallToolResult(result, toolName);
     },
     ...((originalTool as any).toModelOutput == null ? { toModelOutput: mcpToModelOutput } : {}),
   } as AnyTool;
@@ -345,7 +374,7 @@ class McpRegistry {
             continue;
           }
           owners.set(name, owner);
-          allTools[name] = wrapToolExecute(t);
+          allTools[name] = wrapToolExecute(t, name);
         }
       }
     }

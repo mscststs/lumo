@@ -825,7 +825,12 @@ export class PageInteractMcpServer implements IMcpServer {
         execute: async (params: any) => {
           const targetTabId = await target(params.tabId);
 
-          switch (params.scope) {
+          // The schema declares `default('viewport')`, and that default is what
+          // the model reads. Every execution boundary parses with the schema now,
+          // so it should always arrive — but a direct caller bypasses that, and a
+          // tool that silently does nothing is the worst possible answer.
+          const scope = params.scope ?? 'viewport';
+          switch (scope) {
             case 'viewport': {
               const tab = await chrome.tabs.get(targetTabId);
               if (!tab.active) {

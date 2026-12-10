@@ -1,15 +1,34 @@
 /**
- * Type recovery for tool-call arguments, at the execution boundary.
+ * The tool-argument boundary: recover types, then parse against the schema.
  *
- * A tool's `inputSchema` reaches the model as JSON Schema and is enforced by
- * nobody on the way back:
+ * A tool's `inputSchema` reaches the model as JSON Schema, and only one of the
+ * three paths that execute a tool used to honour it:
  *
- *  - the host declares brokered tools with `jsonSchema(...)` and no `validate`
- *    (see `BrokeredMcpServer`), so the AI SDK passes the model's object through
- *    unchanged;
- *  - the worker receives those arguments over the bridge and calls
- *    `tool.execute(params)` directly (see `invokeTool`), so the zod schema a
- *    built-in tool *declares* is never parsed either.
+ *  - the model-facing path (`streamText` → `execute`) is parsed by the AI SDK, so
+ *    a `.default()` is applied and a bad value becomes a tool error;
+ *  - the worker/bridge path calls `tool.execute(params)` directly (see
+ *    `invokeTool`), and the programmatic path does the same through
+ *    `ToolGateway.invoke`.
+ *
+ * That gap is not theoretical. `page_screenshot` declares
+ * `scope: …default('viewport')` and switches on it; called as
+ * `mcp call page_screenshot '{"tabId":N}'`, no default arrived, no case matched,
+ * the tool returned `undefined`, and the empty result was reported as a
+ * *successful* empty answer. The model could not tell what went wrong and spent
+ * four steps rewriting a call that was one missing field from working.
+ *
+ * So this module owns both halves of the contract, and every execution boundary
+ * calls {@link parseToolCallArguments}:
+ *
+ * 1. **coerce** — the lossless repairs described above, for transport-shaped
+ *    faults the schema cannot express (`"1666641139"` for an integer);
+ * 2. **parse** — the tool's own schema, which applies `.default()`s and rejects
+ *    what cannot be executed. A rejection is one message naming the field and
+ *    echoing the arguments, because that is what lets a model fix its own call
+ *    instead of guessing.
+ *
+ * The split matters: coercion alone silently accepts an object the tool cannot
+ * use, and parsing alone rejects a call that only differed by JSON spelling.
  *
  * That is why `tabId: z.number().optional()` was documentation only. A model
  * that writes `"tabId": "1666641139"` sent a string into
@@ -217,4 +236,102 @@ export function normalizeToolCallArguments(tool: SchemaCarrier, params: unknown)
     console.debug(`[Lumo MCP] coerced tool arguments: ${changes}`);
   }
   return value;
+}
+
+// ---------------------------------------------------------------------------
+// Schema parsing
+// ---------------------------------------------------------------------------
+
+/** The outcome of preparing one tool call's arguments. */
+interface ParsedToolArguments {
+  ok: boolean;
+  /** The value to execute with — defaults applied, coercion included. */
+  value?: unknown;
+  /** A model-facing explanation, present when `ok` is false. */
+  message?: string;
+}
+
+/** One validation issue, in the shape zod and the SDK both expose. */
+interface ValidationIssue {
+  path?: Array<string | number>;
+  message?: string;
+}
+
+/** A record, for the merge below. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value != null && typeof value === 'object' && !Array.isArray(value);
+}
+
+/** The received arguments, truncated so an error stays readable. */
+function previewArguments(value: unknown, limit = 600): string {
+  let text: string;
+  try {
+    text = JSON.stringify(value) ?? String(value);
+  } catch {
+    return '(unserialisable arguments)';
+  }
+  return text.length > limit ? `${text.slice(0, limit)}…` : text;
+}
+
+/** One bullet per failing field, so the model knows what to change. */
+function formatIssues(error: unknown): string {
+  const issues = (error as { issues?: unknown } | null)?.issues;
+  if (Array.isArray(issues) && issues.length > 0) {
+    return issues
+      .map((issue) => {
+        const record = issue as ValidationIssue;
+        const path = Array.isArray(record.path) ? record.path.join('.') : '';
+        return `  - ${path || '(root)'}: ${record.message ?? 'invalid value'}`;
+      })
+      .join('\n');
+  }
+  if (error instanceof Error) return `  - ${error.message}`;
+  return `  - ${String(error)}`;
+}
+
+/**
+ * Prepare one tool call's arguments for execution.
+ *
+ * Never throws: a rejected call is an answer the caller turns into a tool error,
+ * because "the model wrote a bad argument" is part of a turn, not a failure of
+ * the extension.
+ */
+export async function parseToolCallArguments(
+  tool: SchemaCarrier,
+  params: unknown,
+  toolName?: string,
+): Promise<ParsedToolArguments> {
+  const coerced = normalizeToolCallArguments(tool, params);
+  const schema = tool.inputSchema;
+  if (schema == null) return { ok: true, value: coerced };
+
+  let validated: Awaited<ReturnType<NonNullable<ReturnType<typeof asSchema>['validate']>>>;
+  try {
+    const validate = asSchema(schema as Parameters<typeof asSchema>[0]).validate;
+    if (!validate) return { ok: true, value: coerced };
+    validated = await validate(coerced as never);
+  } catch (error) {
+    // The schema itself could not run: treat it as "nothing to enforce" rather
+    // than blocking a tool whose declaration is merely unrenderable.
+    console.debug('[Lumo MCP] tool argument validation unavailable:', String(error));
+    return { ok: true, value: coerced };
+  }
+
+  if (validated.success) {
+    // Parsed output wins for declared fields (it carries the defaults); the
+    // coerced input is kept underneath so an undeclared field a tool happens to
+    // read does not disappear just because the schema forgot to list it.
+    const value =
+      isRecord(coerced) && isRecord(validated.value)
+        ? { ...coerced, ...validated.value }
+        : validated.value;
+    return { ok: true, value };
+  }
+
+  const reason = formatIssues(validated.error);
+  const name = toolName ? `"${toolName}"` : 'the tool';
+  return {
+    ok: false,
+    message: `Arguments for ${name} are invalid:\n${reason}\n\nReceived: ${previewArguments(coerced)}`,
+  };
 }
