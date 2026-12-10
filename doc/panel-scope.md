@@ -243,6 +243,13 @@ So selecting a running conversation follows one rule
 Adoption (`host.attach` → `adoptable`) is what makes the last two rows work: the
 live slot is re-keyed into this panel, so the reply keeps arriving mid-stream.
 
+Whichever row applies, choosing a conversation in the history list closes the
+list (`ChatPanel`'s select handler, before it navigates): the row has been
+picked, so the overlay has done its job. It is not closed by the local open path
+alone — travelling to another tab or window leaves this panel's document, and in
+window scope this panel, exactly as it was, so a close that only happened on
+opening would still show the list on return.
+
 The dot itself is deliberately one visual: the user asks "where is my reply", and
 both answers to that — travel to the tab, or adopt it here — end with the reply on
 screen. Splitting the dot into two states would say more than the question needs.

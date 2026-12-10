@@ -592,12 +592,23 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
    * lands on the wrong chat. Only a turn whose tab is merely not in front (or one
    * that is visible in another window) is worth travelling to; otherwise the turn
    * is adopted into this panel, which the host does by re-binding the slot.
+   *
+   * Picking a row is a commit, so the overlay retracts here rather than inside
+   * `handleSelectConversation`: that only covers the outcome where the
+   * conversation lands in this panel. A redirect leaves this document — and in
+   * window scope this panel — exactly as it was, so closing it only there meant
+   * the history was still open when the user came back.
    */
   const handleSelectConversationFiltered = useCallback(
     async (id: string) => {
       if (occupiedSessionIds.includes(id) && id !== currentConversation?.id) {
         return; // Cannot select a session occupied by another panel
       }
+      // Before the navigation, not after it: the row is chosen, so the list has
+      // done its job. Closing first also means the slide-out is not held back by
+      // a `chrome.tabs` round trip, and a failed focus falls through to adopting
+      // the conversation here — which closes the overlay anyway.
+      setIsHistoryOpen(false);
       const background = backgroundTurns.find((turn) => turn.conversationId === id);
       const tabToFocus = owningTabToFocus(background, scope?.tabId ?? null);
       if (tabToFocus !== null && (await focusTab(tabToFocus))) {
@@ -625,6 +636,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       heldConversations,
       slot,
       scope,
+      setIsHistoryOpen,
       handleSelectConversation,
     ],
   );
