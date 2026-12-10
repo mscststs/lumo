@@ -18,6 +18,15 @@ export const SHELL_TOOL_NAME = 'sh';
 /** Per-call scope: which conversation owns files the script writes. */
 export interface ShellToolContext {
   conversationId?: string;
+  /**
+   * Whether the model can consume image output.
+   *
+   * `false` hides the tools whose only answer is an image from the `mcp` surface
+   * this script sees, which is what keeps it consistent with the flat tool list
+   * the model was given. Omitted hides nothing, so callers that are not a turn
+   * (tests, the debug surface) keep the whole registry.
+   */
+  canViewImages?: boolean;
 }
 
 /**

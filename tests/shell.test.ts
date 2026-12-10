@@ -12,7 +12,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { Bash } from 'just-bash/browser';
 import { fileStorage } from '@/lib/files/storage';
 import { mcpRegistry } from '@/lib/mcp/registry';
-import type { IMcpServer, McpServerStatus, AnyTool } from '@/lib/mcp/types';
+import type { IMcpServer, McpServerStatus, AnyTool, ToolOutputs } from '@/lib/mcp/types';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { createMcpCommand } from '@/lib/shell/mcp-command';
 import { createShellTool, buildProgrammaticToolSet } from '@/lib/shell/tool';
@@ -77,6 +77,8 @@ const svgTool = {
 function fakeServer(options: {
   tools: Record<string, AnyTool>;
   status?: McpServerStatus;
+  /** Per-tool output declarations, as a server's `describeTools` would carry them. */
+  outputs?: Record<string, ToolOutputs>;
 }): IMcpServer {
   const status = options.status ?? 'connected';
   return {
@@ -92,11 +94,15 @@ function fakeServer(options: {
     disconnect: async () => undefined,
     getStatus: () => status,
     getTools: () =>
-      Object.entries(options.tools).map(([name, definition]) => ({
-        name,
-        description: (definition as { description?: string }).description ?? '',
-        inputSchema: { type: 'object' },
-      })),
+      Object.entries(options.tools).map(([name, definition]) => {
+        const outputs = options.outputs?.[name];
+        return {
+          name,
+          description: (definition as { description?: string }).description ?? '',
+          ...(outputs ? { outputs } : {}),
+          inputSchema: { type: 'object' },
+        };
+      }),
     getAITools: () => options.tools,
     getError: () => undefined,
   };
@@ -691,5 +697,59 @@ describe('programmatic tool set', () => {
   it('omits a file tool that the registry did not provide', () => {
     const tools = buildProgrammaticToolSet({ file_read: { description: 'read' } } as never);
     expect(Object.keys(tools).sort()).toEqual(['file_read', 'sh']);
+  });
+});
+
+
+/**
+ * The shell's `mcp` surface follows the same capability rule as the flat tool
+ * list: a tool whose only answer is an image is not advertised to a model that
+ * cannot read one. The `sh` tool context carries that decision into
+ * `createToolGateway`, which is what these two tests pin.
+ */
+describe('image capability in the shell', () => {
+  const IMAGE_ONLY: Record<string, ToolOutputs> = {
+    shot: { text: true, images: true, imageOnly: true },
+  };
+
+  function registerShot() {
+    mcpRegistry.register(
+      fakeServer({ tools: { shot: shotTool, echo: echoTool }, outputs: IMAGE_ONLY }),
+    );
+  }
+
+  /** Run one script through `sh` and read the JSON summary it returns. */
+  async function runSh(context: { canViewImages?: boolean }, command: string) {
+    const sh = createShellTool(context) as unknown as {
+      execute: (
+        input: unknown,
+        options: unknown,
+      ) => Promise<{ content: Array<{ type: string; text?: string }> }>;
+    };
+    const result = await sh.execute({ command }, { toolCallId: 'test', messages: [] });
+    const summary = JSON.parse(
+      result.content.find((part) => part.type === 'text')?.text ?? '{}',
+    ) as { stdout: string; stderr: string; exitCode: number };
+    return summary;
+  }
+
+  it('hides an image-only tool from `mcp` when the model cannot read images', async () => {
+    registerShot();
+
+    const found = await runSh({ canViewImages: false }, 'mcp find shot');
+    expect(found.exitCode).toBe(1);
+    expect(found.stderr).toContain('no tool matches');
+
+    const called = await runSh({ canViewImages: false }, 'mcp call shell-test.shot');
+    expect(called.exitCode).toBe(1);
+    expect(called.stderr).toContain('cannot read');
+  });
+
+  it('keeps it when the model can read images', async () => {
+    registerShot();
+
+    const found = await runSh({ canViewImages: true }, 'mcp find shot');
+    expect(found.exitCode).toBe(0);
+    expect(found.stdout).toContain('shell-test.shot');
   });
 });

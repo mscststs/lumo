@@ -10,15 +10,20 @@
  * all.
  *
  * The rule is: **never measure raw image bytes as text.** An image costs
- * {@link IMAGE_CHARS} of text-equivalent budget — the same bound pi uses — and
- * whether it is charged at all depends on whether the prompt actually carries
- * it:
+ * {@link IMAGE_CHARS} of text-equivalent budget — the same bound pi uses —
+ * wherever it appears:
  *
- * - `live` — the current turn's tool image, which `buildImageUserMessage`
- *   injects once into the next request.
- * - `replayed` — a stored message, whose tool images `sanitizeToolResultImages`
- *   strips before every request. Only the caption survives, so only the caption
- *   is charged.
+ * - in a stored message, because a screenshot inside the retention window is
+ *   replayed (and one outside it costs the one line of text that replaced it),
+ * - in a tool result, for the protocols that carry an image there natively,
+ * - in the synthetic user message a chat-completions prompt uses instead.
+ *
+ * Charging every image was chosen over tracking which ones survive the
+ * projection window: the over-estimate is at most one {@link IMAGE_CHARS} per
+ * omitted screenshot, while the alternative needs the window boundary shared
+ * between the UI message type and the wire type — two different ownerships for
+ * one number. Over-estimating compacts a little earlier, which is the direction
+ * this module already errs in.
  *
  * Base64 can still hide in shapes we do not model (provider metadata, a data
  * URL embedded in prose), so unknown payloads are serialised with image data
@@ -28,6 +33,7 @@
 
 import type { ModelMessage } from 'ai';
 import type { ChatMessagePart } from '@/types';
+import { isImageMediaType } from '@/lib/shared/image-payload';
 
 /** Conservative chars-per-token ratio shared by every estimator. */
 const CHARS_PER_TOKEN = 4;
@@ -40,9 +46,6 @@ const IMAGE_PLACEHOLDER = '[image]';
 
 /** Prefix of an inline base64 image URL. */
 const IMAGE_DATA_URL_PREFIX = 'data:image/';
-
-/** Whether the prompt being measured replays an image or strips it. */
-export type ImageAccounting = 'replayed' | 'live';
 
 /**
  * Convert measured characters to the token budget they consume.
@@ -70,11 +73,7 @@ function isImagePayload(value: unknown): boolean {
   if (!value || typeof value !== 'object') return false;
   const record = value as { type?: unknown; mediaType?: unknown; data?: unknown };
   if (record.type === 'image' && typeof record.data === 'string') return true;
-  return (
-    record.type === 'file' &&
-    typeof record.mediaType === 'string' &&
-    record.mediaType.startsWith('image/')
-  );
+  return record.type === 'file' && isImageMediaType(record.mediaType);
 }
 
 /** Text of a payload string, with any embedded image data stripped. */
@@ -86,7 +85,7 @@ function measureTextChars(text: string): number {
  * Measured size of an arbitrary value, charging image payloads a bounded
  * constant instead of their byte length.
  */
-function measureJsonChars(value: unknown, imageChars: number): number {
+function measureJsonChars(value: unknown): number {
   let images = 0;
   let json: string | undefined;
   try {
@@ -103,16 +102,16 @@ function measureJsonChars(value: unknown, imageChars: number): number {
     // a broken payload cannot make the estimate collapse to zero.
     return String(value).length;
   }
-  return (json?.length ?? 0) + images * imageChars;
+  return (json?.length ?? 0) + images * IMAGE_CHARS;
 }
 
 /**
  * Measured size of one content entry, in any of the shapes that reach us:
  * a UI part, a `CallToolResult` content entry, or a wire content part.
  */
-function measureContentPartChars(part: unknown, imageChars: number): number {
+function measureContentPartChars(part: unknown): number {
   if (typeof part === 'string') {
-    return part.startsWith(IMAGE_DATA_URL_PREFIX) ? imageChars : measureTextChars(part);
+    return part.startsWith(IMAGE_DATA_URL_PREFIX) ? IMAGE_CHARS : measureTextChars(part);
   }
   if (!part || typeof part !== 'object') return 0;
 
@@ -123,27 +122,25 @@ function measureContentPartChars(part: unknown, imageChars: number): number {
     case 'reasoning':
       return typeof record.text === 'string' ? record.text.length : 0;
     case 'image':
-      return imageChars;
-    case 'file': {
-      const mediaType = typeof record.mediaType === 'string' ? record.mediaType : '';
-      // An image file follows the same replay/strip rule as an image block; a
-      // non-image file is opaque bytes and gets the same bounded charge.
-      return mediaType.startsWith('image/') ? imageChars : IMAGE_CHARS;
-    }
+      return IMAGE_CHARS;
+    case 'file':
+      // An image and an opaque non-image file are both bounded by the same
+      // constant: the payload's byte count is never the measurement.
+      return IMAGE_CHARS;
     case 'tool-call': {
       const name = typeof record.toolName === 'string' ? record.toolName : '';
-      return name.length + measureJsonChars(record.input ?? '', 0);
+      return name.length + measureJsonChars(record.input ?? '');
     }
     case 'tool-result':
-      return measureToolOutputChars(record.output, 'replayed');
+      return measureToolOutputChars(record.output);
     default:
-      return measureJsonChars(part, imageChars);
+      return measureJsonChars(part);
   }
 }
 
-function measureContentPartsChars(parts: readonly unknown[], imageChars: number): number {
+function measureContentPartsChars(parts: readonly unknown[]): number {
   let chars = 0;
-  for (const part of parts) chars += measureContentPartChars(part, imageChars);
+  for (const part of parts) chars += measureContentPartChars(part);
   return chars;
 }
 
@@ -158,28 +155,23 @@ function measureContentPartsChars(parts: readonly unknown[], imageChars: number)
  * (`{ content: [...] }`), the AI SDK's model-output wrappers (`{ type: 'json' |
  * 'content' | 'text', value }`), and anything else as opaque JSON.
  */
-export function measureToolOutputChars(
-  output: unknown,
-  mode: ImageAccounting,
-): number {
-  const imageChars = mode === 'live' ? IMAGE_CHARS : 0;
-
+export function measureToolOutputChars(output: unknown): number {
   if (output == null) return 0;
   if (typeof output === 'string') {
-    return output.startsWith(IMAGE_DATA_URL_PREFIX) ? imageChars : measureTextChars(output);
+    return output.startsWith(IMAGE_DATA_URL_PREFIX) ? IMAGE_CHARS : measureTextChars(output);
   }
-  if (Array.isArray(output)) return measureContentPartsChars(output, imageChars);
+  if (Array.isArray(output)) return measureContentPartsChars(output);
   if (typeof output !== 'object') return String(output).length;
 
   const record = output as Record<string, unknown>;
   if (Array.isArray(record.content)) {
-    return measureContentPartsChars(record.content, imageChars);
+    return measureContentPartsChars(record.content);
   }
   if (record.type === 'content' && Array.isArray(record.value)) {
-    return measureContentPartsChars(record.value, imageChars);
+    return measureContentPartsChars(record.value);
   }
   if (record.type === 'json' || record.type === 'error-json') {
-    return measureJsonChars(record.value, imageChars);
+    return measureJsonChars(record.value);
   }
   if (
     (record.type === 'text' || record.type === 'error-text') &&
@@ -187,7 +179,7 @@ export function measureToolOutputChars(
   ) {
     return measureTextChars(record.value);
   }
-  return measureJsonChars(output, imageChars);
+  return measureJsonChars(output);
 }
 
 // ---------------------------------------------------------------------------
@@ -207,10 +199,7 @@ function toolPartName(part: ChatMessagePart): string {
 }
 
 /** Measured size of one stored/streamed message part. */
-function measureUIPartChars(
-  part: ChatMessagePart,
-  mode: ImageAccounting,
-): number {
+function measureUIPartChars(part: ChatMessagePart): number {
   if (part.type === 'text') return measureTextChars(part.text);
   if (part.type === 'reasoning') return part.text.length;
   // A user-supplied image is replayed on every request, so it is always charged.
@@ -223,24 +212,21 @@ function measureUIPartChars(
       errorText?: unknown;
     };
     let chars = toolPartName(part).length;
-    chars += measureJsonChars(record.input ?? '', 0);
-    chars += measureToolOutputChars(record.output, mode);
+    chars += measureJsonChars(record.input ?? '');
+    chars += measureToolOutputChars(record.output);
     if (typeof record.errorText === 'string') {
       chars += measureTextChars(record.errorText);
     }
     return chars;
   }
 
-  return measureJsonChars(part, mode === 'live' ? IMAGE_CHARS : 0);
+  return measureJsonChars(part);
 }
 
 /** Measured size of an ordered part list. */
-export function measureUIPartsChars(
-  parts: readonly ChatMessagePart[],
-  mode: ImageAccounting,
-): number {
+export function measureUIPartsChars(parts: readonly ChatMessagePart[]): number {
   let chars = 0;
-  for (const part of parts) chars += measureUIPartChars(part, mode);
+  for (const part of parts) chars += measureUIPartChars(part);
   return chars;
 }
 
@@ -251,16 +237,15 @@ export function measureUIPartsChars(
 /**
  * Measured size of one wire (`ModelMessage`) message.
  *
- * Wire prompts are measured after `sanitizeToolResultImages`, so tool-result
- * images are already gone; the only image a wire message can carry is a
- * user-supplied `file` part or the synthetic image message the loop injects.
- * Both are charged {@link IMAGE_CHARS}.
+ * Every image is charged {@link IMAGE_CHARS}, whether it sits in a user message,
+ * in a tool result a native protocol carries, or in the synthetic message a
+ * chat-completions prompt uses instead.
  */
 export function measureModelMessageChars(message: ModelMessage): number {
   const content = (message as { content?: unknown }).content;
   if (typeof content === 'string') return measureTextChars(content);
-  if (!Array.isArray(content)) return measureJsonChars(content ?? '', IMAGE_CHARS);
-  return measureContentPartsChars(content, IMAGE_CHARS);
+  if (!Array.isArray(content)) return measureJsonChars(content ?? '');
+  return measureContentPartsChars(content);
 }
 
 /** Measured size of an ordered wire message list. */

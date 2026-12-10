@@ -30,6 +30,7 @@ const model: ModelConfig = provider.models[0]!;
 const prompts: string[] = [];
 
 vi.mock('@/lib/ai', () => ({
+  isOcrAvailable: async () => false,
   resumeFingerprint: () => 'fp',
   generateCompactionSummary: async () => ({ text: 'S' }),
   chatStream: async (opts: {

@@ -103,7 +103,9 @@ export async function executeJustBash(
 
     // One tool surface for the whole script: `mcp` and `node` see the same
     // snapshot, and an invocation never needs a second gateway.
-    const gateway = createToolGateway();
+    // The script's view of the registry is narrowed by what the model can read,
+    // so `mcp list` never advertises a screenshot to a model that cannot see one.
+    const gateway = createToolGateway({ canReadImages: context.canViewImages });
     const attachments: ShellAttachment[] = [];
     const mcp = createMcpCommand({
       ...(context.conversationId ? { conversationId: context.conversationId } : {}),

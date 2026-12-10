@@ -812,6 +812,9 @@ export class PageInteractMcpServer implements IMcpServer {
         description:
           'Take a screenshot. Scope: "viewport" (visible area, default), "fullpage" (entire page beyond viewport, uses CDP), ' +
           '"element" (specific element by CSS selector, uses CDP). Returns base64-encoded image.',
+        // The caption is not an answer on its own: an image-blind model that
+        // cannot OCR has nothing to act on, so the tool is not advertised to it.
+        metadata: { outputs: { text: true, images: true, imageOnly: true } },
         inputSchema: z.object({
           scope: z.enum(['viewport', 'fullpage', 'element']).optional().default('viewport').describe('Screenshot scope'),
           format: z.enum(['png', 'jpeg', 'webp']).optional().describe('Image format (default png)'),

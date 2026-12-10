@@ -21,7 +21,7 @@
  */
 
 import { z } from 'zod';
-import type { AnyTool, McpToolDefinition } from './types';
+import type { AnyTool, McpToolDefinition, ToolOutputs } from './types';
 
 /**
  * Render a tool's zod schema as JSON Schema.
@@ -40,6 +40,15 @@ function toJsonSchema(schema: unknown): Record<string, unknown> {
   }
 }
 
+/** A tool's own output declaration, if it made one. */
+function declaredOutputs(definition: AnyTool): ToolOutputs | undefined {
+  const metadata = (definition as { metadata?: unknown }).metadata;
+  if (!metadata || typeof metadata !== 'object') return undefined;
+  const outputs = (metadata as { outputs?: unknown }).outputs;
+  if (!outputs || typeof outputs !== 'object') return undefined;
+  return outputs as ToolOutputs;
+}
+
 /** Declarations for a server's tools, with the return shapes it declares. */
 export function describeTools(
   tools: Record<string, AnyTool>,
@@ -47,12 +56,15 @@ export function describeTools(
 ): McpToolDefinition[] {
   return Object.entries(tools).map(([name, definition]) => {
     const declared = returns[name];
+    const outputs = declaredOutputs(definition);
     return {
       name,
       description: (definition as { description?: string }).description ?? '',
       // Before the schema: `mcp describe` prints this object in order, and the
       // answer to "what will I get back" should not sit below 40 lines of schema.
       ...(declared ? { returns: declared } : {}),
+      // Not a second table: the tool's own metadata is the one declaration.
+      ...(outputs ? { outputs } : {}),
       inputSchema: toJsonSchema((definition as { inputSchema?: unknown }).inputSchema),
     };
   });

@@ -19,7 +19,9 @@ import { v4 as uuidv4 } from 'uuid';
 import {
   chatStream,
   generateCompactionSummary,
+  isOcrAvailable,
   resumeFingerprint,
+  type PromptImageSource,
   type ResumeState,
   type StepCompactionResult,
 } from '@/lib/ai';
@@ -30,8 +32,8 @@ import {
 } from '@/lib/ai/compaction';
 import type { AssistantTurn } from '@/lib/conversation/turn';
 import type { LiveUsage } from '@/lib/ai/context-usage';
-import { isOcrAvailable } from '@/lib/ai/image-projection';
 import { toUIMessages } from '@/lib/conversation/message-parts';
+import { readStoredImage } from '@/lib/conversation/store';
 import { buildUserMessage } from '@/lib/conversation/user-message';
 import { classifyError, toError } from '@/lib/ai/provider-error';
 import { MAX_RETRIES, retryDelay } from '@/lib/ai/retry-policy';
@@ -61,6 +63,15 @@ import type {
   TokenUsageStats,
   TurnNotificationMode,
 } from '@/types';
+
+/**
+ * How a replayed prompt reads a stored screenshot back into bytes.
+ *
+ * The conversation store owns both halves of the reference (writing it, reading
+ * it), and `chatStream` only sees the shape it asked for — which is what keeps
+ * the AI layer free of the conversation database.
+ */
+const CONVERSATION_IMAGE_SOURCE: PromptImageSource = { read: readStoredImage };
 
 export interface TurnRunnerInput {
   conversation: Conversation;
@@ -341,7 +352,9 @@ export class TurnRunner {
         signal: this.session.signal,
         conversationId: conversation.id,
         ...(this.input.tabId !== undefined ? { tabId: this.input.tabId } : {}),
-        isVision: this.input.model.isVision,
+        // A screenshot from an earlier turn is a blob reference in the stored
+        // transcript; the projection re-reads the ones inside its window.
+        imageSource: CONVERSATION_IMAGE_SOURCE,
         maxSteps: this.maxSteps,
         programmaticTools: this.programmaticTools,
         shellEngine: this.shellEngine,

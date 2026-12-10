@@ -1,15 +1,16 @@
 /**
  * The AI turn's public surface.
  *
- * Four modules, one contract:
+ * Callers outside this folder import from here, never from a sibling module —
+ * which is what keeps the split free to move again without a repo-wide rewrite.
  *
  *  - `./chat`               the streaming entry point (`chatStream`)
  *  - `./agent-loop`         the step loop, its options/result types
  *  - `./compaction-summary` when the loop compacts, and the summary call
- *  - `./model-images`       image payloads inside the model prompt
- *
- * Callers outside this folder import from here, never from a sibling module —
- * which is what keeps the split free to move again without a repo-wide rewrite.
+ *  - `./image-capability`   what a turn can consume, and which tools that hides
+ *  - `./wire-profile`       where each protocol can carry a tool-produced image
+ *  - `./prompt-images`      the one projection every prompt goes through
+ *  - `./image-support`      what a turn can consume, and the OCR describer behind it
  */
 
 export { chatStream } from './chat';
@@ -29,9 +30,17 @@ export type {
   GenerateCompactionSummaryOptions,
 } from './compaction-summary';
 export {
-  toolResultOutputHasImage,
-  sanitizeToolOutput,
-  sanitizeToolResultImages,
-  extractImagesFromParts,
-  buildImageUserMessage,
-} from './model-images';
+  canConsumeImages,
+  filterToolsByImageCapability,
+  visionEnabled,
+} from './image-capability';
+export type { ImageCapability, ImageDescription, ImagePayload } from './image-capability';
+export { toolImagePlacement } from './wire-profile';
+export type { ToolImagePlacement } from './wire-profile';
+export { projectPromptImages } from './prompt-images';
+export type {
+  ImageProjectionContext,
+  PromptImageSource,
+} from './prompt-images';
+export { isOcrAvailable, resolveImageSupport } from './image-support';
+export type { ResolvedImageSupport } from './image-support';

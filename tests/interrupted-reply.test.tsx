@@ -35,6 +35,7 @@ let active: StreamControl | null = null;
 // The stream is stubbed rather than the provider: this suite is about what the
 // hook persists, and a real model round-trip would only add nondeterminism.
 vi.mock('@/lib/ai', () => ({
+  isOcrAvailable: async () => false,
   resumeFingerprint: () => 'fp',
   chatStream: async (opts: {
     signal?: AbortSignal;

@@ -41,6 +41,7 @@ interface PendingStream {
 let streams: PendingStream[] = [];
 
 vi.mock('@/lib/ai', () => ({
+  isOcrAvailable: async () => false,
   resumeFingerprint: () => 'fp',
   generateCompactionSummary: async () => ({ text: 'SUMMARY' }),
   chatStream: (opts: {

@@ -16,6 +16,11 @@ import { z } from 'zod';
 import type { ModelMessage } from 'ai';
 import { runAgentLoop, type AgentLoopCheckpoint } from '@/lib/ai';
 import type { ChatMessagePart, QueuedUserInput } from '@/types';
+import { visionChatImages, visionNativeImages } from './helpers/image-context';
+
+function json(value: unknown): string {
+  return JSON.stringify(value);
+}
 
 function stream(parts: LanguageModelV4StreamPart[]) {
   return {
@@ -104,6 +109,7 @@ describe('runAgentLoop mid-turn delivery', () => {
     const checkpoints: AgentLoopCheckpoint[] = [];
 
     const { parts, stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -147,6 +153,7 @@ describe('runAgentLoop mid-turn delivery', () => {
     const updates: ChatMessagePart[][] = [];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -172,6 +179,7 @@ describe('runAgentLoop mid-turn delivery', () => {
     let pulls = 0;
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: 'go' }],
       pullQueuedInput: () => {
@@ -191,6 +199,7 @@ describe('runAgentLoop mid-turn delivery', () => {
     let pulls = 0;
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -212,6 +221,7 @@ describe('runAgentLoop mid-turn delivery', () => {
     let queue: QueuedUserInput[] = [queued('steer-1', 'first'), queued('steer-2', 'second')];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -229,6 +239,59 @@ describe('runAgentLoop mid-turn delivery', () => {
     expect(JSON.stringify(tail[1]!.content)).toContain('second');
   });
 
+  it('keeps the previous turn\'s tool image through a steer on a native protocol', async () => {
+    // The retention window runs once, on the turn's first projection. If it were
+    // re-derived here, the steered user message would shift the boundary and the
+    // screenshot the user is asking about would be replaced by "earlier image".
+    const png =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+    const history: ModelMessage[] = [
+      { role: 'user', content: 'first' },
+      {
+        role: 'assistant',
+        content: [{ type: 'tool-call', toolCallId: 'call_old', toolName: 'echo', input: { value: 'x' } }],
+      },
+      {
+        role: 'tool',
+        content: [
+          {
+            type: 'tool-result',
+            toolCallId: 'call_old',
+            toolName: 'echo',
+            output: {
+              type: 'content',
+              value: [
+                { type: 'file', mediaType: 'image/png', data: { type: 'data', data: png } },
+                { type: 'text', text: 'Screenshot captured' },
+              ],
+            },
+          },
+        ],
+      },
+      { role: 'assistant', content: 'done' },
+      { role: 'user', content: 'go' },
+    ];
+    const { model, prompts } = scriptedModel([toolStep('call_1', 'a'), textStep('final')]);
+    let queue: QueuedUserInput[] = [queued('steer-1', 'what is in it?')];
+
+    await runAgentLoop({
+      imageContext: visionNativeImages,
+      model,
+      tools: { echo: echoTool },
+      messages: history,
+      pullQueuedInput: () => {
+        const taken = queue;
+        queue = [];
+        return taken;
+      },
+    });
+
+    const continuation = json(prompts[1]!);
+    expect(continuation).toContain(png);
+    expect(continuation).toContain('what is in it?');
+    expect(continuation).not.toContain('earlier image');
+  });
+
   it('carries image attachments into the wire prompt as file parts', async () => {
     const { model, prompts } = scriptedModel([toolStep('call_1', 'a'), textStep('final')]);
     const png =
@@ -238,6 +301,7 @@ describe('runAgentLoop mid-turn delivery', () => {
     ];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],

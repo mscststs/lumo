@@ -71,7 +71,7 @@ function listEntry(f: { name: string; mimeType: string; size: number; createdAt:
  * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
  */
 const TOOL_RETURNS = {
-  file_read: 'json {name, mimeType, size, content, limit{truncated}} or image',
+  file_read: 'json {name, mimeType, size, content, limit{truncated}} or an image with a one-line caption',
   file_write: 'json {success, name, mimeType, size, createdAt, updatedAt, previewUrl}',
   file_edit: 'json {success, name, size, editsApplied, note?}',
   file_patch: 'json {success, name, size, hunksApplied, note?}',
@@ -146,6 +146,9 @@ export class FileMcpServer implements IMcpServer {
 
     return {
       file_read: tool({
+        // Reading a file is still useful without vision (every text file), so the
+        // tool stays advertised; only the image branch degrades.
+        metadata: { outputs: { text: true, images: true } },
         description:
           'Read a file stored in the extension. Text files return their contents ' +
           '(with paging). Images return an image the model can see, which is how a ' +
@@ -187,8 +190,14 @@ export class FileMcpServer implements IMcpServer {
 
             const stored = await inspectStoredImage(blob);
             if (stored.kind === 'image') {
+              // The caption is what survives when the model cannot read the image:
+              // it names the file and its real format, so a degraded image still
+              // leaves the model with an address instead of a mystery.
               return {
-                content: [{ type: 'image' as const, data: stored.data, mimeType: stored.mimeType }],
+                content: [
+                  { type: 'text' as const, text: `Read image file ${name} (${stored.mimeType}, ${metadata.size} bytes)` },
+                  { type: 'image' as const, data: stored.data, mimeType: stored.mimeType },
+                ],
                 isError: false,
               };
             }

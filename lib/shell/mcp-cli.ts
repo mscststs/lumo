@@ -47,6 +47,7 @@
 import type { ExecResult } from 'just-bash/browser';
 import {
   isTextPart,
+  ToolUnavailableError,
   type NormalizedToolResult,
   type ToolGateway,
   type ToolServerSummary,
@@ -354,6 +355,9 @@ function toolElsewhere(
   toolQuery: string,
   error: unknown,
 ): string {
+  // A tool this model cannot use is not "elsewhere": say why, instead of
+  // sending the caller on a hunt for a name that does exist here.
+  if (error instanceof ToolUnavailableError) return messageOf(error);
   const lookup = findToolAcrossServers(gateway, toolQuery);
   // Ambiguity *inside* the server that was named is `pickTool`'s own answer, and
   // it is more precise than a list of addresses the caller never asked about.

@@ -25,6 +25,7 @@ import {
 } from '@/lib/ai/gateway-reasoning';
 import type { StepMetrics } from '@/lib/ai/step-metrics';
 import type { ChatMessagePart } from '@/types';
+import { visionChatImages } from './helpers/image-context';
 
 const BASE = {
   id: 'chatcmpl-probe',
@@ -292,6 +293,7 @@ describe('runAgentLoop over an OpenAI-compatible gateway', () => {
     const model = await serve();
     const events: StepMetrics[] = [];
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
       gatewayReasoning: true,
@@ -326,6 +328,7 @@ describe('runAgentLoop over an OpenAI-compatible gateway', () => {
     // answer it led to, which is exactly what users reported.
     const model = await serve(ROLE_FRAME_CHUNKS);
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
       gatewayReasoning: true,
@@ -344,6 +347,7 @@ describe('runAgentLoop over an OpenAI-compatible gateway', () => {
   it('drops the thinking without the transform — the bug this module fixes', async () => {
     const model = await serve();
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: [{ type: 'text', text: 'hi' }] }],
     });

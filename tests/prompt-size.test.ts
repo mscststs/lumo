@@ -13,7 +13,8 @@ import type { ChatMessagePart } from '@/types';
  * Context accounting is only as trustworthy as its price list. These tests pin
  * the invariant that made the composer ring report a 1M window as full while
  * the real prompt was a few thousand tokens: image bytes are never measured as
- * text, and an image only costs budget when the prompt actually carries it.
+ * text. An image costs the same bounded constant wherever it appears, because
+ * the projection — not this module — decides which ones the request carries.
  */
 
 const BIG_BASE64 = 'A'.repeat(1_500_000);
@@ -35,8 +36,8 @@ function screenshotPart(data = BIG_BASE64): ChatMessagePart {
   } as unknown as ChatMessagePart;
 }
 
-function tokens(part: ChatMessagePart, mode: 'live' | 'replayed'): number {
-  return estimateCharsToTokens(measureUIPartsChars([part], mode));
+function tokens(part: ChatMessagePart): number {
+  return estimateCharsToTokens(measureUIPartsChars([part]));
 }
 
 describe('compactifyImageData', () => {
@@ -52,35 +53,23 @@ describe('compactifyImageData', () => {
 });
 
 describe('image accounting', () => {
-  it('charges a live screenshot a bounded constant, not its base64 length', () => {
+  it('charges a screenshot a bounded constant, not its base64 length', () => {
     // 1.5MB of base64 used to read as ~375K tokens. The result still includes
     // the tool name, its arguments and the caption; only the image is bounded.
-    const measured = tokens(screenshotPart(), 'live');
+    const measured = tokens(screenshotPart());
     expect(measured).toBeGreaterThan(IMAGE_CHARS / 4);
     expect(measured).toBeLessThan(IMAGE_CHARS / 4 + 100);
   });
 
-  it('charges a replayed screenshot nothing for the image itself', () => {
-    const replayed = tokens(screenshotPart(), 'replayed');
-    const live = tokens(screenshotPart(), 'live');
-    expect(replayed).toBeLessThan(50);
-    expect(live - replayed).toBe(Math.ceil(IMAGE_CHARS / 4));
-  });
-
   it('does not let the payload size change the estimate', () => {
-    expect(tokens(screenshotPart('A'.repeat(10)), 'live')).toBe(
-      tokens(screenshotPart(BIG_BASE64), 'live'),
-    );
+    expect(tokens(screenshotPart('A'.repeat(10)))).toBe(tokens(screenshotPart(BIG_BASE64)));
   });
 });
 
 describe('measureToolOutputChars', () => {
   it('understands the CallToolResult shape', () => {
     expect(
-      measureToolOutputChars(
-        { content: [{ type: 'text', text: 'hello' }], isError: false },
-        'live',
-      ),
+      measureToolOutputChars({ content: [{ type: 'text', text: 'hello' }], isError: false }),
     ).toBe('hello'.length);
   });
 
@@ -92,8 +81,7 @@ describe('measureToolOutputChars', () => {
         { type: 'text', text: CAPTION },
       ],
     };
-    expect(measureToolOutputChars(output, 'live')).toBe(IMAGE_CHARS + CAPTION.length);
-    expect(measureToolOutputChars(output, 'replayed')).toBe(CAPTION.length);
+    expect(measureToolOutputChars(output)).toBe(IMAGE_CHARS + CAPTION.length);
   });
 
   it('understands the AI SDK json wrapper', () => {
@@ -106,17 +94,13 @@ describe('measureToolOutputChars', () => {
         ],
       },
     };
-    const live = measureToolOutputChars(output, 'live');
-    expect(live).toBeGreaterThanOrEqual(IMAGE_CHARS);
-    expect(live).toBeLessThan(IMAGE_CHARS + 200);
-    expect(measureToolOutputChars(output, 'replayed')).toBeLessThan(200);
+    const measured = measureToolOutputChars(output);
+    expect(measured).toBeGreaterThanOrEqual(IMAGE_CHARS);
+    expect(measured).toBeLessThan(IMAGE_CHARS + 200);
   });
 
   it('bounds a bare image data URL', () => {
-    expect(measureToolOutputChars(`data:image/png;base64,${BIG_BASE64}`, 'live')).toBe(
-      IMAGE_CHARS,
-    );
-    expect(measureToolOutputChars(`data:image/png;base64,${BIG_BASE64}`, 'replayed')).toBe(0);
+    expect(measureToolOutputChars(`data:image/png;base64,${BIG_BASE64}`)).toBe(IMAGE_CHARS);
   });
 });
 

@@ -9,6 +9,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { ModelMessage, UIMessage } from 'ai';
 import { runAgentLoop, type StepCompactionRequest } from '@/lib/ai';
+import { visionChatImages } from './helpers/image-context';
 
 function stream(parts: LanguageModelV4StreamPart[]) {
   return {
@@ -98,6 +99,7 @@ describe('runAgentLoop between-step compaction', () => {
     }
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: history,
       tools: { echo: echoTool },
@@ -146,6 +148,7 @@ describe('runAgentLoop between-step compaction', () => {
     });
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: 'hi' }],
       tools: { echo: echoTool },
@@ -178,6 +181,7 @@ describe('runAgentLoop between-step compaction', () => {
     }
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: history,
       tools: { echo: echoTool },
@@ -210,6 +214,7 @@ describe('runAgentLoop between-step compaction', () => {
     });
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: 'hi' }],
       tools: { echo: echoTool },
@@ -249,6 +254,7 @@ describe('runAgentLoop durable between-step compaction', () => {
     const requests: StepCompactionRequest[] = [];
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: history,
       tools: { echo: echoTool },
@@ -299,6 +305,7 @@ describe('runAgentLoop durable between-step compaction', () => {
     });
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: 'hi' }],
       tools: { echo: echoTool },
@@ -340,6 +347,7 @@ describe('runAgentLoop durable between-step compaction', () => {
     }
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: history,
       tools: { echo: echoTool },
@@ -391,6 +399,7 @@ describe('durable and in-memory compaction do not mix', () => {
     }
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: history,
       tools: { echo: echoTool },
@@ -440,6 +449,7 @@ describe('durable and in-memory compaction do not mix', () => {
     }
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: history,
       tools: { echo: echoTool },
@@ -483,6 +493,7 @@ describe('repeated durable folds', () => {
 
     const requests: StepCompactionRequest[] = [];
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [
         { role: 'user', content: 'OLD-HISTORY' },

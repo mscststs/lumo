@@ -15,7 +15,7 @@ import { resolveProviderSessionId } from '@/lib/ai/provider-type';
 import { imageHash, ocrConfigHash, getOcrCache, setOcrCache } from '@/lib/ai/ocr-cache';
 import type { OcrSettings, ProviderConfig, ModelConfig } from '@/types';
 
-export interface OcrRequest {
+interface OcrRequest {
   /** Base64 image data (without the `data:` prefix/header) */
   data: string;
   mimeType: string;

@@ -35,8 +35,8 @@ async function ensureOffscreen(): Promise<void> {
  * the surface travels with the exec request instead of being queried across the
  * port (the offscreen host has no registry of its own).
  */
-function freezeSurface(): ToolSurface {
-  const gateway = createToolGateway();
+function freezeSurface(canViewImages: boolean | undefined): ToolSurface {
+  const gateway = createToolGateway({ canReadImages: canViewImages });
   const servers = gateway.listServers();
   const tools: ToolSurface['tools'] = {};
   for (const server of servers) tools[server.id] = gateway.listTools(server.id);
@@ -61,8 +61,8 @@ export async function executeUnkernel(
     throw Object.assign(new Error('aborted'), { name: 'AbortError' });
   }
 
-  const gateway = createToolGateway();
-  const surface = freezeSurface();
+  const gateway = createToolGateway({ canReadImages: context.canViewImages });
+  const surface = freezeSurface(context.canViewImages);
   const id = crypto.randomUUID();
   const port = chrome.runtime.connect({ name: VM_PORT_NAME });
 

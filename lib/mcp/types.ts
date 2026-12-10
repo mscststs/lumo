@@ -47,8 +47,24 @@ export interface McpToolDefinition {
    * data) costs several failed calls.
    */
   returns?: string;
+  /**
+   * What a successful result may contain, for capability gating.
+   *
+   * Copied from the tool's own declaration (`tool({ metadata: { outputs } })`)
+   * rather than maintained here, so the flat tool list and the shell's `mcp`
+   * surface cannot disagree about which tools an image-blind model should see.
+   */
+  outputs?: ToolOutputs;
   /** JSON Schema for the tool's input parameters */
   inputSchema: Record<string, unknown>;
+}
+
+/** What a tool declares its successful results may contain. */
+export interface ToolOutputs {
+  text?: boolean;
+  images?: boolean;
+  /** The image is the answer: without a way to read one, the call cannot succeed. */
+  imageOnly?: boolean;
 }
 
 /**

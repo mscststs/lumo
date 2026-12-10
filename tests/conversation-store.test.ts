@@ -25,6 +25,8 @@ import {
   listConversationMeta,
   saveConversation,
   resolveBlobUrl,
+  readStoredImage,
+  imagePayloadFromBlob,
 } from '@/lib/conversation/store';
 import { getChatDB, request, BLOBS_STORE } from '@/lib/conversation/chat-db';
 import { parseBlobRef } from '@/lib/platform/blob-ref';
@@ -322,5 +324,40 @@ describe('backup import and export', () => {
     const db = await getChatDB();
     const tx = db.transaction(BLOBS_STORE, 'readonly');
     expect(await request(tx.objectStore(BLOBS_STORE).count())).toBe(1);
+  });
+});
+
+
+/**
+ * The prompt-side reader of the same blobs.
+ *
+ * `fake-indexeddb` hands a stored `Blob` back as a plain object (see the header),
+ * so the URL/copy steps stay out of scope here; what is testable — and what
+ * actually protects the turn — is the byte decision the reader makes.
+ */
+describe('readStoredImage', () => {
+  const pngBytes = Uint8Array.from(atob(RED_PNG_DATA), (char) => char.charCodeAt(0));
+
+  it('decodes a stored PNG into a base64 payload with its sniffed type', async () => {
+    const payload = await imagePayloadFromBlob(new Blob([pngBytes], { type: 'image/png' }));
+    expect(payload).toEqual({ data: RED_PNG_DATA, mimeType: 'image/png' });
+  });
+
+  it('takes the type from the bytes, not from the record', async () => {
+    const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46]);
+    const payload = await imagePayloadFromBlob(new Blob([jpeg], { type: 'image/png' }));
+    expect(payload?.mimeType).toBe('image/jpeg');
+  });
+
+  it('answers null for bytes that are not an image, an empty blob, or a torn record', async () => {
+    await expect(imagePayloadFromBlob(new Blob(['not an image'], { type: 'image/png' }))).resolves.toBeNull();
+    await expect(imagePayloadFromBlob(new Blob([]))).resolves.toBeNull();
+    await expect(imagePayloadFromBlob({} as unknown as Blob)).resolves.toBeNull();
+    await expect(imagePayloadFromBlob(undefined)).resolves.toBeNull();
+  });
+
+  it('ignores a payload that is not a blob reference', async () => {
+    await expect(readStoredImage('data:image/png;base64,AAAA')).resolves.toBeNull();
+    await expect(readStoredImage('https://example.test/shot.png')).resolves.toBeNull();
   });
 });

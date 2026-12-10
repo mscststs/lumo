@@ -9,20 +9,31 @@
  *
  * **Screenshots are offloaded to Blobs.** A tool-produced image arrives as
  * base64 inside a `CallToolResult`, which costs 33% more than the bytes it
- * encodes and bloats every read of the conversation. The model never re-reads
- * them either — `sanitizeToolResultImages` in `lib/ai/model-images.ts` strips images from the
- * prompt on every turn — so the payload is swapped for a `blobId` reference and
- * the bytes are stored once, natively, in the `blobs` store. Deleting a
- * conversation collects its blobs.
+ * encodes and bloats every read of the conversation. Most of them are never
+ * re-sent either: the prompt projection keeps only the most recent completed
+ * turn of tool images, so the payload is swapped
+ * for a `blobId` reference and the bytes are stored once, natively, in the
+ * `blobs` store. Deleting a conversation collects its blobs.
+ *
+ * The reference is what a replayed prompt carries, and `readStoredImage` is how
+ * the projection turns the one turn inside the window back into bytes. Both
+ * sides of that contract are here rather than in `lib/ai`: the transcript never
+ * holds megabytes, and the AI layer never opens the database.
  *
  * **User-supplied images stay inline.** Unlike screenshots these *are* replayed
- * to the model on every turn (`toUIMessages` → `convertToModelMessages`), so
- * keeping them in the record avoids rehydrating on the hot send path. The rule
- * is: offload what the model never reads again.
+ * on every turn (`toUIMessages` → `convertToModelMessages`), so keeping them in
+ * the record avoids rehydrating on the hot send path. The rule is: offload what
+ * the prompt carries occasionally, inline what it carries every time.
  */
 
 import { extractText, normalizeMessage } from '@/lib/conversation/message-parts';
 import { blobRef, parseBlobRef } from '@/lib/platform/blob-ref';
+import { base64FromBytes } from '@/lib/shared/encoding';
+import {
+  IMAGE_SNIFF_HEADER_BYTES,
+  sniffImageMimeBytes,
+  type NormalizedImagePayload,
+} from '@/lib/shared/image-payload';
 import {
   BLOBS_STORE,
   BLOB_CONVERSATION_INDEX,
@@ -240,6 +251,43 @@ export async function resolveBlobUrl(ref: string): Promise<string | null> {
     request<StoredBlob | undefined>(tx.objectStore(BLOBS_STORE).get(id)),
   );
   return stored ? URL.createObjectURL(stored.blob) : null;
+}
+
+/**
+ * The inline image a stored blob holds, or `null` when its bytes are not one.
+ *
+ * The bytes are re-checked against their header rather than trusted from the
+ * record, because a blob that is no longer a decodable image is exactly what a
+ * provider rejects for the whole request. The shape check is defensive too: a
+ * record whose `blob` came back as something other than a `Blob` (a torn-down
+ * clone, a hand-edited export) must degrade to text, never throw a turn.
+ */
+export async function imagePayloadFromBlob(
+  blob: Blob | null | undefined,
+): Promise<NormalizedImagePayload | null> {
+  if (!blob || typeof blob.arrayBuffer !== 'function') return null;
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  if (bytes.length === 0) return null;
+  const mimeType = sniffImageMimeBytes(bytes.subarray(0, IMAGE_SNIFF_HEADER_BYTES));
+  if (!mimeType) return null;
+  return { data: base64FromBytes(bytes), mimeType };
+}
+
+/**
+ * Read a stored screenshot back as an inline image, for the model prompt.
+ *
+ * The counterpart of `resolveBlobUrl`: the UI wants a URL, the prompt wants
+ * base64. Returns `null` for a reference that is gone, is not a reference at
+ * all, or no longer decodes — the projection turns that into one line of text.
+ */
+export async function readStoredImage(ref: string): Promise<NormalizedImagePayload | null> {
+  const id = parseBlobRef(ref);
+  if (!id) return null;
+
+  const stored = await withStores([BLOBS_STORE], 'readonly', (tx) =>
+    request<StoredBlob | undefined>(tx.objectStore(BLOBS_STORE).get(id)),
+  );
+  return stored ? imagePayloadFromBlob(stored.blob) : null;
 }
 
 function buildMeta(conversation: Conversation): ConversationMeta {

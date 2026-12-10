@@ -20,6 +20,7 @@ import {
   resolveReasoningEffort,
 } from '@/lib/ai/reasoning-effort';
 import type { ModelConfig, ProviderConfig, ProviderType } from '@/types';
+import { visionChatImages } from './helpers/image-context';
 
 /**
  * The reasoning level is stored per model but its legal values belong to the
@@ -288,13 +289,13 @@ describe('runAgentLoop reasoning pass-through', () => {
 
   it('hands the level to the model call', async () => {
     const calls: LanguageModelV4CallOptions[] = [];
-    await runAgentLoop({ model: recordingModel(calls), messages, reasoning: 'medium' });
+    await runAgentLoop({ model: recordingModel(calls), messages, reasoning: 'medium', imageContext: visionChatImages });
     expect(calls[0]!.reasoning).toBe('medium');
   });
 
   it('leaves the setting off when no level is configured', async () => {
     const calls: LanguageModelV4CallOptions[] = [];
-    await runAgentLoop({ model: recordingModel(calls), messages });
+    await runAgentLoop({ model: recordingModel(calls), messages, imageContext: visionChatImages });
     expect(calls[0]!.reasoning).toBeUndefined();
   });
 });

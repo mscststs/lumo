@@ -27,6 +27,7 @@ import {
   repairToolInput,
   takesNoInput,
 } from '@/lib/ai/tool-call-repair';
+import { visionChatImages } from './helpers/image-context';
 
 /** What `z.object({})` becomes on the wire, `additionalProperties` and all. */
 const NO_ARGS: JSONSchema7 = {
@@ -394,6 +395,7 @@ function toolPart(parts: ChatMessagePart[]) {
 describe('agent loop with malformed tool arguments', () => {
   it('executes a zero-arg tool whose arguments arrived as `{}""`', async () => {
     const { parts, stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: callingModel('browser_get_active_tab', '{}""'),
       tools: { browser_get_active_tab: activeTabTool },
       messages: [{ role: 'user', content: 'which tab?' }],
@@ -409,6 +411,7 @@ describe('agent loop with malformed tool arguments', () => {
 
   it('executes a tool whose arguments arrived doubly-encoded', async () => {
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: callingModel('echo', '"{\\"value\\":\\"hi\\"}"'),
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -423,6 +426,7 @@ describe('agent loop with malformed tool arguments', () => {
     // Over-repairing is the failure mode to fear: a call whose arguments are
     // wrong must stay visible rather than being executed with invented values.
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: callingModel('echo', '{"value":42}'),
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -435,6 +439,7 @@ describe('agent loop with malformed tool arguments', () => {
 
   it('still reports an unrecoverable call for a tool that needs arguments', async () => {
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: callingModel('echo', 'not json at all'),
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -447,6 +452,7 @@ describe('agent loop with malformed tool arguments', () => {
     // A wrong *name* is not a malformed-argument problem, and there is no schema
     // to repair against — so the repair must decline and let the SDK say so.
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: callingModel('no_such_tool', '{}'),
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],

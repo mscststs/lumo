@@ -57,6 +57,7 @@ const chatStream = vi.fn(async (opts: NonNullable<typeof streamOpts>) => {
 });
 
 vi.mock('@/lib/ai', () => ({
+  isOcrAvailable: async () => false,
   resumeFingerprint: () => 'fp',
   generateCompactionSummary: async () => ({ text: 'SUMMARY' }),
   chatStream: (opts: NonNullable<typeof streamOpts>) => chatStream(opts),

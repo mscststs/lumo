@@ -1,5 +1,6 @@
 import type { IMcpServer, McpServerState, McpToolExecutionContext, AnyTool } from './types';
 import { normalizeToolCallArguments } from './argument-normalization';
+import { parseBlobRef } from '@/lib/platform/blob-ref';
 import {
   IMAGE_PAYLOAD_OMITTED,
   normalizeImagePayload,
@@ -121,12 +122,26 @@ export function mcpToModelOutput({
  * under `image/png`, some send an error body with an image type. Sending any of
  * those unchanged reaches the provider as `image/png` and comes back as
  * `400102`; only bytes that decode as an image keep the image shape.
+ *
+ * The exception is a **stored reference** (`lumo-blob:`): a replayed
+ * transcript carries an id, not bytes, so the claim cannot be checked here. It
+ * is passed through as a file part of the declared type and
+ * `projectPromptImages` resolves it — or replaces it with a text note when the
+ * bytes are gone. This function must not downgrade it: "not decodable" is the
+ * wrong answer for a reference that the projection can read.
  */
-function modelPartOf(part: { type?: string; text?: string; data?: unknown }) {
+function modelPartOf(part: { type?: string; text?: string; mimeType?: unknown; data?: unknown }) {
   if (part.type === 'text') {
     return { type: 'text' as const, text: part.text ?? '' };
   }
   if (part.type === 'image') {
+    if (typeof part.data === 'string' && parseBlobRef(part.data) !== undefined) {
+      return {
+        type: 'file' as const,
+        mediaType: typeof part.mimeType === 'string' ? part.mimeType : 'image/png',
+        data: { type: 'data' as const, data: part.data },
+      };
+    }
     const normalized = normalizeImagePayload(part.data);
     if (normalized) {
       return {

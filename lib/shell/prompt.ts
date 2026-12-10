@@ -32,7 +32,7 @@ You have four tools: ${TOOL_LIST}. They share one filesystem (\`/notes.md\` and 
 - A tool prints its own text, so read JSON with \`jq\`: \`mcp call page_read '{"tabId":N}' | jq -r .markdown\`. \`mcp describe <tool>\` prints the shape; \`--json\` and node's \`tools.*\` are the only forms that wrap it.
 - Node is the fallback, not the default: \`node -e '<js>'\` runs in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (sync and async), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Use it for loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
-- Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`) instead of printing everything into the transcript.`;
+- Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`); tool images land there too, so read one with \`file_read <path>\`.`;
 
 const UNKERNEL_PROMPT = `## Programmatic mode
 
@@ -43,7 +43,7 @@ You have four tools: ${TOOL_LIST}. The shell is a real Linux VM; the shared file
 - Node is the fallback, not the default: \`node -e '<js>'\` runs in a QuickJS sandbox with top-level await, timers, \`fetch\`, Node-shaped \`fs\` (sync and async), \`import\`, \`await exec('…')\` and \`await tools['<server>']['<tool>'](params)\`. Use it for loops over many items, concurrency, retries, or JSON reshaping that jq makes clumsy.
 - The VM is shared by every Lumo window and has no guest network: \`curl\`/\`wget\` use the browser, and \`apk add\` is refused: the image already ships what a script needs. Background processes are stopped when the script ends.
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
-- Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`) instead of printing everything into the transcript.`;
+- Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`); tool images land there too, so read one with \`file_read <path>\`.`;
 
 /** The programmatic-mode strategy section for a backend. */
 export function programmaticToolsPrompt(engine: ShellEngine = 'just-bash'): string {

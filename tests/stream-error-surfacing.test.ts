@@ -3,6 +3,7 @@ import { classifyError, isRetryableCategory } from '@/lib/ai/provider-error';
 import { MockLanguageModelV4, simulateReadableStream } from 'ai/test';
 import type { LanguageModelV4StreamPart } from '@ai-sdk/provider';
 import { runAgentLoop } from '@/lib/ai';
+import { visionChatImages } from './helpers/image-context';
 
 
 const QUOTA_MESSAGE =
@@ -43,6 +44,7 @@ describe('runAgentLoop error surfacing', () => {
     const errors: unknown[] = [];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model: modelEmitting([
         { type: 'text-start', id: '0' },
         { type: 'text-delta', id: '0', delta: 'partial answer' },
@@ -65,6 +67,7 @@ describe('runAgentLoop error surfacing', () => {
 
   it('keeps whatever was streamed before the failure', async () => {
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: modelEmitting([
         { type: 'text-start', id: '0' },
         { type: 'text-delta', id: '0', delta: 'partial answer' },
@@ -85,6 +88,7 @@ describe('runAgentLoop error surfacing', () => {
     const errors: Error[] = [];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model: modelEmitting([
         { type: 'text-start', id: '0' },
         { type: 'text-delta', id: '0', delta: 'x' },

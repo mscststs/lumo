@@ -20,7 +20,7 @@
 
 import { mcpRegistry, normalizeToCallToolResult } from '@/lib/mcp/registry';
 import { normalizeToolCallArguments } from '@/lib/mcp/argument-normalization';
-import type { McpPageContext, McpServerState } from '@/lib/mcp/types';
+import type { McpPageContext, McpServerState, McpToolDefinition } from '@/lib/mcp/types';
 import { pickServer, pickTool } from './resolve';
 
 export interface ToolServerSummary {
@@ -102,37 +102,75 @@ export interface ToolGateway {
 
 export { normalizeKey, pickServer, pickTool } from './resolve';
 
-function summarize(state: McpServerState): ToolServerSummary {
+function summarize(state: McpServerState, visible: readonly McpToolDefinition[]): ToolServerSummary {
   return {
     id: state.info.id,
     name: state.info.name,
     status: state.status,
     enabled: state.info.enabled,
     builtin: state.info.builtin,
-    toolCount: state.tools.length,
+    toolCount: visible.length,
     ...(state.info.page ? { page: state.info.page } : {}),
     ...(state.error ? { error: state.error } : {}),
   };
 }
 
+/**
+ * A tool the caller may not use, distinct from one that does not exist.
+ *
+ * The shell resolves names through the gateway, and a filtered-out tool must not
+ * come back as "no server has a tool named …": the tool exists, the model simply
+ * cannot consume its output. The distinction is a class so a resolver can
+ * re-throw it instead of replacing it with its own guess.
+ */
+export class ToolUnavailableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'ToolUnavailableError';
+  }
+}
+
+/** How the shell's view of the registry is narrowed before it is advertised. */
+interface ToolGatewayOptions {
+  /**
+   * Whether the model can consume image output. `false` hides the tools whose
+   * whole answer is an image (declared as `outputs.imageOnly`), which is what
+   * keeps the shell's `mcp` surface consistent with the flat tool list.
+   * Omitted means "do not hide anything".
+   */
+  canReadImages?: boolean;
+}
+
 export class McpToolGateway implements ToolGateway {
   private readonly states: McpServerState[];
+  private readonly canReadImages: boolean;
 
   /**
    * @param states Tool surface captured by the caller. Defaults to the registry
    *   as it is now; the shell passes the same default, which makes its view of
    *   the servers stable for the duration of one script.
+   * @param options Capability narrowing applied to every listing and lookup.
    */
-  constructor(states: McpServerState[] = mcpRegistry.getAllStates()) {
+  constructor(
+    states: McpServerState[] = mcpRegistry.getAllStates(),
+    options: ToolGatewayOptions = {},
+  ) {
     this.states = states;
+    this.canReadImages = options.canReadImages !== false;
+  }
+
+  /** The tools of one server this caller may see. */
+  private visibleTools(state: McpServerState): readonly McpToolDefinition[] {
+    if (this.canReadImages) return state.tools;
+    return state.tools.filter((tool) => tool.outputs?.imageOnly !== true);
   }
 
   listServers(): ToolServerSummary[] {
-    return this.states.map(summarize);
+    return this.states.map((state) => summarize(state, this.visibleTools(state)));
   }
 
   listTools(serverId: string): ToolSummary[] {
-    return this.requireState(serverId).tools.map((tool) => ({
+    return this.visibleTools(this.requireState(serverId)).map((tool) => ({
       name: tool.name,
       description: tool.description,
       ...(tool.returns ? { returns: tool.returns } : {}),
@@ -141,13 +179,24 @@ export class McpToolGateway implements ToolGateway {
   }
 
   resolveServer(query: string): ToolServerSummary {
-    const summaries = this.states.map(summarize);
+    const summaries = this.listServers();
     return pickServer(summaries, query, () => summaries.map((server) => server.id).join(', '));
   }
 
   resolveTool(serverId: string, query: string): ToolSummary {
-    const tools = this.requireState(serverId).tools;
-    const picked = pickTool(tools, serverId, query);
+    const state = this.requireState(serverId);
+    // A tool this caller cannot use is not "unknown": saying why is the
+    // difference between `mcp find` finding nothing and the model learning that
+    // the endpoint works but its own capabilities do not cover it.
+    const hidden = state.tools.find(
+      (tool) => tool.name === query && tool.outputs?.imageOnly === true && !this.canReadImages,
+    );
+    if (hidden) {
+      throw new ToolUnavailableError(
+        `Tool "${serverId}.${hidden.name}" returns only an image, which this model cannot read.`,
+      );
+    }
+    const picked = pickTool([...this.visibleTools(state)], serverId, query);
     return {
       name: picked.name,
       description: picked.description,
@@ -166,6 +215,11 @@ export class McpToolGateway implements ToolGateway {
     if (state.status !== 'connected' || !state.info.enabled) {
       throw new Error(
         `Tool "${serverId}.${toolName}" is not available (server status: ${state.status}).`,
+      );
+    }
+    if (!this.visibleTools(state).some((tool) => tool.name === toolName)) {
+      throw new ToolUnavailableError(
+        `Tool "${serverId}.${toolName}" returns only an image, which this model cannot read.`,
       );
     }
 
@@ -198,7 +252,7 @@ export class McpToolGateway implements ToolGateway {
 }
 
 /** Snapshot the registry as it is right now. */
-export function createToolGateway(): ToolGateway {
-  return new McpToolGateway();
+export function createToolGateway(options: ToolGatewayOptions = {}): ToolGateway {
+  return new McpToolGateway(undefined, options);
 }
 

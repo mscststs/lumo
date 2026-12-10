@@ -78,8 +78,11 @@ describe('file_read image handling', () => {
 
     const result = await fileRead().execute({ name: 'shot.png' });
     expect(result.isError).toBe(false);
-    expect(result.content).toHaveLength(1);
-    expect(result.content[0]).toMatchObject({ type: 'image', mimeType: 'image/png' });
+    // A caption first: it is what survives when the model cannot read the image.
+    expect(result.content).toHaveLength(2);
+    expect(result.content[0]).toMatchObject({ type: 'text' });
+    expect((result.content[0] as unknown as { text: string }).text).toContain('shot.png');
+    expect(result.content[1]).toMatchObject({ type: 'image', mimeType: 'image/png' });
   });
 
   it('reports the real format when a JPEG is stored under a .png name', async () => {
@@ -90,7 +93,7 @@ describe('file_read image handling', () => {
     });
 
     const result = await fileRead().execute({ name: 'shot.png' });
-    expect(result.content[0]).toMatchObject({ type: 'image', mimeType: 'image/jpeg' });
+    expect(result.content[1]).toMatchObject({ type: 'image', mimeType: 'image/jpeg' });
   });
 
   it('returns a tool error written under a .png name as text, with the mismatch recorded', async () => {

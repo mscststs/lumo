@@ -1,8 +1,8 @@
 /**
  * The streaming entry point: one assistant turn, from UI messages to parts.
  *
- * This module is orchestration only. The loop lives in `./agent-loop`, image
- * handling in `./model-images`, summary arithmetic in `./compaction-summary`.
+ * This module is orchestration only. The loop lives in `./agent-loop`, the image
+ * policy in `./prompt-images`, summary arithmetic in `./compaction-summary`.
  */
 
 import { convertToModelMessages, type ToolSet, type UIMessage } from 'ai';
@@ -20,17 +20,23 @@ import type { CompactionEvent } from '@/lib/ai/compaction';
 import type { StepMetrics } from '@/lib/ai/step-metrics';
 import { normalizeProviderType, resolveBaseUrl, resolveProviderSessionId } from '@/lib/ai/provider-type';
 import {
-  projectImagesForNonVision,
-  normalizeImagesForVision,
-  filterToolsByVision,
-  isOcrAvailable,
-} from '@/lib/ai/image-projection';
+  canConsumeImages,
+  filterToolsByImageCapability,
+  visionEnabled,
+} from '@/lib/ai/image-capability';
+import { resolveImageSupport } from '@/lib/ai/image-support';
+import { resizeImage } from '@/lib/ai/image-resize';
+import {
+  projectPromptImages,
+  type ImageProjectionContext,
+  type PromptImageSource,
+} from '@/lib/ai/prompt-images';
+import { toolImagePlacement } from '@/lib/ai/wire-profile';
 import { mcpRegistry } from '@/lib/mcp';
 import { buildProgrammaticToolSet } from '@/lib/shell/tool';
 import type { ShellEngine } from '@/lib/shell/engine';
 import { buildConversionToolSet } from '@/lib/tools/catalog';
 import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
-import { sanitizeToolResultImages } from './model-images';
 import { runAgentLoop, isAbort, type AgentLoopCheckpoint, type StopReason } from './agent-loop';
 import type { StepCompactionRequest, StepCompactionResult } from './compaction-summary';
 
@@ -105,7 +111,7 @@ export function resumeFingerprint({
     // Vision capability changes how images are projected into the prompt, so a
     // checkpoint taken under a vision model must not be resumed under a non-vision
     // one (which would carry raw image data the model cannot parse).
-    model.isVision ? 'v1' : 'v0',
+    visionEnabled(model) ? 'v1' : 'v0',
     // OCR availability changes which tools are exposed, so a checkpoint taken
     // under one OCR state must not be replayed under another.
     ocrAvailable ? 'ocr1' : 'ocr0',
@@ -141,8 +147,15 @@ export interface ChatCompactionOptions {
 export interface ChatStreamOptions {
   provider: ProviderConfig;
   model: ModelConfig;
-  /** Whether the model supports vision (image inputs). */
-  isVision?: boolean;
+  /**
+   * Resolves image payloads that are references rather than bytes.
+   *
+   * Stored tool images live in the conversation's blob store, so replaying one in
+   * a later turn needs a reader. Injected by the caller (the turn host) to keep
+   * this module free of the conversation database; without it, a stored image
+   * degrades to text.
+   */
+  imageSource?: PromptImageSource;
   /**
    * Conversation history as UI messages. Converted to the model prompt inside
    * `chatStream` so the exact same tool set drives both the conversion and the
@@ -265,7 +278,7 @@ export async function chatStream({
   onError,
   signal,
   enableTools = true,
-  isVision = true,
+  imageSource,
   conversationId,
   tabId,
   maxSteps = DEFAULT_MAX_STEPS,
@@ -315,18 +328,36 @@ export async function chatStream({
       sessionId,
     });
 
+    // One resolution of "what can this model do with an image", shared by the
+    // tool surface and every projection of this turn. The placement is the
+    // protocol's answer and rides beside it rather than inside it: a model can
+    // see images while the wire it speaks cannot carry one inside a tool result.
+    const support = await resolveImageSupport(model);
+    const imageContext: ImageProjectionContext = {
+      capability: support.capability,
+      placement: toolImagePlacement(normalizeProviderType(provider.type)),
+      // Providers reject an oversize image for the whole request, so an image
+      // over the budget is scaled rather than dropped. The implementation
+      // answers `null` where the browser APIs it needs are missing, which leaves
+      // the text fallback in charge.
+      resize: resizeImage,
+      ...(imageSource ? { source: imageSource } : {}),
+      ...(support.describe ? { describe: support.describe } : {}),
+    };
+
     // Gather tools from all connected MCP servers (with stream-specific context).
-    // A non-vision model still gets image-producing tools (e.g. page_screenshot)
-    // when OCR is enabled: the loop OCRs their output before it reaches the model.
+    // A non-vision model keeps image-only tools only when OCR can translate what
+    // they return; the tools declare that themselves (`metadata.outputs`).
     const allTools: ToolSet = enableTools
-      ? filterToolsByVision(
+      ? filterToolsByImageCapability(
           mcpRegistry.getAllAITools({
             ...(conversationId ? { conversationId } : {}),
             ...(tabId !== undefined ? { tabId } : {}),
           }),
-          isVision || (await isOcrAvailable()),
+          support.capability,
         )
       : {};
+    const canViewImages = canConsumeImages(support.capability);
 
     // Programmatic mode replaces the flat tool list with four tools.
     const programmatic = programmaticTools && enableTools;
@@ -336,6 +367,7 @@ export async function chatStream({
           {
             ...(conversationId ? { conversationId } : {}),
             ...(tabId !== undefined ? { tabId } : {}),
+            canViewImages,
           },
           shellEngine,
         )
@@ -349,29 +381,27 @@ export async function chatStream({
     const conversionTools: ToolSet = buildConversionToolSet();
     const trimmedSystem = system?.trim();
 
-    // Resuming replays the checkpoint verbatim: it is already a model prompt
-    // with sanitized tool results, so re-deriving it from history would both
-    // waste work and lose the synthetic image messages the loop injected.
+    // Resuming replays the checkpoint verbatim — it is already a projected model
+    // prompt, images included. Everything else is converted from the transcript.
     let modelMessages = resume
       ? resume.modelMessages
-      : sanitizeToolResultImages(
-          await convertToModelMessages(messages, {
-            tools: conversionTools,
-            // A tool call left dangling by an aborted stream would otherwise throw.
-            ignoreIncompleteToolCalls: true,
-          }),
-        );
+      : await convertToModelMessages(messages, {
+          tools: conversionTools,
+          // A tool call left dangling by an aborted stream would otherwise throw.
+          ignoreIncompleteToolCalls: true,
+        });
 
-    // For non-vision models, project images to text (OCR or placeholder).
-    // Vision models keep their images, but every image part is re-checked
-    // against its bytes first: an undecodable payload is what the provider
-    // rejects as `400102`, and a resumed checkpoint can carry one from before
-    // that check existed.
-    if (!isVision) {
-      if (!resume) modelMessages = await projectImagesForNonVision(modelMessages, signal);
-    } else {
-      modelMessages = normalizeImagesForVision(modelMessages);
-    }
+    // One pass over the whole prompt: normalise every image, move tool images to
+    // where this protocol can carry them, and replace what this model cannot
+    // consume. This is the one place the retention window is decided — a
+    // resumed checkpoint already went through it, so re-deriving it there would
+    // only move the boundary.
+    modelMessages = await projectPromptImages({
+      ...imageContext,
+      messages: modelMessages,
+      signal,
+      ...(resume ? { applyHistoryWindow: false } : {}),
+    });
 
     // The one point where the assembled prompt and the declared tool names are
     // both final. Diagnostics only: nothing downstream reads this back.
@@ -388,7 +418,7 @@ export async function chatStream({
       initialParts: resume?.parts,
       maxSteps,
       conversionTools,
-      isVision,
+      imageContext,
       signal,
       compaction:
         compaction?.enabled && (model.contextWindow ?? 0) > 0

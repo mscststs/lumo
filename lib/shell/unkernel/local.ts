@@ -81,8 +81,8 @@ function createLoopback(onHostMessage: (message: HostMessage) => void): Loopback
 }
 
 /** Freeze the current registry into the surface the guest's `mcp` command sees. */
-function freezeSurface(): ToolSurface {
-  const gateway = createToolGateway();
+function freezeSurface(canViewImages: boolean | undefined): ToolSurface {
+  const gateway = createToolGateway({ canReadImages: canViewImages });
   const servers = gateway.listServers();
   const tools: ToolSurface['tools'] = {};
   for (const server of servers) tools[server.id] = gateway.listTools(server.id);
@@ -104,9 +104,9 @@ export async function executeUnkernelLocally(
     throw Object.assign(new Error('aborted'), { name: 'AbortError' });
   }
 
-  const gateway = createToolGateway();
+  const gateway = createToolGateway({ canReadImages: context.canViewImages });
   const id = crypto.randomUUID();
-  const surface = freezeSurface();
+  const surface = freezeSurface(context.canViewImages);
 
   return await new Promise<ShellResult>((resolve, reject) => {
     let settled = false;

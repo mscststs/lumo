@@ -15,6 +15,7 @@ import {
 } from '@/lib/ai';
 import { STEPS_NEVER } from '@/lib/settings/max-steps';
 import type { ProviderConfig, ModelConfig } from '@/types';
+import { visionChatImages } from './helpers/image-context';
 
 /** Wraps provider stream parts into the shape `doStream` must return. */
 function stream(parts: LanguageModelV4StreamPart[]) {
@@ -163,6 +164,7 @@ describe('runAgentLoop checkpoints', () => {
     const checkpoints: AgentLoopCheckpoint[] = [];
 
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: 'hi' }],
       onStepComplete: (c) => checkpoints.push(c),
@@ -182,6 +184,7 @@ describe('runAgentLoop checkpoints', () => {
     const checkpoints: AgentLoopCheckpoint[] = [];
 
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -212,6 +215,7 @@ describe('runAgentLoop checkpoints', () => {
     const checkpoints: AgentLoopCheckpoint[] = [];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -230,6 +234,7 @@ describe('runAgentLoop step cap', () => {
     const { model } = scriptedModel([textStep('done')]);
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: [{ role: 'user', content: 'hi' }],
     });
@@ -244,6 +249,7 @@ describe('runAgentLoop step cap', () => {
     const { model, callCount } = scriptedModel([...steps, textStep('final')]);
 
     const { parts, stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -261,6 +267,7 @@ describe('runAgentLoop step cap', () => {
     const { model, callCount } = loopingModel();
 
     const { parts, stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -280,6 +287,7 @@ describe('runAgentLoop step cap', () => {
     const checkpoints: AgentLoopCheckpoint[] = [];
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -297,6 +305,7 @@ describe('runAgentLoop step cap', () => {
     // And it is genuinely resumable: picking it up runs no completed step again.
     const resumed = scriptedModel([textStep('continued')]);
     const { parts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: resumed.model,
       tools: { echo: echoTool },
       messages: at(checkpoints, 2).modelMessages,
@@ -312,6 +321,7 @@ describe('runAgentLoop step cap', () => {
     const { model } = scriptedModel([toolStep('call_1', 'a'), 'error']);
 
     const { stoppedReason } = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -333,6 +343,7 @@ describe('runAgentLoop resume', () => {
     const errors: unknown[] = [];
 
     const { parts: partialParts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: first.model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -349,6 +360,7 @@ describe('runAgentLoop resume', () => {
     const checkpoint = at(checkpoints, 0);
 
     const { parts: finalParts } = await runAgentLoop({
+      imageContext: visionChatImages,
       model: resumed.model,
       tools: { echo: echoTool },
       messages: checkpoint.modelMessages,
@@ -372,6 +384,7 @@ describe('runAgentLoop resume', () => {
     const checkpoints: AgentLoopCheckpoint[] = [];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model: first.model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -383,6 +396,7 @@ describe('runAgentLoop resume', () => {
     const updates: ChatMessagePart[][] = [];
 
     await runAgentLoop({
+      imageContext: visionChatImages,
       model: resumed.model,
       tools: { echo: echoTool },
       messages: at(checkpoints, 0).modelMessages,
@@ -402,6 +416,7 @@ describe('runAgentLoop resume', () => {
     const first = scriptedModel([toolStep('call_1', 'a'), 'error']);
     const firstCheckpoints: AgentLoopCheckpoint[] = [];
     await runAgentLoop({
+      imageContext: visionChatImages,
       model: first.model,
       tools: { echo: echoTool },
       messages: [{ role: 'user', content: 'go' }],
@@ -413,6 +428,7 @@ describe('runAgentLoop resume', () => {
     const second = scriptedModel([toolStep('call_2', 'b'), 'error']);
     const secondCheckpoints: AgentLoopCheckpoint[] = [];
     await runAgentLoop({
+      imageContext: visionChatImages,
       model: second.model,
       tools: { echo: echoTool },
       messages: at(firstCheckpoints, 0).modelMessages,
@@ -428,9 +444,8 @@ describe('runAgentLoop resume', () => {
 
   it('carries tool-produced images into the resumed prompt', async () => {
     // A screenshot step succeeds, then the next step fails. The image only
-    // reaches the model through the synthetic user message the loop injects
-    // *after* sanitizing the tool result, so the checkpoint must be taken after
-    // that injection or the resumed model goes blind.
+    // reaches the model through the projected user message, so the checkpoint
+    // must be taken after projection or the resumed model goes blind.
     const first = scriptedModel([shotStep('shot_1'), 'error']);
     const checkpoints: AgentLoopCheckpoint[] = [];
 
@@ -438,6 +453,7 @@ describe('runAgentLoop resume', () => {
       model: first.model,
       tools: { shot: shotTool },
       messages: [{ role: 'user', content: 'look' }],
+      imageContext: visionChatImages,
       onStepComplete: (c) => checkpoints.push(c),
       onError: () => {},
     });
@@ -450,6 +466,7 @@ describe('runAgentLoop resume', () => {
       tools: { shot: shotTool },
       messages: at(checkpoints, 0).modelMessages,
       initialParts: at(checkpoints, 0).parts,
+      imageContext: visionChatImages,
     });
 
     const resumedPrompt = JSON.stringify(at(resumed.prompts, 0));

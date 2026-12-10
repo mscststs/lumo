@@ -12,7 +12,6 @@ import {
   IMAGE_CHARS,
   estimateCharsToTokens,
   measureUIPartsChars,
-  type ImageAccounting,
 } from '@/lib/prompt/size';
 
 /**
@@ -26,10 +25,11 @@ import {
  * view (`TokenUsageStats`) and overstates a multi-step turn several times over.
  *
  * The heuristic only ever measures text. Image payloads are charged a bounded
- * constant, and stored tool images are charged nothing at all because
- * `sanitizeToolResultImages` strips them from every replayed prompt. See
- * `lib/prompt-size.ts` for the single price list shared by this module, the
- * compaction planner and the agent loop.
+ * constant wherever they appear — a stored message, a tool result, or an
+ * unsent draft — because the projection decides per request which of them the
+ * prompt actually carries, and guessing that boundary here would tie the UI to
+ * the wire policy. See `lib/prompt/size.ts` for the single price list shared by
+ * this module, the compaction planner and the agent loop.
  */
 
 /**
@@ -110,23 +110,14 @@ export function estimateTextTokens(text: string): number {
   return estimateCharsToTokens(text.length);
 }
 
-/**
- * Chars/4 estimate over an ordered part list.
- *
- * `mode` is required on purpose: measuring stored parts as `live` would charge
- * images the prompt never carries, and measuring streamed parts as `replayed`
- * would hide images the prompt does carry.
- */
-export function estimatePartsTokens(
-  parts: readonly ChatMessagePart[],
-  mode: ImageAccounting,
-): number {
-  return estimateCharsToTokens(measureUIPartsChars(parts, mode));
+/** Chars/4 estimate over an ordered part list. */
+export function estimatePartsTokens(parts: readonly ChatMessagePart[]): number {
+  return estimateCharsToTokens(measureUIPartsChars(parts));
 }
 
 /** Chars/4 estimate for a stored message, resolving any active variant. */
 export function estimateMessageTokens(message: ChatMessage): number {
-  return estimatePartsTokens(normalizeMessage(message), 'replayed');
+  return estimatePartsTokens(normalizeMessage(message));
 }
 
 /**
@@ -293,7 +284,7 @@ function liveContextUsage(
 
   const pending = input.pendingParts ?? [];
   const from = Math.min(Math.max(0, live.coveredPartCount), pending.length);
-  const trailingTokens = estimatePartsTokens(pending.slice(from), 'live');
+  const trailingTokens = estimatePartsTokens(pending.slice(from));
   return buildContextUsage({
     tokens: measured.tokens + trailingTokens,
     contextWindow,
@@ -316,7 +307,7 @@ export function computeContextUsage(input: ContextUsageInput): ContextUsage | nu
   if (live) return live;
 
   const anchor = findAnchor(input.messages, input.compaction);
-  const pendingTokens = estimatePartsTokens(input.pendingParts ?? [], 'live');
+  const pendingTokens = estimatePartsTokens(input.pendingParts ?? []);
   const trailingTokens =
     (anchor ? messageTokensAfter(input.messages, anchor.index) : estimateStoredTokens(input)) +
     pendingTokens;

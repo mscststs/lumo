@@ -22,11 +22,9 @@ import { DEFAULT_MAX_STEPS, stepAllowed } from '@/lib/settings/max-steps';
 import { StepTimingRecorder, type StepMetrics } from '@/lib/ai/step-metrics';
 import { gatewayReasoningTransform } from '@/lib/ai/gateway-reasoning';
 import {
-  projectImagesForNonVision,
-  normalizeImagesForVision,
-  buildImageFallbackMessage,
-} from '@/lib/ai/image-projection';
-import { sanitizeToolResultImages, buildImageUserMessage, extractImagesFromParts } from './model-images';
+  projectPromptImages,
+  type ImageProjectionContext,
+} from '@/lib/ai/prompt-images';
 
 /**
  * Why an assistant turn stopped producing steps.
@@ -69,8 +67,16 @@ export interface RunAgentLoopOptions {
   system?: string;
   messages: ModelMessage[];
   signal?: AbortSignal;
-  /** Whether the model supports vision. Controls image re-injection. */
-  isVision?: boolean;
+  /**
+   * The image policy this run projects with: capability, wire placement, the
+   * reference reader and the describer.
+   *
+   * Required on purpose. Every request goes through one projection, so a loop
+   * without a policy would silently send whatever a tool produced — the failure
+   * this whole layer exists to prevent. Tests build one from
+   * `tests/helpers/image-context.ts`.
+   */
+  imageContext: ImageProjectionContext;
   /** Parts already streamed by earlier steps, when resuming a failed run. */
   initialParts?: ChatMessagePart[];
   /** Cap on iterations. `0` (the default) means no cap. See `lib/max-steps.ts`. */
@@ -171,7 +177,7 @@ export async function runAgentLoop({
   system,
   messages,
   signal,
-  isVision = true,
+  imageContext,
   initialParts,
   maxSteps = DEFAULT_MAX_STEPS,
   conversionTools = buildConversionToolSet(),
@@ -188,7 +194,7 @@ export async function runAgentLoop({
 }: RunAgentLoopOptions): Promise<AgentLoopResult> {
   const hasTools = Object.keys(tools).length > 0;
   const trimmedSystem = system?.trim();
-  let modelMessages = sanitizeToolResultImages(messages);
+  let modelMessages = messages;
   // First wire message produced by this turn. Everything from here on is the
   // live tail and must survive a projection rebuild; everything before it is
   // the stored prompt the durable callback may replace.
@@ -353,20 +359,9 @@ export async function runAgentLoop({
     const responseMeta = await result.response;
     const stepMessages = responseMeta.messages;
 
-    // Feed the step's assistant + tool messages back, minus image payloads.
-    modelMessages = [...modelMessages, ...sanitizeToolResultImages(stepMessages)];
-
-    // Re-inject tool-produced images as a synthetic user message.
-    const images = extractImagesFromParts(latestParts.slice(stepStartIndex));
-    if (images.length > 0) {
-      if (isVision) {
-        modelMessages.push(buildImageUserMessage(images));
-      } else {
-        // Non-vision model: OCR or placeholder for tool-produced images.
-        const fallback = await buildImageFallbackMessage(images, signal);
-        modelMessages.push(fallback);
-      }
-    }
+    // Feed the step's assistant + tool messages back. Images stay in them for now:
+    // the projection below decides where each one belongs.
+    modelMessages = [...modelMessages, ...stepMessages];
 
     // `isLoopFinished()` semantics: keep looping while the model still issues
     // tool calls.
@@ -377,6 +372,21 @@ export async function runAgentLoop({
         message.content.some((part) => part.type === 'tool-call'),
     );
     if (!hasPendingToolCalls) return { parts: segmentParts(), stoppedReason: 'finished', usage: buildUsage() };
+
+    // The step's tool results are the new images of this turn. Project the whole
+    // prompt rather than only the appended messages: the pass is idempotent, so
+    // what was already projected is left alone, while this keeps one rule for
+    // history, the live tail and a resumed checkpoint.
+    //
+    // No retention window here: the caller's first projection already applied it
+    // to the stored history, and this array only grows at the end — a steer
+    // message would otherwise shift the boundary and evict the previous turn.
+    modelMessages = await projectPromptImages({
+      ...imageContext,
+      messages: modelMessages,
+      signal,
+      applyHistoryWindow: false,
+    });
 
     // Steered delivery. A message the user composed while this step was running
     // is handed to the model exactly here: after the step's tool results (and
@@ -389,10 +399,18 @@ export async function runAgentLoop({
     if (stepAllowed(step + 1, maxSteps)) {
       const queued = pullQueuedInput?.() ?? [];
       for (const input of queued) {
-        modelMessages = [
-          ...modelMessages,
-          ...(await convertQueuedInput(input, tools)),
-        ];
+        // A delivered message is a fragment of the current turn, so it is
+        // projected with no history window: nothing in it is "earlier".
+        const appended = await convertQueuedInput(input, tools);
+        const projected = imageContext
+          ? await projectPromptImages({
+              ...imageContext,
+              messages: appended,
+              signal,
+              applyHistoryWindow: false,
+            })
+          : appended;
+        modelMessages = [...modelMessages, ...projected];
         // Persist the segment that just closed *before* the next request, and
         // before compaction rebuilds anything from the transcript.
         await onInputInjected?.(input);
@@ -425,15 +443,16 @@ export async function runAgentLoop({
             // Rebuild the stored prefix from the durable projection and keep the
             // live tail (this turn's tool calls/results and injected images).
             const tail = modelMessages.slice(turnTailStart);
-            const converted = sanitizeToolResultImages(
-              await convertToModelMessages(result.uiMessages, {
-                tools: conversionTools ?? tools,
-                ignoreIncompleteToolCalls: true,
-              }),
-            );
-            const prefix = isVision
-              ? normalizeImagesForVision(converted)
-              : await projectImagesForNonVision(converted, signal);
+            const converted = await convertToModelMessages(result.uiMessages, {
+              tools: conversionTools ?? tools,
+              ignoreIncompleteToolCalls: true,
+            });
+            // The rebuilt prefix is stored history, so it gets the same
+            // projection as the turn's first request: images in it are re-read
+            // from their references and placed for this protocol.
+            const prefix = imageContext
+              ? await projectPromptImages({ ...imageContext, messages: converted, signal })
+              : converted;
             modelMessages = [...prefix, ...tail];
             turnTailStart = prefix.length;
             priorSummary = result.priorSummary;
@@ -471,7 +490,7 @@ export async function runAgentLoop({
       }
     }
 
-    // Checkpoint *after* image injection and any compaction, so the snapshot is
+    // Checkpoint *after* projection and any compaction, so the snapshot is
     // byte-for-byte the prompt the next iteration is about to send. Emitted only
     // when the loop continues, which makes "a checkpoint exists" mean "work
     // remains". The parts are the live segment's: earlier segments are already

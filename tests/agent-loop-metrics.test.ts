@@ -16,6 +16,7 @@ import { z } from 'zod';
 import type { ModelMessage } from 'ai';
 import { runAgentLoop } from '@/lib/ai';
 import { stepThroughput, type StepMetrics } from '@/lib/ai/step-metrics';
+import { visionChatImages } from './helpers/image-context';
 
 function stream(parts: LanguageModelV4StreamPart[], options: { initialDelayInMs?: number; chunkDelayInMs?: number } = {}) {
   return {
@@ -94,6 +95,7 @@ describe('runAgentLoop metrics', () => {
 
     const events: StepMetrics[] = [];
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: PROMPT,
       onMetrics: (metrics) => events.push(metrics),
@@ -137,6 +139,7 @@ describe('runAgentLoop metrics', () => {
 
     const events: StepMetrics[] = [];
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: PROMPT,
       tools: { echo },
@@ -191,6 +194,7 @@ describe('runAgentLoop metrics', () => {
 
     const events: StepMetrics[] = [];
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: PROMPT,
       tools: { echo },
@@ -250,6 +254,7 @@ describe('runAgentLoop metrics', () => {
 
     const events: StepMetrics[] = [];
     const result = await runAgentLoop({
+      imageContext: visionChatImages,
       model,
       messages: PROMPT,
       tools: { echo },
@@ -290,7 +295,7 @@ describe('runAgentLoop metrics', () => {
       },
     });
 
-    const result = await runAgentLoop({ model, messages: PROMPT, tools: { slow } });
+    const result = await runAgentLoop({ model, messages: PROMPT, tools: { slow }, imageContext: visionChatImages });
 
     // The first step's model call ended long before its tool did.
     expect(result.usage.steps![0]!.generationMs!).toBeLessThan(TOOL_DELAY_MS - 100);

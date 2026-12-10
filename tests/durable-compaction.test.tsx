@@ -38,6 +38,7 @@ let sendCount = 0;
 const generateSpy = vi.fn(async (_opts: unknown) => ({ text: SUMMARY }));
 
 vi.mock('@/lib/ai', () => ({
+  isOcrAvailable: async () => false,
   resumeFingerprint: () => 'fp',
   generateCompactionSummary: (opts: unknown) => generateSpy(opts),
   chatStream: async (opts: {

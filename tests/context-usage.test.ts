@@ -119,7 +119,7 @@ describe('computeContextUsage', () => {
       pendingParts,
       model: { contextWindow: 128_000 },
     })!;
-    expect(usage.tokens).toBe(750 + estimatePartsTokens(pendingParts, 'live'));
+    expect(usage.tokens).toBe(750 + estimatePartsTokens(pendingParts));
   });
 
   it('clamps the percentage at 100', () => {
@@ -161,7 +161,7 @@ describe('computeContextUsage', () => {
     expect(usage.inputTokens).toBe(0);
   });
 
-  it('charges a replayed screenshot only its tool call, and a live one the image', () => {
+  it('charges a stored screenshot the same bounded constant as an in-flight one', () => {
     const screenshot = {
       type: 'tool-page_screenshot',
       toolCallId: 'tc1',
@@ -190,11 +190,12 @@ describe('computeContextUsage', () => {
       model: { contextWindow: 1_000_000 },
     })!;
 
-    // The stored copy contributes only the call and caption; the in-flight one
-    // is also injected as an image, which costs exactly the bounded constant.
-    expect(replayed.tokens).toBeGreaterThan(750);
-    expect(replayed.tokens).toBeLessThan(750 + 100);
-    expect(live.tokens - replayed.tokens).toBe(Math.ceil(IMAGE_CHARS / 4));
+    // Both cost the tool call, its caption and one image: the projection decides
+    // per request which screenshots the prompt carries, so the estimator charges
+    // every image rather than guessing that boundary from a stored part.
+    expect(replayed.tokens).toBe(live.tokens);
+    expect(replayed.tokens - 750).toBeGreaterThanOrEqual(Math.ceil(IMAGE_CHARS / 4));
+    expect(replayed.tokens - 750).toBeLessThan(Math.ceil(IMAGE_CHARS / 4) + 100);
   });
 
   it('anchors on the in-flight step and only adds parts after it', () => {

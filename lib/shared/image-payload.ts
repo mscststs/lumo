@@ -122,6 +122,25 @@ export function sniffImageMimeBase64(data: string): SniffedImageMime | null {
 export const IMAGE_PAYLOAD_OMITTED =
   '[image omitted: the payload is not a decodable image]';
 
+/** The IANA top-level segment for images. */
+const IMAGE_MEDIA_TYPE_TOP_LEVEL = 'image';
+
+/**
+ * Whether a declared media type names an image.
+ *
+ * Both spellings are legal on a model file part: a full IANA type
+ * (`image/png`) or the top-level segment alone (`image`), which the AI SDK
+ * resolves from the bytes when it sends the request. A caller that only matched
+ * the full form would leave the top-level parts unvalidated — they would still
+ * reach the provider, silently skipping every check this module exists for.
+ */
+export function isImageMediaType(mediaType: unknown): boolean {
+  return (
+    typeof mediaType === 'string' &&
+    (mediaType === IMAGE_MEDIA_TYPE_TOP_LEVEL || mediaType.startsWith(`${IMAGE_MEDIA_TYPE_TOP_LEVEL}/`))
+  );
+}
+
 /** Whether a payload is a remote URL rather than inline bytes. */
 export function isRemoteImageUrl(value: unknown): value is string {
   return typeof value === 'string' && /^https?:\/\//i.test(value);
@@ -166,6 +185,13 @@ export interface NormalizedImagePayload {
  * The returned MIME type always comes from the bytes, never from the caller's
  * declaration: a server that says `image/png` while returning a JPEG is common
  * enough that trusting the label is how the wrong-type payloads started.
+ *
+ * Only the header is decoded, so a payload that starts like a PNG but is not
+ * valid base64 overall answers with a type — `header-valid` is not
+ * `payload-valid`. Decoding megabytes on every boundary would cost more than the
+ * case it protects, and a payload we encoded ourselves is always valid; a
+ * truncated one from a third-party server is rejected by the provider, which is
+ * the same answer it would have given anyway.
  */
 export function normalizeImagePayload(data: unknown): NormalizedImagePayload | null {
   if (typeof data !== 'string' || data.length === 0) return null;

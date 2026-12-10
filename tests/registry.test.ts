@@ -104,6 +104,28 @@ describe('mcpToModelOutput', () => {
     });
   });
 
+  it('passes a stored blob reference through for the prompt projection', () => {
+    // A replayed transcript carries `lumo-blob:<id>`, not bytes. Downgrading it
+    // here as "not a decodable image" was wrong twice: the reference *is*
+    // resolvable, and the model was told the screenshot was corrupt.
+    const reference = 'lumo-blob:conv-1:msg-2:call_1:0';
+    const output = mcpToModelOutput({
+      toolCallId: 'call_1',
+      input: {},
+      output: {
+        content: [{ type: 'image', data: reference, mimeType: 'image/png' }],
+        isError: false,
+      },
+    });
+
+    expect(output).toEqual({
+      type: 'content',
+      value: [
+        { type: 'file', mediaType: 'image/png', data: { type: 'data', data: reference } },
+      ],
+    });
+  });
+
   it('rejects an image part whose bytes are not an image', () => {
     // Serving whatever an `image` part claims is what turns a tool's error body
     // into a provider `400102`. The text shape keeps the request sendable.
