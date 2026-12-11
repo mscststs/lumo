@@ -105,29 +105,14 @@ export function useTheme() {
 /**
  * Keeps the painted theme correct for the lifetime of the page.
  *
- * Does *not* perform the initial paint: `theme-preload.js` paints the mirrored
- * palette before the first frame and `bootstrapPage` paints the authoritative
- * one before React mounts. This component only reacts to change — the OS
- * flipping appearance, or another context editing the setting — so mounting it
- * cannot cause a flash the way the previous read-on-mount effect did.
- *
- * The storage read still happens once, as reconciliation: if the mirror was
- * stale (settings changed while this page was closed) the preload script painted
- * the old palette, and this is what corrects it.
+ * Performs *no* storage read: `theme-preload.js` paints the mirrored palette
+ * before the first frame and `bootstrapPage` paints the authoritative one before
+ * React mounts, so a read here would be the third read of the same record on
+ * every panel open and could not change the result. This component only reacts
+ * to change — the OS flipping appearance, or another context editing the setting.
  */
 export function ThemeInit() {
   useEffect(() => {
-    let cancelled = false;
-
-    storage
-      .getUISettings()
-      .then((settings) => {
-        if (!cancelled) applyTheme(normalizeTheme(settings.theme));
-      })
-      .catch((error) => {
-        console.error('[Lumo] Failed to reconcile theme:', error);
-      });
-
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const handler = () => {
       storage.getUISettings().then((settings) => {
@@ -138,7 +123,6 @@ export function ThemeInit() {
     };
     mediaQuery.addEventListener('change', handler);
     return () => {
-      cancelled = true;
       mediaQuery.removeEventListener('change', handler);
     };
   }, []);

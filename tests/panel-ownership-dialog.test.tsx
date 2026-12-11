@@ -18,9 +18,7 @@ import {
 } from '@/lib/settings/panel-scope-mode';
 import { PanelOwnershipDialog } from '@/entrypoints/options/components/PanelOwnershipDialog';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock({ language: 'en' }));
 
 afterEach(cleanup);
 

@@ -10,11 +10,7 @@ import { ChatInput } from '@/components/chat/ChatInput';
 import type { CommandSettings, UISettings } from '@/types';
 import { DEFAULT_COMMAND_SETTINGS } from '@/lib/prompt/slash-commands';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 const uiSettings = { pasteThreshold: 500, sendKey: 'enter' } as UISettings;
 let commandSettings: CommandSettings = { ...DEFAULT_COMMAND_SETTINGS };

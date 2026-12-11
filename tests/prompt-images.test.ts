@@ -6,6 +6,7 @@ import {
   projectPromptImages,
   type ImageProjectionContext,
 } from '@/lib/ai/prompt-images';
+import { pngHeader } from './helpers/image-header';
 
 /**
  * The image projection is the only thing standing between a tool result and a
@@ -548,6 +549,36 @@ describe('an image over the byte budget', () => {
     const { calls, resize } = fakeResizer({ data: JPEG, mimeType: 'image/jpeg' });
     await projectPromptImages({ ...VISION_NATIVE, resize, messages: [big()] });
     expect(calls).toHaveLength(0);
+  });
+
+  it('scales an image that only exceeds the edge limit', async () => {
+    // 2811x1907 is a Retina screenshot: a few tens of KB as PNG, but the model
+    // pays vision tokens per pixel, so the edge is a trigger on its own.
+    const retina = pngHeader(2811, 1907, 40_000);
+    const { calls, resize } = fakeResizer({ data: JPEG, mimeType: 'image/jpeg' });
+
+    const projected = await projectPromptImages({
+      ...VISION_NATIVE,
+      resize,
+      messages: [toolMessage(contentOutput([imagePart(retina, 'image/png')]))],
+    });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.limits).toEqual({ maxBytes: 3_500_000, maxEdge: 2000 });
+    expect(json(projected)).toContain('resized from');
+    expect(json(projected)).not.toContain(retina);
+  });
+
+  it('leaves an image that fits both limits untouched', async () => {
+    const { calls, resize } = fakeResizer({ data: JPEG, mimeType: 'image/jpeg' });
+    const projected = await projectPromptImages({
+      ...VISION_NATIVE,
+      resize,
+      messages: [toolMessage(contentOutput([imagePart(pngHeader(1600, 1200), 'image/png')]))],
+    });
+
+    expect(calls).toHaveLength(0);
+    expect(json(projected)).toContain(pngHeader(1600, 1200));
   });
 
   it('does not resize twice: the scaled image is already inside the budget', async () => {

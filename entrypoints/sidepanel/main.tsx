@@ -4,7 +4,7 @@ import App from './App';
 import '@/assets/globals.css';
 import '@/i18n';
 import { bootstrapPage } from '@/lib/platform/page-bootstrap';
-import { initBuiltinMcpServers } from '@/lib/mcp';
+import { initMcpRegistry } from '@/lib/mcp';
 import { installExtensionRetry } from '@/lib/mcp/extension-retry';
 
 /**
@@ -20,16 +20,18 @@ window.addEventListener('unhandledrejection', (event) => {
 });
 
 /**
- * Started before the first render and intentionally *not* awaited.
+ * Registration only — deliberately no connection pass.
  *
- * External MCP servers are connected over the network with no timeout, so
- * awaiting this left the panel blank for as long as an unreachable server took
- * to fail. Tools are only needed once a message is sent, which is necessarily
- * after the UI is interactive; consumers read the registry through
- * `mcpRegistry.subscribe`, so servers appear as they connect.
+ * A turn runs in the offscreen host, which owns every non-worker transport and
+ * opens those sessions itself (`lib/mcp/execution-owner.ts`) at each turn start.
+ * The panel opens none of its own: it has no MCP surface to feed, so connecting
+ * here only added a second SSE stream and a second OAuth consumer per endpoint.
+ * Registering is still required — the extension-provider retry below works off
+ * the registry, and the inline engine (a platform without an offscreen document)
+ * connects at its own turn boundary.
  */
-void initBuiltinMcpServers().catch((error) => {
-  console.error('[Lumo] Failed to initialize MCP servers:', error);
+void initMcpRegistry().catch((error) => {
+  console.error('[Lumo] Failed to register MCP servers:', error);
 });
 
 /**

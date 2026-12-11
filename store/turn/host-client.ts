@@ -37,7 +37,17 @@ import { sameScope } from '@/lib/platform/panel-scope';
  */
 const DETACH_CLOSE_FALLBACK_MS = DISCONNECT_GRACE_MS + 100;
 /** Reconnect delay after the host document went away (extension reload). */
-const RECONNECT_MS = 400;
+const RECONNECT_MIN_MS = 400;
+/**
+ * Ceiling for the reconnect delay.
+ *
+ * A host that cannot be reached at all — offscreen documents unavailable, an
+ * extension mid-reload, a port that keeps failing — must not turn into a
+ * fixed-rate retry loop for the rest of the session. Exponential backoff keeps a
+ * transient restart cheap (400 ms) while a permanent failure settles at one probe
+ * every 30 s.
+ */
+const RECONNECT_MAX_MS = 30_000;
 /** How long a fresh connection waits for its first snapshot before retrying. */
 const HANDSHAKE_MS = 2500;
 
@@ -56,6 +66,8 @@ export class TurnHostClient implements TurnEngine {
   >();
   private requestSeq = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Consecutive failed/abandoned connections; drives the backoff. */
+  private reconnectAttempt = 0;
   private handshakeTimer: ReturnType<typeof setTimeout> | null = null;
   /** Last disconnect reason that was logged, so a down host logs once. */
   private disconnectReason: string | undefined;
@@ -330,10 +342,15 @@ export class TurnHostClient implements TurnEngine {
 
   private scheduleReconnect(): void {
     if (this.disposed || this.reconnectTimer) return;
+    const delay = Math.min(
+      RECONNECT_MIN_MS * 2 ** this.reconnectAttempt,
+      RECONNECT_MAX_MS,
+    );
+    this.reconnectAttempt += 1;
     this.reconnectTimer = setTimeout(() => {
       this.reconnectTimer = null;
       this.connect();
-    }, RECONNECT_MS);
+    }, delay);
   }
 
   private postCommand(command: HostCommand, requestId?: string): void {
@@ -397,8 +414,10 @@ export class TurnHostClient implements TurnEngine {
 
   private applySnapshot(snapshot: SlotSnapshot): void {
     // The host answered, so the previous disconnect reason is history; the next
-    // one (if any) is worth a line again.
+    // one (if any) is worth a line again. It is also the proof of life that
+    // resets the reconnect backoff.
     this.disconnectReason = undefined;
+    this.reconnectAttempt = 0;
     if (this.handshakeTimer) {
       clearTimeout(this.handshakeTimer);
       this.handshakeTimer = null;

@@ -111,6 +111,62 @@ function isFatalTargetError(message: string): boolean {
 }
 
 /**
+ * `chrome.tabs.captureVisibleTab` is rate limited, and its refusal is a *rate
+ * limit*, not a verdict: the identical call succeeds a moment later.
+ *
+ * Nothing above this tool absorbed it. A turn that took one screenshot for
+ * context and then asked for another — or a model that retried — turned a
+ * 250ms wait into "the tool is broken", which is the shape of every
+ * `MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND` report. Measured in
+ * `scripts/e2e/screenshot.mjs`: three captures inside one second all succeed
+ * once this wait exists, and the third one fails without it.
+ */
+const CAPTURE_QUOTA_ERROR = /MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND/i;
+
+/** Long enough to clear the one-second window, short enough to stay invisible. */
+const CAPTURE_RETRY_DELAYS_MS = [250, 500, 900];
+
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+/** `captureVisibleTab`, with the quota wait the platform expects callers to do. */
+async function captureVisibleTab(
+  windowId: number,
+  options: chrome.extensionTypes.ImageDetails,
+): Promise<string> {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await chrome.tabs.captureVisibleTab(windowId, options);
+    } catch (error) {
+      const message = describeError(error);
+      if (!CAPTURE_QUOTA_ERROR.test(message) || attempt >= CAPTURE_RETRY_DELAYS_MS.length) throw error;
+      await new Promise((resolve) => setTimeout(resolve, CAPTURE_RETRY_DELAYS_MS[attempt]));
+    }
+  }
+}
+
+/**
+ * Why a tab has no pixels to capture, or `undefined` when it does.
+ *
+ * Chrome answers a capture of one of these with
+ * `Cannot access contents of url "". Extension manifest must request permission
+ * to access this host.` — a sentence about permissions, for a tab that simply
+ * has nothing on it. The caller can act on the page identity; it cannot act on
+ * the manifest.
+ */
+function uncapturablePage(url: string | undefined): string | undefined {
+  const value = (url ?? '').trim();
+  if (value.length === 0 || value === 'about:blank') return 'about:blank';
+  if (value.startsWith('chrome-extension://')) return 'an extension page';
+  const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(value)?.[1]?.toLowerCase();
+  if (scheme && ['chrome', 'chrome-untrusted', 'devtools', 'edge', 'about', 'view-source'].includes(scheme)) {
+    return `a ${scheme}: page`;
+  }
+  return undefined;
+}
+
+/**
  * What each tool returns, one line each — printed by `mcp describe <tool>`.
  *
  * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
@@ -832,7 +888,32 @@ export class PageInteractMcpServer implements IMcpServer {
           const scope = params.scope ?? 'viewport';
           switch (scope) {
             case 'viewport': {
-              const tab = await chrome.tabs.get(targetTabId);
+              let tab: chrome.tabs.Tab;
+              try {
+                tab = await chrome.tabs.get(targetTabId);
+              } catch (error) {
+                const message = describeError(error);
+                // A closed tab is an argument problem, and the argument is
+                // recoverable: the current ids are one command away.
+                if (/No tab with id/i.test(message)) {
+                  return {
+                    error:
+                      `tab ${targetTabId} no longer exists. Read the current ids with ` +
+                      `mcp call browser_tabs '{"action":"list"}', then retry against one of them.`,
+                  };
+                }
+                return { error: `Cannot read tab ${targetTabId}: ${message}` };
+              }
+
+              const blocked = uncapturablePage(tab.url);
+              if (blocked) {
+                return {
+                  error:
+                    `tab ${targetTabId} is ${blocked} and has no pixels to capture. ` +
+                    'Navigate it to a page first, or screenshot a tab that has one.',
+                };
+              }
+
               if (!tab.active) {
                 await chrome.tabs.update(targetTabId, { active: true });
                 await new Promise((resolve) => setTimeout(resolve, 200));
@@ -842,7 +923,7 @@ export class PageInteractMcpServer implements IMcpServer {
               if (params.format === 'jpeg' && params.quality !== undefined) {
                 options.quality = params.quality;
               }
-              const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, options as chrome.extensionTypes.ImageDetails);
+              const dataUrl = await captureVisibleTab(tab.windowId, options as chrome.extensionTypes.ImageDetails);
               const comma = dataUrl.indexOf(',');
               const mimeType = dataUrl.slice(5, comma).split(';')[0] || (imageFormat === 'jpeg' ? 'image/jpeg' : 'image/png');
               return {

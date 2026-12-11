@@ -393,3 +393,59 @@ describe('lifecycle', () => {
     expect(postsOfType('webmcp:tools-report')).toHaveLength(1);
   });
 });
+
+describe('reconciliation cost', () => {
+  it('does not poll a page that has no WebMCP surface', async () => {
+    // No `document.modelContext`, no testing shim: the event cannot fire and no
+    // tool list can ever appear, so a periodic `getTools()` would be a wakeup
+    // that buys nothing. The initial report still runs (one empty list).
+    stop = startWebMcpPageMonitor({
+      initialDelayMs: 5,
+      reconcileIntervalMs: 50,
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    await drain();
+    expect(postsOfType('webmcp:tools-report')).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(1_000);
+    await drain();
+    expect(postsOfType('webmcp:tools-report')).toHaveLength(1);
+  });
+
+  it('retires the loop after consecutive empty reports and restarts on toolchange', async () => {
+    const context = Object.assign(new EventTarget(), {
+      getTools: vi.fn(async () => [] as unknown[]),
+    });
+    install(document, 'modelContext', context);
+
+    stop = startWebMcpPageMonitor({
+      initialDelayMs: 5,
+      reconcileIntervalMs: 100,
+    });
+    await vi.advanceTimersByTimeAsync(10);
+    await drain();
+    expect(postsOfType('webmcp:tools-report')).toHaveLength(1);
+
+    // Three empty ticks is the retirement threshold (`RECONCILE_MAX_EMPTY_TICKS`).
+    await vi.advanceTimersByTimeAsync(300);
+    await drain();
+    const callsAfterRetirement = (context.getTools as ReturnType<typeof vi.fn>).mock.calls.length;
+
+    await vi.advanceTimersByTimeAsync(500);
+    await drain();
+    expect((context.getTools as ReturnType<typeof vi.fn>).mock.calls.length).toBe(
+      callsAfterRetirement,
+    );
+
+    // A late SPA registration announces itself; the loop comes back for it.
+    (context.getTools as ReturnType<typeof vi.fn>).mockImplementation(async () => [
+      { name: 'late', description: '', inputSchema: '{}' },
+    ]);
+    context.dispatchEvent(new Event('toolchange'));
+    await drain();
+
+    const reports = postsOfType('webmcp:tools-report');
+    expect(reports).toHaveLength(2);
+    expect(reports[1]?.tools).toMatchObject([{ name: 'late' }]);
+  });
+});

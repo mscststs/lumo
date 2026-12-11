@@ -17,9 +17,7 @@ import { act, render } from '@testing-library/react';
 
 // Labels are asserted through their i18n keys, so the test stays valid when the
 // copy changes.
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 const { Reasoning } = await import('@/components/ai-elements/reasoning');
 

@@ -13,9 +13,7 @@ import type { McpHttpServerConfig } from '@/lib/mcp/types';
  * about error keys explicit (`options.mcp.errors.invalidUrl`) without coupling
  * them to English copy.
  */
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 /**
  * The dialog's scan is exercised in `extension-discovery.test.tsx`; here it only

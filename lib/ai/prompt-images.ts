@@ -16,7 +16,8 @@
  *
  * 1. **scope** — an image outside the retention window becomes one line of text
  *    and costs nothing else (no decode, no resize, no OCR),
- * 2. **budget** — an image over the byte limit is scaled, or degrades to text,
+ * 2. **budget** — an image over the byte budget or the edge limit is scaled, or
+ *    degrades to text,
  * 3. **capability** — what survives is kept, described, or replaced,
  * 4. **protocol** — what is kept either stays in the tool result or moves into a
  *    user message after it.
@@ -35,7 +36,12 @@ import type {
   ImageDescription,
   ImagePayload,
 } from './image-capability';
-import type { ImageResizer, ResizedImage } from './image-resize';
+import {
+  fitsInline,
+  measureImage,
+  type ImageResizer,
+  type ResizedImage,
+} from './image-resize';
 import {
   applyImageOutcomes,
   resolveSlots,
@@ -125,8 +131,12 @@ function formatBytes(bytes: number): string {
   return `${bytes} B`;
 }
 
-function tooLargeText(bytes: number, limit: number): string {
-  return `[Image omitted: ${formatBytes(bytes)} exceeds the ${formatBytes(limit)} inline limit]`;
+function tooLargeText(image: ImagePayload, limits: SlotLimits): string {
+  const size = measureImage(image.data);
+  if (size && Math.max(size.width, size.height) > limits.maxEdge) {
+    return `[Image omitted: ${size.width}x${size.height} exceeds the ${limits.maxEdge}px edge limit]`;
+  }
+  return `[Image omitted: ${formatBytes(approximateBytes(image.data))} exceeds the ${formatBytes(limits.maxInlineBytes)} inline limit]`;
 }
 
 /**
@@ -157,7 +167,7 @@ type SlotDecision =
   | { kind: 'describe'; image: ImagePayload };
 
 /**
- * Step 1 + 2: outside the window, or fitted into the byte budget.
+ * Step 1 + 2: outside the window, or fitted into the byte and edge limits.
  *
  * Returns the payload to continue with plus the note it earned, or the text that
  * replaces it.
@@ -167,13 +177,17 @@ async function fitWithinBudget(
   limits: SlotLimits,
   resize: ImageResizer | undefined,
 ): Promise<{ image: ImagePayload; note?: string } | { text: string }> {
-  const bytes = approximateBytes(image.data);
-  if (bytes <= limits.maxInlineBytes) return { image };
+  // Both limits are answered from the header, so an image that already fits is
+  // never decoded — and a Retina screenshot that only blows the pixel limit is
+  // still scaled instead of travelling at 2811x1907.
+  if (fitsInline(image, { maxBytes: limits.maxInlineBytes, maxEdge: limits.maxEdge })) {
+    return { image };
+  }
 
   const resized = resize
     ? await resize(image, { maxBytes: limits.maxInlineBytes, maxEdge: limits.maxEdge })
     : null;
-  if (!resized) return { text: tooLargeText(bytes, limits.maxInlineBytes) };
+  if (!resized) return { text: tooLargeText(image, limits) };
   return {
     image: { data: resized.data, mimeType: resized.mimeType },
     note: resizeNote(image, resized),

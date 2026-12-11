@@ -401,11 +401,16 @@ describe('first-paint theming', () => {
     it('does not block the side panel on MCP connections', () => {
       // `ExternalMcpServer.connect()` fetches with no timeout, so awaiting MCP
       // init before render let one unreachable server hold the panel blank
-      // indefinitely.
+      // indefinitely. The panel does not open those sessions at all: the
+      // offscreen host owns every non-worker transport, so a connect pass here
+      // was a second stream nobody read.
       const main = readFileSync(resolve(__dirname, '../entrypoints/sidepanel/main.tsx'), 'utf8');
+      expect(main).not.toContain('initBuiltinMcpServers');
+      expect(main).not.toContain('connectAllInBackground');
+      expect(main).toContain('initMcpRegistry()');
+      // Registration is fire-and-forget, never part of the render gate.
       const gate = main.slice(main.indexOf('bootstrapPage()'));
-      expect(gate).not.toContain('initBuiltinMcpServers');
-      expect(main).toContain('initBuiltinMcpServers()');
+      expect(gate).not.toContain('initMcpRegistry');
     });
   });
 });

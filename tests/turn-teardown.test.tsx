@@ -18,25 +18,11 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
-import type { ChatMessagePart, ModelConfig, ProviderConfig } from '@/types';
+import type { ChatMessagePart } from '@/types';
+import { providerWithModel } from './helpers/fixtures';
+import { flush, installChatChrome } from './helpers/chat-panel';
 
-const provider: ProviderConfig = {
-  id: 'p1',
-  name: 'P',
-  type: 'openai-chat',
-  baseUrl: 'https://x/v1',
-  apiKey: 'k',
-  models: [
-    {
-      id: 'm1',
-      modelId: 'gpt-x',
-      displayName: 'M',
-      isVision: false,
-      contextWindow: 1_000_000,
-    },
-  ],
-};
-const model: ModelConfig = provider.models[0]!;
+const { provider, model } = providerWithModel();
 
 /** Every abort signal a stream was started with, in order. */
 const signals: AbortSignal[] = [];
@@ -70,9 +56,7 @@ vi.mock('@/lib/ai', () => ({
   chatStream: (opts: StreamOptions) => chatStream(opts),
 }));
 
-vi.mock('@/lib/prompt/turn-prompt', () => ({
-  buildTurnSystemPrompt: async () => undefined,
-}));
+vi.mock('@/lib/prompt/turn-prompt', async () => (await import('./helpers/chat-panel')).turnPromptModuleMock);
 
 vi.mock('@/lib/platform/storage', () => ({
   storage: {
@@ -95,22 +79,9 @@ const { useChatStream } = await import('@/store/useChatStream');
 function stubChrome() {
   chatStream.mockClear();
   signals.length = 0;
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => {
-          Object.assign(store, o);
-        },
-      },
-      session: { get: async () => ({}), set: async () => {} },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Starts a turn and waits until it is streaming. */
 async function startTurn(
@@ -118,7 +89,7 @@ async function startTurn(
 ): Promise<void> {
   await act(async () => {
     void result.current.handleSend('hi', [], [], () => provider, () => model, 'p1', 'm1');
-    await sleep(80);
+    await flush(80);
   });
   expect(result.current.isStreaming).toBe(true);
 }
@@ -139,7 +110,7 @@ describe('a panel leaving the screen', () => {
     // happened, so this is not "the side panel was closed".
     unmount();
     await act(async () => {
-      await sleep(60);
+      await flush(60);
     });
 
     expect(signal.aborted).toBe(true);
@@ -157,7 +128,7 @@ describe('a panel leaving the screen', () => {
       result.current.handleClosePanel();
     });
     await act(async () => {
-      await sleep(60);
+      await flush(60);
     });
 
     expect(signal.aborted).toBe(true);
@@ -175,14 +146,14 @@ describe('a panel leaving the screen', () => {
     // alive, and the default behaviour lets the turn continue in the host.
     await act(async () => {
       window.dispatchEvent(new Event('pagehide'));
-      await sleep(40);
+      await flush(40);
     });
     expect(signal.aborted).toBe(false);
 
     // React teardown follows the unload and must not turn the policy into a stop.
     unmount();
     await act(async () => {
-      await sleep(60);
+      await flush(60);
     });
     expect(signal.aborted).toBe(false);
   });

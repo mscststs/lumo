@@ -14,7 +14,17 @@
     <iframe id="frame"></iframe>
     <script>
       window.addEventListener('message', function(event) {
-        var html = event.data && event.data.html;
+        var data = event.data;
+
+        // The parent answers no handshake of its own, so it asks for one: a
+        // `sandbox-ready` posted before the parent's listener existed is lost,
+        // and a timer on the parent side only guesses at whether it was.
+        if (data && data.type === 'lumo:sandbox-hello') {
+          window.parent.postMessage({ type: 'sandbox-ready' }, '*');
+          return;
+        }
+
+        var html = data && data.html;
         if (typeof html !== 'string') return;
 
         var frame = document.getElementById('frame');

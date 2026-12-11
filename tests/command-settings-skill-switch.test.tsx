@@ -15,9 +15,7 @@ import type { CommandSettings } from '@/lib/prompt/slash-commands';
 const settings: CommandSettings = { ...DEFAULT_COMMAND_SETTINGS };
 const setSettings = vi.fn(async () => {});
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/store/useCommands', () => ({
   useCommandSettings: () => ({ settings, isLoaded: true, setSettings }),

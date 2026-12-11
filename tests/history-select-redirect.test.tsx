@@ -109,39 +109,14 @@ const stream = vi.hoisted(() => ({
   handleSelectConversation: vi.fn(async () => {}),
 }));
 
-vi.mock('@/store/useChatStream', () => ({
-  useChatStream: () => ({
+vi.mock('@/store/useChatStream', async () =>
+  (await import('./helpers/chat-panel')).chatStreamHookMock(() => ({
     conversations: [META],
-    currentConversation: null,
     isHistoryOpen: true,
     setIsHistoryOpen: stream.setIsHistoryOpen,
-    isStreaming: false,
-    isCompacting: false,
-    compactionNotice: null,
-    streamingMessage: null,
-    chatError: null,
-    isRetrying: false,
-    retryAttempt: 0,
-    liveUsage: null,
-    liveMetrics: null,
-    queuedInputs: [],
-    appendedMessages: [],
-    streamConversationId: null,
-    handleSend: vi.fn(),
-    handleRetry: vi.fn(),
-    handleCompact: vi.fn(),
-    handleStop: vi.fn(() => []),
-    handleDequeue: vi.fn(() => null),
-    handleNewChat: vi.fn(),
     handleSelectConversation: stream.handleSelectConversation,
-    handleDeleteConversation: vi.fn(),
-    handleDeleteMessage: vi.fn(),
-    handleRegenerateMessage: vi.fn(),
-    handleSwitchVariant: vi.fn(),
-    handleClearAllConversations: vi.fn(),
-    handleClosePanel: vi.fn(),
-  }),
-}));
+  })),
+);
 
 // The panel's chrome is irrelevant here; the history list is the subject.
 vi.mock('@/components/chat/ChatHeader', () => ({ ChatHeader: () => null }));

@@ -84,6 +84,33 @@ export async function initBuiltinMcpServers(): Promise<void> {
 }
 
 /**
+ * Open only the sessions the *worker* owns: its built-ins and the page servers.
+ *
+ * The worker is the context that exports those as `tools:catalog` and executes
+ * them on the host's behalf, so they have to be connected here — the catalogue
+ * marks a server `connected` and `registry.getTool` refuses anything else.
+ *
+ * What it does not owe is a session for a transport the *turn host* owns
+ * (HTTP/SSE endpoints, extension providers): the worker never runs a turn, so
+ * that connection would be a second, unused one — another SSE stream and another
+ * OAuth consumer for a server the host already holds.
+ */
+export async function connectWorkerServers(): Promise<void> {
+  await initMcpRegistry();
+  const pending = mcpRegistry.getAllServers().filter((server) => {
+    const info = server.getInfo();
+    if (!info.enabled) return false;
+    if (mcpExecutionOwner(info.transport) !== 'worker') return false;
+    // Status is read before `connect()`, so `connecting` still counts as owed:
+    // the per-server guard, not this filter, is what deduplicates a race.
+    return server.getStatus() !== 'connected';
+  });
+
+  await Promise.allSettled(pending.map((server) => server.connect()));
+  mcpRegistry.notifyChange();
+}
+
+/**
  * Open the owed sessions without awaiting the result.
  *
  * This is the only connection entry point a page may use. Progress and failure

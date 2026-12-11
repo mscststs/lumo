@@ -11,6 +11,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { ChatMessagePart, ProviderConfig, ModelConfig } from '@/types';
+import { installChatChrome } from './helpers/chat-panel';
 
 // A window large enough that the automatic threshold is never crossed, so any
 // checkpoint that appears must come from the manual command.
@@ -45,9 +46,7 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/prompt/turn-prompt', () => ({
-  buildTurnSystemPrompt: async () => undefined,
-}));
+vi.mock('@/lib/prompt/turn-prompt', async () => (await import('./helpers/chat-panel')).turnPromptModuleMock);
 vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
@@ -65,18 +64,7 @@ beforeEach(() => {
   generateSpy.mockClear();
   state.keepRecentTokens = 20000;
   state.reserve = { unit: 'tokens', value: 16384 };
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => {
-          Object.assign(store, o);
-        },
-      },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 });
 
 async function send(hook: { current: ReturnType<typeof useChatStream> }, text: string) {

@@ -15,9 +15,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ChatMessage, MessageToolbarSettings } from '@/types';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock({ language: 'en-US' }));
 
 const { MessageBubble } = await import('@/components/chat/MessageBubble');
 const { ContextUsageRing } = await import('@/components/chat/ContextUsageRing');

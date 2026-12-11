@@ -11,9 +11,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render } from '@testing-library/react';
 import { ChatHeader } from '@/components/chat/ChatHeader';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 beforeEach(() => {
   const g = globalThis as unknown as { chrome: unknown };

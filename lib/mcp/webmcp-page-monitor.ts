@@ -32,8 +32,17 @@ const DEFAULT_INITIAL_DELAY_MS = 50;
  * backstop for engines/pages where the event does not fire (SPA registration is
  * the case that originally produced an empty tool list). Deduplicated, so an
  * unchanged list costs one `getTools()` and no storage write.
+ *
+ * The loop is gated on the page exposing a WebMCP surface at all, and it retires
+ * itself after a few consecutive empty reports: on an ordinary page neither the
+ * event nor a tool list can ever appear, so polling there is a wakeup that buys
+ * nothing. A registration that lands later announces it through `toolchange`,
+ * which starts the loop again.
  */
 const DEFAULT_RECONCILE_INTERVAL_MS = 10_000;
+
+/** Consecutive empty reconciliations before the loop stops itself. */
+const RECONCILE_MAX_EMPTY_TICKS = 3;
 
 /**
  * A bridge that reported `bridge-gone` may come back when the service worker
@@ -101,11 +110,16 @@ export function startWebMcpPageMonitor(
    * `force` bypasses the bridge-liveness gate (used for explicit requests and
    * recovery probes); `dedupe` suppresses reports whose list is unchanged
    * (used by the reconciliation timer).
+   *
+   * Resolves to the number of tools this page exposes, or `null` when the pass
+   * produced no answer at all (discovery failed, a newer pass superseded this
+   * one, or the bridge is gone). The reconciliation loop needs the count to
+   * decide whether it still has anything to watch for.
    */
   async function collectAndReport(
     force: boolean,
     dedupe: boolean,
-  ): Promise<void> {
+  ): Promise<number | null> {
     const seq = ++reportSeq;
 
     let tools: WebMcpToolInfo[];
@@ -113,14 +127,14 @@ export function startWebMcpPageMonitor(
       tools = await listPageTools();
     } catch (error) {
       console.debug('[Lumo WebMCP] tool discovery failed', error);
-      return;
+      return null;
     }
 
-    if (disposed || seq !== reportSeq) return;
-    if (!bridgeAlive && !force) return;
+    if (disposed || seq !== reportSeq) return null;
+    if (!bridgeAlive && !force) return null;
 
     const signature = toolsSignature(tools);
-    if (dedupe && signature === lastReportedSignature) return;
+    if (dedupe && signature === lastReportedSignature) return tools.length;
     lastReportedSignature = signature;
 
     post({
@@ -130,6 +144,7 @@ export function startWebMcpPageMonitor(
       pageUrl: location.href,
     });
     console.debug(`[Lumo WebMCP] reported ${tools.length} tool(s)`);
+    return tools.length;
   }
 
   function reportTools(force = false, dedupe = false): void {
@@ -206,6 +221,7 @@ export function startWebMcpPageMonitor(
       case 'webmcp:request-tools':
         markBridgeAlive();
         reportTools(true);
+        startReconcileLoop();
         break;
 
       case 'webmcp:execute-tool': {
@@ -220,6 +236,7 @@ export function startWebMcpPageMonitor(
       case 'webmcp:bridge-ready':
         markBridgeAlive();
         reportTools(true);
+        startReconcileLoop();
         break;
 
       case 'webmcp:bridge-gone':
@@ -236,11 +253,15 @@ export function startWebMcpPageMonitor(
     if (document.visibilityState !== 'visible') return;
     // Forced: the bridge may have been replaced while the page was hidden.
     reportTools(true, true);
+    // A loop that retired itself on empties gets another look now that the user
+    // is looking at the page again.
+    startReconcileLoop();
   };
 
   const onPageShow = (): void => {
     // Restored from bfcache: the background dropped this tab's state on unload.
     reportTools(true);
+    startReconcileLoop();
   };
 
   const onBeforeUnload = (): void => {
@@ -257,10 +278,27 @@ export function startWebMcpPageMonitor(
 
   const onDomReady = (): void => scheduleInitialReport();
 
+  function stopReconcileLoop(): void {
+    if (reconcileTimer === null) return;
+    clearInterval(reconcileTimer);
+    reconcileTimer = null;
+  }
+
   function startReconcileLoop(): void {
+    if (disposed || reconcileTimer !== null) return;
+    // No WebMCP surface means no tool list and no `toolchange`: nothing to
+    // reconcile, ever. This is the ordinary page.
+    if (!getPageModelContextStatus().canListTools) return;
+
+    let emptyTicks = 0;
     reconcileTimer = setInterval(() => {
       if (document.visibilityState === 'hidden') return;
-      reportTools(false, true);
+      if (!bridgeAlive) return;
+      void collectAndReport(false, true).then((count) => {
+        if (disposed || count === null) return;
+        emptyTicks = count > 0 ? 0 : emptyTicks + 1;
+        if (emptyTicks >= RECONCILE_MAX_EMPTY_TICKS) stopReconcileLoop();
+      });
     }, reconcileIntervalMs);
   }
 
@@ -280,6 +318,7 @@ export function startWebMcpPageMonitor(
     // Forced: a tool change is also the cheapest proof that a bridge we gave up
     // on may be back.
     reportTools(true);
+    startReconcileLoop();
   });
 
   return () => {
@@ -292,8 +331,7 @@ export function startWebMcpPageMonitor(
       initialTimer = null;
     }
     if (reconcileTimer !== null) {
-      clearInterval(reconcileTimer);
-      reconcileTimer = null;
+      stopReconcileLoop();
     }
     stopBridgeRetry();
 

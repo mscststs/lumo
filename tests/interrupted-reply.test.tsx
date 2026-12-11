@@ -16,6 +16,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { ChatMessagePart, ProviderConfig, ModelConfig } from '@/types';
 import type { StopReason } from '@/lib/ai';
+import { installChatChrome } from './helpers/chat-panel';
 
 const provider: ProviderConfig = {
   id: 'p1', name: 'P', type: 'openai-chat',
@@ -61,9 +62,7 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/prompt/turn-prompt', () => ({
-  buildTurnSystemPrompt: async () => undefined,
-}));
+vi.mock('@/lib/prompt/turn-prompt', async () => (await import('./helpers/chat-panel')).turnPromptModuleMock);
 // Read by the hook at mount and per turn; mutable so a test can choose what
 // closing the panel should do.
 const settings = vi.hoisted(() => ({ closePanelBehavior: 'continue' as 'continue' | 'stop' }));
@@ -95,16 +94,7 @@ beforeEach(() => {
   active = null;
   lastEmitted = [];
   settings.closePanelBehavior = 'continue';
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => { Object.assign(store, o); },
-      },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 });
 
 /** Sends a message and streams `chunk` into the reply, without settling it. */

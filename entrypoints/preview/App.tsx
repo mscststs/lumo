@@ -684,8 +684,12 @@ function HtmlPreview({ content }: { content: string }) {
 
     const iframe = iframeRef.current;
     const handleLoad = () => {
-      // Fallback in case ready signal arrived before listener was attached.
-      window.setTimeout(post, 50);
+      // The document may have announced itself before this listener existed.
+      // Ask again instead of guessing with a delay: `sandbox.html` answers every
+      // hello with the same `sandbox-ready`, so the handshake stays the only
+      // ordering signal.
+      if (readyRef.current) return;
+      iframe?.contentWindow?.postMessage({ type: 'lumo:sandbox-hello' }, '*');
     };
     iframe?.addEventListener('load', handleLoad);
 

@@ -96,6 +96,19 @@ export function useConversations(options?: UseConversationsOptions) {
    * app forgetting a message it just wrote.
    */
   const listEpochRef = useRef(0);
+  /**
+   * The revision this panel last wrote, so its own change is not re-read.
+   *
+   * Every writer bumps the counter after it has already refreshed what it shows,
+   * and `chrome.storage.onChanged` reaches the writer too — so without this the
+   * panel that saved a conversation read the whole summary list a second time
+   * for information it already had. A change from another context carries a
+   * different value and still refreshes.
+   */
+  const ownRevisionRef = useRef<number | null>(null);
+  const bumpRevision = useCallback(async () => {
+    ownRevisionRef.current = await storage.bumpConversationsRevision();
+  }, []);
   const refreshList = useCallback(async () => {
     listEpochRef.current += 1;
     const epoch = listEpochRef.current;
@@ -153,11 +166,15 @@ export function useConversations(options?: UseConversationsOptions) {
   // IndexedDB has no `onChanged`; this counter is the cross-context signal.
   useStorageWatch<number>(
     'conversationsRevision',
-    useCallback(() => {
-      void refreshList().catch((error) => {
-        console.error('[Lumo] Failed to refresh conversation list:', error);
-      });
-    }, [refreshList]),
+    useCallback(
+      (next) => {
+        if (typeof next === 'number' && next === ownRevisionRef.current) return;
+        void refreshList().catch((error) => {
+          console.error('[Lumo] Failed to refresh conversation list:', error);
+        });
+      },
+      [refreshList],
+    ),
   );
 
   /**
@@ -182,9 +199,9 @@ export function useConversations(options?: UseConversationsOptions) {
         : prev,
     );
     await refreshList();
-    await storage.bumpConversationsRevision();
+    await bumpRevision();
     return stored;
-  }, [refreshList]);
+  }, [refreshList, bumpRevision]);
 
   /**
    * Writes a mid-stream snapshot — durability only, no observable side effects.
@@ -227,7 +244,7 @@ export function useConversations(options?: UseConversationsOptions) {
   const remove = useCallback(async (id: string) => {
     await deleteConversation(id);
     await refreshList();
-    await storage.bumpConversationsRevision();
+    await bumpRevision();
 
     if (currentRef.current?.id !== id) return false;
 
@@ -238,7 +255,7 @@ export function useConversations(options?: UseConversationsOptions) {
       await sessionPanelStorage.set({ [sessionKey]: null });
     }
     return true;
-  }, [slot, refreshList]);
+  }, [slot, refreshList, bumpRevision]);
 
   const clearAll = useCallback(async () => {
     await clearConversations();
@@ -249,8 +266,8 @@ export function useConversations(options?: UseConversationsOptions) {
     }
     setConversations([]);
     setCurrent(null);
-    await storage.bumpConversationsRevision();
-  }, [slot]);
+    await bumpRevision();
+  }, [slot, bumpRevision]);
 
   /**
    * Re-read the open conversation after another context wrote it.

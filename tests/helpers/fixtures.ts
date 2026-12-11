@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { DEFAULT_UI_SETTINGS } from '@/lib/platform/storage-schema';
+import type { Conversation, ModelConfig, ProviderConfig, UISettings } from '@/types';
 
 const FIXTURE_DIR = path.resolve(__dirname, '..', 'fixtures');
 
@@ -38,4 +40,66 @@ export function loadFixture(name: string): Document {
 
 function fixtureHtml(name: string): string {
   return readFileSync(path.join(FIXTURE_DIR, name), 'utf8');
+}
+
+/**
+ * Object fixtures the domain tests share.
+ *
+ * These were literals repeated in 20-odd files (`const provider: ProviderConfig =
+ * { id: 'p1', name: 'P', … }`), which meant every field the types gained had to
+ * be added in twenty places — and the copies had already drifted (one asserted a
+ * 1M-token window, another 500). One builder, one set of defaults, explicit
+ * overrides for the fields a test actually cares about.
+ */
+
+const PROVIDER: ProviderConfig = {
+  id: 'p1',
+  name: 'P',
+  type: 'openai-chat',
+  baseUrl: 'https://x/v1',
+  apiKey: 'k',
+  models: [],
+};
+
+const MODEL: ModelConfig = {
+  id: 'm1',
+  modelId: 'gpt-x',
+  displayName: 'M',
+  isVision: false,
+  contextWindow: 1_000_000,
+};
+
+export function providerConfig(overrides: Partial<ProviderConfig> = {}): ProviderConfig {
+  return { ...PROVIDER, ...overrides };
+}
+
+export function modelConfig(overrides: Partial<ModelConfig> = {}): ModelConfig {
+  return { ...MODEL, ...overrides };
+}
+
+/** A provider carrying exactly one model, which is what most tests need. */
+export function providerWithModel(
+  modelOverrides: Partial<ModelConfig> = {},
+  providerOverrides: Partial<ProviderConfig> = {},
+): { provider: ProviderConfig; model: ModelConfig } {
+  const model = modelConfig(modelOverrides);
+  return { provider: providerConfig({ ...providerOverrides, models: [model] }), model };
+}
+
+export function conversationRecord(overrides: Partial<Conversation> = {}): Conversation {
+  return {
+    id: 'c1',
+    title: 'Conversation',
+    messages: [],
+    modelId: MODEL.id,
+    providerId: PROVIDER.id,
+    createdAt: 1,
+    updatedAt: 1,
+    ...overrides,
+  };
+}
+
+/** Settings as a fresh install has them, with the fields a test cares about on top. */
+export function uiSettings(overrides: Partial<UISettings> = {}): UISettings {
+  return { ...DEFAULT_UI_SETTINGS, ...overrides };
 }

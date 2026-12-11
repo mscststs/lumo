@@ -24,27 +24,13 @@ interface WebMcpToolsReportMessage {
 }
 
 /**
- * Notify background that the content script is alive and monitoring.
- * Used as a heartbeat / initial handshake.
- */
-interface WebMcpHeartbeatMessage {
-  type: 'webmcp:heartbeat';
-  hasModelContext: boolean;
-  pageTitle: string;
-  pageUrl: string;
-}
-
-/**
  * Content script is being unloaded (page navigation / close).
  */
 interface WebMcpUnloadMessage {
   type: 'webmcp:unload';
 }
 
-export type WebMcpContentMessage =
-  | WebMcpToolsReportMessage
-  | WebMcpHeartbeatMessage
-  | WebMcpUnloadMessage;
+export type WebMcpContentMessage = WebMcpToolsReportMessage | WebMcpUnloadMessage;
 
 /**
  * Narrow an untrusted `window.postMessage` payload to a content→background
@@ -61,11 +47,7 @@ export function isWebMcpContentMessage(
   if (!value || typeof value !== 'object') return false;
   const type = (value as { type?: unknown }).type;
   if (typeof type !== 'string') return false;
-  return (
-    type === 'webmcp:tools-report' ||
-    type === 'webmcp:heartbeat' ||
-    type === 'webmcp:unload'
-  );
+  return type === 'webmcp:tools-report' || type === 'webmcp:unload';
 }
 
 // ============================================================================

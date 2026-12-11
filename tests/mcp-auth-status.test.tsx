@@ -3,9 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { McpHttpServerConfig, McpServerState } from '@/lib/mcp/types';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 const { ExternalServerCard } = await import('@/entrypoints/options/mcp/ExternalServerCard');
 const { StatusBadge, ServerExpandedContent } = await import(

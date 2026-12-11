@@ -174,21 +174,6 @@ function handleWebMcpMessage(
       break;
     }
 
-    case 'webmcp:heartbeat': {
-      if (!tabStates.has(tabId)) {
-        const state: WebMcpTabState = {
-          tabId,
-          title: message.pageTitle || sender.tab?.title || '',
-          url: message.pageUrl || sender.tab?.url || '',
-          tools: [],
-          lastUpdated: Date.now(),
-        };
-        tabStates.set(tabId, state);
-        persistTabStates();
-      }
-      break;
-    }
-
     case 'webmcp:unload': {
       tabStates.delete(tabId);
       persistTabStates();

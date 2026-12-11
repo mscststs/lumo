@@ -60,9 +60,7 @@ const FILES: FileMetadata[] = [
   },
 ];
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/lib/files/storage', async (importOriginal) => {
   // The pure helpers stay real: only the IndexedDB-backed store is

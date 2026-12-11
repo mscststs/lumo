@@ -13,9 +13,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { GitHubImportDialog } from '@/entrypoints/options/files/GitHubImportDialog';
 import type { GitHubInspectionResult } from '@/lib/skills/import';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/lib/skills/import', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/lib/skills/import')>();

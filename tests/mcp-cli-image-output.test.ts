@@ -14,59 +14,19 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { runMcpCli, type McpCliFs } from '@/lib/shell/mcp-cli';
-import type {
-  NormalizedToolResult,
-  ToolGateway,
-  ToolServerSummary,
-  ToolSummary,
-} from '@/lib/tools/gateway';
+import { runMcpCli } from '@/lib/shell/mcp-cli';
+import type { NormalizedToolResult } from '@/lib/tools/gateway';
 import { bytesFromBase64, base64FromBytes } from '@/lib/shared/encoding';
+import { fakeGateway, memoryFs } from './helpers/mcp-cli';
 
 const PNG_BYTES = bytesFromBase64(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
 );
 
-function createFs() {
-  const files = new Map<string, Uint8Array | string>();
-  const fs: McpCliFs = {
-    resolvePath: (_base, path) => path,
-    mkdir: async () => undefined,
-    writeFile: async (path, content) => {
-      files.set(path, content);
-    },
-  };
-  return { fs, files };
-}
-
-/** A gateway with one tool whose result each test supplies. */
-function createGateway(result: NormalizedToolResult): ToolGateway {
-  const server: ToolServerSummary = {
-    id: 'page-interact',
-    name: 'Page',
-    status: 'connected',
-    enabled: true,
-    builtin: true,
-    toolCount: 1,
-  };
-  const tool: ToolSummary = {
-    name: 'page_screenshot',
-    description: 'Screenshot',
-    inputSchema: { type: 'object' },
-  };
-  return {
-    listServers: () => [server],
-    listTools: () => [tool],
-    resolveServer: () => server,
-    resolveTool: () => tool,
-    invoke: async () => result,
-  };
-}
-
 async function cli(result: NormalizedToolResult, args: string[]) {
-  const { fs, files } = createFs();
+  const { fs, files } = memoryFs();
   const outcome = await runMcpCli(args, {
-    gateway: createGateway(result),
+    gateway: fakeGateway({ tool: { name: 'page_screenshot', description: 'Screenshot' }, result }),
     fs,
     cwd: '/',
     stdin: '',
@@ -105,6 +65,10 @@ describe('mcp call --output', () => {
     expect(result.stderr).toContain('expects image bytes');
     expect(result.stderr).toContain('Element not found');
     expect(result.files.has('tmp/shot.png')).toBe(false);
+    // The text the tool did return is kept next to the path it refused, so the
+    // caller can read the reason instead of guessing at one.
+    expect(result.stderr).toContain('tmp/shot.png.txt');
+    expect(result.files.get('tmp/shot.png.txt')).toBe('Element not found: #submit');
   });
 
   it('writes nothing for a failed call, including its error text', async () => {

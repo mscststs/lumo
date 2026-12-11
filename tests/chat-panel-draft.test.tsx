@@ -20,9 +20,7 @@ import { ChatPanel, type ChatPanelHandle } from '@/components/chat/ChatPanel';
 import type { ComposerDraft } from '@/lib/conversation/composer-draft';
 import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/lib/platform/storage', () => ({
   storage: {
@@ -66,36 +64,9 @@ const stream = vi.hoisted(() => ({
   handleSend: vi.fn(),
 }));
 
-vi.mock('@/store/useChatStream', () => ({
-  useChatStream: () => ({
-    conversations: [],
-    currentConversation: null,
-    isHistoryOpen: false,
-    setIsHistoryOpen: vi.fn(),
-    isStreaming: false,
-    isCompacting: false,
-    compactionNotice: null,
-    streamingMessage: null,
-    chatError: null,
-    isRetrying: false,
-    retryAttempt: 0,
-    liveUsage: null,
-    liveMetrics: null,
-    queuedInputs: [],
-    handleSend: stream.handleSend,
-    handleRetry: vi.fn(),
-    handleCompact: vi.fn(),
-    handleStop: vi.fn(() => []),
-    handleDequeue: vi.fn(() => null),
-    handleNewChat: vi.fn(() => []),
-    handleSelectConversation: vi.fn(async () => []),
-    handleDeleteConversation: vi.fn(),
-    handleDeleteMessage: vi.fn(),
-    handleRegenerateMessage: vi.fn(),
-    handleSwitchVariant: vi.fn(),
-    handleClearAllConversations: vi.fn(),
-  }),
-}));
+vi.mock('@/store/useChatStream', async () =>
+  (await import('./helpers/chat-panel')).chatStreamHookMock({ handleSend: stream.handleSend }),
+);
 
 vi.mock('@/store/useModelSelection', () => ({
   useModelSelection: () => ({

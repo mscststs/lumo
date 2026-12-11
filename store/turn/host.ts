@@ -112,6 +112,16 @@ export class TurnHost {
   private runningSignature = '';
   /** Names orphaned slots so they stay unique (and un-attachable). */
   private orphanSeq = 0;
+  /**
+   * Coalesces the badge/running-list collection to one per snapshot window.
+   *
+   * `slotPorts.publish` runs once per stream update — i.e. per token — and
+   * `syncBadge` walks every binding and builds a signature string. Nothing about
+   * the answer changes between two tokens, so the flush window (~30 Hz) is also
+   * the collection window; turns, visibility and slot-table transitions still
+   * call `syncBadge` synchronously.
+   */
+  private badgeTimer: ReturnType<typeof setTimeout> | null = null;
 
   /** Register the Port listener. Idempotent; the offscreen document loads once. */
   start(): void {
@@ -164,6 +174,15 @@ export class TurnHost {
       });
     }
     this.publishRunning(running, force);
+  }
+
+  /** Re-collect on the snapshot cadence instead of once per token. */
+  private scheduleBadgeSync(): void {
+    if (this.badgeTimer) return;
+    this.badgeTimer = setTimeout(() => {
+      this.badgeTimer = null;
+      this.syncBadge();
+    }, SNAPSHOT_INTERVAL_MS);
   }
 
   /** Every running turn, oldest first. The single source for badge and lists. */
@@ -248,6 +267,10 @@ export class TurnHost {
     chrome.runtime.onConnect.removeListener(this.handleConnect);
     this.unsubscribeStorage?.();
     this.unsubscribeStorage = null;
+    if (this.badgeTimer) {
+      clearTimeout(this.badgeTimer);
+      this.badgeTimer = null;
+    }
     for (const binding of this.bindings.values()) {
       if (binding.timer) clearTimeout(binding.timer);
       if (binding.disconnectTimer) clearTimeout(binding.disconnectTimer);
@@ -351,6 +374,9 @@ export class TurnHost {
       // judged still-watched and skip its `away` notification. A StrictMode
       // remount re-attaches and sets this back to true.
       binding.turnSlot.setPanelVisible(false);
+      // A visibility change is a transition, not a token tick: the badge and the
+      // running list have to agree on it now, not on the next snapshot window.
+      this.syncBadge();
       // React StrictMode (and a quick reload) unmounts and remounts in the same
       // tick; only a disconnect that stays disconnected is a closed panel.
       binding.disconnectTimer = setTimeout(() => {
@@ -958,7 +984,7 @@ export class TurnHost {
     return {
       publish: (snapshot) => {
         binding.pending = snapshot;
-        this.syncBadge();
+        this.scheduleBadgeSync();
         if (!binding.port) return;
         if (binding.timer) return;
         binding.timer = setTimeout(() => this.flush(binding), SNAPSHOT_INTERVAL_MS);

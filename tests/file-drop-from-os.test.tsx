@@ -89,30 +89,9 @@ vi.mock('@/lib/platform/storage', () => ({
 /** The conversation the panel is currently on; `null` is "no chat open". */
 let currentConversation: { id: string; title: string; messages: [] } | null = null;
 
-vi.mock('@/store/useChatStream', () => ({
-  useChatStream: () => ({
-    conversations: [],
-    get currentConversation() {
-      return currentConversation;
-    },
-    isHistoryOpen: false,
-    setIsHistoryOpen: vi.fn(),
-    isStreaming: false,
-    streamingMessage: null,
-    chatError: null,
-    isRetrying: false,
-    retryAttempt: 0,
-    handleSend: vi.fn(),
-    queuedInputs: [],
-    handleClosePanel: vi.fn(async () => []),
-    handleRetry: vi.fn(),
-    handleStop: vi.fn(),
-    handleNewChat: vi.fn(),
-    handleSelectConversation: vi.fn(),
-    handleDeleteConversation: vi.fn(),
-    handleClearAllConversations: vi.fn(),
-  }),
-}));
+vi.mock('@/store/useChatStream', async () =>
+  (await import('./helpers/chat-panel')).chatStreamHookMock(() => ({ currentConversation })),
+);
 
 vi.mock('@/components/chat/ChatHeader', () => ({ ChatHeader: () => null }));
 vi.mock('@/components/chat/ChatMessageList', () => ({ ChatMessageList: () => null }));

@@ -15,14 +15,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { runMcpCli, type McpCliFs } from '@/lib/shell/mcp-cli';
-import type {
-  NormalizedToolResult,
-  ToolGateway,
-  ToolServerSummary,
-  ToolSummary,
-} from '@/lib/tools/gateway';
-import { findToolAcrossServers, pickServer, pickTool } from '@/lib/tools/resolve';
+import { runMcpCli } from '@/lib/shell/mcp-cli';
+import { findToolAcrossServers } from '@/lib/tools/resolve';
 import { McpToolGateway } from '@/lib/tools/gateway';
 import { BrowserMcpServer } from '@/lib/mcp/servers/browser';
 import { PageInteractMcpServer } from '@/lib/mcp/servers/page-interact';
@@ -30,52 +24,7 @@ import { FileMcpServer } from '@/lib/mcp/servers/file';
 import { NetworkMonitorMcpServer } from '@/lib/mcp/servers/network-monitor';
 import { DevToolsAdvancedMcpServer } from '@/lib/mcp/servers/devtools-advanced';
 import type { McpServerState } from '@/lib/mcp/types';
-
-const OK: NormalizedToolResult = {
-  content: [{ type: 'text', text: 'ok' }],
-  isError: false,
-};
-
-interface FakeServer {
-  id: string;
-  tools: string[];
-  enabled?: boolean;
-}
-
-/**
- * A gateway that resolves exactly like the real one.
- *
- * It calls the same `pickServer`/`pickTool` the registry gateway does, so a test
- * here fails when the shared resolution rules change, not when this stub drifts.
- */
-function createGateway(servers: FakeServer[], calls: unknown[] = []): ToolGateway {
-  const summaries: ToolServerSummary[] = servers.map((server) => ({
-    id: server.id,
-    name: server.id,
-    status: 'connected',
-    enabled: server.enabled ?? true,
-    builtin: true,
-    toolCount: server.tools.length,
-  }));
-  const toolsOf = (serverId: string): ToolSummary[] =>
-    (servers.find((server) => server.id === serverId)?.tools ?? []).map((name) => ({
-      name,
-      description: `${name} on ${serverId}`,
-      inputSchema: { type: 'object', properties: {} },
-    }));
-
-  return {
-    listServers: () => summaries,
-    listTools: toolsOf,
-    resolveServer: (query) =>
-      pickServer(summaries, query, () => summaries.map((server) => server.id).join(', ')),
-    resolveTool: (serverId, query) => pickTool(toolsOf(serverId), serverId, query),
-    invoke: async (_serverId, _toolName, params) => {
-      calls.push(params);
-      return OK;
-    },
-  };
-}
+import { fakeGateway, memoryFs, type FakeServer } from './helpers/mcp-cli';
 
 const SERVERS: FakeServer[] = [
   { id: 'browser', tools: ['browser_tabs', 'browser_navigate'] },
@@ -84,18 +33,10 @@ const SERVERS: FakeServer[] = [
   { id: 'webmcp:tab9', tools: ['video_info'] },
 ];
 
-function createFs(): McpCliFs {
-  return {
-    resolvePath: (_base, path) => path,
-    mkdir: async () => undefined,
-    writeFile: async () => undefined,
-  };
-}
-
 async function cli(args: string[], servers: FakeServer[] = SERVERS, calls: unknown[] = []) {
   return runMcpCli(args, {
-    gateway: createGateway(servers, calls),
-    fs: createFs(),
+    gateway: fakeGateway({ servers, calls }),
+    fs: memoryFs().fs,
     cwd: '/',
     stdin: '',
   });
@@ -142,8 +83,8 @@ describe('mcp call addresses', () => {
 
   it('accepts a bare name in mcp batch', async () => {
     const result = await runMcpCli(['batch'], {
-      gateway: createGateway(SERVERS),
-      fs: createFs(),
+      gateway: fakeGateway({ servers: SERVERS }),
+      fs: memoryFs().fs,
       cwd: '/',
       stdin: '{"target":"page_read","params":{}}\n',
     });
@@ -255,7 +196,7 @@ describe('the registry gateway', () => {
   function io() {
     return {
       gateway: new McpToolGateway(states()),
-      fs: createFs(),
+      fs: memoryFs().fs,
       cwd: '/',
       stdin: '',
     };

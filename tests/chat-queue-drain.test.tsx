@@ -12,31 +12,11 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
-import type {
-  ChatMessage,
-  ChatMessagePart,
-  ModelConfig,
-  ProviderConfig,
-  QueuedUserInput,
-} from '@/types';
+import type { ChatMessage, ChatMessagePart, QueuedUserInput } from '@/types';
+import { providerWithModel } from './helpers/fixtures';
+import { flush, installChatChrome } from './helpers/chat-panel';
 
-const provider: ProviderConfig = {
-  id: 'p1',
-  name: 'P',
-  type: 'openai-chat',
-  baseUrl: 'https://x/v1',
-  apiKey: 'k',
-  models: [
-    {
-      id: 'm1',
-      modelId: 'gpt-x',
-      displayName: 'M',
-      isVision: false,
-      contextWindow: 1_000_000,
-    },
-  ],
-};
-const model: ModelConfig = provider.models[0]!;
+const { provider, model } = providerWithModel();
 
 /** Captured options of the most recent `chatStream` call. */
 let streamOpts: {
@@ -63,9 +43,7 @@ vi.mock('@/lib/ai', () => ({
   chatStream: (opts: NonNullable<typeof streamOpts>) => chatStream(opts),
 }));
 
-vi.mock('@/lib/prompt/turn-prompt', () => ({
-  buildTurnSystemPrompt: async () => undefined,
-}));
+vi.mock('@/lib/prompt/turn-prompt', async () => (await import('./helpers/chat-panel')).turnPromptModuleMock);
 
 vi.mock('@/lib/platform/storage', () => ({
   storage: {
@@ -84,32 +62,15 @@ function stubChrome() {
   chatStream.mockClear();
   streamOpts = null;
   finishStream = null;
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => {
-          Object.assign(store, o);
-        },
-      },
-      session: {
-        get: async () => ({}),
-        set: async () => {},
-      },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Flatten a message's parts to the text the assertions compare. */
 const text = (message: ChatMessage) =>
   (message.parts ?? [])
     .map((part) => ('text' in part ? (part.text ?? '') : ''))
     .join('');
-
 
 const send = (
   handleSend: ReturnType<typeof useChatStream>['handleSend'],
@@ -123,13 +84,13 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     expect(result.current.isStreaming).toBe(true);
 
     await act(async () => {
       void send(result.current.handleSend, 'also check the header');
-      await sleep(10);
+      await flush(10);
     });
 
     // Queued, visible, and not yet part of the conversation.
@@ -150,7 +111,7 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       finishStream?.();
-      await sleep(100);
+      await flush(100);
     });
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
     expect(result.current.queuedInputs).toHaveLength(0);
@@ -166,11 +127,11 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     await act(async () => {
       void send(result.current.handleSend, 'also check the header');
-      await sleep(10);
+      await flush(10);
     });
 
     // Waiting its turn in the composer's strip (the queue), not in the chat.
@@ -192,7 +153,7 @@ describe('mid-turn queue', () => {
       // Peeking does not consume the queue: that happens with the boundary.
       expect(result.current.queuedInputs).toHaveLength(1);
       for (const input of delivered) await opts.onInputInjected!(input);
-      await sleep(60);
+      await flush(60);
     });
     expect(result.current.queuedInputs).toHaveLength(0);
     expect(result.current.appendedMessages.map(text)).toContain('also check the header');
@@ -209,17 +170,17 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     await act(async () => {
       void send(result.current.handleSend, 'later');
-      await sleep(10);
+      await flush(10);
     });
     const queued = result.current.queuedInputs[0]!;
 
     await act(async () => {
       await result.current.handleDequeue(queued.id);
-      await sleep(20);
+      await flush(20);
     });
     expect(result.current.queuedInputs).toHaveLength(0);
     // Nothing was added to the chat by the send, so nothing has to be removed.
@@ -234,14 +195,14 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     const opts = streamOpts!;
     expect(opts.pullQueuedInput).toBeTypeOf('function');
 
     await act(async () => {
       void send(result.current.handleSend, 'actually the sidebar');
-      await sleep(10);
+      await flush(10);
     });
     expect(result.current.queuedInputs).toHaveLength(1);
 
@@ -250,7 +211,7 @@ describe('mid-turn queue', () => {
       opts.onUpdate?.([{ type: 'text', text: 'checking…', state: 'done' }]);
       const delivered = opts.pullQueuedInput!();
       for (const input of delivered) await opts.onInputInjected!(input);
-      await sleep(60);
+      await flush(60);
     });
 
     // Streaming never stopped, the queue is empty, and the transcript already
@@ -271,7 +232,7 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       finishStream?.();
-      await sleep(200);
+      await flush(200);
     });
     await waitFor(() => expect(result.current.isStreaming).toBe(false));
     expect(result.current.currentConversation!.messages.map((m) => m.role)).toEqual([
@@ -288,11 +249,11 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     await act(async () => {
       void send(result.current.handleSend, 'never mind');
-      await sleep(10);
+      await flush(10);
     });
 
     let abandoned: QueuedUserInput[] = [];
@@ -305,7 +266,7 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       finishStream?.();
-      await sleep(150);
+      await flush(150);
     });
     // Stopping abandons the turn: the queue must not fire as a follow-up.
     expect(chatStream).toHaveBeenCalledTimes(1);
@@ -317,12 +278,12 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     await act(async () => {
       void send(result.current.handleSend, 'first');
       void send(result.current.handleSend, 'second');
-      await sleep(10);
+      await flush(10);
     });
     expect(result.current.queuedInputs).toHaveLength(2);
 
@@ -337,9 +298,9 @@ describe('mid-turn queue', () => {
 
     await act(async () => {
       finishStream?.();
-      await sleep(200);
+      await flush(200);
       finishStream?.();
-      await sleep(300);
+      await flush(300);
     });
   }, 20_000);
 });

@@ -140,6 +140,14 @@ export interface StorageSchema {
    */
   conversationsRevision: number;
   /**
+   * Highest one-time data migration that has run in this profile.
+   *
+   * A runtime marker, not a setting: it is what lets a migration be *deleted*
+   * once its version is three releases behind instead of staying on the startup
+   * path forever. See `lib/platform/migrations.ts`.
+   */
+  migrationVersion: number;
+  /**
    * Split view layout: which panels are open and, left to right, where they sit.
    *
    * The order *is* the layout — it carries both the panel count and each panel's
@@ -210,7 +218,8 @@ function normalizeMetricVisibility(
   return legacyHidden ? 'hidden' : 'streaming';
 }
 
-const DEFAULT_UI_SETTINGS: UISettings = {
+/** What a fresh install gets; also the baseline test fixtures build on. */
+export const DEFAULT_UI_SETTINGS: UISettings = {
   language: 'auto',
   theme: DEFAULT_THEME,
   fontSize: DEFAULT_FONT_SIZE,
@@ -422,6 +431,14 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
     key: 'conversationsRevision',
     defaultValue: 0,
     exportable: false,
+  },
+  migrationVersion: {
+    key: 'migrationVersion',
+    defaultValue: 0,
+    // The marker describes this profile's upgrade path; importing somebody
+    // else's bundle must not claim its migrations already ran here.
+    exportable: false,
+    normalize: (raw) => (typeof raw === 'number' && Number.isFinite(raw) ? raw : 0),
   },
   currentConversationId: {
     key: 'currentConversationId',

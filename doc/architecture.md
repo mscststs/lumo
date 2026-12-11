@@ -98,13 +98,17 @@ there:
 - **Window.** Only the most recent completed turn keeps its tool images; older
   ones become one line of text. Screenshots are the largest thing a prompt
   carries, and a conversation that re-sent all of them would grow without bound.
-- **Budget.** An image over the byte budget is downscaled (`lib/ai/image-resize.ts`,
-  `createImageBitmap` + `OffscreenCanvas`, EXIF orientation honoured) instead of
-  being dropped: providers reject the whole request, not just the image. The
-  resize leaves one line in the prompt (`[Image resized from 3840x2560 to
-  2000x1333]`) because a scaled screenshot's pixels no longer map onto the page,
-  and a model clicking coordinates would otherwise miss. Where those browser APIs
-  are missing the image degrades to a text note instead — the resize never throws.
+- **Budget.** An image over the byte budget **or** over the edge limit is
+  downscaled (`lib/ai/image-resize.ts`, `createImageBitmap` + `OffscreenCanvas`,
+  EXIF orientation honoured) instead of being dropped: providers reject the whole
+  request, not just the image. Both limits are answered from the image header, so
+  an image that already fits is never decoded, and a 2811x1907 screenshot is
+  scaled even when its PNG compressed under the byte budget — the model pays
+  vision tokens per pixel, not per byte. The resize leaves one line in the prompt
+  (`[Image resized from 3840x2560 to 2000x1333]`) because a scaled screenshot's
+  pixels no longer map onto the page, and a model clicking coordinates would
+  otherwise miss. Where those browser APIs are missing the image degrades to a
+  text note instead — the resize never throws.
 - **Once per turn.** The retention window is decided by the turn's first
   projection (the stored history) and by a durable rebuild, and by nothing in
   between: the loop's incremental passes opt out, because the prompt only grows
@@ -159,6 +163,45 @@ now reported explicitly rather than as an empty text part.
 External MCP tools declare plain JSON Schema, which validates but does not
 transform: their `default`s remain their server's business. The guarantee here is
 that a built-in tool's zod contract holds on every path.
+
+### Platform limits are the tool's to absorb
+
+`chrome.tabs.captureVisibleTab` is rate limited, and a refusal is a rate limit
+rather than a verdict — the same call succeeds a moment later. `page_screenshot`
+waits out `MAX_CAPTURE_VISIBLE_TAB_CALLS_PER_SECOND` (`250 / 500 / 900ms`), so a
+turn that takes one screenshot for context and another for the user no longer
+depends on where the one-second boundary falls. Two other platform answers are
+translated instead of forwarded, because the caller can act on the page but not
+on the sentence Chrome wrote: a tab with no pixels (`about:blank`, `chrome://*`,
+an extension page) is named as such rather than as a missing host permission,
+and a closed tab names `browser_tabs` — the command that recovers the ids.
+`scripts/e2e/screenshot.mjs` pins all three in a real browser, because the limit
+lives in Chrome and a unit test can only mock it.
+
+`mcp call --output` has the same shape of obligation: a path that names an image
+refuses text, and the text it refused is written to `<path>.txt` instead of
+being discarded, so the caller still gets the reason its call produced text.
+
+### One-time data migrations
+
+Repairs of this install's stored state live in `lib/platform/migrations.ts` and
+run from the background entrypoint before any page reads what they repair. The
+pass is gated on `migrationVersion` in `chrome.storage.local`, so a start with
+nothing to do costs one read instead of the `remove`/`get`/`set` sequence each
+migration used to run on every worker cold start.
+
+| Fact | Owner |
+|---|---|
+| which repairs exist, and in what order | `MIGRATIONS` in `lib/platform/migrations.ts` |
+| whether they already ran | `migrationVersion` (not exportable) |
+| when a repair may be deleted | its `version` is more than three releases behind the current one |
+
+Every migration is idempotent and a failure leaves the stamp unwritten, so the
+next start retries the set. Read-path normalisers (`storage-schema.ts`,
+`mcp/settings.ts`, `prompt/system-prompt.ts`) are **not** migrations and are not
+version-gated: a configuration bundle exported by any build can be imported at
+any time, so they are the import contract rather than a step in one install's
+upgrade path.
 
 ## 3. Known exceptions and debt
 

@@ -66,28 +66,9 @@ vi.mock('@/lib/platform/storage', () => ({
   },
 }));
 
-vi.mock('@/store/useChatStream', () => ({
-  useChatStream: () => ({
-    conversations: [],
-    currentConversation: null,
-    isHistoryOpen: false,
-    setIsHistoryOpen: vi.fn(),
-    isStreaming: false,
-    streamingMessage: null,
-    chatError: null,
-    isRetrying: false,
-    retryAttempt: 0,
-    handleSend: vi.fn(),
-    queuedInputs: [],
-    handleClosePanel: vi.fn(async () => []),
-    handleRetry: vi.fn(),
-    handleStop: vi.fn(),
-    handleNewChat: vi.fn(),
-    handleSelectConversation: vi.fn(),
-    handleDeleteConversation: vi.fn(),
-    handleClearAllConversations: vi.fn(),
-  }),
-}));
+vi.mock('@/store/useChatStream', async () =>
+  (await import('./helpers/chat-panel')).chatStreamHookMock({}),
+);
 
 // Only the input box and the drop path matter here.
 vi.mock('@/components/chat/ChatHeader', () => ({ ChatHeader: () => null }));

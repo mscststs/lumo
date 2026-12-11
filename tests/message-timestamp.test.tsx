@@ -10,9 +10,7 @@ import { TooltipProvider } from '@radix-ui/react-tooltip';
 import { formatMessageTimeTitle } from '@/lib/conversation/message-time';
 import type { ChatMessage, MessageToolbarSettings } from '@/types';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en-US' } }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock({ language: 'en-US' }));
 
 const { MessageBubble } = await import('@/components/chat/MessageBubble');
 const { MessageTimestamp } = await import('@/components/chat/MessageTimestamp');

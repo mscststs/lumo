@@ -10,29 +10,15 @@
  * settle, stop, and a stop that lands before the runner even exists.
  */
 import 'fake-indexeddb/auto';
+import { flush, installChatChrome } from './helpers/chat-panel';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
-import type { ChatMessagePart, ModelConfig, ProviderConfig } from '@/types';
+import type { ChatMessagePart } from '@/types';
+import { providerWithModel } from './helpers/fixtures';
 
-const provider: ProviderConfig = {
-  id: 'p1',
-  name: 'P',
-  type: 'openai-chat',
-  baseUrl: 'https://x/v1',
-  apiKey: 'k',
-  models: [
-    {
-      id: 'm1',
-      modelId: 'gpt-x',
-      displayName: 'M',
-      isVision: false,
-      // Large enough that pre-send compaction never fires: this is about the
-      // streaming flag, not folding.
-      contextWindow: 1_000_000,
-    },
-  ],
-};
-const model: ModelConfig = provider.models[0]!;
+// Large context window on purpose: pre-send compaction never fires here, since
+// this is about the streaming flag, not folding.
+const { provider, model } = providerWithModel();
 
 /** Set while `chatStream` is awaiting; calling it delivers the reply. */
 let finishStream: (() => void) | null = null;
@@ -48,31 +34,19 @@ const chatStream = vi.fn(
   },
 );
 
-vi.mock('@/lib/ai', () => ({
-  isOcrAvailable: async () => false,
-  resumeFingerprint: () => 'fp',
-  generateCompactionSummary: async () => ({ text: 'SUMMARY' }),
-  chatStream: (opts: Parameters<typeof chatStream>[0]) => chatStream(opts),
-}));
+vi.mock('@/lib/ai', async () =>
+  (await import('./helpers/chat-panel')).aiModuleMock(chatStream, {
+    generateCompactionSummary: async () => ({ text: 'SUMMARY' }),
+  }),
+);
 
-vi.mock('@/lib/prompt/turn-prompt', () => ({
-  buildTurnSystemPrompt: async () => undefined,
-}));
+vi.mock('@/lib/prompt/turn-prompt', async () => (await import('./helpers/chat-panel')).turnPromptModuleMock);
 
-vi.mock('@/lib/platform/storage', () => ({
-  storage: {
-    getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
-    getUISettings: async () => ({
-      maxSteps: 0,
-      compaction: {
-        enabled: true,
-        reserve: { unit: 'tokens', value: 100 },
-        keepRecentTokens: 1,
-      },
-    }),
-    bumpConversationsRevision: async () => {},
-  },
-}));
+vi.mock('@/lib/platform/storage', async () =>
+  (await import('./helpers/chat-panel')).storageModule({
+    uiSettings: { compaction: { enabled: true, reserve: { unit: 'tokens', value: 100 }, keepRecentTokens: 1 } },
+  }),
+);
 
 // Only `saveConversation` is gated: it is the one write `handleSend` waits on
 // before the runner starts, i.e. the window where Stop has nothing to abort.
@@ -93,35 +67,22 @@ vi.mock('@/lib/conversation/store', async (importOriginal) => {
 
 const { useChatStream } = await import('@/store/useChatStream');
 
-function stubChrome() {
+function reset() {
   chatStream.mockClear();
   finishStream = null;
   nextSaveGate = null;
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => {
-          Object.assign(store, o);
-        },
-      },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 }
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 describe('streaming indication', () => {
   it('enters the streaming phase as soon as the turn is sent', async () => {
-    stubChrome();
+    reset();
     const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     let send: Promise<void> | undefined;
     await act(async () => {
       send = result.current.handleSend('hi', [], [], () => provider, () => model, 'p1', 'm1');
-      await sleep(60);
+      await flush(60);
     });
 
     // This is what makes the composer render Stop instead of Send and the list
@@ -131,7 +92,7 @@ describe('streaming indication', () => {
 
     await act(async () => {
       finishStream?.();
-      await sleep(150);
+      await flush(150);
     });
     await waitFor(() => expect(result.current.isStreaming).toBe(false), { timeout: 3000 });
     await act(async () => {
@@ -140,12 +101,12 @@ describe('streaming indication', () => {
   }, 20_000);
 
   it('leaves the phase when the user stops', async () => {
-    stubChrome();
+    reset();
     const { result } = renderHook(() => useChatStream({ slot: 0 }));
 
     await act(async () => {
       void result.current.handleSend('hi', [], [], () => provider, () => model, 'p1', 'm1');
-      await sleep(60);
+      await flush(60);
     });
     expect(result.current.isStreaming).toBe(true);
 
@@ -157,12 +118,12 @@ describe('streaming indication', () => {
     // Let the aborted stream unwind so nothing is left in flight.
     await act(async () => {
       finishStream?.();
-      await sleep(120);
+      await flush(120);
     });
   }, 20_000);
 
   it('does not start the request when stopped during the pre-flight save', async () => {
-    stubChrome();
+    reset();
     const { result } = renderHook(() => useChatStream({ slot: 0 }));
     let releaseGate: (() => void) | null = null;
     nextSaveGate = new Promise<void>((resolve) => {
@@ -172,7 +133,7 @@ describe('streaming indication', () => {
     let send: Promise<void> | undefined;
     await act(async () => {
       send = result.current.handleSend('hi', [], [], () => provider, () => model, 'p1', 'm1');
-      await sleep(60);
+      await flush(60);
     });
 
     expect(result.current.isStreaming).toBe(true);
@@ -185,7 +146,7 @@ describe('streaming indication', () => {
     await act(async () => {
       releaseGate?.();
       await send;
-      await sleep(100);
+      await flush(100);
     });
 
     // The user turn may be stored, but nothing was sent and nothing is streaming.

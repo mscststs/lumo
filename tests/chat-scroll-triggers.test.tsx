@@ -12,9 +12,7 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vite
 import { render, cleanup } from '@testing-library/react';
 import type { ChatMessage, Conversation } from '@/types';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/components/chat/MessageBubble', () => ({
   MessageBubble: ({ message }: { message: ChatMessage }) => <div data-msg-id={message.id} />,

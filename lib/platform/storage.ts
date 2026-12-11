@@ -154,10 +154,11 @@ export const storage = {
    * same-millisecond race resolves to the same number, so the loser's change is
    * still carried by the winner's event — the list refreshes either way.)
    */
-  async bumpConversationsRevision(): Promise<void> {
+  async bumpConversationsRevision(): Promise<number> {
     const current = await getField('conversationsRevision');
     const next = Math.max(Date.now(), (typeof current === 'number' ? current : 0) + 1);
     await setField('conversationsRevision', next);
+    return next;
   },
 
   // ----- Current Conversation ID -----

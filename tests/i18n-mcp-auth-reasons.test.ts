@@ -14,7 +14,8 @@ import type { McpAuthFailureReason } from '@/lib/mcp/oauth/types';
  * Resolving every value through i18next is the only check that catches it.
  */
 
-/** Every reason the union carries; the map must be total over it. */
+/** Every reason the union carries. `Record<McpAuthFailureReason, string>` makes
+ * totality a compile-time fact, so only the resolution is asserted here. */
 const REASONS: McpAuthFailureReason[] = [
   'authorization-required',
   'insufficient-scope',
@@ -38,10 +39,6 @@ beforeAll(async () => {
 });
 
 describe('authorization failure copy', () => {
-  it('maps every reason to a key', () => {
-    expect(Object.keys(AUTH_REASON_KEYS).sort()).toEqual([...REASONS].sort());
-  });
-
   it.each(['en', 'zh'] as const)('resolves each reason to its own sentence in %s', async (lng) => {
     await i18next.changeLanguage(lng);
 

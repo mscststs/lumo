@@ -12,25 +12,10 @@
 
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import type { ChatMessagePart, ModelConfig, ProviderConfig } from '@/types';
+import type { ChatMessagePart } from '@/types';
+import { providerWithModel } from './helpers/fixtures';
 
-const provider: ProviderConfig = {
-  id: 'p1',
-  name: 'P',
-  type: 'openai-chat',
-  baseUrl: 'https://x/v1',
-  apiKey: 'k',
-  models: [
-    {
-      id: 'm1',
-      modelId: 'gpt-x',
-      displayName: 'M',
-      isVision: false,
-      contextWindow: 1_000_000,
-    },
-  ],
-};
-const model: ModelConfig = provider.models[0]!;
+const { provider, model } = providerWithModel();
 
 interface PendingStream {
   finish: (text?: string) => void;
@@ -93,6 +78,8 @@ vi.mock('@/lib/mcp', () => ({
   startMcpRuntime: () => {},
 }));
 
+import { badgeCounts, bridgeCalls, installHostChrome, storageData } from './helpers/turn-host-harness';
+
 const { TurnHost } = await import('@/store/turn/host');
 
 /**
@@ -112,115 +99,30 @@ function createHost() {
 const { TurnHostClient } = await import('@/store/turn/host-client');
 const { tabScope, windowScope } = await import('@/lib/platform/panel-scope');
 type PanelScope = import('@/lib/platform/panel-scope').PanelScope;
-const { installRemoteStorage } = await import('@/lib/platform/runtime-storage');
 const { getConversation } = await import('@/lib/conversation/store');
 
-/** Minimal `chrome.runtime.Port` pair. */
-class FakePort {
-  readonly name: string;
-  peer: FakePort | null = null;
-  private readonly messageListeners = new Set<(message: unknown) => void>();
-  private readonly disconnectListeners = new Set<() => void>();
 
-  onMessage = {
-    addListener: (listener: (message: unknown) => void) => this.messageListeners.add(listener),
-    removeListener: (listener: (message: unknown) => void) => this.messageListeners.delete(listener),
-  };
+/**
+ * The three handshakes every test in this file performs, named once.
+ *
+ * The waits are real timers on purpose: the host coalesces snapshots on a 32ms
+ * `SNAPSHOT_INTERVAL_MS`, so a shorter wait would assert against a frame that had
+ * not been published yet. Naming them keeps the magic numbers in one place and
+ * makes the intent of each wait readable at the call site.
+ */
+const flush = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  onDisconnect = {
-    addListener: (listener: () => void) => this.disconnectListeners.add(listener),
-    removeListener: (listener: () => void) => this.disconnectListeners.delete(listener),
-  };
-
-  constructor(name: string) {
-    this.name = name;
-  }
-
-  postMessage(message: unknown): void {
-    const peer = this.peer;
-    if (!peer) throw new Error('Attempting to use a disconnected port object');
-    // Ports are asynchronous; deliver on a macrotask to interleave like Chrome.
-    setTimeout(() => {
-      if (this.peer === peer) peer.deliver(message);
-    }, 0);
-  }
-
-  deliver(message: unknown): void {
-    for (const listener of [...this.messageListeners]) listener(message);
-  }
-
-  disconnect(): void {
-    const peer = this.peer;
-    this.peer = null;
-    if (!peer) return;
-    peer.peer = null;
-    for (const listener of [...peer.disconnectListeners]) listener();
-  }
+/** One port round-trip: `attach` → the first snapshot arrives. */
+async function attach(client: InstanceType<typeof TurnHostClient>) {
+  client.attach(attachInfo());
+  await flush(20);
 }
 
-const storageData = new Map<string, Record<string, unknown>>();
-/** Every bridge request the host sent to the "worker". */
-const bridgeCalls: Array<Record<string, unknown>> = [];
-
-function installChrome(): void {
-  const connectListeners: Array<(port: FakePort) => void> = [];
-
-  vi.stubGlobal('chrome', {
-    runtime: {
-      id: 'test-extension',
-      connect: ({ name }: { name: string }) => {
-        const hostSide = new FakePort(name);
-        const clientSide = new FakePort(name);
-        hostSide.peer = clientSide;
-        clientSide.peer = hostSide;
-        for (const listener of [...connectListeners]) listener(hostSide);
-        return clientSide;
-      },
-      onConnect: {
-        addListener: (listener: (port: FakePort) => void) => connectListeners.push(listener),
-        removeListener: (listener: (port: FakePort) => void) => {
-          const index = connectListeners.indexOf(listener);
-          if (index >= 0) connectListeners.splice(index, 1);
-        },
-      },
-      sendMessage: async (message: Record<string, unknown>) => {
-        bridgeCalls.push(message);
-        // The worker answers every request with an envelope.
-        return { ok: true, value: null };
-      },
-      getURL: (path: string) => `chrome-extension://test/${path}`,
-    },
-    storage: {
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
-
-  // The host has no `chrome.storage`; the bridge stands in for it.
-  installRemoteStorage({
-    get: async (area, keys) => {
-      const all = storageData.get(area) ?? {};
-      if (keys == null) return { ...all };
-      const list = Array.isArray(keys) ? keys : [keys];
-      return Object.fromEntries(list.map((key) => [key, all[key]]));
-    },
-    set: async (area, values) => {
-      storageData.set(area, { ...(storageData.get(area) ?? {}), ...values });
-    },
-    remove: async (area, keys) => {
-      const all = { ...(storageData.get(area) ?? {}) };
-      for (const key of Array.isArray(keys) ? keys : [keys]) delete all[key];
-      storageData.set(area, all);
-    },
-  });
+/** Send a turn and wait one coalescing window so the publish has happened. */
+async function send(client: InstanceType<typeof TurnHostClient>, text: string) {
+  await client.send(sendInput(text));
+  await flush(60);
 }
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/** Badge counts the host pushed, in order. */
-const badgeCounts = () =>
-  bridgeCalls
-    .filter((call) => call.lumoBridge === 'badge:set')
-    .map((call) => Number(call.count));
 
 const attachInfo = (overrides: Partial<{
   scope: PanelScope | null;
@@ -250,19 +152,18 @@ afterEach(() => {
   for (const host of hosts.splice(0)) host.dispose();
 });
 
-beforeEach(() => {
+beforeEach(async () => {
   streams = [];
   storageData.clear();
   bridgeCalls.length = 0;
-  installChrome();
+  await installHostChrome();
 });
 
 describe('turn host over the port protocol', () => {
   it('publishes the stream to the attached panel and persists the settled turn', async () => {
     createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
+    await attach(client);
 
     expect(client.snapshot()).not.toBeNull();
     expect(client.snapshot()?.conversationId).toBeNull();
@@ -270,8 +171,7 @@ describe('turn host over the port protocol', () => {
     const saved: Array<string | null> = [];
     client.onConversationSaved((conversationId) => saved.push(conversationId));
 
-    await client.send(sendInput('hello'));
-    await sleep(60);
+    await send(client, 'hello');
 
     expect(streams).toHaveLength(1);
     expect(client.snapshot()?.isStreaming).toBe(true);
@@ -279,11 +179,11 @@ describe('turn host over the port protocol', () => {
     expect(conversationId).toBeTruthy();
 
     streams[0]!.update([{ type: 'text', text: 'par', state: 'streaming' }] as ChatMessagePart[]);
-    await sleep(60);
+    await flush(60);
     expect(client.snapshot()?.parts).toHaveLength(1);
 
     streams[0]!.finish('done');
-    await sleep(80);
+    await flush(80);
 
     expect(client.snapshot()?.isStreaming).toBe(false);
     expect(saved).toContain(conversationId);
@@ -296,14 +196,13 @@ describe('turn host over the port protocol', () => {
     // panel to re-read the conversation.
     createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
+    await attach(client);
 
     const saved: Array<string | null> = [];
     client.onConversationSaved((conversationId) => saved.push(conversationId));
 
     await client.send(sendInput('visible immediately'));
-    await sleep(80);
+    await flush(80);
 
     const conversationId = client.snapshot()!.conversationId!;
     expect(client.snapshot()?.isStreaming).toBe(true);
@@ -314,25 +213,23 @@ describe('turn host over the port protocol', () => {
     expect(stored?.messages.at(-1)).toMatchObject({ role: 'user' });
 
     streams[0]!.finish('done');
-    await sleep(60);
+    await flush(60);
     client.dispose();
   });
 
   it('keeps the turn running after the panel disconnects, and replays it on reattach', async () => {
     const host = createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
+    await attach(client);
 
-    await client.send(sendInput('long task'));
-    await sleep(60);
+    await send(client, 'long task');
     const conversationId = client.snapshot()!.conversationId!;
     streams[0]!.update([{ type: 'text', text: 'still working', state: 'streaming' }] as ChatMessagePart[]);
-    await sleep(60);
+    await flush(60);
 
     // The panel goes away (document closed). Policy: keep running.
     client.dispose();
-    await sleep(400);
+    await flush(400);
 
     expect(streams[0]!.aborted).toBe(false);
     const live = host.snapshotFor('w1:p0');
@@ -343,7 +240,7 @@ describe('turn host over the port protocol', () => {
     // turn, without restarting it.
     const reopened = new TurnHostClient();
     reopened.attach(attachInfo({ conversationId }));
-    await sleep(60);
+    await flush(60);
 
     expect(reopened.snapshot()?.isStreaming).toBe(true);
     expect(reopened.snapshot()?.conversationId).toBe(conversationId);
@@ -351,7 +248,7 @@ describe('turn host over the port protocol', () => {
     expect(streams).toHaveLength(1);
 
     streams[0]!.finish('finished while away');
-    await sleep(80);
+    await flush(80);
     expect(reopened.snapshot()?.isStreaming).toBe(false);
     reopened.dispose();
   });
@@ -360,15 +257,14 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ closeBehavior: 'stop' }));
-    await sleep(20);
+    await flush(20);
 
-    await client.send(sendInput('long task'));
-    await sleep(60);
+    await send(client, 'long task');
     streams[0]!.update([{ type: 'text', text: 'partial', state: 'streaming' }] as ChatMessagePart[]);
-    await sleep(40);
+    await flush(40);
 
     client.dispose();
-    await sleep(400);
+    await flush(400);
 
     expect(streams[0]!.aborted).toBe(true);
     expect(host.snapshotFor('w1:p0')?.isStreaming).toBe(false);
@@ -377,16 +273,14 @@ describe('turn host over the port protocol', () => {
   it('does not abandon a live turn when the same conversation reattaches', async () => {
     const host = createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
-    await client.send(sendInput('question'));
-    await sleep(60);
+    await attach(client);
+    await send(client, 'question');
     const conversationId = client.snapshot()!.conversationId!;
 
     // A StrictMode-style remount: detach and attach again in quick succession.
     client.detach(false);
     client.attach(attachInfo({ conversationId }));
-    await sleep(80);
+    await flush(80);
 
     expect(streams[0]!.aborted).toBe(false);
     expect(host.snapshotFor('w1:p0')?.isStreaming).toBe(true);
@@ -397,9 +291,9 @@ describe('turn host over the port protocol', () => {
     createHost();
     const onScreen = new TurnHostClient();
     onScreen.attach(attachInfo({ panelVisible: true }));
-    await sleep(20);
+    await flush(20);
     await onScreen.send(sendInput('first'));
-    await sleep(60);
+    await flush(60);
     const conversationId = onScreen.snapshot()!.conversationId!;
 
     // The document that stayed loaded while another tab was in front attaches
@@ -407,28 +301,28 @@ describe('turn host over the port protocol', () => {
     // tab-owned panel can reach (`lib/platform/panel-ownership.ts`).
     const hidden = new TurnHostClient();
     hidden.attach(attachInfo({ conversationId, panelVisible: false }));
-    await sleep(40);
+    await flush(40);
     streams[0]!.update([
       { type: 'text', text: 'while hidden', state: 'streaming' },
     ] as ChatMessagePart[]);
-    await sleep(60);
+    await flush(60);
     expect(hidden.snapshot()?.parts[0]).toMatchObject({ text: 'while hidden' });
 
     // Coming back on screen re-attaches unconditionally, which is what makes the
     // view the user is looking at the one the slot publishes to again.
     onScreen.reclaim(attachInfo({ conversationId, panelVisible: true }));
-    await sleep(60);
+    await flush(60);
     streams[0]!.update([
       { type: 'text', text: 'while on screen', state: 'streaming' },
     ] as ChatMessagePart[]);
-    await sleep(60);
+    await flush(60);
 
     expect(onScreen.snapshot()?.parts[0]).toMatchObject({ text: 'while on screen' });
     // The hidden document stopped hearing about the turn the moment it lost it.
     expect(hidden.snapshot()?.parts[0]).toMatchObject({ text: 'while hidden' });
 
     streams[0]!.finish('done');
-    await sleep(60);
+    await flush(60);
     onScreen.dispose();
     hidden.dispose();
   });
@@ -439,18 +333,18 @@ describe('turn host over the port protocol', () => {
     // The user chose "interrupt when the panel closes" — switching tabs must not
     // be mistaken for closing the panel.
     tabA.attach(attachInfo({ scope: tabScope(1, 11), closeBehavior: 'stop' }));
-    await sleep(20);
+    await flush(20);
     await tabA.send(sendInput('tab A task'));
-    await sleep(60);
+    await flush(60);
     const conversationId = tabA.snapshot()!.conversationId!;
     streams[0]!.update([
       { type: 'text', text: 'still going', state: 'streaming' },
     ] as ChatMessagePart[]);
-    await sleep(40);
+    await flush(40);
 
     // Tab switch: the panel unmounts with an explicit detach, never a release.
     tabA.detachAndClose(false);
-    await sleep(400);
+    await flush(400);
 
     expect(streams[0]!.aborted).toBe(false);
     expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(true);
@@ -458,20 +352,20 @@ describe('turn host over the port protocol', () => {
     // Tab B gets a slot of its own, on a blank conversation.
     const tabB = new TurnHostClient();
     tabB.attach(attachInfo({ scope: tabScope(1, 22) }));
-    await sleep(60);
+    await flush(60);
     expect(tabB.snapshot()?.conversationId).toBeNull();
     expect(host.snapshotFor('w1.t22:p0')?.isStreaming).toBe(false);
 
     // Coming back to tab A replays the live turn instead of restarting it.
     const back = new TurnHostClient();
     back.attach(attachInfo({ scope: tabScope(1, 11), conversationId }));
-    await sleep(80);
+    await flush(80);
     expect(back.snapshot()?.isStreaming).toBe(true);
     expect(back.snapshot()?.parts[0]).toMatchObject({ text: 'still going' });
     expect(streams).toHaveLength(1);
 
     streams[0]!.finish('done while away');
-    await sleep(80);
+    await flush(80);
     expect(back.snapshot()?.isStreaming).toBe(false);
 
     tabB.dispose();
@@ -482,15 +376,15 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const closed = new TurnHostClient();
     closed.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
+    await flush(20);
     await closed.send(sendInput('orphaned task'));
-    await sleep(60);
+    await flush(60);
     const conversationId = closed.snapshot()!.conversationId!;
 
     // The tab is closed. Nothing detaches explicitly, so the turn is simply left
     // running in the host.
     closed.detachAndClose(false);
-    await sleep(360);
+    await flush(360);
     expect(streams[0]!.aborted).toBe(false);
 
     // The user finds it in another tab's history and opens it. The turn moves
@@ -498,11 +392,11 @@ describe('turn host over the port protocol', () => {
     // though that tab's panel is already attached to a blank chat of its own.
     const taker = new TurnHostClient();
     taker.attach(attachInfo({ scope: tabScope(1, 22) }));
-    await sleep(60);
+    await flush(60);
     expect(taker.snapshot()?.conversationId).toBeNull();
 
     taker.attach(attachInfo({ scope: tabScope(1, 22), conversationId }));
-    await sleep(100);
+    await flush(100);
 
     expect(taker.snapshot()?.isStreaming).toBe(true);
     expect(taker.snapshot()?.conversationId).toBe(conversationId);
@@ -512,7 +406,7 @@ describe('turn host over the port protocol', () => {
     expect(host.snapshotFor('w1.t22:p0')?.conversationId).toBe(conversationId);
 
     streams[0]!.finish('finished in the new tab');
-    await sleep(80);
+    await flush(80);
     expect(taker.snapshot()?.isStreaming).toBe(false);
     taker.dispose();
   });
@@ -521,20 +415,19 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
-    await client.send(sendInput('long task'));
-    await sleep(60);
+    await flush(20);
+    await send(client, 'long task');
     const conversationId = client.snapshot()!.conversationId!;
     streams[0]!.update([
       { type: 'text', text: 'streaming', state: 'streaming' },
     ] as ChatMessagePart[]);
-    await sleep(40);
+    await flush(40);
 
     const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
 
     // The user opens another chat from the history: same panel, same slot.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
-    await sleep(100);
+    await flush(100);
 
     // The view moved on...
     expect(client.snapshot()?.conversationId).toBeNull();
@@ -550,14 +443,14 @@ describe('turn host over the port protocol', () => {
 
     // Coming back adopts the parked slot: the same stream, not a restart.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId }));
-    await sleep(120);
+    await flush(120);
     expect(client.snapshot()?.isStreaming).toBe(true);
     expect(client.snapshot()?.parts[0]).toMatchObject({ text: 'streaming' });
     expect(streams).toHaveLength(1);
     expect(getBackgroundTurns().filter((turn) => turn.conversationId === conversationId)).toHaveLength(1);
 
     streams[0]!.finish('done');
-    await sleep(140);
+    await flush(140);
     expect(client.snapshot()?.isStreaming).toBe(false);
     expect(getBackgroundTurns().filter((turn) => turn.conversationId === conversationId)).toHaveLength(0);
     client.dispose();
@@ -567,9 +460,9 @@ describe('turn host over the port protocol', () => {
     createHost();
     const tabA = new TurnHostClient();
     tabA.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
+    await flush(20);
     await tabA.send(sendInput('long task'));
-    await sleep(60);
+    await flush(60);
     const conversationId = tabA.snapshot()!.conversationId!;
 
     // Tab 11's panel moves to another chat; the pointer follows the panel (that
@@ -579,14 +472,14 @@ describe('turn host over the port protocol', () => {
       'w1.t11_currentConversationId': 'another-chat',
     });
     tabA.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
-    await sleep(100);
+    await flush(100);
     expect(streams[0]!.aborted).toBe(false);
 
     // Another tab picks the running conversation out of its history: it is
     // adopted there, mid-stream.
     const tabB = new TurnHostClient();
     tabB.attach(attachInfo({ scope: tabScope(1, 22), conversationId }));
-    await sleep(120);
+    await flush(120);
     expect(tabB.snapshot()?.isStreaming).toBe(true);
     expect(tabB.snapshot()?.conversationId).toBe(conversationId);
     expect(streams).toHaveLength(1);
@@ -596,7 +489,7 @@ describe('turn host over the port protocol', () => {
     expect((storageData.get('session') ?? {})['w1.t11_currentConversationId']).toBe('another-chat');
 
     streams[0]!.finish('done');
-    await sleep(100);
+    await flush(100);
     tabB.dispose();
   });
 
@@ -607,19 +500,19 @@ describe('turn host over the port protocol', () => {
     createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
+    await flush(20);
 
     await client.send(sendInput('A-text'));
-    await sleep(70);
+    await flush(70);
     const conversationA = client.snapshot()!.conversationId!;
 
     // `+`: A is parked and keeps streaming; the panel gets a blank slot.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
-    await sleep(70);
+    await flush(70);
     expect(client.snapshot()?.conversationId).toBeNull();
 
     await client.send(sendInput('B-text'));
-    await sleep(70);
+    await flush(70);
     const conversationB = client.snapshot()!.conversationId!;
     expect(conversationB).not.toBe(conversationA);
     const texts = () =>
@@ -630,20 +523,20 @@ describe('turn host over the port protocol', () => {
     // Back to A: two slots are in play now, and A's own sequence is behind B's.
     // Comparing bare sequence numbers dropped this snapshot on the floor.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationA }));
-    await sleep(90);
+    await flush(90);
     expect(client.snapshot()?.conversationId).toBe(conversationA);
     expect(texts().map((p) => p.text)).not.toContain('B-text');
 
     // Back to B, then A again once both replies have settled.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationB }));
-    await sleep(90);
+    await flush(90);
     expect(client.snapshot()?.conversationId).toBe(conversationB);
 
     streams[0]!.finish('A-reply');
     streams[1]!.finish('B-reply');
-    await sleep(120);
+    await flush(120);
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationA }));
-    await sleep(120);
+    await flush(120);
     expect(client.snapshot()?.conversationId).toBe(conversationA);
     expect(client.snapshot()?.isStreaming).toBe(false);
 
@@ -669,24 +562,23 @@ describe('turn host over the port protocol', () => {
     // "Interrupt when the panel closes" — the policy a mis-ordered disconnect
     // would apply to a turn the user only navigated away from.
     client.attach(attachInfo({ closeBehavior: 'stop' }));
-    await sleep(20);
-    await client.send(sendInput('long task'));
-    await sleep(60);
+    await flush(20);
+    await send(client, 'long task');
 
     client.detachAndClose(false);
 
     // The 300 ms fallback never gets a chance: the detach is answered, and the
     // disconnect happens after that. A few event-loop turns is all it takes.
-    await sleep(40);
+    await flush(40);
     expect(host.debugState()[0]?.attached).toBe(false);
     expect(streams[0]!.aborted).toBe(false);
 
-    await sleep(400);
+    await flush(400);
     expect(streams[0]!.aborted).toBe(false);
     expect(host.snapshotFor('w1:p0')?.isStreaming).toBe(true);
 
     streams[0]!.finish('done');
-    await sleep(80);
+    await flush(80);
   });
 
   it('keeps the badge count and the published running list in step', async () => {
@@ -695,9 +587,9 @@ describe('turn host over the port protocol', () => {
     createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
+    await flush(20);
     await client.send(sendInput('visible work'));
-    await sleep(70);
+    await flush(70);
 
     const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
     // Watched: `background` mode keeps it off the badge, but the list still reports
@@ -708,13 +600,13 @@ describe('turn host over the port protocol', () => {
     // Parked after switching chats: it becomes background work, so the badge
     // counts it and the list marks it parked.
     await client.select(null);
-    await sleep(80);
+    await flush(80);
     expect(badgeCounts().at(-1)).toBe(1);
     expect(getBackgroundTurns()).toMatchObject([{ parked: true, visible: false }]);
 
     // Settling clears both.
     streams[0]!.finish('done');
-    await sleep(140);
+    await flush(140);
     expect(badgeCounts().at(-1)).toBe(0);
     expect(getBackgroundTurns()).toHaveLength(0);
     client.dispose();
@@ -726,27 +618,27 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
+    await flush(20);
     await client.send(sendInput('A-text'));
-    await sleep(70);
+    await flush(70);
     const conversationA = client.snapshot()!.conversationId!;
 
     // `+`: A parks, the panel gets a blank slot, B starts there.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: null }));
-    await sleep(70);
+    await flush(70);
     await client.send(sendInput('B-text'));
-    await sleep(70);
+    await flush(70);
     expect(host.debugBackground()).toMatchObject({ parked: 1, orphaned: 0, running: 2 });
 
     // Back to A: the parked slot is adopted, and the still-working B slot is
     // retired out of the way — that one is orphaned.
     client.attach(attachInfo({ scope: tabScope(1, 11), conversationId: conversationA }));
-    await sleep(100);
+    await flush(100);
     expect(host.debugBackground()).toMatchObject({ parked: 1, orphaned: 1, running: 2 });
 
     streams[0]!.finish('A-reply');
     streams[1]!.finish('B-reply');
-    await sleep(120);
+    await flush(120);
     client.dispose();
   });
 
@@ -754,17 +646,17 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const tabA = new TurnHostClient();
     tabA.attach(attachInfo({ scope: tabScope(1, 11) }));
-    await sleep(20);
+    await flush(20);
     await tabA.send(sendInput('background work'));
-    await sleep(60);
+    await flush(60);
     const conversationId = tabA.snapshot()!.conversationId!;
     tabA.detachAndClose(false);
-    await sleep(360);
+    await flush(360);
 
     const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
     const tabB = new TurnHostClient();
     tabB.attach(attachInfo({ scope: tabScope(1, 22) }));
-    await sleep(80);
+    await flush(80);
 
     const running = getBackgroundTurns();
     expect(running).toHaveLength(1);
@@ -777,7 +669,7 @@ describe('turn host over the port protocol', () => {
     expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(true);
 
     streams[0]!.finish('done');
-    await sleep(120);
+    await flush(120);
     expect(getBackgroundTurns()).toHaveLength(0);
     tabB.dispose();
   });
@@ -788,11 +680,11 @@ describe('turn host over the port protocol', () => {
     const second = new TurnHostClient();
     first.attach(attachInfo({ slot: 0 }));
     second.attach(attachInfo({ slot: 1 }));
-    await sleep(20);
+    await flush(20);
 
     await first.send(sendInput('panel zero'));
     await second.send(sendInput('panel one'));
-    await sleep(80);
+    await flush(80);
 
     expect(streams).toHaveLength(2);
     expect(first.snapshot()!.conversationId).not.toBe(second.snapshot()!.conversationId);
@@ -800,7 +692,7 @@ describe('turn host over the port protocol', () => {
     expect(host.snapshotFor('w1:p1')?.isStreaming).toBe(true);
 
     streams[0]!.finish('zero done');
-    await sleep(80);
+    await flush(80);
     expect(first.snapshot()?.isStreaming).toBe(false);
     expect(second.snapshot()?.isStreaming).toBe(true);
 
@@ -816,16 +708,14 @@ describe('turn host over the port protocol', () => {
     // running reply instead of stopping one.)
     const host = createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
+    await attach(client);
 
-    await client.send(sendInput('hello'));
-    await sleep(60);
+    await send(client, 'hello');
     const conversationId = client.snapshot()!.conversationId!;
     expect(conversationId).toBeTruthy();
 
     await client.select(null);
-    await sleep(40);
+    await flush(40);
 
     expect(client.snapshot()?.conversationId).toBeNull();
     // The host agrees with the view: a new chat is a new chat.
@@ -848,16 +738,15 @@ describe('turn host over the port protocol', () => {
     // is what the running list and the badge are published to.
     const sibling = new TurnHostClient();
     sibling.attach(attachInfo({ slot: 1 }));
-    await sleep(30);
+    await flush(30);
 
-    await client.send(sendInput('work'));
-    await sleep(60);
+    await send(client, 'work');
     const conversationId = client.snapshot()!.conversationId!;
     streams[0]!.update([{ type: 'text', text: 'half', state: 'streaming' }] as ChatMessagePart[]);
-    await sleep(40);
+    await flush(40);
 
     client.park();
-    await sleep(80);
+    await flush(80);
 
     // The answer survives, and the slot is reported as parked background work.
     expect(streams[0]!.aborted).toBe(false);
@@ -873,14 +762,14 @@ describe('turn host over the port protocol', () => {
     // blank, with no inherited turn — and must not disturb the parked one.
     const next = new TurnHostClient();
     next.attach(attachInfo());
-    await sleep(60);
+    await flush(60);
     expect(next.snapshot()?.conversationId).toBeNull();
     expect(next.snapshot()?.isStreaming).toBe(false);
     expect(host.debugBackground()).toMatchObject({ parked: 1, running: 1 });
 
     // The turn still finishes and persists, with nobody watching it.
     streams[0]!.finish('parked reply');
-    await sleep(160);
+    await flush(160);
     expect(getBackgroundTurns()).toHaveLength(0);
     const stored = await getConversation(conversationId);
     expect(stored?.messages.at(-1)?.interrupted).toBeUndefined();
@@ -891,17 +780,15 @@ describe('turn host over the port protocol', () => {
   it('adopts a parked column back mid-stream when its conversation is reopened', async () => {
     const host = createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
+    await attach(client);
 
-    await client.send(sendInput('work'));
-    await sleep(60);
+    await send(client, 'work');
     const conversationId = client.snapshot()!.conversationId!;
     streams[0]!.update([{ type: 'text', text: 'half', state: 'streaming' }] as ChatMessagePart[]);
-    await sleep(40);
+    await flush(40);
 
     client.park();
-    await sleep(80);
+    await flush(80);
     expect(streams[0]!.aborted).toBe(false);
 
     // The user opens the same conversation again (history, or a new column routed
@@ -909,7 +796,7 @@ describe('turn host over the port protocol', () => {
     // starting over one record.
     const reopened = new TurnHostClient();
     reopened.attach(attachInfo({ conversationId }));
-    await sleep(80);
+    await flush(80);
 
     expect(reopened.snapshot()?.conversationId).toBe(conversationId);
     expect(reopened.snapshot()?.isStreaming).toBe(true);
@@ -925,16 +812,15 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo({ slot: 1 }));
-    await sleep(20);
+    await flush(20);
 
-    await client.send(sendInput('work'));
-    await sleep(60);
+    await send(client, 'work');
     const conversationId = client.snapshot()!.conversationId!;
     streams[0]!.update([{ type: 'text', text: 'half', state: 'streaming' }] as ChatMessagePart[]);
-    await sleep(40);
+    await flush(40);
 
     client.detachAndClose(false);
-    await sleep(360);
+    await flush(360);
 
     expect(streams[0]!.aborted).toBe(false);
     expect(host.snapshotFor('w1:p1')?.isStreaming).toBe(true);
@@ -944,13 +830,13 @@ describe('turn host over the port protocol', () => {
 
     const back = new TurnHostClient();
     back.attach(attachInfo({ slot: 1, conversationId }));
-    await sleep(80);
+    await flush(80);
 
     expect(back.snapshot()?.conversationId).toBe(conversationId);
     expect(back.snapshot()?.isStreaming).toBe(true);
 
     streams[0]!.finish('the rest of it');
-    await sleep(160);
+    await flush(160);
     const stored = await getConversation(conversationId);
     expect(stored?.messages.at(-1)?.interrupted).toBeUndefined();
     expect(back.snapshot()?.isStreaming).toBe(false);
@@ -960,10 +846,8 @@ describe('turn host over the port protocol', () => {
   it('reports a disconnected panel as invisible before the grace window ends', async () => {
     const host = createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
-    await client.send(sendInput('slow question'));
-    await sleep(60);
+    await attach(client);
+    await send(client, 'slow question');
     expect(host.debugState()[0]?.attached).toBe(true);
 
     // The panel closed. Whether this is a real close or a StrictMode remount is
@@ -971,7 +855,7 @@ describe('turn host over the port protocol', () => {
     // to see the turn immediately, and `away` notifications are decided on
     // exactly that. A turn settling inside the window must not be judged watched.
     client.dispose();
-    await sleep(10);
+    await flush(10);
     // The snapshot stopped carrying a copy of this fact: the host owns it and
     // reports it on `host-state` (`visible`), which the badge and the completion
     // notification both read.
@@ -991,9 +875,9 @@ describe('turn host over the port protocol', () => {
     const host = createHost();
     const first = new TurnHostClient();
     first.attach(attachInfo({ slot: 0 }));
-    await sleep(20);
+    await flush(20);
     await first.send(sendInput('shared'));
-    await sleep(60);
+    await flush(60);
     const conversationId = first.snapshot()!.conversationId!;
 
     const taken: string[] = [];
@@ -1001,7 +885,7 @@ describe('turn host over the port protocol', () => {
 
     const second = new TurnHostClient();
     second.attach(attachInfo({ slot: 1, conversationId }));
-    await sleep(80);
+    await flush(80);
 
     // One slot holds it — the taker's — and the loser was told to move on. The
     // loser has no binding at all until it re-attaches, which is what makes a second
@@ -1015,7 +899,7 @@ describe('turn host over the port protocol', () => {
 
     // `forget` from the panel that still holds it blanks that slot.
     second.forget(conversationId);
-    await sleep(80);
+    await flush(80);
     expect(host.snapshotFor('w1:p1')?.conversationId).toBeNull();
     first.dispose();
     second.dispose();
@@ -1025,44 +909,41 @@ describe('turn host over the port protocol', () => {
     createHost();
     const client = new TurnHostClient();
     client.attach(attachInfo());
-    await sleep(40);
+    await flush(40);
 
     // Opening the host clears any badge left by a previous session.
     expect(badgeCounts()).toContain(0);
 
-    await client.send(sendInput('working'));
-    await sleep(60);
+    await send(client, 'working');
     // The panel is on screen, so nothing is claimed on the toolbar.
     expect(badgeCounts().filter((count) => count > 0)).toEqual([]);
 
     bridgeCalls.length = 0;
     client.dispose();
-    await sleep(400);
+    await flush(400);
     // Closed panel + running turn = exactly one background task.
     expect(badgeCounts()).toEqual([1]);
 
     streams[0]!.finish('done');
-    await sleep(80);
+    await flush(80);
     expect(badgeCounts().at(-1)).toBe(0);
   });
 
   it('answers stop with the queue the composer has to restore', async () => {
     createHost();
     const client = new TurnHostClient();
-    client.attach(attachInfo());
-    await sleep(20);
+    await attach(client);
 
-    await client.send(sendInput('first'));
-    await sleep(60);
+    await send(client, 'first');
     await client.send(sendInput('queued behind it'));
     // One coalescing window (32 ms) plus slack: under parallel test load a 40 ms
     // wait leaves too little margin and reads as a product flake.
-    await sleep(90);
+    await flush(90);
     expect(client.snapshot()?.queued.map((item) => item.text)).toEqual(['queued behind it']);
 
     const returned = await client.stop();
     expect(returned.map((item) => item.text)).toEqual(['queued behind it']);
-    await sleep(60);
+    await flush(60);
     expect(client.snapshot()?.isStreaming).toBe(false);
     client.dispose();
   });

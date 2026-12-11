@@ -32,9 +32,7 @@ const PROVIDERS = [
   },
 ];
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 // Providers resolve slowly, reproducing cold-start latency.
 vi.mock('@/lib/platform/storage', () => ({
@@ -52,26 +50,9 @@ vi.mock('@/lib/platform/storage', () => ({
 
 const handleSend = vi.fn();
 
-vi.mock('@/store/useChatStream', () => ({
-  useChatStream: () => ({
-    conversations: [],
-    currentConversation: null,
-    isHistoryOpen: false,
-    setIsHistoryOpen: vi.fn(),
-    isStreaming: false,
-    streamingMessage: null,
-    chatError: null,
-    isRetrying: false,
-    retryAttempt: 0,
-    handleSend,
-    handleRetry: vi.fn(),
-    handleStop: vi.fn(),
-    handleNewChat: vi.fn(),
-    handleSelectConversation: vi.fn(),
-    handleDeleteConversation: vi.fn(),
-    handleClearAllConversations: vi.fn(),
-  }),
-}));
+vi.mock('@/store/useChatStream', async () =>
+  (await import('./helpers/chat-panel')).chatStreamHookMock({ handleSend }),
+);
 
 // The chat surface is irrelevant here; only the send path is under test.
 vi.mock('@/components/chat/ChatHeader', () => ({ ChatHeader: () => null }));

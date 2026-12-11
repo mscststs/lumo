@@ -463,11 +463,18 @@ async function writeCallOutput(
   const wantsImage = isImageOutputPath(parsed.output);
   const firstImage = outcome.images[0];
   if (wantsImage && !firstImage) {
+    // Refusing to write text into a `.png` is right; discarding that text is
+    // not. The caller asked for an image and got an explanation, which is
+    // exactly what it needs to fix the call — so it goes next to the path it
+    // named, where a `cat` can reach it.
+    const textPath = `${parsed.output}.txt`;
+    await writeOutput(io, textPath, outcome.text).catch(() => undefined);
     return {
       stdout: '',
       stderr:
         `mcp call: --output ${parsed.output} expects image bytes, but ` +
-        `${parsed.server}.${parsed.tool} returned: ${firstLine(outcome.text) || '(no output)'}\n`,
+        `${parsed.server}.${parsed.tool} returned: ${firstLine(outcome.text) || '(no output)'}\n` +
+        `mcp call: what it did return is in ${textPath}\n`,
       exitCode: 1,
     };
   }

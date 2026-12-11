@@ -9,9 +9,7 @@ import type { McpSettings as McpSettingsRecord, McpServerState } from '@/lib/mcp
  * registry. The dialog internals are covered in `mcp-settings-dialog.test.tsx`;
  * here the concern is composition — that the page wires the two together.
  */
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 let settings: McpSettingsRecord;
 const setMcpSettings = vi.fn(async (next: McpSettingsRecord) => {

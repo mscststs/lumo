@@ -12,27 +12,12 @@
 
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { ChatMessagePart, ModelConfig, ProviderConfig, QueuedUserInput } from '@/types';
+import type { ChatMessagePart, QueuedUserInput } from '@/types';
 import type { SlotSnapshot } from '@/lib/turn-host/protocol';
 import type { CompactionNotice, Conversation } from '@/types';
+import { providerWithModel } from './helpers/fixtures';
 
-const provider: ProviderConfig = {
-  id: 'p1',
-  name: 'P',
-  type: 'openai-chat',
-  baseUrl: 'https://x/v1',
-  apiKey: 'k',
-  models: [
-    {
-      id: 'm1',
-      modelId: 'gpt-x',
-      displayName: 'M',
-      isVision: false,
-      contextWindow: 1_000_000,
-    },
-  ],
-};
-const model: ModelConfig = provider.models[0]!;
+const { provider, model } = providerWithModel();
 
 interface PendingStream {
   messages: unknown[];

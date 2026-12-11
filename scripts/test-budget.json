@@ -1,0 +1,1015 @@
+{
+  "totals": {
+    "lines": 47632,
+    "files": 250,
+    "cases": 2549
+  },
+  "files": {
+    "about-page.test.tsx": {
+      "lines": 243,
+      "cases": 11
+    },
+    "agent-loop-metrics.test.ts": {
+      "lines": 303,
+      "cases": 5
+    },
+    "agent-loop-resume.test.ts": {
+      "lines": 547,
+      "cases": 18
+    },
+    "agent-loop-steering.test.ts": {
+      "lines": 319,
+      "cases": 7
+    },
+    "architecture.test.ts": {
+      "lines": 38,
+      "cases": 2
+    },
+    "attachment-serialization.test.ts": {
+      "lines": 64,
+      "cases": 5
+    },
+    "background-turns.test.ts": {
+      "lines": 134,
+      "cases": 9
+    },
+    "backup-dialogs.test.tsx": {
+      "lines": 126,
+      "cases": 3
+    },
+    "backup-format.test.ts": {
+      "lines": 291,
+      "cases": 9
+    },
+    "brokered-server.test.ts": {
+      "lines": 92,
+      "cases": 3
+    },
+    "busy-send.test.ts": {
+      "lines": 34,
+      "cases": 3
+    },
+    "chat-busy-send.test.tsx": {
+      "lines": 177,
+      "cases": 3
+    },
+    "chat-debug-page.test.tsx": {
+      "lines": 366,
+      "cases": 17
+    },
+    "chat-header-drag-surface.test.tsx": {
+      "lines": 93,
+      "cases": 5
+    },
+    "chat-input-autogrow.test.tsx": {
+      "lines": 134,
+      "cases": 5
+    },
+    "chat-input-commands.test.tsx": {
+      "lines": 414,
+      "cases": 19
+    },
+    "chat-input-draft.test.tsx": {
+      "lines": 156,
+      "cases": 5
+    },
+    "chat-input-paste.test.tsx": {
+      "lines": 130,
+      "cases": 5
+    },
+    "chat-input-queue.test.tsx": {
+      "lines": 155,
+      "cases": 5
+    },
+    "chat-message-list.test.tsx": {
+      "lines": 235,
+      "cases": 5
+    },
+    "chat-panel-draft.test.tsx": {
+      "lines": 197,
+      "cases": 4
+    },
+    "chat-queue-drain.test.tsx": {
+      "lines": 306,
+      "cases": 6
+    },
+    "chat-scroll-anchor.test.tsx": {
+      "lines": 376,
+      "cases": 13
+    },
+    "chat-scroll-triggers.test.tsx": {
+      "lines": 182,
+      "cases": 5
+    },
+    "chat-scroll.test.ts": {
+      "lines": 82,
+      "cases": 9
+    },
+    "chat-stream-images.test.ts": {
+      "lines": 335,
+      "cases": 9
+    },
+    "checkpoint-storage.test.ts": {
+      "lines": 167,
+      "cases": 6
+    },
+    "close-panel-behavior.test.ts": {
+      "lines": 86,
+      "cases": 6
+    },
+    "code-health.test.ts": {
+      "lines": 48,
+      "cases": 3
+    },
+    "command-settings-export.test.ts": {
+      "lines": 24,
+      "cases": 2
+    },
+    "command-settings-skill-switch.test.tsx": {
+      "lines": 50,
+      "cases": 2
+    },
+    "compaction-loop.test.ts": {
+      "lines": 544,
+      "cases": 10
+    },
+    "compaction-manual.test.tsx": {
+      "lines": 127,
+      "cases": 2
+    },
+    "compaction-notice.test.tsx": {
+      "lines": 37,
+      "cases": 3
+    },
+    "compaction-opencode.test.ts": {
+      "lines": 75,
+      "cases": 1
+    },
+    "compaction-store.test.tsx": {
+      "lines": 110,
+      "cases": 1
+    },
+    "compaction.test.ts": {
+      "lines": 307,
+      "cases": 23
+    },
+    "composer-aria.test.tsx": {
+      "lines": 115,
+      "cases": 3
+    },
+    "composer-draft-hook.test.tsx": {
+      "lines": 297,
+      "cases": 12
+    },
+    "composer-draft-store.test.ts": {
+      "lines": 244,
+      "cases": 15
+    },
+    "context-menu-registration.test.ts": {
+      "lines": 264,
+      "cases": 5
+    },
+    "context-usage-ring.test.tsx": {
+      "lines": 103,
+      "cases": 8
+    },
+    "context-usage.test.ts": {
+      "lines": 289,
+      "cases": 16
+    },
+    "context-window.test.ts": {
+      "lines": 76,
+      "cases": 7
+    },
+    "conversation-blob-refs.test.ts": {
+      "lines": 68,
+      "cases": 5
+    },
+    "conversation-store.test.ts": {
+      "lines": 363,
+      "cases": 21
+    },
+    "conversation-title.test.ts": {
+      "lines": 58,
+      "cases": 5
+    },
+    "conversation-turn.test.ts": {
+      "lines": 143,
+      "cases": 9
+    },
+    "csv-parse.test.ts": {
+      "lines": 163,
+      "cases": 22
+    },
+    "design-contract.test.ts": {
+      "lines": 28,
+      "cases": 1
+    },
+    "dialog-behaviour.test.tsx": {
+      "lines": 112,
+      "cases": 7
+    },
+    "drop-content.test.ts": {
+      "lines": 67,
+      "cases": 7
+    },
+    "durable-compaction.test.tsx": {
+      "lines": 138,
+      "cases": 1
+    },
+    "enter-submit.test.ts": {
+      "lines": 69,
+      "cases": 6
+    },
+    "event-bus.test.ts": {
+      "lines": 260,
+      "cases": 20
+    },
+    "extension-discovery.test.tsx": {
+      "lines": 212,
+      "cases": 12
+    },
+    "extension-info.test.ts": {
+      "lines": 94,
+      "cases": 8
+    },
+    "extension-probe-resilience.test.ts": {
+      "lines": 56,
+      "cases": 2
+    },
+    "extension-provider.test.ts": {
+      "lines": 50,
+      "cases": 4
+    },
+    "extension-retry.test.ts": {
+      "lines": 92,
+      "cases": 5
+    },
+    "extension-server-failure.test.ts": {
+      "lines": 39,
+      "cases": 1
+    },
+    "extension-server.test.ts": {
+      "lines": 275,
+      "cases": 12
+    },
+    "external-server-notifications.test.ts": {
+      "lines": 128,
+      "cases": 3
+    },
+    "external-server-protocol-era.test.ts": {
+      "lines": 213,
+      "cases": 8
+    },
+    "external-server-tools-list.test.ts": {
+      "lines": 209,
+      "cases": 5
+    },
+    "file-directories.test.ts": {
+      "lines": 328,
+      "cases": 22
+    },
+    "file-drag-to-sidebar.test.tsx": {
+      "lines": 243,
+      "cases": 6
+    },
+    "file-drop-from-os.test.tsx": {
+      "lines": 385,
+      "cases": 10
+    },
+    "file-edit-tools.test.ts": {
+      "lines": 223,
+      "cases": 17
+    },
+    "file-edit.test.ts": {
+      "lines": 299,
+      "cases": 34
+    },
+    "file-entries.test.ts": {
+      "lines": 178,
+      "cases": 12
+    },
+    "file-import.test.ts": {
+      "lines": 175,
+      "cases": 17
+    },
+    "file-list-live-update.test.tsx": {
+      "lines": 204,
+      "cases": 7
+    },
+    "file-preview-tab.test.ts": {
+      "lines": 97,
+      "cases": 4
+    },
+    "file-read-image.test.ts": {
+      "lines": 168,
+      "cases": 8
+    },
+    "file-storage-events.test.ts": {
+      "lines": 227,
+      "cases": 12
+    },
+    "file-storage-migration.test.ts": {
+      "lines": 83,
+      "cases": 1
+    },
+    "file-tree-view.test.tsx": {
+      "lines": 168,
+      "cases": 7
+    },
+    "files-tabs.test.tsx": {
+      "lines": 197,
+      "cases": 6
+    },
+    "gateway-reasoning.test.ts": {
+      "lines": 359,
+      "cases": 12
+    },
+    "google-provider.test.ts": {
+      "lines": 270,
+      "cases": 19
+    },
+    "history-select-redirect.test.tsx": {
+      "lines": 179,
+      "cases": 1
+    },
+    "host-gc.test.ts": {
+      "lines": 128,
+      "cases": 5
+    },
+    "i18n-contract.test.ts": {
+      "lines": 36,
+      "cases": 2
+    },
+    "i18n-fallback.test.ts": {
+      "lines": 85,
+      "cases": 4
+    },
+    "i18n-locale-load.test.ts": {
+      "lines": 42,
+      "cases": 4
+    },
+    "i18n-mcp-auth-reasons.test.ts": {
+      "lines": 58,
+      "cases": 1
+    },
+    "image-capability.test.ts": {
+      "lines": 170,
+      "cases": 16
+    },
+    "image-payload.test.ts": {
+      "lines": 146,
+      "cases": 15
+    },
+    "image-resize.test.ts": {
+      "lines": 239,
+      "cases": 12
+    },
+    "input-trigger.test.ts": {
+      "lines": 72,
+      "cases": 8
+    },
+    "interrupted-reply.test.tsx": {
+      "lines": 295,
+      "cases": 8
+    },
+    "interrupted-tool-state.test.tsx": {
+      "lines": 144,
+      "cases": 9
+    },
+    "jspi-fixture.test.ts": {
+      "lines": 39,
+      "cases": 2
+    },
+    "last-request.test.ts": {
+      "lines": 125,
+      "cases": 8
+    },
+    "library-view.test.ts": {
+      "lines": 99,
+      "cases": 5
+    },
+    "live-step-metrics.test.tsx": {
+      "lines": 97,
+      "cases": 6
+    },
+    "magpie-provider.test.ts": {
+      "lines": 167,
+      "cases": 14
+    },
+    "markdown-frontmatter.test.ts": {
+      "lines": 58,
+      "cases": 4
+    },
+    "max-steps.test.ts": {
+      "lines": 96,
+      "cases": 12
+    },
+    "mcp-argument-normalization.test.ts": {
+      "lines": 327,
+      "cases": 25
+    },
+    "mcp-auth-status.test.tsx": {
+      "lines": 153,
+      "cases": 9
+    },
+    "mcp-cli-addressing.test.ts": {
+      "lines": 229,
+      "cases": 18
+    },
+    "mcp-cli-image-output.test.ts": {
+      "lines": 126,
+      "cases": 6
+    },
+    "mcp-cli-output.test.ts": {
+      "lines": 144,
+      "cases": 10
+    },
+    "mcp-execution-owner.test.ts": {
+      "lines": 51,
+      "cases": 3
+    },
+    "mcp-host-connections.test.ts": {
+      "lines": 303,
+      "cases": 6
+    },
+    "mcp-host-wiring.test.ts": {
+      "lines": 45,
+      "cases": 3
+    },
+    "mcp-list-page-servers.test.ts": {
+      "lines": 147,
+      "cases": 4
+    },
+    "mcp-oauth-credentials.test.ts": {
+      "lines": 344,
+      "cases": 26
+    },
+    "mcp-oauth-flow.test.ts": {
+      "lines": 470,
+      "cases": 22
+    },
+    "mcp-oauth-response-tolerance.test.ts": {
+      "lines": 110,
+      "cases": 8
+    },
+    "mcp-protocol-era-store.test.ts": {
+      "lines": 107,
+      "cases": 6
+    },
+    "mcp-protocol-era.test.ts": {
+      "lines": 232,
+      "cases": 18
+    },
+    "mcp-registry-init.test.ts": {
+      "lines": 163,
+      "cases": 5
+    },
+    "mcp-registry-snapshot.test.ts": {
+      "lines": 120,
+      "cases": 6
+    },
+    "mcp-server-card-version.test.tsx": {
+      "lines": 52,
+      "cases": 2
+    },
+    "mcp-server-labels.test.ts": {
+      "lines": 106,
+      "cases": 6
+    },
+    "mcp-settings-dialog.test.tsx": {
+      "lines": 230,
+      "cases": 14
+    },
+    "mcp-settings-page.test.tsx": {
+      "lines": 194,
+      "cases": 6
+    },
+    "mcp-sse-notification-filter.test.ts": {
+      "lines": 140,
+      "cases": 12
+    },
+    "mention-tab-ranking.test.ts": {
+      "lines": 108,
+      "cases": 8
+    },
+    "mention-window-scope.test.tsx": {
+      "lines": 142,
+      "cases": 2
+    },
+    "message-display-settings.test.ts": {
+      "lines": 72,
+      "cases": 3
+    },
+    "message-merge.test.ts": {
+      "lines": 161,
+      "cases": 16
+    },
+    "message-part-list-blank-text.test.tsx": {
+      "lines": 77,
+      "cases": 3
+    },
+    "message-time.test.ts": {
+      "lines": 62,
+      "cases": 7
+    },
+    "message-timestamp.test.tsx": {
+      "lines": 119,
+      "cases": 6
+    },
+    "message-toolbar-tooltips.test.tsx": {
+      "lines": 149,
+      "cases": 5
+    },
+    "metric-visibility-migration.test.ts": {
+      "lines": 50,
+      "cases": 4
+    },
+    "model-dialog-combobox.test.tsx": {
+      "lines": 163,
+      "cases": 6
+    },
+    "model-id-combobox.test.tsx": {
+      "lines": 193,
+      "cases": 13
+    },
+    "new-chat.test.tsx": {
+      "lines": 179,
+      "cases": 2
+    },
+    "node-shell.test.ts": {
+      "lines": 369,
+      "cases": 19
+    },
+    "opencode-provider.test.ts": {
+      "lines": 262,
+      "cases": 28
+    },
+    "options-docs-content.test.ts": {
+      "lines": 41,
+      "cases": 2
+    },
+    "options-docs-groups.test.ts": {
+      "lines": 64,
+      "cases": 5
+    },
+    "options-docs-i18n.test.tsx": {
+      "lines": 76,
+      "cases": 4
+    },
+    "options-docs-page.test.tsx": {
+      "lines": 148,
+      "cases": 7
+    },
+    "options-execution-page.test.tsx": {
+      "lines": 221,
+      "cases": 10
+    },
+    "options-model-reorder.test.ts": {
+      "lines": 116,
+      "cases": 13
+    },
+    "options-model-row.test.tsx": {
+      "lines": 145,
+      "cases": 8
+    },
+    "options-model-validation.test.ts": {
+      "lines": 159,
+      "cases": 18
+    },
+    "options-nav-tooltip.test.tsx": {
+      "lines": 113,
+      "cases": 6
+    },
+    "options-provider-card-layout.test.tsx": {
+      "lines": 197,
+      "cases": 3
+    },
+    "overflow-recovery.test.tsx": {
+      "lines": 141,
+      "cases": 2
+    },
+    "page-aria-snapshot.test.ts": {
+      "lines": 432,
+      "cases": 45
+    },
+    "page-context.test.ts": {
+      "lines": 85,
+      "cases": 8
+    },
+    "page-evaluate-cdp-detach.test.ts": {
+      "lines": 99,
+      "cases": 4
+    },
+    "page-evaluate-cdp-wrap.test.ts": {
+      "lines": 100,
+      "cases": 10
+    },
+    "page-extract-content.test.ts": {
+      "lines": 281,
+      "cases": 27
+    },
+    "page-find.test.ts": {
+      "lines": 144,
+      "cases": 15
+    },
+    "page-golden.test.ts": {
+      "lines": 257,
+      "cases": 18
+    },
+    "page-interact-tools.test.ts": {
+      "lines": 278,
+      "cases": 27
+    },
+    "page-messages.test.ts": {
+      "lines": 64,
+      "cases": 5
+    },
+    "page-output-limit.test.ts": {
+      "lines": 115,
+      "cases": 12
+    },
+    "page-ref-registry.test.ts": {
+      "lines": 137,
+      "cases": 9
+    },
+    "page-ref-timing.test.ts": {
+      "lines": 158,
+      "cases": 7
+    },
+    "page-result-normalization.test.ts": {
+      "lines": 131,
+      "cases": 8
+    },
+    "page-screenshot-guard.test.ts": {
+      "lines": 83,
+      "cases": 4
+    },
+    "page-wait-target-errors.test.ts": {
+      "lines": 128,
+      "cases": 5
+    },
+    "panel-drag-geometry.test.ts": {
+      "lines": 129,
+      "cases": 13
+    },
+    "panel-layout-migration.test.ts": {
+      "lines": 103,
+      "cases": 9
+    },
+    "panel-order.test.ts": {
+      "lines": 342,
+      "cases": 46
+    },
+    "panel-ownership-dialog.test.tsx": {
+      "lines": 113,
+      "cases": 8
+    },
+    "panel-ownership.test.ts": {
+      "lines": 328,
+      "cases": 18
+    },
+    "panel-reorder-drag.test.tsx": {
+      "lines": 530,
+      "cases": 22
+    },
+    "panel-scope.test.ts": {
+      "lines": 314,
+      "cases": 19
+    },
+    "panel-storage.test.ts": {
+      "lines": 244,
+      "cases": 16
+    },
+    "paste-threshold.test.ts": {
+      "lines": 98,
+      "cases": 12
+    },
+    "preview-csv-table.test.tsx": {
+      "lines": 122,
+      "cases": 8
+    },
+    "preview-frontmatter-card.test.tsx": {
+      "lines": 113,
+      "cases": 7
+    },
+    "preview-select-all-scope.test.tsx": {
+      "lines": 106,
+      "cases": 5
+    },
+    "preview-skill-frontmatter.test.tsx": {
+      "lines": 115,
+      "cases": 2
+    },
+    "prompt-images.test.ts": {
+      "lines": 660,
+      "cases": 31
+    },
+    "prompt-injection.test.ts": {
+      "lines": 381,
+      "cases": 24
+    },
+    "prompt-size.test.ts": {
+      "lines": 144,
+      "cases": 10
+    },
+    "provider-error.test.ts": {
+      "lines": 315,
+      "cases": 37
+    },
+    "quick-action-cold-open.test.tsx": {
+      "lines": 207,
+      "cases": 3
+    },
+    "quick-action-dispatch.test.tsx": {
+      "lines": 197,
+      "cases": 4
+    },
+    "quick-action-routing.test.ts": {
+      "lines": 123,
+      "cases": 13
+    },
+    "quick-actions.test.ts": {
+      "lines": 79,
+      "cases": 5
+    },
+    "reasoning-auto-collapse.test.tsx": {
+      "lines": 109,
+      "cases": 5
+    },
+    "reasoning-effort.test.ts": {
+      "lines": 328,
+      "cases": 26
+    },
+    "registry.test.ts": {
+      "lines": 199,
+      "cases": 15
+    },
+    "retry-error-card.test.tsx": {
+      "lines": 174,
+      "cases": 2
+    },
+    "retry-policy.test.ts": {
+      "lines": 33,
+      "cases": 3
+    },
+    "runtime-errors.test.ts": {
+      "lines": 41,
+      "cases": 3
+    },
+    "send-key-badge.test.tsx": {
+      "lines": 41,
+      "cases": 2
+    },
+    "shell-compat.test.ts": {
+      "lines": 447,
+      "cases": 42
+    },
+    "shell-encoding.test.ts": {
+      "lines": 170,
+      "cases": 11
+    },
+    "shell-engine.test.ts": {
+      "lines": 118,
+      "cases": 5
+    },
+    "shell-runtime.test.ts": {
+      "lines": 851,
+      "cases": 54
+    },
+    "shell-safety.test.ts": {
+      "lines": 233,
+      "cases": 12
+    },
+    "shell-sync-fs.test.ts": {
+      "lines": 371,
+      "cases": 25
+    },
+    "shell-tool-card.test.tsx": {
+      "lines": 210,
+      "cases": 8
+    },
+    "shell-unkernel.test.ts": {
+      "lines": 487,
+      "cases": 14
+    },
+    "shell.test.ts": {
+      "lines": 823,
+      "cases": 38
+    },
+    "skill-commands.test.ts": {
+      "lines": 168,
+      "cases": 13
+    },
+    "skill-github-dialog.test.tsx": {
+      "lines": 132,
+      "cases": 5
+    },
+    "skill-github-inspect.test.ts": {
+      "lines": 342,
+      "cases": 12
+    },
+    "skill-github.test.ts": {
+      "lines": 193,
+      "cases": 12
+    },
+    "skill-import-menu.test.tsx": {
+      "lines": 169,
+      "cases": 4
+    },
+    "skill-import-picker.test.ts": {
+      "lines": 113,
+      "cases": 6
+    },
+    "skill-import-review.test.tsx": {
+      "lines": 198,
+      "cases": 9
+    },
+    "skill-import.test.ts": {
+      "lines": 526,
+      "cases": 35
+    },
+    "skill-rows.test.ts": {
+      "lines": 166,
+      "cases": 10
+    },
+    "skills.test.ts": {
+      "lines": 287,
+      "cases": 21
+    },
+    "slash-commands.test.ts": {
+      "lines": 239,
+      "cases": 23
+    },
+    "snapshot-scope.test.ts": {
+      "lines": 58,
+      "cases": 6
+    },
+    "split-view-layout.test.tsx": {
+      "lines": 564,
+      "cases": 21
+    },
+    "step-metrics.test.ts": {
+      "lines": 338,
+      "cases": 25
+    },
+    "storage-migrations.test.ts": {
+      "lines": 89,
+      "cases": 5
+    },
+    "storage-usage.test.ts": {
+      "lines": 150,
+      "cases": 7
+    },
+    "stream-error-surfacing.test.ts": {
+      "lines": 106,
+      "cases": 3
+    },
+    "stream-failure.test.ts": {
+      "lines": 80,
+      "cases": 7
+    },
+    "stream-machine.test.ts": {
+      "lines": 264,
+      "cases": 19
+    },
+    "streaming-indicator.test.tsx": {
+      "lines": 156,
+      "cases": 3
+    },
+    "temp-files.test.ts": {
+      "lines": 70,
+      "cases": 3
+    },
+    "theme.test.ts": {
+      "lines": 416,
+      "cases": 30
+    },
+    "token-usage-tooltip.test.tsx": {
+      "lines": 166,
+      "cases": 8
+    },
+    "tool-call-repair.test.ts": {
+      "lines": 465,
+      "cases": 34
+    },
+    "tool-gateway-capability.test.ts": {
+      "lines": 112,
+      "cases": 6
+    },
+    "tool-output.test.ts": {
+      "lines": 80,
+      "cases": 7
+    },
+    "tool-surface.test.ts": {
+      "lines": 51,
+      "cases": 3
+    },
+    "touch-disclosure.test.tsx": {
+      "lines": 181,
+      "cases": 6
+    },
+    "turn-badge.test.ts": {
+      "lines": 143,
+      "cases": 10
+    },
+    "turn-compaction.test.ts": {
+      "lines": 135,
+      "cases": 5
+    },
+    "turn-host-bridge.test.ts": {
+      "lines": 86,
+      "cases": 4
+    },
+    "turn-host-service.test.ts": {
+      "lines": 140,
+      "cases": 6
+    },
+    "turn-host.test.ts": {
+      "lines": 950,
+      "cases": 24
+    },
+    "turn-notification.test.ts": {
+      "lines": 194,
+      "cases": 17
+    },
+    "turn-persistence.test.ts": {
+      "lines": 160,
+      "cases": 8
+    },
+    "turn-session.test.ts": {
+      "lines": 61,
+      "cases": 5
+    },
+    "turn-slot.test.ts": {
+      "lines": 364,
+      "cases": 8
+    },
+    "turn-teardown.test.tsx": {
+      "lines": 160,
+      "cases": 3
+    },
+    "unkernel-commands.test.ts": {
+      "lines": 359,
+      "cases": 17
+    },
+    "unkernel-local-port.test.ts": {
+      "lines": 129,
+      "cases": 2
+    },
+    "unkernel-vfs-adapter.test.ts": {
+      "lines": 131,
+      "cases": 9
+    },
+    "user-message-skill.test.ts": {
+      "lines": 56,
+      "cases": 3
+    },
+    "webmcp-bridge-orphan.test.ts": {
+      "lines": 376,
+      "cases": 15
+    },
+    "webmcp-bridge-timeout.test.ts": {
+      "lines": 117,
+      "cases": 2
+    },
+    "webmcp-catalog-alias.test.ts": {
+      "lines": 110,
+      "cases": 3
+    },
+    "webmcp-manager-rescan.test.ts": {
+      "lines": 199,
+      "cases": 3
+    },
+    "webmcp-page-api.test.ts": {
+      "lines": 389,
+      "cases": 23
+    },
+    "webmcp-page-monitor.test.ts": {
+      "lines": 451,
+      "cases": 13
+    },
+    "webmcp-server-budget.test.ts": {
+      "lines": 185,
+      "cases": 6
+    },
+    "webmcp-server-manager.test.ts": {
+      "lines": 199,
+      "cases": 5
+    },
+    "webmcp-timeout.test.ts": {
+      "lines": 58,
+      "cases": 6
+    },
+    "wire-image-placement.test.ts": {
+      "lines": 183,
+      "cases": 4
+    }
+  },
+  "patterns": {
+    "hand-rolled i18n mock": 17,
+    "hand-rolled chrome stub": 48,
+    "source text read from a test": 22,
+    "fixed sleep in a test": 58
+  }
+}

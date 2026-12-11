@@ -247,18 +247,6 @@ describe('LumoFileSystem', () => {
     expect((await fileStorage.listFiles()).map((file) => file.name)).not.toContain('dev/null');
   });
 
-  it('removes a dev/null artifact left by an older build', async () => {
-    await fileStorage.writeFile('dev/null', '');
-    expect(await fileStorage.getMetadata('dev/null')).not.toBeNull();
-
-    // A one-time repair belongs to storage, not to every shell refresh.
-    await fileStorage.migrateLegacyShellArtifacts();
-    expect(await fileStorage.getMetadata('dev/null')).toBeNull();
-
-    const bash = await shell();
-    expect((await bash.exec('ls /')).exitCode).toBe(0);
-  });
-
   it('supports pipelines and jq', async () => {
     const bash = await shell();
     const result = await bash.exec("printf '{\"name\":\"lumo\"}\\n' | jq -r .name");

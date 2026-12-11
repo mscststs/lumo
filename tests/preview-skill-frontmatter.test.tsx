@@ -31,9 +31,7 @@ const { FILE, SKILL_TEXT } = vi.hoisted(() => {
   };
 });
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key, i18n: { language: 'en' } }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock({ language: 'en' }));
 
 vi.mock('streamdown', () => ({
   Streamdown: ({ children }: { children: string }) => (

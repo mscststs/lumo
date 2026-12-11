@@ -8,10 +8,11 @@
  * drag were bound to the row instead of to a dedicated handle, clicking a model
  * would be ambiguous with starting a drag. These tests assert the two gestures
  * stay separate, and that keyboard users can reorder at all.
+ *
+ * The *implementation* rules behind the lift — no `whileDrag`, no `zIndex` — are
+ * source properties and live in `scripts/check-design.mjs`.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { render, screen, cleanup, fireEvent } from '@testing-library/react';
 import { Reorder } from 'motion/react';
 import { ModelRow } from '@/entrypoints/options/models/ModelRow';
@@ -140,57 +141,5 @@ describe('ModelRow reordering', () => {
     // Without `touch-none` the browser claims the gesture for scrolling and the
     // drag never starts on a touch device.
     expect(handle.className).toContain('touch-none');
-  });
-});
-
-/**
- * The drag "lift" (shadow) must be driven by a CSS class, never by `whileDrag`.
- *
- * `whileDrag` animates values back to `baseTarget`, which motion seeds only from
- * `style`/`initial`. A `boxShadow` declared in `className` is invisible to that,
- * so `getBaseTarget('boxShadow')` returns undefined and the inline shadow motion
- * wrote during the drag is never removed — leaving a permanent shadow on any row
- * that was picked up, even when dropped without reordering.
- */
-describe('ModelRow drag affordance', () => {
-  const SOURCE = readFileSync(
-    resolve(__dirname, '../entrypoints/options/models/ModelRow.tsx'),
-    'utf8',
-  );
-  const CODE = SOURCE.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-
-  it('does not use whileDrag for un-revertable properties', () => {
-    expect(CODE).not.toContain('whileDrag');
-  });
-
-  it('does not fight the primitive over zIndex', () => {
-    // `Reorder.Item` already drives zIndex internally (1 while offset, `unset`
-    // at rest), so setting it here would conflict.
-    expect(CODE).not.toContain('zIndex');
-  });
-
-  it('starts with no shadow so an untouched row is flat', () => {
-    renderRow(0);
-    const item = screen.getByText('GPT-4o').closest('li')!;
-
-    expect(item.className).toContain('shadow-none');
-    expect(item.className).not.toContain('shadow-lg');
-    // Crucially, nothing inline — that is what used to linger after a drag.
-    expect(item.style.boxShadow).toBe('');
-  });
-
-  it('applies the lift through a class toggled by drag state', () => {
-    // Asserts the mechanism: a `dragging` flag selecting between two class sets,
-    // which React removes on drag end regardless of motion's value plumbing.
-    expect(CODE).toMatch(/setDragging\(true\)/);
-    expect(CODE).toMatch(/setDragging\(false\)/);
-    expect(CODE).toMatch(/dragging\s*\?/);
-    expect(CODE).toContain('shadow-lg');
-    expect(CODE).toContain('shadow-none');
-  });
-
-  it('still commits the order when a drag ends', () => {
-    // The drag-end handler now also clears local state; the commit must survive.
-    expect(CODE).toMatch(/onDragEnd\(\)/);
   });
 });

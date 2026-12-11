@@ -13,9 +13,7 @@ import { FilesPage } from '@/entrypoints/options/files/FilesPage';
 
 afterEach(cleanup);
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/lib/files/storage', () => ({
   fileStorage: {

@@ -1,10 +1,10 @@
-import { mcpRegistry, initBuiltinMcpServers, registerMcpCollectors } from '@/lib/mcp';
+import { mcpRegistry, connectWorkerServers, registerMcpCollectors } from '@/lib/mcp';
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
 import { registerContextMenus } from '@/lib/prompt/context-menu';
 import { installPanelOwnership } from '@/lib/platform/panel-ownership';
 import { registerTurnHostService } from '@/lib/turn-host/service';
 import { parseTurnNotificationId } from '@/lib/shared/turn-notification-id';
-import { dropLegacyConversationsKey, migrateLegacyPanelCount } from '@/lib/platform/storage';
+import { runMigrations } from '@/lib/platform/migrations';
 
 /**
  * Brings the browser back to the front when the user acts on a completion
@@ -41,28 +41,20 @@ async function openFinishedTurn(target: {
 }
 
 export default defineBackground(() => {
-  // Release the abandoned chat-history key as early as possible.
+  // One-time data migrations, before any extension page can read what they
+  // repair.
   //
-  // Chat history moved to IndexedDB, but the old `conversations` key must still
-  // be deleted: `chrome.storage` enforces its 10 MB budget across the whole
-  // `local` area, so as long as that key sits there it can starve *every* other
-  // write — saving a provider or a model choice included.
+  // They belong to the background because every entry path runs it first: the
+  // options page can be opened directly (right-click → Options), and the side
+  // panel reads the layout on mount — a migration that landed later would show
+  // the user a single panel and a full storage quota for a frame.
   //
-  // This belongs in the background, not the side panel: the options page can be
-  // opened first (right-click → Options) and would otherwise hit a full quota.
-  // The background runs before any extension page in every entry path.
-  dropLegacyConversationsKey().catch((error: Error) =>
-    console.error('[Lumo] Failed to release legacy conversation storage:', error),
-  );
-
-  // Turn a stored panel *count* into an explicit panel *order*.
-  //
-  // Runs here, before any extension page, for the same reason as above: the side
-  // panel reads the layout on mount, so the migration has to land first or the
-  // first render would fall back to a single panel and the user's split view
-  // would appear to have been forgotten.
-  migrateLegacyPanelCount().catch((error: Error) =>
-    console.error('[Lumo] Failed to migrate the split view layout:', error),
+  // The pass is version-gated (`lib/platform/migrations.ts`), so it costs one
+  // `storage.local` read on a start where there is nothing to do, instead of the
+  // `remove`/`get`/`set` sequence each migration used to run on every worker
+  // cold start.
+  runMigrations().catch((error: Error) =>
+    console.error('[Lumo] Failed to run the storage migrations:', error),
   );
 
   // Session storage defaults to TRUSTED_CONTEXTS only, which already covers the
@@ -119,8 +111,12 @@ export default defineBackground(() => {
   // work (see `lib/platform/panel-ownership.ts`).
   installPanelOwnership();
 
-  // Initialize all built-in MCP servers
-  initBuiltinMcpServers().then(() => {
+  // Register every server this context knows about, then connect only the ones
+  // the worker owns. It exports those as `tools:catalog` and executes them for
+  // the turn host, so they must be `connected`; an HTTP/SSE endpoint or an
+  // extension provider is the *host's* session (`lib/mcp/execution-owner.ts`),
+  // and connecting it here was a second stream nobody read.
+  connectWorkerServers().then(() => {
     console.log('[Lumo] MCP servers initialized:', mcpRegistry.getAllStates());
   }).catch((error) => {
     console.error('[Lumo] Failed to initialize MCP servers:', error);

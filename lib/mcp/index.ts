@@ -52,6 +52,7 @@ export { refreshBrokeredTools, isBrokered } from './broker-state';
 export {
   connectOwnedServers,
   connectAllInBackground,
+  connectWorkerServers,
   initBuiltinMcpServers,
   startMcpRuntime,
 } from './connect';

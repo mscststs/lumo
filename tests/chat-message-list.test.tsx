@@ -6,9 +6,7 @@ import type { ChatMessage, Conversation } from '@/types';
 // `ChatMessageList` pulls in i18n, motion and Streamdown. None of them matter
 // for reconciliation, so stub the leaves down to a marker element that carries
 // the message id — that is all we need to track DOM identity.
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 vi.mock('@/components/chat/MessageBubble', () => ({
   MessageBubble: ({ message, isStreaming }: { message: ChatMessage; isStreaming?: boolean }) => (

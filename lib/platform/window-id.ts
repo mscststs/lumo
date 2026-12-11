@@ -15,6 +15,14 @@
  * The window ID is fetched once at mount time and never changes (a side panel
  * cannot migrate between windows). Components that depend on it gate their
  * initialization on the value being available (non-null).
+ *
+ * ## Failure is unresolved, not invented
+ *
+ * If the query fails, the value stays `null` and the panel renders nothing, the
+ * same rule `use-panel-scope` follows for an unresolved scope. A fabricated id
+ * would key the conversation pointer, the composer draft, the layout and the
+ * turn host's slot under a scope no other context can derive, so the data would
+ * be written and never read again — a broken panel that also leaks state.
  */
 
 import { createContext, useContext, useEffect, useState } from 'react';
@@ -29,16 +37,18 @@ export function useWindowIdInit(): number | null {
 
   useEffect(() => {
     let cancelled = false;
-    chrome.windows.getCurrent().then((win) => {
-      if (!cancelled && win.id != null) {
-        setWindowId(win.id);
-      }
-    }).catch(() => {
-      // Fallback: if somehow windows API fails, use a random ID so the
-      // instance at least doesn't collide with others in the same session.
-      if (!cancelled) setWindowId(Math.floor(Math.random() * 1_000_000));
-    });
-    return () => { cancelled = true; };
+    chrome.windows
+      .getCurrent()
+      .then((win) => {
+        if (!cancelled && win.id != null) setWindowId(win.id);
+      })
+      .catch((error: unknown) => {
+        // Leave the value unresolved: see "Failure is unresolved, not invented".
+        console.error('[Lumo] Could not read the current window id:', error);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return windowId;

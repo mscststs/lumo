@@ -13,14 +13,9 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { runMcpCli, type McpCliFs } from '@/lib/shell/mcp-cli';
-import type {
-  NormalizedToolResult,
-  ToolGateway,
-  ToolServerSummary,
-  ToolSummary,
-} from '@/lib/tools/gateway';
-import { pickServer, pickTool } from '@/lib/tools/resolve';
+import { runMcpCli } from '@/lib/shell/mcp-cli';
+import type { NormalizedToolResult } from '@/lib/tools/gateway';
+import { fakeGateway, memoryFs } from './helpers/mcp-cli';
 
 /** The text a page tool actually returns: one JSON object, no envelope. */
 const PAGE_JSON = JSON.stringify({
@@ -35,40 +30,16 @@ const RESULT: NormalizedToolResult = {
   isError: false,
 };
 
-function createGateway(result: NormalizedToolResult = RESULT): ToolGateway {
-  const server: ToolServerSummary = {
-    id: 'page-interact',
-    name: 'Page Interaction',
-    status: 'connected',
-    enabled: true,
-    builtin: true,
-    toolCount: 1,
-  };
-  const tool: ToolSummary = {
-    name: 'page_read',
-    description: 'Read the page as Markdown',
-    returns: 'json {url, title, markdown, limit{truncated}}',
-    inputSchema: { type: 'object', properties: {} },
-  };
-  return {
-    listServers: () => [server],
-    listTools: () => [tool],
-    resolveServer: (query) => pickServer([server], query, () => server.id),
-    resolveTool: (serverId, query) => pickTool([tool], serverId, query),
-    invoke: async () => result,
-  };
-}
-
-function createFs(): McpCliFs {
-  return {
-    resolvePath: (_base, path) => path,
-    mkdir: async () => undefined,
-    writeFile: async () => undefined,
-  };
-}
-
 async function cli(args: string[], result: NormalizedToolResult = RESULT) {
-  return runMcpCli(args, { gateway: createGateway(result), fs: createFs(), cwd: '/', stdin: '' });
+  return runMcpCli(args, {
+    gateway: fakeGateway({
+      tool: { name: 'page_read', description: 'Read the page as Markdown', returns: 'json {url, title, markdown, limit{truncated}}' },
+      result,
+    }),
+    fs: memoryFs().fs,
+    cwd: '/',
+    stdin: '',
+  });
 }
 
 describe('mcp call output', () => {
@@ -154,12 +125,15 @@ describe('mcp describe', () => {
   });
 
   it('says nothing about returns when the server does not declare it', async () => {
-    const gateway = createGateway();
+    const gateway = fakeGateway({
+      tool: { name: 'page_read', description: 'Read the page as Markdown', returns: 'json {url, title, markdown, limit{truncated}}' },
+      result: RESULT,
+    });
     const tool = gateway.listTools('page-interact')[0]!;
     const { returns: _ignored, ...withoutReturns } = tool;
     const result = await runMcpCli(['describe', 'page_read'], {
       gateway: { ...gateway, listTools: () => [withoutReturns], resolveTool: () => withoutReturns },
-      fs: createFs(),
+      fs: memoryFs().fs,
       cwd: '/',
       stdin: '',
     });

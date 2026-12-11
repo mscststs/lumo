@@ -51,7 +51,6 @@ vi.mock('@/lib/platform/storage', () => ({
 
 vi.mock('@/lib/files/storage', () => ({
   fileStorage: {
-    migrateLegacyShellArtifacts: async () => {},
     pruneTempFiles: async () => {},
   },
 }));

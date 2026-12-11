@@ -1146,21 +1146,6 @@ class FileStorage {
   }
 
   /**
-   * Remove the zero-byte `dev/null` that pre-`/dev` shell builds wrote.
-   *
-   * Lives here rather than in the VFS, where it used to run on every shell
-   * execution: a one-time data repair is storage's job, and a real user file
-   * that happens to be named `dev/null` must not be rewritten by a shell read.
-   */
-  async migrateLegacyShellArtifacts(): Promise<void> {
-    const metadata = await this.getMetadata('dev/null');
-    if (!metadata || metadata.size > 0) return;
-    await this.deleteFile('dev/null');
-    const remaining = await this.listByPrefix('dev/');
-    if (remaining.length === 0) await this.deleteDirectory('dev').catch(() => undefined);
-  }
-
-  /**
    * Delete scratch files older than `retentionMs`, then drop scratch directory
    * records that no longer hold anything.
    *

@@ -1,18 +1,18 @@
 /**
- * Housekeeping for the file library: one-time repairs and scratch-file retention.
+ * Housekeeping for the file library: scratch-file retention.
  *
  * Called from the one pass every context runs exactly once (MCP registration) —
  * not because it has anything to do with MCP, but because that pass is the
- * existing per-context "started" hook. The repair itself used to be smuggled into
- * the shell's VFS refresh path, which meant it ran once per shell command.
+ * existing per-context "started" hook. The one-time repairs that used to live
+ * here have either moved into `lib/platform/migrations.ts` (version-gated, run
+ * once) or been retired with the builds that produced the data.
  */
 
 import { fileStorage } from './storage';
 
-/** Migrate legacy artefacts, then drop expired scratch files. Never throws. */
+/** Drop expired scratch files. Never throws. */
 export function runFileHousekeeping(): void {
   void fileStorage
-    .migrateLegacyShellArtifacts()
-    .then(() => fileStorage.pruneTempFiles())
+    .pruneTempFiles()
     .catch((error) => console.warn('[lumo] file housekeeping failed:', error));
 }

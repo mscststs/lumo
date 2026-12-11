@@ -10,30 +10,11 @@
 import 'fake-indexeddb/auto';
 import { describe, it, expect, vi } from 'vitest';
 import { renderHook, act, waitFor } from '@testing-library/react';
-import type {
-  ChatMessage,
-  ChatMessagePart,
-  ModelConfig,
-  ProviderConfig,
-} from '@/types';
+import type { ChatMessage, ChatMessagePart, ModelConfig } from '@/types';
+import { providerWithModel } from './helpers/fixtures';
+import { flush, installChatChrome } from './helpers/chat-panel';
 
-const provider: ProviderConfig = {
-  id: 'p1',
-  name: 'P',
-  type: 'openai-chat',
-  baseUrl: 'https://x/v1',
-  apiKey: 'k',
-  models: [
-    {
-      id: 'm1',
-      modelId: 'gpt-x',
-      displayName: 'M',
-      isVision: false,
-      contextWindow: 1_000_000,
-    },
-  ],
-};
-const model: ModelConfig = provider.models[0]!;
+const { provider, model } = providerWithModel();
 
 /** What the mocked user settings report; the mode under test flips per case. */
 let busySend: 'steer' | 'interrupt' = 'interrupt';
@@ -67,12 +48,11 @@ const chatStream = vi.fn(async (opts: StreamOptions) => {
   );
 });
 
-vi.mock('@/lib/ai', () => ({
-  isOcrAvailable: async () => false,
-  resumeFingerprint: () => 'fp',
-  generateCompactionSummary: async () => ({ text: 'SUMMARY' }),
-  chatStream: (opts: StreamOptions) => chatStream(opts),
-}));
+vi.mock('@/lib/ai', async () =>
+  (await import('./helpers/chat-panel')).aiModuleMock(chatStream, {
+    generateCompactionSummary: async () => ({ text: 'SUMMARY' }),
+  }),
+);
 
 vi.mock('@/lib/prompt/turn-prompt', () => ({
   buildTurnSystemPrompt: async () => undefined,
@@ -99,22 +79,9 @@ const { useChatStream } = await import('@/store/useChatStream');
 function stubChrome() {
   chatStream.mockClear();
   busySend = 'interrupt';
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => {
-          Object.assign(store, o);
-        },
-      },
-      session: { get: async () => ({}), set: async () => {} },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 }
 
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const send = (
   handleSend: ReturnType<typeof useChatStream>['handleSend'],
@@ -137,7 +104,7 @@ describe('busy send: interrupt', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     expect(result.current.isStreaming).toBe(true);
     expect(chatStream).toHaveBeenCalledTimes(1);
@@ -146,7 +113,7 @@ describe('busy send: interrupt', () => {
       void send(result.current.handleSend, 'stop that');
       // The replacement request only starts once the aborted turn is written.
       await waitFor(() => expect(chatStream).toHaveBeenCalledTimes(2), { timeout: 5000 });
-      await sleep(200);
+      await flush(200);
     });
 
     // Nothing is queued in this mode: the message went straight through.
@@ -170,14 +137,14 @@ describe('busy send: interrupt', () => {
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     expect(result.current.isStreaming).toBe(true);
 
     await act(async () => {
       // No model selected: interrupting would abandon the reply for nothing.
       void send(result.current.handleSend, 'later', () => undefined);
-      await sleep(60);
+      await flush(60);
     });
 
     expect(chatStream).toHaveBeenCalledTimes(1);
@@ -191,16 +158,16 @@ describe('busy send: interrupt', () => {
     const { result } = renderHook(() => useChatStream({ slot: 0 }));
     // Let the settings read land before sending.
     await act(async () => {
-      await sleep(20);
+      await flush(20);
     });
 
     await act(async () => {
       void send(result.current.handleSend, 'hi');
-      await sleep(80);
+      await flush(80);
     });
     await act(async () => {
       void send(result.current.handleSend, 'later');
-      await sleep(60);
+      await flush(60);
     });
 
     expect(chatStream).toHaveBeenCalledTimes(1);

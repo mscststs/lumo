@@ -18,9 +18,7 @@ import { render, fireEvent } from '@testing-library/react';
 import { ChatInput } from '@/components/chat/ChatInput';
 import type { UISettings } from '@/types';
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
-}));
+vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
 const settings = { pasteThreshold: 500, sendKey: 'enter' } as UISettings;
 

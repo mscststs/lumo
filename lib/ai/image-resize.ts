@@ -1,11 +1,14 @@
 /**
- * Downscale an image so a provider will accept it.
+ * Downscale an image so a provider will accept it — and so it costs no more than
+ * it has to.
  *
- * Providers take screenshots up to a byte limit, not a pixel limit: Anthropic
- * rejects an image over 5 MB of base64 outright, which reads as "the model
- * cannot see images" and fails the *whole* request. Resizing is the only answer
- * that keeps the image visible — dropping it to text is the fallback, and it
- * loses exactly the thing the tool was called for.
+ * Two independent limits decide that. **Bytes**: Anthropic rejects an image over
+ * 5 MB of base64 outright, which reads as "the model cannot see images" and
+ * fails the *whole* request. **Pixels**: the longest edge bounds the vision
+ * tokens a frame costs, so a Retina screenshot that compressed small still
+ * decodes into a large bill. Resizing is the only answer that keeps the image
+ * visible — dropping it to text is the fallback, and it loses exactly the thing
+ * the tool was called for.
  *
  * Deliberately browser-native: `createImageBitmap` + `OffscreenCanvas` are in
  * every context a turn can run in (side panel, offscreen host, preview), so no
@@ -13,16 +16,14 @@
  * engine), {@link resizeImage} answers `null` and the projection degrades to
  * text — the same behaviour as before this module existed.
  *
- * The decode is the expensive part, so callers must gate on the encoded size
- * first: a payload already inside the budget is never decoded, which is also
- * what makes the projection idempotent (a resized result is under the budget on
- * the next pass).
- *
- * By the same token the pixel size is only known after decoding, so `maxEdge` is
- * applied **when** a resize happens, not as an independent trigger: a 3 MB,
- * 8000-pixel-wide PNG that every provider accepts is left alone. Enforcing the
- * edge unconditionally would mean decoding every screenshot on every turn to
- * enforce a limit no provider rejects.
+ * The decode is the expensive part, so a payload that already fits is never
+ * decoded: both gates are answered from the base64 prefix, because every format
+ * we inline declares its dimensions in the header. That makes the projection
+ * idempotent — a resized result is inside both limits on the next pass — and it
+ * keeps a Retina screenshot from travelling at 2811x1907 just because its PNG
+ * compressed below the byte budget. Bytes and pixels are independent triggers:
+ * a provider decodes the frame, and a 4 MB image at 8000px costs the model four
+ * times the vision tokens of the same bytes at 2000px.
  */
 
 import { base64FromBytes, bytesFromBase64 } from '@/lib/shared/encoding';
@@ -52,6 +53,12 @@ interface InputImage {
   mimeType: string;
 }
 
+/** Pixel dimensions read from an image header. */
+interface ImageSize {
+  width: number;
+  height: number;
+}
+
 /** The resize contract the projection calls. */
 export type ImageResizer = (
   image: InputImage,
@@ -70,6 +77,170 @@ const SCALE_STEPS = [1, 0.75, 0.55, 0.4, 0.28];
 /** Decoded size of a base64 payload, without decoding it. */
 function approximateBytes(base64: string): number {
   return Math.floor((base64.length * 3) / 4);
+}
+
+// ---------------------------------------------------------------------------
+// Header measurement
+// ---------------------------------------------------------------------------
+
+/**
+ * How far into a JPEG the marker walk may look for the frame header.
+ *
+ * A screenshot JPEG carries an EXIF/ICC segment or two before its SOF, so the
+ * dimensions rarely sit in the first kilobyte; a quarter megabyte covers every
+ * realistic case without decoding the whole payload.
+ */
+const JPEG_SCAN_BYTES = 256 * 1024;
+
+/** Decoded length of a base64 string, or the prefix that decodes to `byteLength`. */
+function base64Prefix(base64: string, byteLength: number): string {
+  const chars = Math.ceil((byteLength / 3) * 4);
+  if (base64.length <= chars) return base64;
+  const aligned = chars - (chars % 4);
+  return base64.slice(0, aligned);
+}
+
+function u16be(bytes: Uint8Array, at: number): number {
+  return (bytes[at]! << 8) | bytes[at + 1]!;
+}
+
+function u32be(bytes: Uint8Array, at: number): number {
+  return (
+    ((bytes[at]! << 24) | (bytes[at + 1]! << 16) | (bytes[at + 2]! << 8) | bytes[at + 3]!) >>> 0
+  );
+}
+
+function u16le(bytes: Uint8Array, at: number): number {
+  return bytes[at]! | (bytes[at + 1]! << 8);
+}
+
+function u24le(bytes: Uint8Array, at: number): number {
+  return bytes[at]! | (bytes[at + 1]! << 8) | (bytes[at + 2]! << 16);
+}
+
+function matches(bytes: Uint8Array, at: number, ascii: string): boolean {
+  for (let index = 0; index < ascii.length; index += 1) {
+    if (bytes[at + index] !== ascii.charCodeAt(index)) return false;
+  }
+  return true;
+}
+
+/** Clamp + reject degenerate headers, so a corrupt byte cannot claim 0px. */
+function sizeOf(width: number, height: number): ImageSize | null {
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return null;
+  if (width <= 0 || height <= 0) return null;
+  return { width, height };
+}
+
+function measurePng(bytes: Uint8Array): ImageSize | null {
+  // 8-byte signature, then the IHDR length/type, then width and height.
+  if (bytes.length < 24) return null;
+  if (!matches(bytes, 12, 'IHDR')) return null;
+  return sizeOf(u32be(bytes, 16), u32be(bytes, 20));
+}
+
+function measureGif(bytes: Uint8Array): ImageSize | null {
+  if (bytes.length < 10) return null;
+  return sizeOf(u16le(bytes, 6), u16le(bytes, 8));
+}
+
+function measureWebp(bytes: Uint8Array): ImageSize | null {
+  if (matches(bytes, 12, 'VP8X') && bytes.length >= 30) {
+    return sizeOf(1 + u24le(bytes, 24), 1 + u24le(bytes, 27));
+  }
+  if (matches(bytes, 12, 'VP8L') && bytes.length >= 25) {
+    // 0x2f, then a 32-bit LE word holding 14-bit (width-1) and (height-1).
+    if (bytes[20] !== 0x2f) return null;
+    const packed = u16le(bytes, 21) | (bytes[23]! << 16) | (bytes[24]! << 24);
+    return sizeOf(1 + (packed & 0x3fff), 1 + ((packed >>> 14) & 0x3fff));
+  }
+  if (matches(bytes, 12, 'VP8 ') && bytes.length >= 30) {
+    // Lossy: a 3-byte start code, then 14-bit dimensions.
+    if (bytes[23] !== 0x9d || bytes[24] !== 0x01 || bytes[25] !== 0x2a) return null;
+    return sizeOf(u16le(bytes, 26) & 0x3fff, u16le(bytes, 28) & 0x3fff);
+  }
+  return null;
+}
+
+/** Markers that carry no length field. */
+function isStandaloneMarker(marker: number): boolean {
+  return marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7);
+}
+
+/** SOF0..SOF15 minus the DHT/JPG/DAC gaps; each carries the frame size. */
+function isFrameMarker(marker: number): boolean {
+  return (
+    (marker >= 0xc0 && marker <= 0xc3) ||
+    (marker >= 0xc5 && marker <= 0xc7) ||
+    (marker >= 0xc9 && marker <= 0xcb) ||
+    (marker >= 0xcd && marker <= 0xcf)
+  );
+}
+
+function measureJpeg(bytes: Uint8Array): ImageSize | null {
+  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  let at = 2;
+  while (at + 3 < bytes.length) {
+    if (bytes[at] !== 0xff) {
+      at += 1;
+      continue;
+    }
+    const marker = bytes[at + 1]!;
+    if (marker === 0xff) {
+      at += 1;
+      continue;
+    }
+    if (isStandaloneMarker(marker)) {
+      at += 2;
+      continue;
+    }
+    if (marker === 0xd9 || marker === 0xda) return null;
+    const length = u16be(bytes, at + 2);
+    if (length < 2) return null;
+    if (isFrameMarker(marker)) return sizeOf(u16be(bytes, at + 7), u16be(bytes, at + 5));
+    at += 2 + length;
+  }
+  return null;
+}
+
+/**
+ * Pixel dimensions of an inlinable image, read from its header.
+ *
+ * Answers `null` for an unsupported or truncated payload; callers then keep the
+ * image as it is rather than paying a decode to learn nothing.
+ */
+export function measureImage(data: string): ImageSize | null {
+  // Stored payloads are already unwrapped, but a caller may hand over a data URL
+  // and a malformed string must degrade to "unknown", never throw out of a turn.
+  const base64 = data.startsWith('data:') ? data.slice(data.indexOf(',') + 1) : data;
+  try {
+    const head = bytesFromBase64(base64Prefix(base64, 32));
+    if (head.length >= 24 && head[0] === 0x89 && matches(head, 1, 'PNG')) return measurePng(head);
+    if (head.length >= 6 && matches(head, 0, 'GIF8')) return measureGif(head);
+    if (head.length >= 16 && matches(head, 0, 'RIFF') && matches(head, 8, 'WEBP')) {
+      return measureWebp(head);
+    }
+    if (head.length >= 2 && head[0] === 0xff && head[1] === 0xd8) {
+      return measureJpeg(bytesFromBase64(base64Prefix(base64, JPEG_SCAN_BYTES)));
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether an image can travel as it is — inside the byte budget *and* inside the
+ * edge limit, with both read from the header so nothing is decoded.
+ *
+ * The single rule both the projection and {@link resizeImage} consult, which is
+ * what makes a second projection a no-op.
+ */
+export function fitsInline(image: InputImage, limits: ImageResizeLimits): boolean {
+  if (approximateBytes(image.data) > limits.maxBytes) return false;
+  const size = measureImage(image.data);
+  if (!size) return true;
+  return Math.max(size.width, size.height) <= limits.maxEdge;
 }
 
 /** Whether this runtime can decode and encode images at all. */
@@ -138,7 +309,7 @@ async function encodeFitting(
  * may call this on every image and pay only a length check.
  */
 export async function resizeImage(image: InputImage, limits: ImageResizeLimits): Promise<ResizedImage | null> {
-  if (approximateBytes(image.data) <= limits.maxBytes) return null;
+  if (fitsInline(image, limits)) return null;
 
   const bitmap = await decode(image);
   if (!bitmap) return null;

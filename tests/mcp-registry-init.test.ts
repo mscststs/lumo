@@ -93,7 +93,6 @@ vi.mock('@/lib/mcp/extension-registry', () => ({
 
 vi.mock('@/lib/files/storage', () => ({
   fileStorage: {
-    migrateLegacyShellArtifacts: async () => {},
     pruneTempFiles: async () => {},
   },
 }));

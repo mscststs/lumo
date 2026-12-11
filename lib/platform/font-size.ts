@@ -1,5 +1,4 @@
-import { useCallback, useEffect } from 'react';
-import { storage } from '@/lib/platform/storage';
+import { useCallback } from 'react';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import type { FontSize, UISettings } from '@/types';
 
@@ -32,31 +31,12 @@ export function applyFontSize(size: FontSize) {
 /**
  * Keeps the font size in sync for the lifetime of the page.
  *
- * Does *not* perform the initial paint: `theme-preload.js` paints the mirrored
- * value before the first frame and `bootstrapPage` paints the authoritative
- * one before React mounts. This component only reacts to changes from other
- * contexts (e.g. the options page updating the setting while sidepanel is open).
+ * Performs *no* storage read: `theme-preload.js` paints the mirrored value
+ * before the first frame and `bootstrapPage` paints the authoritative one before
+ * React mounts. This component only reacts to changes from other contexts (e.g.
+ * the options page updating the setting while the side panel is open).
  */
 export function FontSizeInit() {
-  useEffect(() => {
-    let cancelled = false;
-
-    storage
-      .getUISettings()
-      .then((settings) => {
-        if (!cancelled && settings.fontSize) {
-          applyFontSize(settings.fontSize);
-        }
-      })
-      .catch((error) => {
-        console.error('[Lumo] Failed to reconcile font size:', error);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   useStorageWatch<UISettings>(
     'uiSettings',
     useCallback((newValue) => {

@@ -27,6 +27,7 @@ import {
   resolveScope,
   tabScope,
   windowScope,
+  type PanelScope,
 } from '@/lib/platform/panel-scope';
 import { clearScopeState, copyScopeState } from '@/lib/platform/panel-storage';
 import {
@@ -48,15 +49,20 @@ import type { UISettings } from '@/types';
  * Read the resolved scope. `null` until the root has resolved it.
  *
  * Falls back to window scope when the published scope is still `null` but the
- * window is known. The side panel root never renders this early (it resolves both
- * before mounting anything), so the fallback exists for the one other way these
- * hooks are used: a panel rendered on its own — tests, and any surface that
- * mounts the chat tree without the side panel's root.
+ * window is known. That value is *derivable* rather than invented — it is exactly
+ * the key `windowScope` produces — so it cannot point at state no context can
+ * find again. The side panel root publishes the resolved scope before the chat
+ * tree mounts, so this branch serves the other supported shape: a chat tree
+ * mounted without the root (component tests, and any surface that renders the
+ * conversation on its own).
+ *
+ * A tab-scoped panel is never affected: the root publishes the tab scope first,
+ * and its `{scope && …}` gate keeps the tree unmounted until it does.
  */
-export function usePanelScope() {
+export function usePanelScope(): PanelScope | null {
   const published = useSyncExternalStore(subscribePanelScope, getPanelScope, getPanelScope);
-  const windowId = useWindowId();
   if (published) return published;
+  const windowId = useWindowId();
   return windowId == null ? null : windowScope(windowId);
 }
 

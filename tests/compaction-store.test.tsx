@@ -9,6 +9,7 @@ import 'fake-indexeddb/auto';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import type { ChatMessagePart, ProviderConfig, ModelConfig } from '@/types';
+import { installChatChrome } from './helpers/chat-panel';
 
 const provider: ProviderConfig = {
   id: 'p1',
@@ -42,9 +43,7 @@ vi.mock('@/lib/ai', () => ({
   },
 }));
 
-vi.mock('@/lib/prompt/turn-prompt', () => ({
-  buildTurnSystemPrompt: async () => undefined,
-}));
+vi.mock('@/lib/prompt/turn-prompt', async () => (await import('./helpers/chat-panel')).turnPromptModuleMock);
 vi.mock('@/lib/platform/storage', () => ({
   storage: {
     getSystemPrompt: async () => ({ enabled: false, prompt: '' }),
@@ -62,18 +61,7 @@ const { useChatStream } = await import('@/store/useChatStream');
 beforeEach(() => {
   capturedPerSend.length = 0;
   generateSpy.mockClear();
-  const store: Record<string, unknown> = {};
-  vi.stubGlobal('chrome', {
-    storage: {
-      local: {
-        get: async (k: string) => ({ [k]: store[k] }),
-        set: async (o: Record<string, unknown>) => {
-          Object.assign(store, o);
-        },
-      },
-      onChanged: { addListener: () => {}, removeListener: () => {} },
-    },
-  });
+  installChatChrome();
 });
 
 async function send(hook: { current: ReturnType<typeof useChatStream> }, text: string) {

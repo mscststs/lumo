@@ -9,6 +9,9 @@
  * - `check-dead-exports.mjs` — exports nothing imports. `tsc` treats an exported
  *   symbol as used by definition, so a refactor that stops importing one leaves it
  *   behind with no warning.
+ * - `check-tests.mjs` — the suite's own budget. Case count, lines per file and the
+ *   expensive shortcuts (hand-rolled `chrome` stubs, source text read from a test)
+ *   may shrink but never grow.
  *
  * Both record their current state in `scripts/*-baseline.json` and fail only when
  * that state *grows*, which is what makes them safe to add to a repo that already
@@ -36,5 +39,10 @@ describe('code health', () => {
   it('introduces no new exports that nothing imports', () => {
     const output = run('scripts/check-dead-exports.mjs');
     expect(output).toContain('no new unnecessary exports');
+  });
+
+  it('keeps the test suite inside its recorded budget', () => {
+    const output = run('scripts/check-tests.mjs');
+    expect(output).toContain('test budget holds');
   });
 });
