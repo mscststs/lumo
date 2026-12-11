@@ -324,7 +324,7 @@ export async function chatStream({
       providerOptions,
       reasoning,
       rawReasoning,
-    } = createProvider(provider, model, {
+    } = await createProvider(provider, model, {
       sessionId,
     });
 

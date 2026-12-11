@@ -40,85 +40,100 @@ async function openFinishedTurn(target: {
   }
 }
 
-export default defineBackground(() => {
-  // One-time data migrations, before any extension page can read what they
-  // repair.
-  //
-  // They belong to the background because every entry path runs it first: the
-  // options page can be opened directly (right-click → Options), and the side
-  // panel reads the layout on mount — a migration that landed later would show
-  // the user a single panel and a full storage quota for a frame.
-  //
-  // The pass is version-gated (`lib/platform/migrations.ts`), so it costs one
-  // `storage.local` read on a start where there is nothing to do, instead of the
-  // `remove`/`get`/`set` sequence each migration used to run on every worker
-  // cold start.
-  runMigrations().catch((error: Error) =>
-    console.error('[Lumo] Failed to run the storage migrations:', error),
-  );
-
-  // Session storage defaults to TRUSTED_CONTEXTS only, which already covers the
-  // side panel and options page, but be explicit: the MCP session store is read
-  // from those pages and a silent access error there is hard to diagnose.
-  chrome.storage.session
-    .setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
-    .catch((error: Error) =>
-      console.error('[Lumo] Failed to set session storage access level:', error),
+/**
+ * ESM output, Chrome only.
+ *
+ * The default is an IIFE that Rollup cannot code-split, so every `import()` in
+ * the background graph is inlined into `background.js`. The locale loader
+ * (`i18n/load-locale.ts`) uses `import.meta.glob` over 55 language bundles;
+ * inlined, that put ~2 MB of translations in the service worker and made each
+ * cold start parse them. As an ES module the bundles stay shared chunks the
+ * worker fetches only for the active language.
+ *
+ * Firefox MV2 has no module background scripts, so it keeps the IIFE default.
+ */
+export default defineBackground({
+  type: { chrome: 'module' },
+  main: () => {
+    // One-time data migrations, before any extension page can read what they
+    // repair.
+    //
+    // They belong to the background because every entry path runs it first: the
+    // options page can be opened directly (right-click → Options), and the side
+    // panel reads the layout on mount — a migration that landed later would show
+    // the user a single panel and a full storage quota for a frame.
+    //
+    // The pass is version-gated (`lib/platform/migrations.ts`), so it costs one
+    // `storage.local` read on a start where there is nothing to do, instead of the
+    // `remove`/`get`/`set` sequence each migration used to run on every worker
+    // cold start.
+    runMigrations().catch((error: Error) =>
+      console.error('[Lumo] Failed to run the storage migrations:', error),
     );
 
-  // Register long-lived event collectors first and synchronously: they must be
-  // live before any `await` so events fired during a service worker cold start
-  // are not dropped. They also belong here rather than in the side panel, whose
-  // listeners would die with the panel.
-  registerMcpCollectors();
+    // Session storage defaults to TRUSTED_CONTEXTS only, which already covers the
+    // side panel and options page, but be explicit: the MCP session store is read
+    // from those pages and a silent access error there is hard to diagnose.
+    chrome.storage.session
+      .setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' })
+      .catch((error: Error) =>
+        console.error('[Lumo] Failed to set session storage access level:', error),
+      );
 
-  // Initialize WebMCP manager (handles content script injection and tool monitoring)
-  initWebMcpManager();
+    // Register long-lived event collectors first and synchronously: they must be
+    // live before any `await` so events fired during a service worker cold start
+    // are not dropped. They also belong here rather than in the side panel, whose
+    // listeners would die with the panel.
+    registerMcpCollectors();
 
-  // Register right-click context menu items (synchronous listener registration)
-  registerContextMenus();
+    // Initialize WebMCP manager (handles content script injection and tool monitoring)
+    initWebMcpManager();
 
-  // The offscreen turn host's privileged half: settings, the built-in MCP tools,
-  // the OAuth window and completion notifications. Registered synchronously here
-  // because the worker is re-created on demand and must answer on the first
-  // message after a restart.
-  registerTurnHostService();
+    // Register right-click context menu items (synchronous listener registration)
+    registerContextMenus();
 
-  // Bring the user back when they act on a completion notification.
-  //
-  // The notification is created by the side panel that owns the stream (see
-  // `lib/turn-notifier.ts`); only its click is handled here, because that
-  // listener has to be registered once rather than once per panel document.
-  chrome.notifications.onClicked.addListener((notificationId) => {
-    const target = parseTurnNotificationId(notificationId);
-    if (!target) return;
-    void openFinishedTurn(target);
-    void chrome.notifications.clear(notificationId).catch(() => {});
-  });
+    // The offscreen turn host's privileged half: settings, the built-in MCP tools,
+    // the OAuth window and completion notifications. Registered synchronously here
+    // because the worker is re-created on demand and must answer on the first
+    // message after a restart.
+    registerTurnHostService();
 
-  // Open side panel when browser action icon is clicked
-  chrome.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch((error: Error) => console.error('Failed to set panel behavior:', error));
+    // Bring the user back when they act on a completion notification.
+    //
+    // The notification is created by the side panel that owns the stream (see
+    // `lib/turn-notifier.ts`); only its click is handled here, because that
+    // listener has to be registered once rather than once per panel document.
+    chrome.notifications.onClicked.addListener((notificationId) => {
+      const target = parseTurnNotificationId(notificationId);
+      if (!target) return;
+      void openFinishedTurn(target);
+      void chrome.notifications.clear(notificationId).catch(() => {});
+    });
 
-  // Apply who owns the panel surface (window vs tab), and keep it in step with
-  // the setting and the tab strip.
-  //
-  // Synchronous listener registration matters here for the same reason as the
-  // collectors above: a freshly created tab can be clicked before the worker has
-  // finished its startup awaits, and an unregistered tab has no panel to open.
-  // No `close()`/`open()` is involved — Chrome's per-tab panel state does the
-  // work (see `lib/platform/panel-ownership.ts`).
-  installPanelOwnership();
+    // Open side panel when browser action icon is clicked
+    chrome.sidePanel
+      .setPanelBehavior({ openPanelOnActionClick: true })
+      .catch((error: Error) => console.error('Failed to set panel behavior:', error));
 
-  // Register every server this context knows about, then connect only the ones
-  // the worker owns. It exports those as `tools:catalog` and executes them for
-  // the turn host, so they must be `connected`; an HTTP/SSE endpoint or an
-  // extension provider is the *host's* session (`lib/mcp/execution-owner.ts`),
-  // and connecting it here was a second stream nobody read.
-  connectWorkerServers().then(() => {
-    console.log('[Lumo] MCP servers initialized:', mcpRegistry.getAllStates());
-  }).catch((error) => {
-    console.error('[Lumo] Failed to initialize MCP servers:', error);
-  });
+    // Apply who owns the panel surface (window vs tab), and keep it in step with
+    // the setting and the tab strip.
+    //
+    // Synchronous listener registration matters here for the same reason as the
+    // collectors above: a freshly created tab can be clicked before the worker has
+    // finished its startup awaits, and an unregistered tab has no panel to open.
+    // No `close()`/`open()` is involved — Chrome's per-tab panel state does the
+    // work (see `lib/platform/panel-ownership.ts`).
+    installPanelOwnership();
+
+    // Register every server this context knows about, then connect only the ones
+    // the worker owns. It exports those as `tools:catalog` and executes them for
+    // the turn host, so they must be `connected`; an HTTP/SSE endpoint or an
+    // extension provider is the *host's* session (`lib/mcp/execution-owner.ts`),
+    // and connecting it here was a second stream nobody read.
+    connectWorkerServers().then(() => {
+      console.log('[Lumo] MCP servers initialized:', mcpRegistry.getAllStates());
+    }).catch((error) => {
+      console.error('[Lumo] Failed to initialize MCP servers:', error);
+    });
+  },
 });

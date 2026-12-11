@@ -47,7 +47,7 @@ function model(overrides: Partial<ModelConfig> = {}): ModelConfig {
 }
 
 /** Request headers the SDK model will actually send, per its own config. */
-function requestHeaders(resolved: ReturnType<typeof createProvider>): Record<string, string> {
+function requestHeaders(resolved: Awaited<ReturnType<typeof createProvider>>): Record<string, string> {
   const config = (resolved.model as unknown as { config?: { headers?: unknown } }).config;
   const headers = config?.headers;
   if (typeof headers === 'function') return headers() as Record<string, string>;
@@ -55,7 +55,7 @@ function requestHeaders(resolved: ReturnType<typeof createProvider>): Record<str
 }
 
 /** URL the OpenAI Responses model resolves to. */
-function responsesUrl(resolved: ReturnType<typeof createProvider>): string {
+function responsesUrl(resolved: Awaited<ReturnType<typeof createProvider>>): string {
   const config = (resolved.model as unknown as { config?: { url?: unknown } }).config;
   return String(config?.url);
 }
@@ -215,26 +215,26 @@ describe('createProvider on OpenCode', () => {
     'sends the client and session headers on %s',
     async (type) => {
       const sessionId = await deriveOpenCodeSession('conv-1');
-      const headers = requestHeaders(createProvider(openCode({ type }), model(), { sessionId }));
+      const headers = requestHeaders(await createProvider(openCode({ type }), model(), { sessionId }));
       expect(headers['x-opencode-client']).toBe(OPENCODE_CLIENT);
       expect(headers['x-opencode-session']).toBe(sessionId);
     },
   );
 
-  it('omits the session header when no session is known', () => {
-    const headers = requestHeaders(createProvider(openCode(), model()));
+  it('omits the session header when no session is known', async () => {
+    const headers = requestHeaders(await createProvider(openCode(), model()));
     expect(headers['x-opencode-client']).toBe(OPENCODE_CLIENT);
     expect(headers['x-opencode-session']).toBeUndefined();
   });
 
-  it('sends no vendor headers for a custom provider', () => {
-    const headers = requestHeaders(createProvider(provider(), model(), { sessionId: 'ses_x' }));
+  it('sends no vendor headers for a custom provider', async () => {
+    const headers = requestHeaders(await createProvider(provider(), model(), { sessionId: 'ses_x' }));
     expect(headers['x-opencode-client']).toBeUndefined();
     expect(headers['x-opencode-session']).toBeUndefined();
   });
 
-  it('resolves the Responses URL onto the OpenCode path', () => {
-    expect(responsesUrl(createProvider(openCode({ type: 'openai-responses' }), model()))).toBe(
+  it('resolves the Responses URL onto the OpenCode path', async () => {
+    expect(responsesUrl(await createProvider(openCode({ type: 'openai-responses' }), model()))).toBe(
       'https://opencode.ai/inference/openai/v1/responses',
     );
   });

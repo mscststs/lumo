@@ -9,10 +9,6 @@
  * Gemini's `includeThoughts`.
  */
 
-import { createOpenResponses } from '@ai-sdk/open-responses';
-import { createGoogleGenerativeAI } from '@ai-sdk/google';
-import { createOpenAI } from '@ai-sdk/openai';
-import { createAnthropic } from '@ai-sdk/anthropic';
 import type { LanguageModel, ProviderMetadata } from 'ai';
 import type { ModelConfig, ProviderConfig } from '@/types';
 import {
@@ -67,7 +63,19 @@ interface ResolvedModel {
   rawReasoning?: boolean;
 }
 
-export function createProvider(
+/**
+ * The provider adapters are loaded on demand.
+ *
+ * They used to be four static imports, which put every vendor SDK — OpenAI,
+ * Google, Anthropic and the Responses client, ~1 MB rendered — on the side
+ * panel's startup path even though a user configures one provider and only
+ * needs it when a turn starts. Each `import()` below becomes its own chunk and
+ * is fetched when `createProvider` actually builds that provider.
+ *
+ * The function is async for that reason alone; call sites already run inside
+ * async turn/compaction/OCR paths.
+ */
+export async function createProvider(
   provider: ProviderConfig,
   model: ModelConfig,
   /**
@@ -78,7 +86,7 @@ export function createProvider(
    * header off rather than fabricating one.
    */
   options?: { sessionId?: string },
-): ResolvedModel {
+): Promise<ResolvedModel> {
   const type = normalizeProviderType(provider.type);
   const effort = resolveReasoningEffort(model.reasoningEffort);
   const reasoning = effort ? { reasoning: effort } : {};
@@ -89,6 +97,7 @@ export function createProvider(
   const headers = isOpenCodeVendor(provider) ? openCodeHeaders(options?.sessionId) : undefined;
 
   if (type === 'anthropic') {
+    const { createAnthropic } = await import('@ai-sdk/anthropic');
     const anthropic = createAnthropic({
       apiKey: provider.apiKey,
       ...(baseUrl ? { baseURL: baseUrl } : {}),
@@ -101,6 +110,7 @@ export function createProvider(
   }
 
   if (type === 'google') {
+    const { createGoogleGenerativeAI } = await import('@ai-sdk/google');
     const google = createGoogleGenerativeAI({
       apiKey: provider.apiKey,
       ...(baseUrl ? { baseURL: baseUrl } : {}),
@@ -125,6 +135,7 @@ export function createProvider(
   }
 
   if (type === 'openai-responses') {
+    const { createOpenResponses } = await import('@ai-sdk/open-responses');
     const openResponses = createOpenResponses({
       name: 'open-responses',
       url: `${baseUrl || 'https://api.openai.com/v1'}/responses`,
@@ -142,6 +153,7 @@ export function createProvider(
 
   // `openai-chat` → /chat/completions, the portable shape every
   // "OpenAI compatible" gateway implements.
+  const { createOpenAI } = await import('@ai-sdk/openai');
   const openai = createOpenAI({
     apiKey: provider.apiKey,
     baseURL: baseUrl || 'https://api.openai.com/v1',

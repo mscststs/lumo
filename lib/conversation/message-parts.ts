@@ -1,15 +1,26 @@
-import {
-  isToolUIPart,
-  getToolName,
-  type UIMessage,
-  type UIMessagePart,
-  type UIDataTypes,
-  type UITools,
-} from 'ai';
+import type { UIMessage, UIMessagePart, UIDataTypes, UITools } from 'ai';
 import type { ChatMessage, ChatMessagePart } from '@/types';
 
 /** A tool part, either a static `tool-${name}` part or a `dynamic-tool` part. */
 export type ToolPart = Extract<ChatMessagePart, { toolCallId: string }>;
+
+/**
+ * Tool-part helpers, identical to the AI SDK's `isToolUIPart` / `getToolName`.
+ *
+ * They are re-implemented here rather than imported because importing *any*
+ * value from `'ai'` pins the whole SDK (plus its gateway provider, zod and the
+ * provider adapters) into the module graph of every page that reads a stored
+ * message or a setting. `lib/platform/storage-schema.ts` reaches this file
+ * through `lib/ai/compaction`, so that import used to put ~700 KB of AI runtime
+ * on the preview page's first paint. Types only, nothing runtime.
+ */
+export function isToolUIPart(part: ChatMessagePart): part is ToolPart {
+  return part.type === 'dynamic-tool' || part.type.startsWith('tool-');
+}
+
+export function getToolName(part: ToolPart): string {
+  return part.type === 'dynamic-tool' ? part.toolName : part.type.split('-').slice(1).join('-');
+}
 
 /**
  * Read a stored message as parts.

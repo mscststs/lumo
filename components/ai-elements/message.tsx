@@ -1,8 +1,7 @@
 import * as React from 'react';
-import { Streamdown } from 'streamdown';
-import { code } from '@streamdown/code';
-import { math } from '@streamdown/math';
+import { Streamdown, type MathPlugin } from 'streamdown';
 import { cjk } from '@streamdown/cjk';
+import { code } from '@/lib/markdown/code-highlighter';
 import { cn } from '@/lib/shared/utils';
 import {
   Tooltip,
@@ -62,8 +61,53 @@ export function MessageContent({ className, children, ...props }: MessageContent
  * Hoisted to module scope on purpose: `Streamdown` memoises on a referential
  * comparison of `plugins`, so an inline object literal would allocate a new
  * identity on every render and force the whole Markdown tree to re-parse.
+ *
+ * Math is not in here: katex is ~270 KB minified and only matters once a message
+ * contains a formula, so `useLazyMathPlugin` adds it on the first idle frame.
  */
-const STREAMDOWN_PLUGINS = { code, math, cjk };
+const STREAMDOWN_BASE_PLUGINS = { code, cjk };
+
+/**
+ * Loads the katex plugin after the panel is already interactive.
+ *
+ * `@streamdown/math` pulls in katex plus `rehype-katex` — roughly 270 KB minified
+ * that used to sit on the side panel's startup path for every conversation. The
+ * import is dynamic, so it is a chunk read after first paint rather than parse
+ * work before it. Loading at idle (rather than on the first formula) means the
+ * plugin is normally ready before the model produces one, so math never flashes
+ * as raw `$…$`; the 4 s timeout only matters on a panel that stays busy.
+ *
+ * `MessageResponse` still only *uses* it when the markdown contains a `$`, which
+ * is what `remark-math` reacts to. That keeps the `plugins` identity stable for
+ * ordinary messages: streamdown re-parses whenever it changes, and re-parsing
+ * every message in a long conversation is the cost this avoids.
+ */
+function useLazyMathPlugin(): MathPlugin | null {
+  const [math, setMath] = React.useState<MathPlugin | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      void import('@streamdown/math').then(({ math: plugin }) => {
+        if (!cancelled) setMath(plugin);
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(load, { timeout: 4_000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(handle);
+      };
+    }
+    const timer = window.setTimeout(load, 2_000);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  return math;
+}
 
 const STREAMDOWN_ANIMATE_OPTIONS = { animation: "fadeIn" as const, duration: 80, stagger: 20, sep: "word" as const };
 
@@ -78,13 +122,16 @@ export const MessageResponse = React.memo(function MessageResponse({
   className,
   ...props
 }: MessageResponseProps) {
+  const needsMath = children.includes('$');
+  const math = useLazyMathPlugin();
+  const plugins = React.useMemo(
+    () => (needsMath && math ? { ...STREAMDOWN_BASE_PLUGINS, math } : STREAMDOWN_BASE_PLUGINS),
+    [needsMath, math],
+  );
+
   return (
     <div className={cn('sd-message-response break-words overflow-hidden', className)} {...props}>
-      <Streamdown
-        animated={STREAMDOWN_ANIMATE_OPTIONS}
-        plugins={STREAMDOWN_PLUGINS}
-        isAnimating={isStreaming}
-      >
+      <Streamdown animated={STREAMDOWN_ANIMATE_OPTIONS} plugins={plugins} isAnimating={isStreaming}>
         {children}
       </Streamdown>
     </div>

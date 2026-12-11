@@ -94,7 +94,9 @@ export async function generateCompactionSummary({
     provider,
     conversationId ? `${conversationId}:compaction` : undefined,
   );
-  const { model: aiModel, providerOptions, reasoning } = createProvider(provider, model, { sessionId });
+  const { model: aiModel, providerOptions, reasoning } = await createProvider(provider, model, {
+    sessionId,
+  });
   const { system, prompt } = buildSummaryPrompt(
     serializeConversationForSummary(messages),
     previousSummary,

@@ -18,10 +18,14 @@
  * readable and can be summarized again as the conversation grows.
  */
 
-import { isToolUIPart, getToolName } from 'ai';
 import { estimateMessageTokens } from '@/lib/ai/context-usage';
 import { formatContextTokens } from '@/lib/ai/context-window';
-import { normalizeMessage } from '@/lib/conversation/message-parts';
+import {
+  getToolName,
+  isToolUIPart,
+  normalizeMessage,
+  type ToolPart,
+} from '@/lib/conversation/message-parts';
 import { normalizeToolOutput } from '@/lib/ai/tool-output';
 import type {
   ChatMessage,
@@ -486,8 +490,8 @@ function textOfPart(part: ChatMessagePart): string | undefined {
   return undefined;
 }
 
-function serializeToolCall(part: ChatMessagePart): string {
-  const name = getToolName(part as never);
+function serializeToolCall(part: ToolPart): string {
+  const name = getToolName(part);
   const input = (part as { input?: unknown }).input;
   let args = '';
   try {

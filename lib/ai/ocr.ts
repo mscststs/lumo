@@ -56,7 +56,7 @@ async function ocrImage(
     // OCR runs outside any conversation, so the provider session falls back to
     // one derived from the provider itself (see `resolveProviderSessionId`).
     const sessionId = await resolveProviderSessionId(provider);
-    const { model: aiModel } = createProvider(provider, model, { sessionId });
+    const { model: aiModel } = await createProvider(provider, model, { sessionId });
     const { text } = await generateText({
       model: aiModel,
       messages: [

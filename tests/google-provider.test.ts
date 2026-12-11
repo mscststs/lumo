@@ -48,12 +48,12 @@ function model(overrides: Partial<ModelConfig> = {}): ModelConfig {
 }
 
 /** A field of the SDK model's internal config — white-box, as in the sibling suites. */
-function sdkConfig(resolved: ReturnType<typeof createProvider>): Record<string, unknown> {
+function sdkConfig(resolved: Awaited<ReturnType<typeof createProvider>>): Record<string, unknown> {
   return (resolved.model as unknown as { config: Record<string, unknown> }).config;
 }
 
 /** Request headers the SDK model will actually send, per its own config. */
-function requestHeaders(resolved: ReturnType<typeof createProvider>): Record<string, string> {
+function requestHeaders(resolved: Awaited<ReturnType<typeof createProvider>>): Record<string, string> {
   const headers = sdkConfig(resolved).headers;
   if (typeof headers === 'function') return headers() as Record<string, string>;
   return (headers as Record<string, string>) ?? {};
@@ -78,58 +78,58 @@ describe('google as a provider type', () => {
 });
 
 describe('createProvider on Google', () => {
-  it('leaves the base URL to the SDK when none is configured', () => {
+  it('leaves the base URL to the SDK when none is configured', async () => {
     expect(resolveBaseUrl(provider())).toBeUndefined();
-    expect(sdkConfig(createProvider(provider(), model())).baseURL).toBe(
+    expect(sdkConfig(await createProvider(provider(), model())).baseURL).toBe(
       'https://generativelanguage.googleapis.com/v1beta',
     );
   });
 
-  it('lets a typed base URL win, so a proxy or gateway can be pointed at', () => {
+  it('lets a typed base URL win, so a proxy or gateway can be pointed at', async () => {
     const proxied = provider({ baseUrl: 'https://gemini-gw.internal/v1beta' });
-    expect(sdkConfig(createProvider(proxied, model())).baseURL).toBe(
+    expect(sdkConfig(await createProvider(proxied, model())).baseURL).toBe(
       'https://gemini-gw.internal/v1beta',
     );
   });
 
-  it('authenticates with the key header rather than a Bearer token', () => {
-    const headers = requestHeaders(createProvider(provider(), model()));
+  it('authenticates with the key header rather than a Bearer token', async () => {
+    const headers = requestHeaders(await createProvider(provider(), model()));
     expect(headers['x-goog-api-key']).toBe('g-key');
     expect(headers.authorization).toBeUndefined();
   });
 
-  it('sends the model id unchanged', () => {
-    const resolved = createProvider(provider(), model({ modelId: 'gemini-3-pro-preview' }));
+  it('sends the model id unchanged', async () => {
+    const resolved = await createProvider(provider(), model({ modelId: 'gemini-3-pro-preview' }));
     expect((resolved.model as unknown as { modelId: string }).modelId).toBe('gemini-3-pro-preview');
   });
 
-  it('leaves reasoning off entirely by default', () => {
+  it('leaves reasoning off entirely by default', async () => {
     // Same rule as every other protocol: a model that never opted into a level
     // must produce the request it produced before the setting existed. Gemini
     // rejects `thinkingConfig` outright on models that cannot think, so an
     // unconditional option here would break them.
-    const resolved = createProvider(provider(), model());
+    const resolved = await createProvider(provider(), model());
     expect('reasoning' in resolved).toBe(false);
     expect(resolved.providerOptions).toBeUndefined();
     expect('rawReasoning' in resolved).toBe(false);
   });
 
-  it('routes a unified level and asks for the thought summary alongside it', () => {
+  it('routes a unified level and asks for the thought summary alongside it', async () => {
     // Gemini thinks silently: the level sets the budget, but `includeThoughts` is
     // what makes the thoughts come back as reasoning parts. Without it every
     // thinking model would run with an empty reasoning block, unlike Anthropic and
     // OpenAI, whose thinking is requested by the SDK.
-    const resolved = createProvider(provider(), model({ reasoningEffort: 'high' }));
+    const resolved = await createProvider(provider(), model({ reasoningEffort: 'high' }));
     expect(resolved.reasoning).toBe('high');
     expect(resolved.providerOptions?.google).toEqual({
       thinkingConfig: { includeThoughts: true },
     });
   });
 
-  it('does not need the Chat-Completions reasoning recovery', () => {
+  it('does not need the Chat-Completions reasoning recovery', async () => {
     // Gemini's own parser maps `part.thought` into reasoning parts, so the
     // gateway rewrite that exists for OpenAI-shaped streams must stay off.
-    const resolved = createProvider(provider(), model({ reasoningEffort: 'low' }));
+    const resolved = await createProvider(provider(), model({ reasoningEffort: 'low' }));
     expect(resolved.rawReasoning).toBeUndefined();
   });
 });

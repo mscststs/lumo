@@ -42,7 +42,7 @@ function model(overrides: Partial<ModelConfig> = {}): ModelConfig {
 }
 
 /** A field of the SDK model's internal config — white-box, as in the OpenCode suite. */
-function sdkConfig(resolved: ReturnType<typeof createProvider>): Record<string, unknown> {
+function sdkConfig(resolved: Awaited<ReturnType<typeof createProvider>>): Record<string, unknown> {
   return (resolved.model as unknown as { config: Record<string, unknown> }).config;
 }
 
@@ -84,13 +84,13 @@ describe('Magpie vendor', () => {
     expect(magpieBaseUrl('http://gw.internal:8080/')).toBe('http://gw.internal:8080/v1');
   });
 
-  it('sends Anthropic requests to the gateway rather than api.anthropic.com', () => {
-    const config = sdkConfig(createProvider(magpie(), model()));
+  it('sends Anthropic requests to the gateway rather than api.anthropic.com', async () => {
+    const config = sdkConfig(await createProvider(magpie(), model()));
     expect(config.baseURL).toBe('http://127.0.0.1:3425/v1');
   });
 
   it('adds no vendor headers and no routing session', async () => {
-    const headers = sdkConfig(createProvider(magpie({ type: 'openai-chat' }), model())).headers;
+    const headers = sdkConfig(await createProvider(magpie({ type: 'openai-chat' }), model())).headers;
     const resolved = typeof headers === 'function' ? headers() : headers;
     expect(Object.keys(resolved as Record<string, string>).some((k) => k.startsWith('x-opencode')))
       .toBe(false);

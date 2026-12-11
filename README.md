@@ -281,7 +281,7 @@ interpreter, or the shared Alpine VM `unkernel`. It is opt-in and parallel: with
   the VM.
 - **Build.** The kernel and the base Alpine image are vendored assets, and the
   image the extension ships is assembled from them: `npm run vendor:unkernel`
-  (about 27 MB, not committed — 43 MB of the old layout was a trimmed Debian
+  (about 26 MB, not committed — 43 MB of the old layout was a trimmed Debian
   image alone). The build cross-installs bash, GNU coreutils/grep/sed/find/diff,
   gawk, jq and ripgrep into Alpine with `apk --root`, then removes what a script
   cannot use; see [`doc/shell-unkernel.md`](doc/shell-unkernel.md) for the

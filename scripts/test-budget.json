@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 47632,
-    "files": 250,
-    "cases": 2549
+    "lines": 47742,
+    "files": 252,
+    "cases": 2557
   },
   "files": {
     "about-page.test.tsx": {
@@ -44,6 +44,10 @@
     "brokered-server.test.ts": {
       "lines": 92,
       "cases": 3
+    },
+    "build-utf8-charset.test.ts": {
+      "lines": 47,
+      "cases": 2
     },
     "busy-send.test.ts": {
       "lines": 34,
@@ -396,6 +400,10 @@
     "magpie-provider.test.ts": {
       "lines": 167,
       "cases": 14
+    },
+    "markdown-code-highlighter.test.ts": {
+      "lines": 63,
+      "cases": 6
     },
     "markdown-frontmatter.test.ts": {
       "lines": 58,

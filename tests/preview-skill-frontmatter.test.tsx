@@ -38,7 +38,7 @@ vi.mock('streamdown', () => ({
     <pre data-testid="streamdown">{children}</pre>
   ),
 }));
-vi.mock('@streamdown/code', () => ({ code: {} }));
+vi.mock('@/lib/markdown/code-highlighter', () => ({ code: {} }));
 vi.mock('@streamdown/cjk', () => ({ cjk: {} }));
 vi.mock('@/entrypoints/preview/EditorView', () => ({
   CodeEditor: ({ content }: { content: string }) => (

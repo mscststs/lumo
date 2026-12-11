@@ -1,4 +1,4 @@
-import { isToolUIPart } from 'ai';
+import { isToolUIPart } from '@/lib/conversation/message-parts';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Tool } from '@/components/ai-elements/tool';
 import { Reasoning } from '@/components/ai-elements/reasoning';

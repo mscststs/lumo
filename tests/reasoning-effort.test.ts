@@ -140,8 +140,8 @@ describe('normalizeProvider', () => {
 describe('createProvider', () => {
   const TYPES: ProviderType[] = ['openai-chat', 'openai-responses', 'anthropic', 'google'];
 
-  it.each(TYPES)('routes a unified level through the top-level setting on %s', (type) => {
-    const resolved = createProvider(
+  it.each(TYPES)('routes a unified level through the top-level setting on %s', async (type) => {
+    const resolved = await createProvider(
       provider({ type, apiKey: 'sk-test' }),
       model({ reasoningEffort: 'high' }),
     );
@@ -151,16 +151,16 @@ describe('createProvider', () => {
     expect(resolved.reasoning).toBe('high');
   });
 
-  it.each(TYPES)('omits the key entirely on %s when left on the default', (type) => {
-    const resolved = createProvider(provider({ type }), model());
+  it.each(TYPES)('omits the key entirely on %s when left on the default', async (type) => {
+    const resolved = await createProvider(provider({ type }), model());
     expect('reasoning' in resolved).toBe(false);
   });
 
-  it('sends max as the unified setting on every provider', () => {
+  it('sends max as the unified setting on every provider', async () => {
     // `max` is part of the SDK's unified union, so it travels the same route as
     // every other level and the provider adapter decides how to spell it.
     for (const type of TYPES) {
-      const resolved = createProvider(
+      const resolved = await createProvider(
         provider({ type }),
         model({ reasoningEffort: 'max' }),
       );
@@ -168,10 +168,10 @@ describe('createProvider', () => {
     }
   });
 
-  it('keeps the Responses stateless options alongside a unified level', () => {
+  it('keeps the Responses stateless options alongside a unified level', async () => {
     // The level must not displace `store: false`, which is what stops replayed
     // history from being sent as `item_reference`.
-    const resolved = createProvider(
+    const resolved = await createProvider(
       provider({ type: 'openai-responses' }),
       model({ reasoningEffort: 'low' }),
     );
@@ -179,10 +179,10 @@ describe('createProvider', () => {
     expect(resolved.providerOptions?.openai?.store).toBe(false);
   });
 
-  it('keeps the Responses stateless options alongside max', () => {
+  it('keeps the Responses stateless options alongside max', async () => {
     // Same guarantee on the branch that writes into the same options bag: this is
     // the one place a careless spread could drop `store: false`.
-    const resolved = createProvider(
+    const resolved = await createProvider(
       provider({ type: 'openai-responses' }),
       model({ reasoningEffort: 'max' }),
     );

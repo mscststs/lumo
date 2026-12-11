@@ -38,6 +38,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -48,6 +49,9 @@ import { AssetError, verifyFile } from './vendor/asset-io.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const pins = JSON.parse(readFileSync(join(root, 'scripts/vendor/unkernel.pins.json'), 'utf8'));
 const outDir = join(root, 'public/unkernel');
+
+/** Assets under `chunks/` that only exist for type-checking or debugging. */
+const NON_RUNTIME_ASSET = /\.(?:d\.mts|d\.ts|map)$/;
 const cacheDir = join(root, 'node_modules/.cache/unkernel');
 const sdkDir = join(root, 'node_modules/unkernel/dist');
 const args = new Set(process.argv.slice(2));
@@ -123,8 +127,17 @@ async function vendorSdk() {
   copy(sdkFile('virgl.mjs'), join(outDir, 'virgl.mjs'));
   copy(sdkFile('virgl.wasm'), join(outDir, 'virgl.wasm'));
   copy(sdkFile('kwvk-naga.wasm'), join(outDir, 'kwvk-naga.wasm'));
+  // Types and source maps are not runtime assets: the SDK's `index.d.mts` is
+  // 431 KB (127 KB gzipped) of TypeScript declarations that nothing loads, and
+  // it used to be copied verbatim because the whole `_chunks/` directory was.
   for (const file of readdirSync(join(sdkDir, '_chunks'))) {
+    if (NON_RUNTIME_ASSET.test(file)) continue;
     copy(join(sdkDir, '_chunks', file), join(outDir, 'chunks', file));
+  }
+  // Older vendor passes copied them; drop the leftovers so an install that has
+  // been updated in place does not keep shipping them.
+  for (const file of readdirSync(join(outDir, 'chunks'))) {
+    if (NON_RUNTIME_ASSET.test(file)) unlinkSync(join(outDir, 'chunks', file));
   }
   // The kernel is GPL-2.0 and the SDK is MIT; the notices travel with the binary.
   for (const file of ['LICENSE', 'LICENSE-MIT', 'THIRD-PARTY.md']) {

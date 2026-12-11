@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { isToolUIPart } from 'ai';
+import { isToolUIPart } from '@/lib/conversation/message-parts';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   MessageSquare,
