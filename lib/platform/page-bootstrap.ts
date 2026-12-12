@@ -1,7 +1,7 @@
 import { applyLanguage, watchLanguageChanges } from '@/i18n';
 import { applyTheme } from '@/lib/platform/theme';
 import { applyFontSize } from '@/lib/platform/font-size';
-import { normalizeTheme } from '@/lib/platform/theme-registry';
+import { normalizeSystemDarkTheme, normalizeTheme } from '@/lib/platform/theme-registry';
 import { normalizeFontSize } from '@/lib/platform/font-size-registry';
 import { storage } from '@/lib/platform/storage';
 
@@ -27,7 +27,10 @@ export async function bootstrapPage(): Promise<void> {
   try {
     const settings = await storage.getUISettings();
     await applyLanguage(settings.language);
-    applyTheme(normalizeTheme(settings.theme));
+    applyTheme(
+      normalizeTheme(settings.theme),
+      normalizeSystemDarkTheme(settings.systemDarkTheme),
+    );
     applyFontSize(normalizeFontSize(settings.fontSize));
     // Inside the try, deliberately: this used to run after the `catch`, so a
     // context without `chrome.storage` (the Vite dev server, a unit test) made

@@ -10,8 +10,10 @@
  * — anything awaited happens after the browser has painted. So `lib/theme.ts`
  * mirrors each resolved palette into `localStorage` (same extension origin, so
  * shared by sidepanel / options / preview) purely as a synchronously readable
- * cache. This file only reads that mirror; `chrome.storage.local` stays
- * authoritative and `ThemeInit` corrects the DOM if the two disagree.
+ * cache. A second mirror holds the user's `systemDarkTheme` choice, which is
+ * only consulted when the first one is missing. This file only reads those
+ * mirrors; `chrome.storage.local` stays authoritative and `ThemeInit` corrects
+ * the DOM if the two disagree.
  *
  * Why it paints an inline background rather than relying on CSS: in dev builds
  * there is no stylesheet at first paint at all. `globals.css` is imported from
@@ -42,7 +44,8 @@
     midnight: { dark: true, background: '#22242a' },
   };
   var STORAGE_KEY = 'lumo:resolved-theme';
-  var SYSTEM_DARK_THEME = 'dark';
+  var SYSTEM_DARK_KEY = 'lumo:system-dark-theme';
+  var DEFAULT_SYSTEM_DARK_THEME = 'dark';
 
   var root = document.documentElement;
   var stored = null;
@@ -61,10 +64,22 @@
   // No usable mirror: first launch, cleared storage, or a value written by a
   // build that knows a palette this one does not. Fall back to the OS
   // preference — the same choice `resolveTheme('system')` makes, and the
-  // registry's default preference is `system` anyway.
+  // registry's default preference is `system` anyway. The dark half of that
+  // choice is the user's own `systemDarkTheme`, mirrored separately so a fresh
+  // profile does not flash the shipped palette before `bootstrapPage` corrects
+  // it.
   if (name === null) {
+    var systemDark = DEFAULT_SYSTEM_DARK_THEME;
+    try {
+      var mirroredDark = localStorage.getItem(SYSTEM_DARK_KEY);
+      if (mirroredDark && THEMES[mirroredDark] && THEMES[mirroredDark].dark) {
+        systemDark = mirroredDark;
+      }
+    } catch (e) {
+      systemDark = DEFAULT_SYSTEM_DARK_THEME;
+    }
     name = window.matchMedia('(prefers-color-scheme: dark)').matches
-      ? SYSTEM_DARK_THEME
+      ? systemDark
       : 'light';
   }
 

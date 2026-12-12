@@ -2,10 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
+  DEFAULT_SYSTEM_DARK_THEME,
   DEFAULT_THEME,
-  SYSTEM_DARK_THEME,
+  SYSTEM_DARK_OPTIONS,
   THEMES,
   THEME_OPTIONS,
+  normalizeSystemDarkTheme,
   normalizeTheme,
 } from '@/lib/platform/theme-registry';
 import { themePreloadPlugin } from '@/lib/build/theme-preload-plugin';
@@ -66,8 +68,13 @@ describe('theme registry', () => {
     expect(values.at(-1)).toBe('system');
   });
 
-  it('resolves `system` to a palette that is actually registered', () => {
-    expect(SYSTEM_DARK_THEME in THEMES).toBe(true);
+  it('offers only dark palettes for the `system`-is-dark choice', () => {
+    const offered = SYSTEM_DARK_OPTIONS.map((option) => option.value);
+    // A light palette here would paint light tokens when the OS asks for dark.
+    expect(offered.filter((name) => !THEMES[name].dark)).toEqual([]);
+    expect(offered).not.toContain('light');
+    // The shipped default has to be selectable, or the initial value is unset.
+    expect(offered).toContain(DEFAULT_SYSTEM_DARK_THEME);
   });
 
   describe('normalizeTheme', () => {
@@ -83,6 +90,19 @@ describe('theme registry', () => {
       ['a non-string', 42],
     ])('falls back to the default for %s', (_label, input) => {
       expect(normalizeTheme(input)).toBe(DEFAULT_THEME);
+    });
+  });
+
+  describe('normalizeSystemDarkTheme', () => {
+    it.each([
+      ['a registered dark palette', 'midnight', 'midnight'],
+      ['the light palette', 'light', DEFAULT_SYSTEM_DARK_THEME],
+      ['`system` itself', 'system', DEFAULT_SYSTEM_DARK_THEME],
+      ['a palette from a newer build', 'solarized', DEFAULT_SYSTEM_DARK_THEME],
+      ['a missing field', undefined, DEFAULT_SYSTEM_DARK_THEME],
+      ['a non-string', 42, DEFAULT_SYSTEM_DARK_THEME],
+    ])('maps %s', (_label, input, expected) => {
+      expect(normalizeSystemDarkTheme(input)).toBe(expected);
     });
   });
 });
@@ -194,8 +214,10 @@ describe('first-paint theming', () => {
       expect(Object.keys(parsed!).sort()).toEqual(Object.keys(THEMES).sort());
     });
 
-    it('agrees with the registry on the palette `system` resolves to', () => {
-      expect(PRELOAD).toContain(`var SYSTEM_DARK_THEME = '${SYSTEM_DARK_THEME}'`);
+    it('agrees with the registry on the shipped system-dark palette', () => {
+      expect(PRELOAD).toContain(
+        `var DEFAULT_SYSTEM_DARK_THEME = '${DEFAULT_SYSTEM_DARK_THEME}'`,
+      );
     });
 
     it('sets both channels `applyTheme` uses', () => {
@@ -218,6 +240,15 @@ describe('first-paint theming', () => {
       // Reader and writer must name the same key or the mirror is never hit.
       expect(theme).toContain(`MIRROR_KEY = '${key![1]}'`);
       expect(theme).toContain('localStorage.setItem(MIRROR_KEY');
+
+      // The `system`-is-dark choice has its own mirror: without it the fallback
+      // branch paints the shipped palette and the user's choice lands a frame
+      // late.
+      const darkKey = PRELOAD.match(/var SYSTEM_DARK_KEY = '([^']+)'/);
+      expect(darkKey, 'SYSTEM_DARK_KEY not found in preload').not.toBeNull();
+      expect(theme).toContain(`SYSTEM_DARK_MIRROR_KEY = '${darkKey![1]}'`);
+      expect(theme).toContain('localStorage.setItem(SYSTEM_DARK_MIRROR_KEY');
+      expect(PRELOAD).toMatch(/localStorage\.getItem\(SYSTEM_DARK_KEY\)/);
     });
 
     it('paints inline so it works without a stylesheet', () => {

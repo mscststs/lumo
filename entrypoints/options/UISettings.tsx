@@ -7,7 +7,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { useTheme, THEME_OPTIONS } from '@/lib/platform/theme';
+import { useTheme, THEME_OPTIONS, SYSTEM_DARK_OPTIONS } from '@/lib/platform/theme';
 import { DEFAULT_FONT_SIZE, FONT_SIZE_OPTIONS } from '@/lib/platform/font-size';
 import { DEFAULT_PASTE_THRESHOLD } from '@/lib/settings/paste-threshold';
 import {
@@ -49,10 +49,12 @@ import { PanelOwnershipDialog } from '@/components/settings/PanelOwnershipDialog
 import { SendKeyBadge } from './components/SendKeyBadge';
 import { LanguagePicker } from '@/components/ui/language-picker';
 import { SettingRow } from './components/SettingRow';
+import { SettingsReveal } from './components/SettingsReveal';
 import { SettingsGroup } from './components/SettingsGroup';
 import { SettingsHeader } from './components/SettingsHeader';
 import type {
   Theme,
+  ResolvedTheme,
   FontSize,
   UISettings,
   MessageToolbarSettings,
@@ -64,7 +66,7 @@ import { applyLanguage } from '@/i18n';
 
 export function UISettingsPage() {
   const { t } = useTranslation();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, systemDarkTheme, setSystemDarkTheme } = useTheme();
   const [language, setLanguage] = useState<UISettings['language']>('auto');
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [maxSplitPanels, setMaxSplitPanels] = useState<UISettings['maxSplitPanels']>(1);
@@ -132,6 +134,10 @@ export function UISettingsPage() {
 
   const handleThemeChange = async (val: string) => {
     await setTheme(val as Theme);
+  };
+
+  const handleSystemDarkThemeChange = async (val: string) => {
+    await setSystemDarkTheme(val as ResolvedTheme);
   };
 
   const handleFontSizeChange = async (val: string) => {
@@ -294,6 +300,35 @@ export function UISettingsPage() {
             </Select>
           </SettingRow>
 
+          {/*
+            Only `system` has a question here: which palette to paint when the
+            OS turns dark. An explicit theme answers it itself, so the row is
+            unmounted rather than disabled — a greyed-out control would advertise
+            a choice that cannot take effect right now.
+          */}
+          <SettingsReveal show={theme === 'system'}>
+            <SettingRow label={t('options.ui.systemDarkTheme')}>
+              <Select
+                value={systemDarkTheme}
+                onValueChange={handleSystemDarkThemeChange}
+              >
+                <SelectTrigger
+                  className="w-40"
+                  aria-label={t('options.ui.systemDarkTheme')}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {SYSTEM_DARK_OPTIONS.map((opt) => (
+                    <SelectItem key={opt.value} value={opt.value}>
+                      {t(opt.labelKey)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </SettingRow>
+          </SettingsReveal>
+
           <SettingRow label={t('options.ui.fontSize')}>
             <Select value={String(fontSize)} onValueChange={handleFontSizeChange}>
               <SelectTrigger className="w-40" aria-label={t('options.ui.fontSize')}>
@@ -343,7 +378,7 @@ export function UISettingsPage() {
             weight. The stored value survives the switch, so coming back to tab
             scope restores the user's choice.
           */}
-          {panelScope === 'tab' && (
+          <SettingsReveal show={panelScope === 'tab'}>
             <SettingRow
               label={t('options.ui.panelNewTab')}
               description={t('options.ui.panelNewTabDesc')}
@@ -365,7 +400,7 @@ export function UISettingsPage() {
                 </SelectContent>
               </Select>
             </SettingRow>
-          )}
+          </SettingsReveal>
 
           <SettingRow
             label={t('options.ui.maxSplitPanels')}

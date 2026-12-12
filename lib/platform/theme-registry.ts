@@ -35,8 +35,45 @@ export const THEME_OPTIONS: { value: Theme; labelKey: string }[] = [
 /** Theme used when nothing valid is stored. */
 export const DEFAULT_THEME: Theme = 'system';
 
-/** Palette applied for `system` when the OS asks for dark. */
-export const SYSTEM_DARK_THEME: ResolvedTheme = 'dark';
+/**
+ * Palette `system` paints when the OS asks for dark and the user has not chosen
+ * one yet.
+ *
+ * Kept as the default rather than "whatever is registered first" so the setting
+ * ships with the behaviour existing installs already had: `system` used to mean
+ * "light/dark", and dark has to stay dark for them.
+ */
+export const DEFAULT_SYSTEM_DARK_THEME: ResolvedTheme = 'dark';
+
+/**
+ * Palettes offered for the `system`-is-dark choice, in registry order.
+ *
+ * Derived from `THEMES.dark` rather than listed separately, so a new dark
+ * palette becomes selectable the moment it is registered — and a light one can
+ * never end up here. Labels are reused from the theme options, so the choice
+ * reads with the same names the theme picker uses.
+ */
+export const SYSTEM_DARK_OPTIONS: { value: ResolvedTheme; labelKey: string }[] = (
+  Object.keys(THEMES) as ResolvedTheme[]
+)
+  .filter((name) => THEMES[name].dark)
+  .map((name) => ({ value: name, labelKey: THEMES[name].labelKey }));
+
+/**
+ * Coerce a persisted system-dark choice into a registered *dark* palette.
+ *
+ * Rejects `'light'` as firmly as an unknown string: both would leave an
+ * OS-dark page painting light tokens, and the user would have no way to tell
+ * that from "the OS is light". A missing field — every config written before
+ * this setting existed — lands on {@link DEFAULT_SYSTEM_DARK_THEME}.
+ */
+export function normalizeSystemDarkTheme(value: unknown): ResolvedTheme {
+  if (typeof value === 'string' && value in THEMES) {
+    const name = value as ResolvedTheme;
+    if (THEMES[name].dark) return name;
+  }
+  return DEFAULT_SYSTEM_DARK_THEME;
+}
 
 /**
  * Coerce an arbitrary persisted value into a known theme.

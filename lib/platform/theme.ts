@@ -2,9 +2,22 @@ import { useEffect, useState, useCallback } from 'react';
 import { storage } from '@/lib/platform/storage';
 import { useStorageWatch } from '@/lib/platform/use-storage-watch';
 import type { ResolvedTheme, Theme, UISettings } from '@/types';
-import { DEFAULT_THEME, SYSTEM_DARK_THEME, THEMES, normalizeTheme } from '@/lib/platform/theme-registry';
+import {
+  DEFAULT_SYSTEM_DARK_THEME,
+  DEFAULT_THEME,
+  THEMES,
+  normalizeSystemDarkTheme,
+  normalizeTheme,
+} from '@/lib/platform/theme-registry';
 
-export { THEMES, THEME_OPTIONS, DEFAULT_THEME, normalizeTheme } from '@/lib/platform/theme-registry';
+export {
+  THEMES,
+  THEME_OPTIONS,
+  SYSTEM_DARK_OPTIONS,
+  DEFAULT_THEME,
+  DEFAULT_SYSTEM_DARK_THEME,
+  normalizeTheme,
+} from '@/lib/platform/theme-registry';
 
 /**
  * `localStorage` key holding the last painted palette, read by
@@ -19,11 +32,22 @@ export { THEMES, THEME_OPTIONS, DEFAULT_THEME, normalizeTheme } from '@/lib/plat
  */
 const MIRROR_KEY = 'lumo:resolved-theme';
 
+/**
+ * `localStorage` key holding which palette `system` paints when the OS asks for
+ * dark, mirrored for the same reason as {@link MIRROR_KEY}.
+ *
+ * The preload needs it only in its fallback branch (no resolved mirror yet —
+ * a fresh profile, cleared storage), where it must still pick the user's
+ * dark palette rather than the shipped default. Written on every apply so it
+ * is never older than the setting itself.
+ */
+const SYSTEM_DARK_MIRROR_KEY = 'lumo:system-dark-theme';
+
 /** Resolve a preference to the palette that should actually be painted. */
-function resolveTheme(theme: Theme): ResolvedTheme {
+function resolveTheme(theme: Theme, systemDarkTheme: ResolvedTheme): ResolvedTheme {
   if (theme !== 'system') return theme;
   return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? SYSTEM_DARK_THEME
+    ? systemDarkTheme
     : 'light';
 }
 
@@ -35,12 +59,19 @@ function resolveTheme(theme: Theme): ResolvedTheme {
  *   layer on top of `.dark` as `.dark[data-theme='…']`, so each one only
  *   restates the tokens it changes.
  *
- * Also refreshes the `localStorage` mirror the preload script reads, so the
+ * `systemDarkTheme` only matters for `theme: 'system'`; it defaults to the
+ * shipped palette so a caller that predates the setting (or a config without
+ * it) paints exactly what it used to.
+ *
+ * Also refreshes the `localStorage` mirrors the preload script reads, so the
  * *next* page load in this palette starts out already correct.
  */
-export function applyTheme(theme: Theme) {
+export function applyTheme(
+  theme: Theme,
+  systemDarkTheme: ResolvedTheme = DEFAULT_SYSTEM_DARK_THEME,
+) {
   const root = document.documentElement;
-  const resolved = resolveTheme(theme);
+  const resolved = resolveTheme(theme, systemDarkTheme);
   root.classList.toggle('dark', THEMES[resolved].dark);
   root.dataset.theme = resolved;
 
@@ -64,6 +95,7 @@ export function applyTheme(theme: Theme) {
   // must not take down the paint that just succeeded.
   try {
     localStorage.setItem(MIRROR_KEY, resolved);
+    localStorage.setItem(SYSTEM_DARK_MIRROR_KEY, systemDarkTheme);
   } catch {
     // no-op
   }
@@ -71,45 +103,73 @@ export function applyTheme(theme: Theme) {
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(DEFAULT_THEME);
+  const [systemDarkTheme, setSystemDarkTheme] = useState<ResolvedTheme>(
+    DEFAULT_SYSTEM_DARK_THEME,
+  );
+
+  /** Publish both halves of the preference: what to follow, and what to paint. */
+  const apply = useCallback((settings: UISettings) => {
+    const nextTheme = normalizeTheme(settings.theme);
+    const nextSystemDark = normalizeSystemDarkTheme(settings.systemDarkTheme);
+    setTheme(nextTheme);
+    setSystemDarkTheme(nextSystemDark);
+    applyTheme(nextTheme, nextSystemDark);
+  }, []);
 
   useEffect(() => {
-    storage.getUISettings().then((settings) => {
-      const next = normalizeTheme(settings.theme);
-      setTheme(next);
-      applyTheme(next);
-    });
-  }, []);
+    storage.getUISettings().then(apply);
+  }, [apply]);
 
   // Watch for theme changes from other contexts (e.g. options page)
   useStorageWatch<UISettings>(
     'uiSettings',
-    useCallback((newValue) => {
-      if (newValue?.theme) {
-        const next = normalizeTheme(newValue.theme);
-        setTheme(next);
-        applyTheme(next);
-      }
-    }, []),
+    useCallback(
+      (newValue) => {
+        if (newValue) apply(newValue);
+      },
+      [apply],
+    ),
   );
 
   const updateTheme = async (newTheme: Theme) => {
     setTheme(newTheme);
-    applyTheme(newTheme);
+    applyTheme(newTheme, systemDarkTheme);
     const settings = await storage.getUISettings();
     await storage.setUISettings({ ...settings, theme: newTheme });
   };
 
-  return { theme, setTheme: updateTheme };
+  /**
+   * Store and paint the `system`-is-dark palette.
+   *
+   * Applied immediately even when the current theme is explicit: the choice is
+   * a preference, not a paint, and an explicit theme ignores it until the user
+   * goes back to `system`.
+   */
+  const updateSystemDarkTheme = async (newSystemDarkTheme: ResolvedTheme) => {
+    const next = normalizeSystemDarkTheme(newSystemDarkTheme);
+    setSystemDarkTheme(next);
+    applyTheme(theme, next);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, systemDarkTheme: next });
+  };
+
+  return {
+    theme,
+    setTheme: updateTheme,
+    systemDarkTheme,
+    setSystemDarkTheme: updateSystemDarkTheme,
+  };
 }
 
 /**
  * Keeps the painted theme correct for the lifetime of the page.
  *
- * Performs *no* storage read: `theme-preload.js` paints the mirrored palette
- * before the first frame and `bootstrapPage` paints the authoritative one before
- * React mounts, so a read here would be the third read of the same record on
- * every panel open and could not change the result. This component only reacts
- * to change — the OS flipping appearance, or another context editing the setting.
+ * Performs *no* storage read on mount: `theme-preload.js` paints the mirrored
+ * palette before the first frame and `bootstrapPage` paints the authoritative
+ * one before React mounts, so a read here would be the third read of the same
+ * record on every panel open and could not change the result. This component
+ * only reacts to change — the OS flipping appearance, or another context
+ * editing the setting.
  */
 export function ThemeInit() {
   useEffect(() => {
@@ -117,7 +177,7 @@ export function ThemeInit() {
     const handler = () => {
       storage.getUISettings().then((settings) => {
         if (normalizeTheme(settings.theme) === 'system') {
-          applyTheme('system');
+          applyTheme('system', normalizeSystemDarkTheme(settings.systemDarkTheme));
         }
       });
     };
@@ -131,9 +191,11 @@ export function ThemeInit() {
   useStorageWatch<UISettings>(
     'uiSettings',
     useCallback((newValue) => {
-      if (newValue?.theme) {
-        applyTheme(normalizeTheme(newValue.theme));
-      }
+      if (!newValue) return;
+      applyTheme(
+        normalizeTheme(newValue.theme),
+        normalizeSystemDarkTheme(newValue.systemDarkTheme),
+      );
     }, []),
   );
 

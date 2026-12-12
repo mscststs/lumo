@@ -263,6 +263,15 @@ export interface UISettings {
   /** `auto` follows the browser UI language; otherwise a shipped BCP-47 tag. */
   language: LanguagePreference;
   theme: Theme;
+  /**
+   * Which palette `theme: 'system'` paints when the OS asks for dark.
+   *
+   * Only ever a dark palette: a light one here would make "system says dark"
+   * paint a light UI, which is the opposite of what the preference means. An
+   * explicit theme ignores it, but the choice is kept so switching back to
+   * `system` restores it.
+   */
+  systemDarkTheme: ResolvedTheme;
   /** Global UI font size in pixels. Default is 14. */
   fontSize: FontSize;
   /** Maximum number of side-by-side chat panels (1–3). Default is 1. */

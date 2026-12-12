@@ -71,7 +71,7 @@ export function DataTransfer({
     if (result.config) {
       const settings = await storage.getUISettings();
       await applyLanguage(settings.language);
-      applyTheme(settings.theme);
+      applyTheme(settings.theme, settings.systemDarkTheme);
     }
     if (result.conversations.imported > 0) {
       await storage.bumpConversationsRevision();

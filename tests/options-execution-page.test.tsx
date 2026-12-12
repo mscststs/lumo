@@ -15,7 +15,7 @@
  * the same reason: it reports what the sidebar is still doing.
  */
 import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest';
-import { render, screen, cleanup, within } from '@testing-library/react';
+import { render, screen, cleanup, within, waitFor } from '@testing-library/react';
 import { DEFAULT_COMPACTION_SETTINGS } from '@/lib/ai/compaction';
 import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
 import { DEFAULT_TURN_NOTIFICATION } from '@/lib/settings/turn-notification';
@@ -28,6 +28,10 @@ import { captureJspi, restoreJspi, setJspi } from './helpers/jspi';
 const h = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
   setUISettings: vi.fn(async () => {}),
+  // The theme is the precondition for one row, so the mock has to be steerable
+  // rather than hard-coded — otherwise the "hidden" branch is untestable.
+  theme: 'system' as string,
+  systemDarkTheme: 'midnight' as string,
 }));
 
 vi.mock('react-i18next', () => ({
@@ -50,7 +54,13 @@ vi.mock('@/lib/platform/storage', () => ({
 // browser-side singletons that have no meaning under jsdom.
 vi.mock('@/lib/platform/theme', () => ({
   THEME_OPTIONS: [{ value: 'system', labelKey: 'options.ui.themeSystem' }],
-  useTheme: () => ({ theme: 'system', setTheme: vi.fn() }),
+  SYSTEM_DARK_OPTIONS: [{ value: 'midnight', labelKey: 'options.ui.themeMidnight' }],
+  useTheme: () => ({
+    theme: h.theme,
+    setTheme: vi.fn(),
+    systemDarkTheme: h.systemDarkTheme,
+    setSystemDarkTheme: vi.fn(),
+  }),
 }));
 
 vi.mock('@/i18n', () => ({ applyLanguage: vi.fn(async () => {}) }));
@@ -86,6 +96,7 @@ afterEach(() => {
   settings.programmaticTools = true;
   settings.panelScope = 'window';
   settings.panelNewTab = 'sync';
+  h.theme = 'system';
 });
 
 const EXECUTION_KEYS = [
@@ -166,8 +177,13 @@ describe('execution settings page', () => {
 
     render(<ExecutionSettingsPage />);
     await screen.findByText('options.execution.compactionEnabled');
-    expect(screen.queryByText('options.execution.compactionReserve')).toBeNull();
-    expect(screen.queryByText('options.execution.compactionKeepRecent')).toBeNull();
+    // `waitFor`, not a bare query: the rows leave through the same 150ms
+    // collapse every revealed settings row uses, so they are still mounted for
+    // one animation after the switch reports off.
+    await waitFor(() => {
+      expect(screen.queryByText('options.execution.compactionReserve')).toBeNull();
+      expect(screen.queryByText('options.execution.compactionKeepRecent')).toBeNull();
+    });
   });
 });
 
@@ -228,6 +244,23 @@ describe('personalization page', () => {
     const offsets = [...SIDEBAR, ...CHAT].map((key) => text.indexOf(key));
     expect(offsets).not.toContain(-1);
     expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
+  });
+
+  it('offers the system-dark palette only while the theme follows the system', async () => {
+    h.theme = 'midnight';
+    render(<UISettingsPage />);
+    await screen.findByText('options.ui.theme');
+    // An explicit palette already answers "which dark surface" itself, so the
+    // row is unmounted rather than left disabled.
+    expect(
+      screen.queryByRole('combobox', { name: 'options.ui.systemDarkTheme' }),
+    ).toBeNull();
+
+    cleanup();
+    h.theme = 'system';
+    render(<UISettingsPage />);
+
+    await screen.findByRole('combobox', { name: 'options.ui.systemDarkTheme' });
   });
 
   it('offers the new-tab row only while the panel follows the tab', async () => {

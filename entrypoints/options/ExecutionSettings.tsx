@@ -31,6 +31,7 @@ import { MaxStepsField } from './components/MaxStepsField';
 import { ReserveField } from './components/ReserveField';
 import { TokenBudgetField } from './components/TokenBudgetField';
 import { SettingRow } from './components/SettingRow';
+import { SettingsReveal } from './components/SettingsReveal';
 import { SettingsGroup } from './components/SettingsGroup';
 import { SettingsHeader } from './components/SettingsHeader';
 import type { CompactionSettings } from '@/types';
@@ -183,31 +184,29 @@ export function ExecutionSettingsPage() {
           </SettingRow>
 
           {/* Budgets only matter while compaction is on — hide them otherwise. */}
-          {compaction.enabled && (
-            <>
-              <SettingRow
-                label={t('options.execution.compactionReserve')}
-                description={t('options.execution.compactionReserveDesc')}
-              >
-                <ReserveField
-                  value={compaction.reserve}
-                  onChange={(value) => void updateCompaction({ reserve: value })}
-                />
-              </SettingRow>
+          <SettingsReveal show={compaction.enabled}>
+            <SettingRow
+              label={t('options.execution.compactionReserve')}
+              description={t('options.execution.compactionReserveDesc')}
+            >
+              <ReserveField
+                value={compaction.reserve}
+                onChange={(value) => void updateCompaction({ reserve: value })}
+              />
+            </SettingRow>
 
-              <SettingRow label={t('options.execution.compactionKeepRecent')}>
-                <TokenBudgetField
-                  value={compaction.keepRecentTokens}
-                  onChange={(value) => void updateCompaction({ keepRecentTokens: value })}
-                  presets={KEEP_RECENT_TOKEN_PRESETS}
-                  min={MIN_KEEP_RECENT_TOKENS}
-                  max={MAX_COMPACTION_TOKENS}
-                  ariaLabel={t('options.execution.compactionKeepRecent')}
-                  placeholder="20000"
-                />
-              </SettingRow>
-            </>
-          )}
+            <SettingRow label={t('options.execution.compactionKeepRecent')}>
+              <TokenBudgetField
+                value={compaction.keepRecentTokens}
+                onChange={(value) => void updateCompaction({ keepRecentTokens: value })}
+                presets={KEEP_RECENT_TOKEN_PRESETS}
+                min={MIN_KEEP_RECENT_TOKENS}
+                max={MAX_COMPACTION_TOKENS}
+                ariaLabel={t('options.execution.compactionKeepRecent')}
+                placeholder="20000"
+              />
+            </SettingRow>
+          </SettingsReveal>
         </SettingsGroup>
 
         {/* Experimental shell mode. */}
@@ -226,7 +225,7 @@ export function ExecutionSettingsPage() {
               tool, and only where the host can run the VM (offscreen + JSPI).
               Hiding the row is honest: a disabled control would advertise a
               capability this browser — or this mode — does not have. */}
-          {unkernelAvailable && programmaticTools && (
+          <SettingsReveal show={unkernelAvailable && programmaticTools}>
             <SettingRow
               label={t('options.execution.shellEngine')}
               description={t('options.execution.shellEngineDesc')}
@@ -247,7 +246,7 @@ export function ExecutionSettingsPage() {
                 </SelectContent>
               </Select>
             </SettingRow>
-          )}
+          </SettingsReveal>
         </SettingsGroup>
       </div>
     </div>

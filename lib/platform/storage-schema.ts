@@ -45,7 +45,12 @@ import {
 import { DEFAULT_MCP_SETTINGS, normalizeMcpSettings } from '@/lib/mcp/settings';
 import { normalizeProvider } from '@/lib/ai/provider-type';
 import { DEFAULT_SYSTEM_PROMPT_SETTINGS } from '@/lib/prompt/system-prompt';
-import { DEFAULT_THEME, normalizeTheme } from '@/lib/platform/theme-registry';
+import {
+  DEFAULT_SYSTEM_DARK_THEME,
+  DEFAULT_THEME,
+  normalizeSystemDarkTheme,
+  normalizeTheme,
+} from '@/lib/platform/theme-registry';
 import { DEFAULT_FONT_SIZE, normalizeFontSize } from '@/lib/platform/font-size-registry';
 import { normalizePasteThreshold, DEFAULT_PASTE_THRESHOLD } from '@/lib/settings/paste-threshold';
 import { normalizeMaxSteps, DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
@@ -222,6 +227,7 @@ function normalizeMetricVisibility(
 export const DEFAULT_UI_SETTINGS: UISettings = {
   language: 'auto',
   theme: DEFAULT_THEME,
+  systemDarkTheme: DEFAULT_SYSTEM_DARK_THEME,
   fontSize: DEFAULT_FONT_SIZE,
   maxSplitPanels: 1,
   sendKey: 'enter',
@@ -298,6 +304,11 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // (and pre-field configs). An unrecognised value would otherwise reach
       // `data-theme`, match no token block, and silently leave light tokens.
       theme: normalizeTheme(raw.theme),
+      // Which palette `system` paints when the OS is dark. A config predating
+      // this field, and one carrying a light palette here, both land on the
+      // shipped dark palette — a light choice would make "system says dark"
+      // paint light tokens with no way to notice the mistake.
+      systemDarkTheme: normalizeSystemDarkTheme(raw.systemDarkTheme),
       fontSize: normalizeFontSize(raw.fontSize),
       maxSplitPanels: raw.maxSplitPanels ?? 1,
       sendKey: raw.sendKey ?? 'enter',

@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 47933,
+    "lines": 47997,
     "files": 253,
-    "cases": 2561
+    "cases": 2563
   },
   "files": {
     "about-page.test.tsx": {
@@ -566,8 +566,8 @@
       "cases": 7
     },
     "options-execution-page.test.tsx": {
-      "lines": 252,
-      "cases": 11
+      "lines": 285,
+      "cases": 12
     },
     "options-model-reorder.test.ts": {
       "lines": 116,
@@ -894,8 +894,8 @@
       "cases": 3
     },
     "theme.test.ts": {
-      "lines": 348,
-      "cases": 23
+      "lines": 379,
+      "cases": 24
     },
     "token-usage-tooltip.test.tsx": {
       "lines": 148,
