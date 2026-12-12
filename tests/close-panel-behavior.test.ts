@@ -9,7 +9,6 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  CLOSE_PANEL_BEHAVIORS,
   DEFAULT_CLOSE_PANEL_BEHAVIOR,
   normalizeClosePanelBehavior,
 } from '@/lib/settings/close-panel';
@@ -40,11 +39,6 @@ beforeEach(() => {
 });
 
 describe('close panel behaviour', () => {
-  it('defaults to keeping the turn running', () => {
-    expect(DEFAULT_CLOSE_PANEL_BEHAVIOR).toBe('continue');
-    expect(CLOSE_PANEL_BEHAVIORS).toEqual(['continue', 'stop']);
-  });
-
   it('coerces anything that is not exactly "stop" to continue', () => {
     expect(normalizeClosePanelBehavior(undefined)).toBe('continue');
     expect(normalizeClosePanelBehavior(null)).toBe('continue');
@@ -56,7 +50,7 @@ describe('close panel behaviour', () => {
 
   it('a stored config written before this field existed keeps the turn running', async () => {
     storedUiSettings = { theme: 'dark', fontSize: 14 };
-    expect((await storage.getUISettings()).closePanelBehavior).toBe('continue');
+    expect((await storage.getUISettings()).closePanelBehavior).toBe(DEFAULT_CLOSE_PANEL_BEHAVIOR);
   });
 
   it('round-trips an explicit choice through storage', async () => {

@@ -230,6 +230,14 @@
       "baseUrlHint": "空欄の場合はプロバイダーの既定値を使用します。",
       "baseUrlHintOpencode": "空欄の場合は選択したプロトコルの OpenCode エンドポイントを使用します。",
       "baseUrlHintMagpie": "空欄の場合はローカルの Magpie ゲートウェイを使用します。",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API キー",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "モデルを追加",
@@ -243,6 +251,7 @@
       "fetchModelsError": "モデルを取得できませんでした。",
       "searchModels": "モデルを検索",
       "noMatchingModels": "一致するモデルがありません",
+      "noMatchingBaseUrl": "一致するアドレスがありません",
       "modelName": "表示名",
       "modelNamePlaceholder": "例: GPT-4o",
       "isVision": "ビジョンモデル",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "大 (17px)",
       "fontSizeVeryLarge": "特大 (18px)",
       "groupGeneral": "一般",
-      "groupSidebar": "サイドパネルとチャット",
+      "groupSidebar": "サイドパネル",
+      "groupChatInput": "チャットと入力",
       "maxSplitPanels": "並列表示するパネルの最大数",
       "maxSplitPanelsDesc": "サイドパネルが十分に広いときに横並びで表示するチャットパネルの最大数です。",
+      "runningBadge": "ツールバーバッジ",
+      "runningBadgeDesc": "実行中の返答数を拡張機能アイコンに表示し、パネルを閉じた後もバックグラウンド作業が見えるようにします。",
+      "runningBadge_background": "バックグラウンドのみ",
+      "runningBadge_always": "常に表示",
+      "runningBadge_never": "オフ",
       "sendKey": "送信キー",
       "sendKeyDesc": "Enter で送信、または任意の修飾キー（Ctrl/⌘/Alt/Shift）+ Enter で送信します。",
       "busySend": "応答中の送信",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "カスタム",
       "autoCollapseReasoning": "思考の自動折りたたみ",
       "autoCollapseReasoningDesc": "推論のストリーミングが終了したら、開いたままにせず折りたたみます。",
+      "autoCollapseReasoning_collapse": "完了後に折りたたむ",
+      "autoCollapseReasoning_expand": "展開したまま",
       "groupMessageToolbar": "メッセージツールバー",
       "toolbarCopy": "コピー",
       "toolbarRegenerate": "再生成",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "カスタム",
       "groupExperimental": "実験的",
       "programmaticTools": "プログラマティックツール",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
+      "shellEngine": "Shell エンジン",
+      "shellEngineDesc": "just-bash: JS 製 bash シミュレーター（既定）。unkernel: wasm 上の Alpine Linux 仮想マシン。",
       "closePanel": "サイドパネルを閉じたとき",
       "closePanelDesc": "長いタスクはパネルを閉じても実行を続け、開き直すと返答が表示されます。「中断」を選ぶと返答を停止します。",
       "closePanel_continue": "バックグラウンドで続行",
-      "closePanel_stop": "中断する",
-      "runningBadge": "ツールバーバッジ",
-      "runningBadgeDesc": "実行中の返答数を拡張機能アイコンに表示し、パネルを閉じた後もバックグラウンド作業が見えるようにします。",
-      "runningBadge_background": "バックグラウンドのみ",
-      "runningBadge_always": "常に表示",
-      "runningBadge_never": "オフ"
+      "closePanel_stop": "中断する"
     },
     "chatDebug": {
       "title": "デバッグ",

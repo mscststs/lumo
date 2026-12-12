@@ -230,6 +230,14 @@
       "baseUrlHint": "ಪೂರೈಕೆದಾರರ ಡೀಫಾಲ್ಟ್ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ.",
       "baseUrlHintOpencode": "ಆಯ್ಕೆಮಾಡಿದ ಪ್ರೋಟೋಕಾಲ್‌ನ OpenCode ಎಂಡ್‌ಪಾಯಿಂಟ್ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ.",
       "baseUrlHintMagpie": "ಸ್ಥಳೀಯ Magpie ಗೇಟ್‌ವೇ ಬಳಸಲು ಖಾಲಿ ಬಿಡಿ.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API ಕೀ",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "ಮಾದರಿ ಸೇರಿಸು",
@@ -243,6 +251,7 @@
       "fetchModelsError": "ಮಾದರಿಗಳನ್ನು ಪಡೆಯಲಾಗಲಿಲ್ಲ.",
       "searchModels": "ಮಾದರಿಗಳನ್ನು ಹುಡುಕಿ",
       "noMatchingModels": "ಹೊಂದಿಕೆಯಾಗುವ ಮಾದರಿಗಳಿಲ್ಲ",
+      "noMatchingBaseUrl": "ಹೊಂದಿಕೆಯಾಗುವ ವಿಳಾಸಗಳಿಲ್ಲ",
       "modelName": "ಪ್ರದರ್ಶನ ಹೆಸರು",
       "modelNamePlaceholder": "ಉದಾ. GPT-4o",
       "isVision": "ದೃಷ್ಟಿ ಮಾದರಿ",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "ದೊಡ್ಡದು (17px)",
       "fontSizeVeryLarge": "ತುಂಬಾ ದೊಡ್ಡದು (18px)",
       "groupGeneral": "ಸಾಮಾನ್ಯ",
-      "groupSidebar": "ಪಾರ್ಶ್ವ ಪ್ಯಾನೆಲ್ ಮತ್ತು ಚಾಟ್",
+      "groupSidebar": "ಪಾರ್ಶ್ವ ಪ್ಯಾನೆಲ್",
+      "groupChatInput": "ಚಾಟ್ ಮತ್ತು ಇನ್‌ಪುಟ್",
       "maxSplitPanels": "ಗರಿಷ್ಠ ಅಕ್ಕಪಕ್ಕ ಪ್ಯಾನೆಲ್‌ಗಳು",
       "maxSplitPanelsDesc": "ಪಾರ್ಶ್ವ ಪ್ಯಾನೆಲ್ ಸಾಕಷ್ಟು ಅಗಲವಾಗಿದ್ದಾಗ ಅಕ್ಕಪಕ್ಕ ತೋರಿಸುವ ಚಾಟ್ ಪ್ಯಾನೆಲ್‌ಗಳ ಗರಿಷ್ಠ ಸಂಖ್ಯೆ.",
+      "runningBadge": "ಟೂಲ್‌ಬಾರ್ ಬ್ಯಾಡ್ಜ್",
+      "runningBadgeDesc": "ವಿಸ್ತರಣೆ ಐಕಾನ್‌ನಲ್ಲಿ ಎಷ್ಟು ಉತ್ತರಗಳು ಚಾಲನೆಯಲ್ಲಿವೆ ಎಂಬುದನ್ನು ತೋರಿಸುತ್ತದೆ, ಪ್ಯಾನೆಲ್ ಮುಚ್ಚಿದ ನಂತರವೂ ಹಿನ್ನೆಲೆ ಕೆಲಸ ಕಾಣುವಂತೆ ಮಾಡುತ್ತದೆ.",
+      "runningBadge_background": "ಹಿನ್ನೆಲೆಯಲ್ಲಿ ಮಾತ್ರ",
+      "runningBadge_always": "ಯಾವಾಗಲೂ",
+      "runningBadge_never": "ಆಫ್",
       "sendKey": "ಕಳುಹಿಸುವ ಕೀ",
       "sendKeyDesc": "Enter ನಿಂದ ಕಳುಹಿಸಿ, ಅಥವಾ Enter + ಯಾವುದೇ ಮಾರ್ಪಾಡು ಕೀ (Ctrl/⌘/Alt/Shift) ನಿಂದ ಕಳುಹಿಸಿ.",
       "busySend": "ಉತ್ತರದ ವೇಳೆ",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "ಕಸ್ಟಮ್",
       "autoCollapseReasoning": "ತರ್ಕವನ್ನು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸಂಕುಚಿಸು",
       "autoCollapseReasoningDesc": "ಸ್ಟ್ರೀಮಿಂಗ್ ಮುಗಿದ ನಂತರ ತರ್ಕ ಬ್ಲಾಕ್ ತೆರೆದಿಡುವ ಬದಲು ಸಂಕುಚಿಸುತ್ತದೆ.",
+      "autoCollapseReasoning_collapse": "ಮುಗಿದ ನಂತರ ಮಡಿಸಿ",
+      "autoCollapseReasoning_expand": "ತೆರೆದಿಡಿ",
       "groupMessageToolbar": "ಸಂದೇಶ ಟೂಲ್‌ಬಾರ್",
       "toolbarCopy": "ನಕಲಿಸು",
       "toolbarRegenerate": "ಮತ್ತೆ ರಚಿಸು",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "ಕಸ್ಟಮ್",
       "groupExperimental": "ಪ್ರಾಯೋಗಿಕ",
       "programmaticTools": "ಪ್ರೋಗ್ರಾಮ್ಯಾಟಿಕ್ ಪರಿಕರಗಳು",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "ಶೆಲ್ ಎಂಜಿನ್",
+      "shellEngineDesc": "just-bash: JS bash ಸಿಮ್ಯುಲೇಟರ್ (ಡೀಫಾಲ್ಟ್). unkernel: wasm Alpine Linux ವರ್ಚುವಲ್ ಮೆಷಿನ್.",
+      "closePanel": "ಪಾರ್ಶ್ವ ಪ್ಯಾನೆಲ್ ಮುಚ್ಚಿದಾಗ",
+      "closePanelDesc": "ಪ್ಯಾನೆಲ್ ಮುಚ್ಚಿದ ನಂತರವೂ ದೀರ್ಘ ಕಾರ್ಯ ಮುಂದುವರಿಯಬಹುದು; ಉತ್ತರ ನೋಡಲು ಅದನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ. ಪ್ಯಾನೆಲ್ ಜೊತೆಗೆ ಉತ್ತರವನ್ನು ನಿಲ್ಲಿಸಲು \"ಅಡ್ಡಿಪಡಿಸಿ\" ಆಯ್ಕೆಮಾಡಿ.",
+      "closePanel_continue": "ಚಾಲನೆ ಮುಂದುವರಿಸಿ",
+      "closePanel_stop": "ಅಡ್ಡಿಪಡಿಸಿ"
     },
     "chatDebug": {
       "title": "ಡೀಬಗ್",

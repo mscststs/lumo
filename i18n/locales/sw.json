@@ -230,6 +230,14 @@
       "baseUrlHint": "Acha wazi ili kutumia chaguo-msingi la mtoa huduma.",
       "baseUrlHintOpencode": "Acha wazi ili kutumia mwisho wa OpenCode wa itifaki iliyochaguliwa.",
       "baseUrlHintMagpie": "Acha tupu ili kutumia lango la Magpie la ndani.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Ufunguo wa API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Ongeza modeli",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Imeshindwa kuleta modeli.",
       "searchModels": "Tafuta modeli",
       "noMatchingModels": "Hakuna modeli zinazolingana",
+      "noMatchingBaseUrl": "Hakuna anwani zinazolingana",
       "modelName": "Jina la kuonyesha",
       "modelNamePlaceholder": "k.m. GPT-4o",
       "isVision": "Modeli ya kuona",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Kubwa (17px)",
       "fontSizeVeryLarge": "Kubwa sana (18px)",
       "groupGeneral": "Jumla",
-      "groupSidebar": "Paneli ya pembeni na gumzo",
+      "groupSidebar": "Paneli ya pembeni",
+      "groupChatInput": "Gumzo na ingizo",
       "maxSplitPanels": "Paneli za juu kwa upande",
       "maxSplitPanelsDesc": "Idadi ya juu zaidi ya paneli za gumzo zinazoonyeshwa kwa upande wakati paneli ya pembeni ina upana wa kutosha.",
+      "runningBadge": "Beji ya upau wa zana",
+      "runningBadgeDesc": "Inaonyesha kwenye aikoni ya kiendelezi ni majibu mangapi yanayoendelea, ili kazi ya nyuma ibaki ionekane baada ya paneli kufungwa.",
+      "runningBadge_background": "Nyuma tu",
+      "runningBadge_always": "Kila wakati",
+      "runningBadge_never": "Imezimwa",
       "sendKey": "Kitufe cha kutuma",
       "sendKeyDesc": "Tuma kwa Enter, au Enter + kitufe cha kubadilisha (Ctrl/⌘/Alt/Shift).",
       "busySend": "Wakati inajibu",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Maalum",
       "autoCollapseReasoning": "Kunja mawazo kiotomatiki",
       "autoCollapseReasoningDesc": "Hukunja kizuizi cha mawazo mtiririko unapokamilika, badala ya kukiacha wazi.",
+      "autoCollapseReasoning_collapse": "Kunja baada ya kumaliza",
+      "autoCollapseReasoning_expand": "Acha wazi",
       "groupMessageToolbar": "Upau wa zana wa ujumbe",
       "toolbarCopy": "Nakili",
       "toolbarRegenerate": "Zalisha upya",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Maalum",
       "groupExperimental": "Jaribio",
       "programmaticTools": "Zana za programu",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Injini ya shell",
+      "shellEngineDesc": "just-bash: kiigaji cha bash cha JS (chaguo-msingi). unkernel: mashine pepe ya Alpine Linux kwa wasm.",
+      "closePanel": "Paneli ya pembeni inapofungwa",
+      "closePanelDesc": "Kazi ndefu inaweza kuendelea baada ya paneli kufungwa; ifungue tena ili kupata jibu. Chagua \"Katiza\" ili kusimamisha jibu pamoja na paneli.",
+      "closePanel_continue": "Endelea kuendesha",
+      "closePanel_stop": "Katiza"
     },
     "chatDebug": {
       "title": "Utatuzi",

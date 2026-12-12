@@ -1,12 +1,12 @@
 {
   "totals": {
-    "lines": 47742,
-    "files": 252,
-    "cases": 2557
+    "lines": 47933,
+    "files": 253,
+    "cases": 2561
   },
   "files": {
     "about-page.test.tsx": {
-      "lines": 243,
+      "lines": 242,
       "cases": 11
     },
     "agent-loop-metrics.test.ts": {
@@ -30,8 +30,8 @@
       "cases": 5
     },
     "background-turns.test.ts": {
-      "lines": 134,
-      "cases": 9
+      "lines": 166,
+      "cases": 10
     },
     "backup-dialogs.test.tsx": {
       "lines": 126,
@@ -50,20 +50,20 @@
       "cases": 2
     },
     "busy-send.test.ts": {
-      "lines": 34,
-      "cases": 3
+      "lines": 28,
+      "cases": 2
     },
     "chat-busy-send.test.tsx": {
       "lines": 177,
       "cases": 3
     },
     "chat-debug-page.test.tsx": {
-      "lines": 366,
-      "cases": 17
+      "lines": 342,
+      "cases": 13
     },
     "chat-header-drag-surface.test.tsx": {
-      "lines": 93,
-      "cases": 5
+      "lines": 82,
+      "cases": 4
     },
     "chat-input-autogrow.test.tsx": {
       "lines": 134,
@@ -82,7 +82,7 @@
       "cases": 5
     },
     "chat-input-queue.test.tsx": {
-      "lines": 155,
+      "lines": 144,
       "cases": 5
     },
     "chat-message-list.test.tsx": {
@@ -106,8 +106,8 @@
       "cases": 5
     },
     "chat-scroll.test.ts": {
-      "lines": 82,
-      "cases": 9
+      "lines": 76,
+      "cases": 8
     },
     "chat-stream-images.test.ts": {
       "lines": 335,
@@ -118,8 +118,8 @@
       "cases": 6
     },
     "close-panel-behavior.test.ts": {
-      "lines": 86,
-      "cases": 6
+      "lines": 80,
+      "cases": 5
     },
     "code-health.test.ts": {
       "lines": 48,
@@ -130,8 +130,8 @@
       "cases": 2
     },
     "command-settings-skill-switch.test.tsx": {
-      "lines": 50,
-      "cases": 2
+      "lines": 42,
+      "cases": 1
     },
     "compaction-loop.test.ts": {
       "lines": 544,
@@ -154,7 +154,7 @@
       "cases": 1
     },
     "compaction.test.ts": {
-      "lines": 307,
+      "lines": 305,
       "cases": 23
     },
     "composer-aria.test.tsx": {
@@ -210,8 +210,8 @@
       "cases": 1
     },
     "dialog-behaviour.test.tsx": {
-      "lines": 112,
-      "cases": 7
+      "lines": 73,
+      "cases": 3
     },
     "drop-content.test.ts": {
       "lines": 67,
@@ -230,8 +230,8 @@
       "cases": 20
     },
     "extension-discovery.test.tsx": {
-      "lines": 212,
-      "cases": 12
+      "lines": 199,
+      "cases": 11
     },
     "extension-info.test.ts": {
       "lines": 94,
@@ -278,8 +278,8 @@
       "cases": 6
     },
     "file-drop-from-os.test.tsx": {
-      "lines": 385,
-      "cases": 10
+      "lines": 360,
+      "cases": 9
     },
     "file-edit-tools.test.ts": {
       "lines": 223,
@@ -318,8 +318,8 @@
       "cases": 1
     },
     "file-tree-view.test.tsx": {
-      "lines": 168,
-      "cases": 7
+      "lines": 156,
+      "cases": 6
     },
     "files-tabs.test.tsx": {
       "lines": 197,
@@ -330,12 +330,12 @@
       "cases": 12
     },
     "google-provider.test.ts": {
-      "lines": 270,
-      "cases": 19
+      "lines": 259,
+      "cases": 18
     },
     "history-select-redirect.test.tsx": {
-      "lines": 179,
-      "cases": 1
+      "lines": 198,
+      "cases": 2
     },
     "host-gc.test.ts": {
       "lines": 128,
@@ -358,7 +358,7 @@
       "cases": 1
     },
     "image-capability.test.ts": {
-      "lines": 170,
+      "lines": 169,
       "cases": 16
     },
     "image-payload.test.ts": {
@@ -378,7 +378,7 @@
       "cases": 8
     },
     "interrupted-tool-state.test.tsx": {
-      "lines": 144,
+      "lines": 136,
       "cases": 9
     },
     "jspi-fixture.test.ts": {
@@ -410,7 +410,7 @@
       "cases": 4
     },
     "max-steps.test.ts": {
-      "lines": 96,
+      "lines": 94,
       "cases": 12
     },
     "mcp-argument-normalization.test.ts": {
@@ -440,10 +440,6 @@
     "mcp-host-connections.test.ts": {
       "lines": 303,
       "cases": 6
-    },
-    "mcp-host-wiring.test.ts": {
-      "lines": 45,
-      "cases": 3
     },
     "mcp-list-page-servers.test.ts": {
       "lines": 147,
@@ -486,8 +482,8 @@
       "cases": 6
     },
     "mcp-settings-dialog.test.tsx": {
-      "lines": 230,
-      "cases": 14
+      "lines": 227,
+      "cases": 13
     },
     "mcp-settings-page.test.tsx": {
       "lines": 194,
@@ -522,24 +518,24 @@
       "cases": 7
     },
     "message-timestamp.test.tsx": {
-      "lines": 119,
-      "cases": 6
+      "lines": 106,
+      "cases": 5
     },
     "message-toolbar-tooltips.test.tsx": {
-      "lines": 149,
-      "cases": 5
+      "lines": 124,
+      "cases": 3
     },
     "metric-visibility-migration.test.ts": {
       "lines": 50,
       "cases": 4
     },
     "model-dialog-combobox.test.tsx": {
-      "lines": 163,
-      "cases": 6
+      "lines": 150,
+      "cases": 5
     },
     "model-id-combobox.test.tsx": {
-      "lines": 193,
-      "cases": 13
+      "lines": 215,
+      "cases": 14
     },
     "new-chat.test.tsx": {
       "lines": 179,
@@ -550,8 +546,8 @@
       "cases": 19
     },
     "opencode-provider.test.ts": {
-      "lines": 262,
-      "cases": 28
+      "lines": 428,
+      "cases": 39
     },
     "options-docs-content.test.ts": {
       "lines": 41,
@@ -566,28 +562,28 @@
       "cases": 4
     },
     "options-docs-page.test.tsx": {
-      "lines": 148,
+      "lines": 145,
       "cases": 7
     },
     "options-execution-page.test.tsx": {
-      "lines": 221,
-      "cases": 10
+      "lines": 252,
+      "cases": 11
     },
     "options-model-reorder.test.ts": {
       "lines": 116,
       "cases": 13
     },
     "options-model-row.test.tsx": {
-      "lines": 145,
-      "cases": 8
+      "lines": 138,
+      "cases": 7
     },
     "options-model-validation.test.ts": {
       "lines": 159,
       "cases": 18
     },
     "options-nav-tooltip.test.tsx": {
-      "lines": 113,
-      "cases": 6
+      "lines": 98,
+      "cases": 5
     },
     "options-provider-card-layout.test.tsx": {
       "lines": 197,
@@ -598,8 +594,8 @@
       "cases": 2
     },
     "page-aria-snapshot.test.ts": {
-      "lines": 432,
-      "cases": 45
+      "lines": 425,
+      "cases": 44
     },
     "page-context.test.ts": {
       "lines": 85,
@@ -674,8 +670,8 @@
       "cases": 8
     },
     "panel-ownership.test.ts": {
-      "lines": 328,
-      "cases": 18
+      "lines": 321,
+      "cases": 17
     },
     "panel-reorder-drag.test.tsx": {
       "lines": 530,
@@ -721,6 +717,14 @@
       "lines": 144,
       "cases": 10
     },
+    "provider-dialog-brand.test.tsx": {
+      "lines": 103,
+      "cases": 6
+    },
+    "provider-endpoints.test.ts": {
+      "lines": 270,
+      "cases": 22
+    },
     "provider-error.test.ts": {
       "lines": 315,
       "cases": 37
@@ -738,7 +742,7 @@
       "cases": 13
     },
     "quick-actions.test.ts": {
-      "lines": 79,
+      "lines": 44,
       "cases": 5
     },
     "reasoning-auto-collapse.test.tsx": {
@@ -746,8 +750,8 @@
       "cases": 5
     },
     "reasoning-effort.test.ts": {
-      "lines": 328,
-      "cases": 26
+      "lines": 302,
+      "cases": 25
     },
     "registry.test.ts": {
       "lines": 199,
@@ -890,12 +894,12 @@
       "cases": 3
     },
     "theme.test.ts": {
-      "lines": 416,
-      "cases": 30
+      "lines": 348,
+      "cases": 23
     },
     "token-usage-tooltip.test.tsx": {
-      "lines": 166,
-      "cases": 8
+      "lines": 148,
+      "cases": 7
     },
     "tool-call-repair.test.ts": {
       "lines": 465,
@@ -914,12 +918,12 @@
       "cases": 3
     },
     "touch-disclosure.test.tsx": {
-      "lines": 181,
+      "lines": 175,
       "cases": 6
     },
     "turn-badge.test.ts": {
-      "lines": 143,
-      "cases": 10
+      "lines": 136,
+      "cases": 9
     },
     "turn-compaction.test.ts": {
       "lines": 135,
@@ -934,8 +938,8 @@
       "cases": 6
     },
     "turn-host.test.ts": {
-      "lines": 950,
-      "cases": 24
+      "lines": 990,
+      "cases": 25
     },
     "turn-notification.test.ts": {
       "lines": 194,
@@ -974,8 +978,8 @@
       "cases": 3
     },
     "webmcp-bridge-orphan.test.ts": {
-      "lines": 376,
-      "cases": 15
+      "lines": 368,
+      "cases": 14
     },
     "webmcp-bridge-timeout.test.ts": {
       "lines": 117,
@@ -1017,7 +1021,7 @@
   "patterns": {
     "hand-rolled i18n mock": 17,
     "hand-rolled chrome stub": 48,
-    "source text read from a test": 22,
+    "source text read from a test": 15,
     "fixed sleep in a test": 58
   }
 }

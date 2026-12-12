@@ -167,23 +167,42 @@ export interface RunningTurnInfo {
   /** When the current turn started, so the list can be ordered by age. */
   startedAt: number;
   /**
-   * Whether the user can see this reply right now.
+   * Whether the user can see this reply right now (`attached && on screen`).
    *
    * One field, because two answers used to disagree: the badge counted "no panel
    * attached" while the completion notification asked the slot for
    * `panelVisible`. A panel in a background window is attached and hidden at the
-   * same time — visible is the fact both policies need, so `attached` is no longer
-   * exported (the raw port state stays in `debugState`, where it is diagnostics).
+   * same time — visible is the fact both policies need. The two halves are
+   * reported separately by {@link attached} rather than folded away, because
+   * "go to that tab" turns on the first half, not on the second.
    */
   visible: boolean;
+  /**
+   * Whether a panel view is still bound to this slot — i.e. the scope's panel
+   * document still exists.
+   *
+   * The half of `visible` that survives the user not looking: a tab-owned panel
+   * that Chrome hid because another tab came forward keeps its port (`visible:
+   * false, attached: true`), so activating that tab puts the reply back on screen.
+   * A panel the user *closed* is a different thing that looks identical on
+   * `visible` alone: the document is gone, and in `tab + isolated` mode Chrome
+   * also clears that tab's panel entry (`lib/platform/panel-ownership.ts`), so
+   * activating the tab shows nothing at all — the reply is only reachable by
+   * adopting the slot into another panel.
+   *
+   * Same boundary as {@link HeldConversation}: that list only ever describes
+   * attached slots, because a detached one is not writing anything.
+   */
+  attached: boolean;
   /**
    * The slot was parked: its panel moved to another conversation, and this reply
    * kept running in the background.
    *
-   * This is what tells a reader whether going to the owning tab would actually
-   * show this reply. A detached-but-unparked slot still owns its scope's
-   * conversation pointer, so its tab shows it again on return; a parked slot does
-   * not — that tab's panel is showing something else.
+   * This is what tells a reader whether going to the owning tab would show this
+   * reply rather than the chat the user switched to there; a parked slot is
+   * detached as well (its binding moved out of reach), so it fails both halves of
+   * that test. A detached-but-unparked slot still owns its scope's conversation
+   * pointer, which is what adoption restores.
    */
   parked: boolean;
 }

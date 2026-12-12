@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modeller",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "İstem",
       "commands": "Komutlar",
       "mentions": "Bahsetmeler",
       "ui": "Kişiselleştirme",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Sağlayıcının varsayılanını kullanmak için boş bırakın.",
       "baseUrlHintOpencode": "Seçilen protokolün OpenCode uç noktasını kullanmak için boş bırakın.",
       "baseUrlHintMagpie": "Yerel Magpie ağ geçidini kullanmak için boş bırakın.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API anahtarı",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Model ekle",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Modeller getirilemedi.",
       "searchModels": "Model ara",
       "noMatchingModels": "Eşleşen model yok",
+      "noMatchingBaseUrl": "Eşleşen adres yok",
       "modelName": "Görünen ad",
       "modelNamePlaceholder": "ör. GPT-4o",
       "isVision": "Görsel model",
@@ -277,13 +286,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "İstem",
       "description": "Her sohbetten önce gönderilen talimatlar. Asistanın rolünü, tonunu ve tarayıcı araçlarını kullanma biçimini belirler.",
       "enabled": "Sistem promptunu etkinleştir",
       "enabledDesc": "Kapalıyken sistem talimatı gönderilmez ve model yalnızca araç şemalarına dayanır.",
       "injectTime": "Geçerli saati ekle",
       "injectTimeDesc": "Sistem promptunun başına geçerli yerel saati ekler, böylece model zaman bağlamını bilir.",
-      "prompt": "Prompt",
+      "prompt": "İstem",
       "placeholder": "Asistanın nasıl davranması gerektiğini açıklayın...",
       "charCount": "{{count}} karakter",
       "reset": "Varsayılana dön",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Büyük (17px)",
       "fontSizeVeryLarge": "Çok büyük (18px)",
       "groupGeneral": "Genel",
-      "groupSidebar": "Kenar paneli ve sohbet",
+      "groupSidebar": "Kenar paneli",
+      "groupChatInput": "Sohbet ve giriş",
       "maxSplitPanels": "Yan yana en fazla panel",
       "maxSplitPanelsDesc": "Kenar paneli yeterince geniş olduğunda yan yana gösterilecek en fazla sohbet paneli sayısı.",
+      "runningBadge": "Araç çubuğu rozeti",
+      "runningBadgeDesc": "Uzantı simgesinde kaç yanıtın çalıştığını gösterir; böylece panel kapandıktan sonra da arka plandaki iş görünür kalır.",
+      "runningBadge_background": "Yalnızca arka planda",
+      "runningBadge_always": "Her zaman",
+      "runningBadge_never": "Kapalı",
       "sendKey": "Gönderme tuşu",
       "sendKeyDesc": "Enter ile veya Enter + bir değiştirici tuşla (Ctrl/⌘/Alt/Shift) gönderin.",
       "busySend": "Yanıt sürerken",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Özel",
       "autoCollapseReasoning": "Akıl yürütmeyi otomatik daralt",
       "autoCollapseReasoningDesc": "Akış bittiğinde akıl yürütme bloğunu açık bırakmak yerine daraltır.",
+      "autoCollapseReasoning_collapse": "Bitince daralt",
+      "autoCollapseReasoning_expand": "Geniş kalsın",
       "groupMessageToolbar": "Mesaj araç çubuğu",
       "toolbarCopy": "Kopyala",
       "toolbarRegenerate": "Yeniden oluştur",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Özel",
       "groupExperimental": "Deneysel",
       "programmaticTools": "Programatik araçlar",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Kabuk motoru",
+      "shellEngineDesc": "just-bash: JS bash benzetimcisi (varsayılan). unkernel: wasm Alpine Linux sanal makinesi.",
+      "closePanel": "Kenar paneli kapatıldığında",
+      "closePanelDesc": "Uzun bir görev panel kapatıldıktan sonra çalışmaya devam edebilir; yanıtı görmek için paneli yeniden açın. Yanıtı panelle birlikte durdurmak için \"Kes\" seçeneğini seçin.",
+      "closePanel_continue": "Çalışmaya devam et",
+      "closePanel_stop": "Kes"
     },
     "chatDebug": {
       "title": "Hata ayıklama",

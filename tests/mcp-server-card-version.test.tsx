@@ -38,14 +38,14 @@ describe('MCP server card', () => {
   it('reports the negotiated protocol revision next to the endpoint', () => {
     render(<ServerExpandedContent state={state({ protocolVersion: '2025-11-25' })} config={config} />);
 
-    expect(screen.getByText('https://mcp.exa.ai/mcp')).toBeTruthy();
-    expect(screen.getByText('2025-11-25')).toBeTruthy();
+    screen.getByText('https://mcp.exa.ai/mcp');
+    screen.getByText('2025-11-25');
   });
 
   it('stays silent about the revision before one is negotiated', () => {
     render(<ServerExpandedContent state={state()} config={config} />);
 
-    expect(screen.getByText('https://mcp.exa.ai/mcp')).toBeTruthy();
+    screen.getByText('https://mcp.exa.ai/mcp');
     // An em dash or a placeholder would read as a value; absence is the truth.
     expect(screen.queryByText(/^\d{4}-\d{2}-\d{2}$/)).toBeNull();
   });

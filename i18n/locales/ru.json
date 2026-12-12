@@ -230,6 +230,14 @@
       "baseUrlHint": "Оставьте пустым, чтобы использовать значение провайдера по умолчанию.",
       "baseUrlHintOpencode": "Оставьте пустым, чтобы использовать эндпоинт OpenCode для выбранного протокола.",
       "baseUrlHintMagpie": "Оставьте пустым, чтобы использовать локальный шлюз Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Ключ API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Добавить модель",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Не удалось получить модели.",
       "searchModels": "Поиск моделей",
       "noMatchingModels": "Подходящих моделей нет",
+      "noMatchingBaseUrl": "Подходящих адресов нет",
       "modelName": "Отображаемое имя",
       "modelNamePlaceholder": "например, GPT-4o",
       "isVision": "Модель зрения",
@@ -354,9 +363,15 @@
       "fontSizeLarge": "Крупный (17px)",
       "fontSizeVeryLarge": "Очень крупный (18px)",
       "groupGeneral": "Общие",
-      "groupSidebar": "Боковая панель и чат",
+      "groupSidebar": "Боковая панель",
+      "groupChatInput": "Чат и ввод",
       "maxSplitPanels": "Макс. панелей рядом",
       "maxSplitPanelsDesc": "Максимальное число панелей чата, отображаемых рядом, когда боковая панель достаточно широка.",
+      "runningBadge": "Значок на панели",
+      "runningBadgeDesc": "Показывает на значке расширения, сколько ответов выполняется, чтобы фоновая работа оставалась заметной после закрытия панели.",
+      "runningBadge_background": "Только в фоне",
+      "runningBadge_always": "Всегда",
+      "runningBadge_never": "Выкл.",
       "sendKey": "Клавиша отправки",
       "sendKeyDesc": "Отправлять по Enter или по Enter + клавиша-модификатор (Ctrl/⌘/Alt/Shift).",
       "busySend": "Во время ответа",
@@ -375,6 +390,8 @@
       "pasteThresholdCustom": "Своё",
       "autoCollapseReasoning": "Автосворачивание рассуждений",
       "autoCollapseReasoningDesc": "Сворачивает блок рассуждений после завершения потока, вместо того чтобы оставлять его открытым.",
+      "autoCollapseReasoning_collapse": "Сворачивать по завершении",
+      "autoCollapseReasoning_expand": "Оставлять развёрнутым",
       "groupMessageToolbar": "Панель сообщения",
       "toolbarCopy": "Копировать",
       "toolbarRegenerate": "Заново",
@@ -430,17 +447,12 @@
       "tokenBudgetCustom": "Своё",
       "groupExperimental": "Экспериментально",
       "programmaticTools": "Программные инструменты",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
+      "shellEngine": "Движок shell",
+      "shellEngineDesc": "just-bash: симулятор bash на JS (по умолчанию). unkernel: виртуальная машина Alpine Linux на wasm.",
       "closePanel": "При закрытии боковой панели",
       "closePanelDesc": "Долгая задача продолжает выполняться после закрытия панели — откройте её снова, чтобы увидеть ответ. «Прервать» останавливает ответ.",
       "closePanel_continue": "Продолжать в фоне",
-      "closePanel_stop": "Прервать",
-      "runningBadge": "Значок на панели",
-      "runningBadgeDesc": "Показывает на значке расширения, сколько ответов выполняется, чтобы фоновая работа оставалась заметной после закрытия панели.",
-      "runningBadge_background": "Только в фоне",
-      "runningBadge_always": "Всегда",
-      "runningBadge_never": "Выкл."
+      "closePanel_stop": "Прервать"
     },
     "chatDebug": {
       "title": "Отладка",

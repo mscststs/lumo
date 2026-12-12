@@ -178,7 +178,7 @@
     "nav": {
       "models": "Μοντέλα",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Προτροπή",
       "commands": "Εντολές",
       "mentions": "Αναφορές",
       "ui": "Εξατομίκευση",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Αφήστε το κενό για να χρησιμοποιηθεί η προεπιλογή του παρόχου.",
       "baseUrlHintOpencode": "Αφήστε το κενό για να χρησιμοποιηθεί το endpoint OpenCode του επιλεγμένου πρωτοκόλλου.",
       "baseUrlHintMagpie": "Αφήστε το κενό για να χρησιμοποιηθεί η τοπική πύλη Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Κλειδί API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Προσθήκη μοντέλου",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Δεν ήταν δυνατή η λήψη των μοντέλων.",
       "searchModels": "Αναζήτηση μοντέλων",
       "noMatchingModels": "Κανένα μοντέλο δεν ταιριάζει",
+      "noMatchingBaseUrl": "Καμία διεύθυνση δεν ταιριάζει",
       "modelName": "Εμφανιζόμενο όνομα",
       "modelNamePlaceholder": "π.χ. GPT-4o",
       "isVision": "Μοντέλο όρασης",
@@ -277,13 +286,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Προτροπή",
       "description": "Οδηγίες που αποστέλλονται πριν από κάθε συνομιλία. Καθορίζουν τον ρόλο, τον τόνο και τον τρόπο χρήσης των εργαλείων του προγράμματος περιήγησης.",
       "enabled": "Ενεργοποίηση prompt συστήματος",
       "enabledDesc": "Όταν είναι ανενεργό, δεν αποστέλλονται οδηγίες συστήματος και το μοντέλο βασίζεται μόνο στα σχήματα εργαλείων.",
       "injectTime": "Εισαγωγή τρέχουσας ώρας",
       "injectTimeDesc": "Προσθέτει την τρέχουσα τοπική ώρα στην αρχή του prompt συστήματος ώστε το μοντέλο να γνωρίζει το χρονικό πλαίσιο.",
-      "prompt": "Prompt",
+      "prompt": "Προτροπή",
       "placeholder": "Περιγράψτε πώς πρέπει να συμπεριφέρεται ο βοηθός...",
       "charCount": "Χαρακτήρες: {{count}}",
       "reset": "Επαναφορά προεπιλογής",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Μεγάλο (17px)",
       "fontSizeVeryLarge": "Πολύ μεγάλο (18px)",
       "groupGeneral": "Γενικά",
-      "groupSidebar": "Πλαϊνός πίνακας και συνομιλία",
+      "groupSidebar": "Πλαϊνός πίνακας",
+      "groupChatInput": "Συνομιλία και εισαγωγή",
       "maxSplitPanels": "Μέγιστος αριθμός πλαισίων δίπλα-δίπλα",
       "maxSplitPanelsDesc": "Ο μέγιστος αριθμός πλαισίων συνομιλίας που εμφανίζονται δίπλα-δίπλα όταν ο πλαϊνός πίνακας είναι αρκετά πλατύς.",
+      "runningBadge": "Σήμα γραμμής εργαλείων",
+      "runningBadgeDesc": "Δείχνει στο εικονίδιο της επέκτασης πόσες απαντήσεις εκτελούνται, ώστε η εργασία στο παρασκήνιο να παραμένει ορατή μετά το κλείσιμο του πλαισίου.",
+      "runningBadge_background": "Μόνο στο παρασκήνιο",
+      "runningBadge_always": "Πάντα",
+      "runningBadge_never": "Ανενεργό",
       "sendKey": "Πλήκτρο αποστολής",
       "sendKeyDesc": "Αποστολή με Enter ή με Enter + πλήκτρο τροποποίησης (Ctrl/⌘/Alt/Shift).",
       "busySend": "Κατά τη διάρκεια απάντησης",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Προσαρμοσμένο",
       "autoCollapseReasoning": "Αυτόματη σύμπτυξη συλλογισμού",
       "autoCollapseReasoningDesc": "Συμπτύσσει το μπλοκ συλλογισμού όταν ολοκληρωθεί η ροή, αντί να το αφήνει ανοιχτό.",
+      "autoCollapseReasoning_collapse": "Σύμπτυξη στο τέλος",
+      "autoCollapseReasoning_expand": "Διατήρηση ανοιχτού",
       "groupMessageToolbar": "Γραμμή εργαλείων μηνύματος",
       "toolbarCopy": "Αντιγραφή",
       "toolbarRegenerate": "Επαναδημιουργία",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Προσαρμοσμένο",
       "groupExperimental": "Πειραματικό",
       "programmaticTools": "Προγραμματιστικά εργαλεία",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Μηχανισμός Shell",
+      "shellEngineDesc": "just-bash: προσομοιωτής bash σε JS (προεπιλογή). unkernel: εικονική μηχανή Alpine Linux σε wasm.",
+      "closePanel": "Όταν κλείνει το πλαϊνό πλαίσιο",
+      "closePanelDesc": "Μια μεγάλη εργασία μπορεί να συνεχιστεί μετά το κλείσιμο του πλαισίου· ανοίξτε το ξανά για να βρείτε την απάντηση. Επιλέξτε \"Διακοπή\" για να σταματήσει η απάντηση μαζί με το πλαίσιο.",
+      "closePanel_continue": "Συνέχιση εκτέλεσης",
+      "closePanel_stop": "Διακοπή"
     },
     "chatDebug": {
       "title": "Αποσφαλμάτωση",

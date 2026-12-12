@@ -73,7 +73,7 @@ describe('ChatInput drafts', () => {
 
     const textarea = view.container.querySelector('textarea')!;
     expect(textarea.value).toBe('unfinished question');
-    expect(view.getByText('quoted paragraph')).toBeTruthy();
+    view.getByText('quoted paragraph');
     expect(view.container.querySelectorAll('img')).toHaveLength(1);
   });
 

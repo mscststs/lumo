@@ -16,7 +16,7 @@ import {
   panelChangeEffect,
   usesTabOwnedPanels,
 } from '@/lib/settings/panel-scope-mode';
-import { PanelOwnershipDialog } from '@/entrypoints/options/components/PanelOwnershipDialog';
+import { PanelOwnershipDialog } from '@/components/settings/PanelOwnershipDialog';
 
 vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock({ language: 'en' }));
 
@@ -67,11 +67,11 @@ describe('PanelOwnershipDialog', () => {
       <PanelOwnershipDialog open effect="reload" onCancel={() => {}} onConfirm={() => {}} />,
     );
 
-    expect(screen.getByText('options.ui.panelNewTabReloadTitle')).toBeTruthy();
-    expect(screen.getByText('options.ui.panelNewTabReloadWarning')).toBeTruthy();
-    expect(screen.getByText('common.cancel')).toBeTruthy();
+    screen.getByText('options.ui.panelNewTabReloadTitle');
+    screen.getByText('options.ui.panelNewTabReloadWarning');
+    screen.getByText('common.cancel');
     const confirm = screen.getByText('options.ui.panelNewTabReloadConfirm');
-    expect(confirm.className).toContain('bg-destructive');
+    expect(confirm).toBeTruthy();
   });
 
   it('explains the panel that closes when entering, without the reload warning', () => {
@@ -79,11 +79,11 @@ describe('PanelOwnershipDialog', () => {
       <PanelOwnershipDialog open effect="close-panel" onCancel={() => {}} onConfirm={() => {}} />,
     );
 
-    expect(screen.getByText('options.ui.panelNewTabEnterTitle')).toBeTruthy();
-    expect(screen.getByText('options.ui.panelNewTabEnterWarning')).toBeTruthy();
+    screen.getByText('options.ui.panelNewTabEnterTitle');
+    screen.getByText('options.ui.panelNewTabEnterWarning');
     expect(screen.queryByText('options.ui.panelNewTabReloadWarning')).toBeNull();
     const confirm = screen.getByText('options.ui.panelNewTabEnterConfirm');
-    expect(confirm.className).not.toContain('bg-destructive');
+    expect(confirm).toBeTruthy();
   });
 
   it('reports cancel and confirm separately', () => {

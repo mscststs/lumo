@@ -230,6 +230,14 @@
       "baseUrlHint": "પ્રદાતાનું ડિફૉલ્ટ વાપરવા માટે ખાલી રાખો.",
       "baseUrlHintOpencode": "પસંદ કરેલા પ્રોટોકોલના OpenCode એન્ડપૉઇન્ટ વાપરવા માટે ખાલી રાખો.",
       "baseUrlHintMagpie": "સ્થાનિક Magpie ગેટવેનો ઉપયોગ કરવા માટે ખાલી છોડો.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API કી",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "મોડેલ ઉમેરો",
@@ -243,6 +251,7 @@
       "fetchModelsError": "મોડેલો લાવી શકાયા નથી.",
       "searchModels": "મોડેલો શોધો",
       "noMatchingModels": "કોઈ મોડેલ મેળ ખાતું નથી",
+      "noMatchingBaseUrl": "કોઈ સરનામું મેળ ખાતું નથી",
       "modelName": "પ્રદર્શિત નામ",
       "modelNamePlaceholder": "દા.ત. GPT-4o",
       "isVision": "વિઝન મોડેલ",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "મોટું (17px)",
       "fontSizeVeryLarge": "ખૂબ મોટું (18px)",
       "groupGeneral": "સામાન્ય",
-      "groupSidebar": "સાઇડ પેનલ અને ચેટ",
+      "groupSidebar": "સાઇડ પેનલ",
+      "groupChatInput": "ચેટ અને ઇનપુટ",
       "maxSplitPanels": "વધુમાં વધુ સાથે-સાથે પેનલ",
       "maxSplitPanelsDesc": "સાઇડ પેનલ પૂરતી પહોળી હોય ત્યારે સાથે-સાથે દેખાતી ચેટ પેનલની મહત્તમ સંખ્યા.",
+      "runningBadge": "ટૂલબાર બેજ",
+      "runningBadgeDesc": "એક્સટેન્શન આઇકોન પર કેટલા જવાબો ચાલી રહ્યા છે તે બતાવે છે, જેથી પેનલ બંધ કર્યા પછી પણ પૃષ્ઠભૂમિનું કામ દેખાય.",
+      "runningBadge_background": "ફક્ત પૃષ્ઠભૂમિમાં",
+      "runningBadge_always": "હંમેશા",
+      "runningBadge_never": "બંધ",
       "sendKey": "મોકલવાની કી",
       "sendKeyDesc": "Enter થી મોકલો, અથવા Enter + કોઈ સંશોધક કી (Ctrl/⌘/Alt/Shift) થી મોકલો.",
       "busySend": "જવાબ દરમિયાન",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "કસ્ટમ",
       "autoCollapseReasoning": "તર્ક આપમેળે સંકોચો",
       "autoCollapseReasoningDesc": "સ્ટ્રીમિંગ પૂર્ણ થાય ત્યારે તર્ક બ્લૉક ખુલ્લો ન રાખતાં સંકોચે છે.",
+      "autoCollapseReasoning_collapse": "પૂર્ણ થાય ત્યારે સંકોચો",
+      "autoCollapseReasoning_expand": "ખુલ્લું રાખો",
       "groupMessageToolbar": "સંદેશ ટૂલબાર",
       "toolbarCopy": "કૉપી કરો",
       "toolbarRegenerate": "ફરી બનાવો",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "કસ્ટમ",
       "groupExperimental": "પ્રાયોગિક",
       "programmaticTools": "પ્રોગ્રામેટિક સાધનો",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "શેલ એન્જિન",
+      "shellEngineDesc": "just-bash: JS bash સિમ્યુલેટર (ડિફોલ્ટ). unkernel: wasm Alpine Linux વર્ચ્યુઅલ મશીન.",
+      "closePanel": "સાઇડ પેનલ બંધ થાય ત્યારે",
+      "closePanelDesc": "લાંબું કાર્ય પેનલ બંધ થયા પછી પણ ચાલુ રહી શકે છે; જવાબ જોવા માટે તેને ફરી ખોલો. પેનલ સાથે જવાબ રોકવા માટે \"અટકાવો\" પસંદ કરો.",
+      "closePanel_continue": "ચાલુ રાખો",
+      "closePanel_stop": "અટકાવો"
     },
     "chatDebug": {
       "title": "ડિબગ",

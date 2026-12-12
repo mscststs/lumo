@@ -230,6 +230,14 @@
       "baseUrlHint": "ప్రొవైడర్ డిఫాల్ట్‌ను ఉపయోగించడానికి ఖాళీగా ఉంచండి.",
       "baseUrlHintOpencode": "ఎంచుకున్న ప్రోటోకాల్ OpenCode ఎండ్‌పాయింట్‌ను ఉపయోగించడానికి ఖాళీగా ఉంచండి.",
       "baseUrlHintMagpie": "స్థానిక Magpie గేట్‌వేను ఉపయోగించడానికి ఖాళీగా వదిలివేయండి.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API కీ",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "మోడల్ జోడించు",
@@ -243,6 +251,7 @@
       "fetchModelsError": "మోడల్‌లను పొందలేకపోయాం.",
       "searchModels": "మోడల్‌లను వెతకండి",
       "noMatchingModels": "సరిపోలే మోడల్‌లు లేవు",
+      "noMatchingBaseUrl": "సరిపోలే చిరునామాలు లేవు",
       "modelName": "ప్రదర్శన పేరు",
       "modelNamePlaceholder": "ఉదా. GPT-4o",
       "isVision": "విజన్ మోడల్",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "పెద్దది (17px)",
       "fontSizeVeryLarge": "చాలా పెద్దది (18px)",
       "groupGeneral": "సాధారణ",
-      "groupSidebar": "సైడ్ ప్యానెల్ మరియు చాట్",
+      "groupSidebar": "సైడ్ ప్యానెల్",
+      "groupChatInput": "చాట్ మరియు ఇన్‌పుట్",
       "maxSplitPanels": "గరిష్ఠ పక్కపక్కన ప్యానెల్‌లు",
       "maxSplitPanelsDesc": "సైడ్ ప్యానెల్ తగినంత వెడల్పుగా ఉన్నప్పుడు పక్కపక్కన చూపించే చాట్ ప్యానెల్‌ల గరిష్ఠ సంఖ్య.",
+      "runningBadge": "టూల్‌బార్ బ్యాడ్జ్",
+      "runningBadgeDesc": "ప్యానెల్ మూసిన తర్వాత కూడా నేపథ్య పని కనిపించేలా, ఎక్స్‌టెన్షన్ ఐకాన్‌పై ఎన్ని ప్రత్యుత్తరాలు నడుస్తున్నాయో చూపిస్తుంది.",
+      "runningBadge_background": "నేపథ్యంలో మాత్రమే",
+      "runningBadge_always": "ఎల్లప్పుడూ",
+      "runningBadge_never": "ఆఫ్",
       "sendKey": "పంపు కీ",
       "sendKeyDesc": "Enter తో పంపండి, లేదా Enter + ఏదైనా మార్పు కీ (Ctrl/⌘/Alt/Shift) తో పంపండి.",
       "busySend": "సమాధానం వస్తున్నప్పుడు",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "అనుకూల",
       "autoCollapseReasoning": "తార్కికాన్ని స్వయంచాలకంగా కుదించు",
       "autoCollapseReasoningDesc": "స్ట్రీమింగ్ ముగిసిన తర్వాత తార్కిక బ్లాక్‌ను తెరిచి ఉంచకుండా కుదిస్తుంది.",
+      "autoCollapseReasoning_collapse": "పూర్తయ్యాక ముడుచు",
+      "autoCollapseReasoning_expand": "తెరిచి ఉంచు",
       "groupMessageToolbar": "సందేశ టూల్‌బార్",
       "toolbarCopy": "కాపీ చేయి",
       "toolbarRegenerate": "మళ్లీ సృష్టించు",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "అనుకూల",
       "groupExperimental": "ప్రయోగాత్మకం",
       "programmaticTools": "ప్రోగ్రామాటిక్ సాధనాలు",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "షెల్ ఇంజిన్",
+      "shellEngineDesc": "just-bash: JS bash సిమ్యులేటర్ (డిఫాల్ట్). unkernel: wasm Alpine Linux వర్చువల్ మెషీన్.",
+      "closePanel": "సైడ్ ప్యానెల్ మూసినప్పుడు",
+      "closePanelDesc": "ప్యానెల్ మూసిన తర్వాత కూడా దీర్ఘ పని కొనసాగవచ్చు; ప్రత్యుత్తరం చూడటానికి దాన్ని మళ్లీ తెరవండి. ప్యానెల్‌తో పాటు ప్రత్యుత్తరాన్ని ఆపడానికి \"అంతరాయం కలిగించు\" ఎంచుకోండి.",
+      "closePanel_continue": "నడుస్తూనే ఉండనివ్వండి",
+      "closePanel_stop": "అంతరాయం కలిగించు"
     },
     "chatDebug": {
       "title": "డీబగ్",

@@ -199,7 +199,10 @@ export class TurnHost {
         slot: binding.slot,
         startedAt: snapshot.turn?.timestamp ?? Date.now(),
         // Both halves matter: a side panel in a background window keeps its port
-        // and reports itself hidden.
+        // and reports itself hidden. `attached` is the half that survives the user
+        // not looking; it is what tells a reader whether activating this scope
+        // would put the reply back on screen at all (see `owningTabToFocus`).
+        attached: Boolean(binding.port),
         visible: Boolean(binding.port) && binding.turnSlot.panelVisible,
         parked: binding.parked,
       });
@@ -233,6 +236,14 @@ export class TurnHost {
    * that a conversation it is about to open is already open somewhere. Compared
    * against the last published lists so a token burst does not re-send an unchanged
    * payload to every port.
+   *
+   * `attached` belongs in that comparison although it looks redundant with
+   * `visible`: a *hidden* panel going away (its tab was closed, or the user closed
+   * the panel of a tab that was not in front) leaves `visible` and `parked` exactly
+   * as they were, and only the loss of the view distinguishes the two. In practice
+   * `held` moves with the port as well, so the publish would usually happen anyway —
+   * this keeps the rule honest instead of leaning on that coincidence: a field the
+   * consumers act on is part of the change key.
    */
   private publishRunning(collected: RunningTurnInfo[], force = false): void {
     const held = this.collectHeld();
@@ -240,7 +251,7 @@ export class TurnHost {
       collected
         .map(
           (turn) =>
-            `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.slot}:${turn.visible}:${turn.parked}`,
+            `${turn.conversationId}:${turn.scope.windowId}.${turn.scope.tabId ?? 'w'}:${turn.slot}:${turn.attached}:${turn.visible}:${turn.parked}`,
         )
         .join('|') +
       '#' +

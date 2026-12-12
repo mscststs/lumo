@@ -86,6 +86,17 @@ export interface ProviderConfig {
   name: string;
   type: ProviderType;
   /**
+   * Which provider this is, as an id from the catalogue in
+   * `lib/ai/provider-endpoints.ts` (`openai`, `deepseek`, `opencode`, …).
+   *
+   * Stored rather than derived from the URL: the provider is the first choice in
+   * the form and the one its protocol list and address list hang off, so editing
+   * either of those must never move the provider to another brand. Absent on
+   * configs written before this field existed; `normalizeProvider` derives it
+   * once from the vendor and URL.
+   */
+  brand?: string;
+  /**
    * The endpoint's vendor, defaulting to `'custom'` when absent.
    *
    * Optional so configs persisted before this existed keep working; a missing

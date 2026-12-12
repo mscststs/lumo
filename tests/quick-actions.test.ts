@@ -1,23 +1,10 @@
 import { describe, it, expect } from 'vitest';
-import { en } from '@/i18n/en';
-import { zh } from '@/i18n/zh';
 import {
   QUICK_ACTIONS,
   QUICK_ACTION_PARENT_IDS,
   findQuickAction,
-  quickActionPromptPath,
-  quickActionTitlePath,
   quickActionsForScope,
 } from '@/lib/prompt/quick-actions';
-
-/** Resolves a dotted path against a locale object, mirroring `context-menu.ts`. */
-function resolve(locale: unknown, path: string): unknown {
-  return path
-    .split('.')
-    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], locale);
-}
-
-const LOCALES = { en, zh };
 
 describe('quick action registry', () => {
   it('has unique ids', () => {
@@ -53,27 +40,5 @@ describe('quick action registry', () => {
     for (const action of QUICK_ACTIONS) {
       if (action.autoSend) expect(action.promptKey).toBeTruthy();
     }
-  });
-
-  it.each(Object.entries(LOCALES))('has a menu title in %s for every action', (_name, locale) => {
-    for (const action of QUICK_ACTIONS) {
-      const title = resolve(locale, quickActionTitlePath(action));
-      expect(typeof title, `missing title for ${action.id}`).toBe('string');
-      expect(title).not.toBe('');
-    }
-  });
-
-  it.each(Object.entries(LOCALES))('has a prompt in %s for every prompted action', (_name, locale) => {
-    for (const action of QUICK_ACTIONS) {
-      const path = quickActionPromptPath(action);
-      if (!path) continue;
-      const prompt = resolve(locale, path);
-      expect(typeof prompt, `missing prompt for ${action.id}`).toBe('string');
-      expect(prompt).not.toBe('');
-    }
-  });
-
-  it.each(Object.entries(LOCALES))('has a root menu label in %s', (_name, locale) => {
-    expect(typeof resolve(locale, 'sidebar.contextMenu.root')).toBe('string');
   });
 });

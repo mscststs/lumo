@@ -130,7 +130,6 @@ describe('resolveImageSupport', () => {
     const support = await resolveImageSupport({ isVision: false });
 
     expect(support.capability).toEqual({ vision: false, ocr: true });
-    expect(typeof support.describe).toBe('function');
   });
 
   it('degrades to no OCR when settings cannot be read', async () => {

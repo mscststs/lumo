@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modely",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Výzva",
       "commands": "Príkazy",
       "mentions": "Zmienky",
       "ui": "Prispôsobenie",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Nechajte prázdne, aby sa použila predvolená hodnota poskytovateľa.",
       "baseUrlHintOpencode": "Nechajte prázdne, aby sa použil koncový bod OpenCode zvoleného protokolu.",
       "baseUrlHintMagpie": "Ponechajte prázdne na použitie lokálnej brány Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Kľúč API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Pridať model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Modely sa nepodarilo načítať.",
       "searchModels": "Hľadať modely",
       "noMatchingModels": "Žiadne modely nezodpovedajú",
+      "noMatchingBaseUrl": "Žiadna adresa nezodpovedá",
       "modelName": "Zobrazovaný názov",
       "modelNamePlaceholder": "napr. GPT-4o",
       "isVision": "Model videnia",
@@ -279,13 +288,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Výzva",
       "description": "Pokyny odosielané pred každou konverzáciou. Určujú rolu, tón a spôsob práce s nástrojmi prehliadača.",
       "enabled": "Povoliť systémový prompt",
       "enabledDesc": "Po vypnutí sa neodosielajú žiadne systémové pokyny a model sa spolieha iba na schémy nástrojov.",
       "injectTime": "Vložiť aktuálny čas",
       "injectTimeDesc": "Pridá na začiatok systémového promptu aktuálny miestny čas, aby model poznal časový kontext.",
-      "prompt": "Prompt",
+      "prompt": "Výzva",
       "placeholder": "Opíšte, ako sa má asistent správať...",
       "charCount": "Znakov: {{count}}",
       "reset": "Obnoviť predvolené",
@@ -354,9 +363,15 @@
       "fontSizeLarge": "Veľká (17px)",
       "fontSizeVeryLarge": "Veľmi veľká (18px)",
       "groupGeneral": "Všeobecné",
-      "groupSidebar": "Bočný panel a chat",
+      "groupSidebar": "Bočný panel",
+      "groupChatInput": "Chat a vstup",
       "maxSplitPanels": "Max. panelov vedľa seba",
       "maxSplitPanelsDesc": "Maximálny počet chatovacích panelov zobrazených vedľa seba, keď je bočný panel dostatočne široký.",
+      "runningBadge": "Odznak na paneli nástrojov",
+      "runningBadgeDesc": "Na ikone rozšírenia zobrazuje, koľko odpovedí práve beží, aby práca na pozadí zostala viditeľná aj po zatvorení panela.",
+      "runningBadge_background": "Iba na pozadí",
+      "runningBadge_always": "Vždy",
+      "runningBadge_never": "Vypnuté",
       "sendKey": "Klávesa odoslania",
       "sendKeyDesc": "Odosielať Enterom alebo Enterom + modifikačným klávesom (Ctrl/⌘/Alt/Shift).",
       "busySend": "Počas odpovede",
@@ -375,6 +390,8 @@
       "pasteThresholdCustom": "Vlastné",
       "autoCollapseReasoning": "Automaticky zbaliť uvažovanie",
       "autoCollapseReasoningDesc": "Po dokončení streamovania zbalí blok uvažovania, namiesto toho aby zostal otvorený.",
+      "autoCollapseReasoning_collapse": "Zbaliť po dokončení",
+      "autoCollapseReasoning_expand": "Ponechať rozbalené",
       "groupMessageToolbar": "Panel nástrojov správy",
       "toolbarCopy": "Kopírovať",
       "toolbarRegenerate": "Znova vygenerovať",
@@ -430,17 +447,12 @@
       "tokenBudgetCustom": "Vlastné",
       "groupExperimental": "Experimentálne",
       "programmaticTools": "Programové nástroje",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shellový engine",
+      "shellEngineDesc": "just-bash: simulátor bashu v JS (predvolené). unkernel: virtuálny stroj Alpine Linux vo wasm.",
+      "closePanel": "Pri zatvorení bočného panela",
+      "closePanelDesc": "Dlhá úloha môže po zatvorení panela bežať ďalej; otvorte ho znova a nájdete odpoveď. Zvoľte \"Prerušiť\", ak chcete odpoveď zastaviť spolu s panelom.",
+      "closePanel_continue": "Pokračovať v behu",
+      "closePanel_stop": "Prerušiť"
     },
     "chatDebug": {
       "title": "Ladenie",

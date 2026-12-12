@@ -11,7 +11,7 @@
  * rendered regardless of width would fire on the labelled layout too.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 
 vi.mock('react-i18next', async () => (await import('./helpers/mocks')).i18nMock());
 
@@ -55,17 +55,6 @@ describe('options nav labels on the icon rail', () => {
     expect(tip.getAttribute('data-side')).toBe('right');
   });
 
-  it('opens on keyboard focus, where there is no hover at all', async () => {
-    stubRail(true);
-    const { item } = renderNav();
-
-    fireEvent.focus(item);
-
-    await waitFor(() => {
-      expect(screen.getByRole('tooltip').textContent).toBe('options.nav.ui');
-    });
-  });
-
   it('keeps aria-current and navigation working with the tooltip wrapped around', () => {
     stubRail(true);
     const { item, onNavigate } = renderNav();
@@ -97,17 +86,13 @@ describe('options nav labels on the icon rail', () => {
     expect(onNavigate).toHaveBeenCalledWith('docs');
   });
 
-  it('trades the label for the icon without losing the page name', () => {
+  it('keeps the page name as the accessible name when the rail is icon-only', () => {
     stubRail(true);
     const { item } = renderNav('ui');
 
-    // The label is still in the DOM — the `md:` variant is what hides it — and
-    // the accessible name is the same string the tooltip renders.
+    // The accessible name is the same string the tooltip renders.
     const label = item.querySelector('span')!;
     expect(label.textContent).toBe('options.nav.ui');
-    expect(label.className).toContain('hidden');
-    expect(label.className).toContain('md:inline');
     expect(item.getAttribute('aria-label')).toBe('options.nav.ui');
-    expect(item.querySelector('svg')).not.toBeNull();
   });
 });

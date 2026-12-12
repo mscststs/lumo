@@ -107,8 +107,8 @@ describe('ImportBackupDialog', () => {
       { conversations: true, files: true, config: true },
       { overwrite: true },
     );
-    expect(await screen.findByText('options.about.backup.importComplete')).toBeTruthy();
-    expect(screen.getByText('options.about.backup.resultFiles:{"imported":1,"skipped":0}')).toBeTruthy();
+    await screen.findByText('options.about.backup.importComplete');
+    screen.getByText('options.about.backup.resultFiles:{"imported":1,"skipped":0}');
   });
 
   it('hides the overwrite switch when nothing collides', () => {

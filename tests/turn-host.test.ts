@@ -662,11 +662,51 @@ describe('turn host over the port protocol', () => {
     expect(running).toHaveLength(1);
     expect(running[0]).toMatchObject({
       conversationId,
+      // The panel was closed, not merely hidden: the tab exists and still points
+      // at the conversation, but nothing would render it there any more.
+      attached: false,
       visible: false,
+      parked: false,
       scope: { windowId: 1, tabId: 11 },
       slot: 0,
     });
     expect(host.snapshotFor('w1.t11:p0')?.isStreaming).toBe(true);
+
+    streams[0]!.finish('done');
+    await flush(120);
+    expect(getBackgroundTurns()).toHaveLength(0);
+    tabB.dispose();
+  });
+
+  it('reports a hidden panel as attached until it goes away', async () => {
+    // The distinction only `attached` carries: the panel of tab 11 was never on
+    // screen (Chrome shows one surface per window), so closing it moves neither
+    // `visible` nor `parked`. What changed is that activating tab 11 no longer
+    // restores the reply — the fact the history list's jump policy reads, and the
+    // one thing a detached-but-unparked slot used to look identical to a hidden
+    // one about.
+    createHost();
+    const tabA = new TurnHostClient();
+    tabA.attach(attachInfo({ scope: tabScope(1, 11), panelVisible: false }));
+    await flush(20);
+    await tabA.send(sendInput('hidden work'));
+    await flush(60);
+    const conversationId = tabA.snapshot()!.conversationId!;
+
+    const tabB = new TurnHostClient();
+    tabB.attach(attachInfo({ scope: tabScope(1, 22), panelVisible: false }));
+    await flush(80);
+
+    const { getBackgroundTurns } = await import('@/lib/platform/background-turns');
+    expect(getBackgroundTurns()).toMatchObject([
+      { conversationId, attached: true, visible: false, parked: false },
+    ]);
+
+    tabA.dispose();
+    await flush(80);
+    expect(getBackgroundTurns()).toMatchObject([
+      { conversationId, attached: false, visible: false, parked: false },
+    ]);
 
     streams[0]!.finish('done');
     await flush(120);

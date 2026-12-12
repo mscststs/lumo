@@ -230,6 +230,14 @@
       "baseUrlHint": "비워 두면 공급자의 기본값을 사용합니다.",
       "baseUrlHintOpencode": "비워 두면 선택한 프로토콜의 OpenCode 엔드포인트를 사용합니다.",
       "baseUrlHintMagpie": "비워 두면 로컬 Magpie 게이트웨이를 사용합니다.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API 키",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "모델 추가",
@@ -243,6 +251,7 @@
       "fetchModelsError": "모델을 가져올 수 없습니다.",
       "searchModels": "모델 검색",
       "noMatchingModels": "일치하는 모델이 없습니다",
+      "noMatchingBaseUrl": "일치하는 주소가 없습니다",
       "modelName": "표시 이름",
       "modelNamePlaceholder": "예: GPT-4o",
       "isVision": "비전 모델",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "크게 (17px)",
       "fontSizeVeryLarge": "매우 크게 (18px)",
       "groupGeneral": "일반",
-      "groupSidebar": "사이드 패널 및 채팅",
+      "groupSidebar": "사이드 패널",
+      "groupChatInput": "채팅 및 입력",
       "maxSplitPanels": "나란히 표시할 최대 패널 수",
       "maxSplitPanelsDesc": "사이드 패널이 충분히 넓을 때 나란히 표시할 수 있는 채팅 패널의 최대 개수입니다.",
+      "runningBadge": "툴바 배지",
+      "runningBadgeDesc": "실행 중인 응답 수를 확장 아이콘에 표시하여 패널을 닫은 뒤에도 백그라운드 작업이 보이도록 합니다.",
+      "runningBadge_background": "백그라운드만",
+      "runningBadge_always": "항상",
+      "runningBadge_never": "끔",
       "sendKey": "전송 키",
       "sendKeyDesc": "Enter로 전송하거나, 수정 키(Ctrl/⌘/Alt/Shift) + Enter로 전송합니다.",
       "busySend": "응답 중 전송",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "사용자 지정",
       "autoCollapseReasoning": "생각 자동 접기",
       "autoCollapseReasoningDesc": "추론 스트리밍이 끝나면 펼쳐 둔 채로 두지 않고 접습니다.",
+      "autoCollapseReasoning_collapse": "완료 후 접기",
+      "autoCollapseReasoning_expand": "펼친 상태 유지",
       "groupMessageToolbar": "메시지 도구 모음",
       "toolbarCopy": "복사",
       "toolbarRegenerate": "다시 생성",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "사용자 지정",
       "groupExperimental": "실험적",
       "programmaticTools": "프로그래매틱 도구",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
+      "shellEngine": "셸 엔진",
+      "shellEngineDesc": "just-bash: JS 기반 bash 시뮬레이터(기본). unkernel: wasm 기반 Alpine Linux 가상 머신.",
       "closePanel": "사이드 패널을 닫을 때",
       "closePanelDesc": "긴 작업은 패널을 닫아도 계속 실행되며, 다시 열면 응답을 볼 수 있습니다. \"중단\"을 선택하면 응답을 멈춥니다.",
       "closePanel_continue": "백그라운드에서 계속",
-      "closePanel_stop": "중단",
-      "runningBadge": "툴바 배지",
-      "runningBadgeDesc": "실행 중인 응답 수를 확장 아이콘에 표시하여 패널을 닫은 뒤에도 백그라운드 작업이 보이도록 합니다.",
-      "runningBadge_background": "백그라운드만",
-      "runningBadge_always": "항상",
-      "runningBadge_never": "끔"
+      "closePanel_stop": "중단"
     },
     "chatDebug": {
       "title": "디버그",

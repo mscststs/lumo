@@ -230,6 +230,14 @@
       "baseUrlHint": "Leave empty to use the provider default.",
       "baseUrlHintOpencode": "Leave empty to use the OpenCode endpoint for the selected protocol.",
       "baseUrlHintMagpie": "Leave empty to use the local Magpie gateway.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API Key",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Add Model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Unable to fetch models.",
       "searchModels": "Search models",
       "noMatchingModels": "No models match",
+      "noMatchingBaseUrl": "No matching address",
       "modelName": "Display Name",
       "modelNamePlaceholder": "e.g. GPT-4o",
       "isVision": "Vision Model",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Large (17px)",
       "fontSizeVeryLarge": "Very Large (18px)",
       "groupGeneral": "General",
-      "groupSidebar": "Sidebar & Chat",
+      "groupSidebar": "Sidebar",
+      "groupChatInput": "Chat & Input",
       "maxSplitPanels": "Max Side-by-Side Panels",
       "maxSplitPanelsDesc": "Maximum number of chat panels displayed side by side when the sidebar is wide enough.",
+      "runningBadge": "Toolbar Badge",
+      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
+      "runningBadge_background": "Background Only",
+      "runningBadge_always": "Always",
+      "runningBadge_never": "Off",
       "sendKey": "Send Key",
       "sendKeyDesc": "Send with plain Enter, or with Enter + any modifier key (Ctrl/⌘/Alt/Shift).",
       "busySend": "While Streaming",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Custom",
       "autoCollapseReasoning": "Auto-collapse Thinking",
       "autoCollapseReasoningDesc": "Collapse a reasoning block once it finishes streaming, instead of leaving it open.",
+      "autoCollapseReasoning_collapse": "Collapse when finished",
+      "autoCollapseReasoning_expand": "Keep expanded",
       "groupMessageToolbar": "Message Toolbar",
       "toolbarCopy": "Copy",
       "toolbarRegenerate": "Regenerate",
@@ -433,12 +450,7 @@
       "closePanel": "When the Side Panel Closes",
       "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
       "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "closePanel_stop": "Interrupt"
     },
     "chatDebug": {
       "title": "Debug",

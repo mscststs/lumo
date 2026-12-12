@@ -230,6 +230,14 @@
       "baseUrlHint": "প্রোভাইডারের ডিফল্ট ব্যবহার করতে খালি রাখুন।",
       "baseUrlHintOpencode": "নির্বাচিত প্রোটোকলের OpenCode এন্ডপয়েন্ট ব্যবহার করতে খালি রাখুন।",
       "baseUrlHintMagpie": "স্থানীয় Magpie গেটওয়ে ব্যবহার করতে খালি রাখুন।",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API কী",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "মডেল যোগ করুন",
@@ -243,6 +251,7 @@
       "fetchModelsError": "মডেল আনা যায়নি।",
       "searchModels": "মডেল খুঁজুন",
       "noMatchingModels": "কোনো মডেল মেলেনি",
+      "noMatchingBaseUrl": "কোনো ঠিকানা মেলেনি",
       "modelName": "প্রদর্শিত নাম",
       "modelNamePlaceholder": "যেমন GPT-4o",
       "isVision": "ভিশন মডেল",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "বড় (17px)",
       "fontSizeVeryLarge": "অত্যন্ত বড় (18px)",
       "groupGeneral": "সাধারণ",
-      "groupSidebar": "সাইড প্যানেল ও চ্যাট",
+      "groupSidebar": "সাইড প্যানেল",
+      "groupChatInput": "চ্যাট ও ইনপুট",
       "maxSplitPanels": "সর্বোচ্চ পাশাপাশি প্যানেল",
       "maxSplitPanelsDesc": "সাইড প্যানেল যথেষ্ট চওড়া হলে পাশাপাশি দেখানো চ্যাট প্যানেলের সর্বোচ্চ সংখ্যা।",
+      "runningBadge": "টুলবার ব্যাজ",
+      "runningBadgeDesc": "এক্সটেনশন আইকনে কতগুলো উত্তর চলছে তা দেখায়, যাতে প্যানেল বন্ধ করার পরেও ব্যাকগ্রাউন্ডের কাজ দৃশ্যমান থাকে।",
+      "runningBadge_background": "শুধু ব্যাকগ্রাউন্ডে",
+      "runningBadge_always": "সর্বদা",
+      "runningBadge_never": "বন্ধ",
       "sendKey": "পাঠানোর কী",
       "sendKeyDesc": "Enter দিয়ে পাঠান, বা Enter + কোনো সংশোধক কী (Ctrl/⌘/Alt/Shift) দিয়ে পাঠান।",
       "busySend": "উত্তর চলাকালে",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "কাস্টম",
       "autoCollapseReasoning": "যুক্তি স্বয়ংক্রিয়ভাবে সংকুচিত করুন",
       "autoCollapseReasoningDesc": "স্ট্রিমিং শেষ হলে যুক্তি ব্লক খোলা না রেখে সংকুচিত করে।",
+      "autoCollapseReasoning_collapse": "শেষ হলে গুটিয়ে নিন",
+      "autoCollapseReasoning_expand": "খোলা রাখুন",
       "groupMessageToolbar": "বার্তা টুলবার",
       "toolbarCopy": "কপি",
       "toolbarRegenerate": "আবার তৈরি করুন",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "কাস্টম",
       "groupExperimental": "পরীক্ষামূলক",
       "programmaticTools": "প্রোগ্রাম্যাটিক টুলস",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "শেল ইঞ্জিন",
+      "shellEngineDesc": "just-bash: JS bash সিমুলেটর (ডিফল্ট)। unkernel: wasm Alpine Linux ভার্চুয়াল মেশিন।",
+      "closePanel": "সাইড প্যানেল বন্ধ হলে",
+      "closePanelDesc": "দীর্ঘ কাজ প্যানেল বন্ধ করার পরেও চলতে পারে; উত্তরটি পেতে আবার খুলুন। প্যানেলের সাথে উত্তর থামাতে \"বাধা দিন\" বেছে নিন।",
+      "closePanel_continue": "চালু রাখুন",
+      "closePanel_stop": "বাধা দিন"
     },
     "chatDebug": {
       "title": "ডিবাগ",

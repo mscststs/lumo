@@ -230,6 +230,14 @@
       "baseUrlHint": "Lad den være tom for at bruge udbyderens standardværdi.",
       "baseUrlHintOpencode": "Lad den være tom for at bruge OpenCode-endpointet for den valgte protokol.",
       "baseUrlHintMagpie": "Lad feltet stå tomt for at bruge den lokale Magpie-gateway.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API-nøgle",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Tilføj model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Modellerne kunne ikke hentes.",
       "searchModels": "Søg modeller",
       "noMatchingModels": "Ingen modeller matcher",
+      "noMatchingBaseUrl": "Ingen adresser matcher",
       "modelName": "Vist navn",
       "modelNamePlaceholder": "f.eks. GPT-4o",
       "isVision": "Vision-model",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Stor (17px)",
       "fontSizeVeryLarge": "Meget stor (18px)",
       "groupGeneral": "Generelt",
-      "groupSidebar": "Sidepanel og chat",
+      "groupSidebar": "Sidepanel",
+      "groupChatInput": "Chat og input",
       "maxSplitPanels": "Maks. paneler side om side",
       "maxSplitPanelsDesc": "Det maksimale antal chatpaneler, der vises side om side, når sidepanelet er bredt nok.",
+      "runningBadge": "Badge på værktøjslinjen",
+      "runningBadgeDesc": "Viser på udvidelsesikonet, hvor mange svar der kører, så arbejde i baggrunden forbliver synligt, når panelet er lukket.",
+      "runningBadge_background": "Kun i baggrunden",
+      "runningBadge_always": "Altid",
+      "runningBadge_never": "Fra",
       "sendKey": "Sendetast",
       "sendKeyDesc": "Send med Enter eller med Enter + en ændringstast (Ctrl/⌘/Alt/Shift).",
       "busySend": "Mens der svares",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Tilpasset",
       "autoCollapseReasoning": "Klap ræsonnement automatisk sammen",
       "autoCollapseReasoningDesc": "Klapper en ræsonneringsblok sammen, når streaming er færdig, i stedet for at lade den stå åben.",
+      "autoCollapseReasoning_collapse": "Klap sammen når færdig",
+      "autoCollapseReasoning_expand": "Behold udfoldet",
       "groupMessageToolbar": "Værktøjslinje for besked",
       "toolbarCopy": "Kopiér",
       "toolbarRegenerate": "Generér igen",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Tilpasset",
       "groupExperimental": "Eksperimentel",
       "programmaticTools": "Programmatiske værktøjer",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell-motor",
+      "shellEngineDesc": "just-bash: bash-simulator i JS (standard). unkernel: Alpine Linux-virtuel maskine i wasm.",
+      "closePanel": "Når sidepanelet lukkes",
+      "closePanelDesc": "En lang opgave kan fortsætte, efter panelet er lukket; åbn det igen for at finde svaret. Vælg \"Afbryd\" for at stoppe svaret sammen med panelet.",
+      "closePanel_continue": "Fortsæt med at køre",
+      "closePanel_stop": "Afbryd"
     },
     "chatDebug": {
       "title": "Fejlfinding",

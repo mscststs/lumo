@@ -98,9 +98,9 @@ describe('SkillImportDialog', () => {
     renderDialog([candidate('pdf-tools')]);
 
     expect(screen.getAllByText('pdf-tools').length).toBeGreaterThan(0);
-    expect(screen.getByText('/skill:pdf-tools')).toBeTruthy();
-    expect(screen.getByText('pdf-tools does things')).toBeTruthy();
-    expect(screen.getByText('options.files.totalFiles:2')).toBeTruthy();
+    screen.getByText('/skill:pdf-tools');
+    screen.getByText('pdf-tools does things');
+    screen.getByText('options.files.totalFiles:2');
   });
 
   it('preselects a new skill', () => {
@@ -117,7 +117,7 @@ describe('SkillImportDialog', () => {
     const checkbox = screen.getByRole('checkbox') as HTMLInputElement;
     expect(checkbox.checked).toBe(false);
     expect(checkbox.disabled).toBe(false);
-    expect(screen.getByText('skills.review.installed')).toBeTruthy();
+    screen.getByText('skills.review.installed');
 
     // The confirm button offers nothing to import until the choice is made.
     expect(
@@ -131,7 +131,7 @@ describe('SkillImportDialog', () => {
     expect(
       screen.getByText('a skill requires a non-empty "description" to be routable'),
     ).toBeTruthy();
-    expect(screen.getByText('skills.review.skip')).toBeTruthy();
+    screen.getByText('skills.review.skip');
     expect((screen.getByRole('checkbox') as HTMLInputElement).disabled).toBe(true);
     // Nothing selectable means nothing to confirm.
     expect(

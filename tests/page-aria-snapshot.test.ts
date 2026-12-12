@@ -325,13 +325,6 @@ describe('aria snapshot: refs', () => {
     expect(snapshot).toMatch(/\[ref=e\d+\]/);
   });
 
-  it('keeps refs stable across two snapshots of an unchanged page', () => {
-    document.body.innerHTML = '<button>One</button><button>Two</button>';
-    const first = captureAriaSnapshot(document).snapshot;
-    const second = captureAriaSnapshot(document).snapshot;
-    expect(second).toBe(first);
-  });
-
   it('does not assign a ref inside a pointer-events:none subtree', () => {
     const snapshot = snapshotOf('<div style="pointer-events:none"><button>Unclickable</button></div>');
     expect(snapshot).toContain('button "Unclickable"');

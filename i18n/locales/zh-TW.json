@@ -230,6 +230,14 @@
       "baseUrlHint": "留空則使用該供應商的預設位址。",
       "baseUrlHintOpencode": "留空則依協定自動使用 OpenCode 官方位址。",
       "baseUrlHintMagpie": "留空則使用本機的 Magpie 閘道。",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API 金鑰",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "新增模型",
@@ -243,6 +251,7 @@
       "fetchModelsError": "無法取得模型清單。",
       "searchModels": "搜尋模型",
       "noMatchingModels": "沒有符合的模型",
+      "noMatchingBaseUrl": "沒有符合的位址",
       "modelName": "顯示名稱",
       "modelNamePlaceholder": "例如 GPT-4o",
       "isVision": "視覺模型",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "大 (17px)",
       "fontSizeVeryLarge": "極大 (18px)",
       "groupGeneral": "一般",
-      "groupSidebar": "側邊欄與聊天",
+      "groupSidebar": "側邊欄",
+      "groupChatInput": "聊天與輸入",
       "maxSplitPanels": "最大並排對話數",
       "maxSplitPanelsDesc": "側邊欄寬度足夠時，可並排顯示的聊天面板數量上限。",
+      "runningBadge": "工具列徽章",
+      "runningBadgeDesc": "在擴充功能圖示上顯示正在執行的回覆數量，讓關閉側邊欄後的背景任務依然可見。",
+      "runningBadge_background": "僅背景",
+      "runningBadge_always": "一律顯示",
+      "runningBadge_never": "關閉",
       "sendKey": "傳送按鍵",
       "sendKeyDesc": "Enter 直接傳送；或任意修飾鍵（Ctrl/⌘/Alt/⇧）+ Enter 傳送。",
       "busySend": "忙碌時傳送",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "自訂",
       "autoCollapseReasoning": "自動收合思考過程",
       "autoCollapseReasoningDesc": "思考輸出結束後自動收合推理內容，而不是持續展開。",
+      "autoCollapseReasoning_collapse": "結束後折疊",
+      "autoCollapseReasoning_expand": "保持展開",
       "groupMessageToolbar": "訊息工具列",
       "toolbarCopy": "複製",
       "toolbarRegenerate": "重新產生",
@@ -433,12 +450,7 @@
       "closePanel": "關閉側邊欄時",
       "closePanelDesc": "長任務可以在側邊欄關閉後繼續執行，重新開啟即可看到回覆。選擇「中斷」則在關閉側邊欄時停止回覆。",
       "closePanel_continue": "背景繼續",
-      "closePanel_stop": "中斷回合",
-      "runningBadge": "工具列徽章",
-      "runningBadgeDesc": "在擴充功能圖示上顯示正在執行的回覆數量，讓關閉側邊欄後的背景任務依然可見。",
-      "runningBadge_background": "僅背景",
-      "runningBadge_always": "一律顯示",
-      "runningBadge_never": "關閉"
+      "closePanel_stop": "中斷回合"
     },
     "chatDebug": {
       "title": "偵錯",

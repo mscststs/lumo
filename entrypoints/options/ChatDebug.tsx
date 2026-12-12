@@ -642,6 +642,7 @@ export function ChatDebugPage() {
                 variant={selectedPanel === slot ? 'default' : 'outline'}
                 size="sm"
                 className="h-7 text-xs px-3"
+                aria-pressed={selectedPanel === slot}
                 onClick={() => setTrackedSlot(slot)}
               >
                 {getPanelSideLabel(slot)}

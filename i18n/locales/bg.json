@@ -230,6 +230,14 @@
       "baseUrlHint": "Оставете празно, за да използвате стойността по подразбиране на доставчика.",
       "baseUrlHintOpencode": "Оставете празно, за да използвате крайната точка OpenCode на избрания протокол.",
       "baseUrlHintMagpie": "Оставете празно, за да използвате локалния шлюз Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API ключ",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Добави модел",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Моделите не могат да бъдат извлечени.",
       "searchModels": "Търсене на модели",
       "noMatchingModels": "Няма съвпадащи модели",
+      "noMatchingBaseUrl": "Няма съвпадащ адрес",
       "modelName": "Показвано име",
       "modelNamePlaceholder": "напр. GPT-4o",
       "isVision": "Модел за зрение",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Голям (17px)",
       "fontSizeVeryLarge": "Много голям (18px)",
       "groupGeneral": "Общи",
-      "groupSidebar": "Страничен панел и чат",
+      "groupSidebar": "Страничен панел",
+      "groupChatInput": "Чат и въвеждане",
       "maxSplitPanels": "Макс. панели един до друг",
       "maxSplitPanelsDesc": "Максималният брой чат панели, показвани един до друг, когато страничният панел е достатъчно широк.",
+      "runningBadge": "Значка на лентата с инструменти",
+      "runningBadgeDesc": "Показва на иконата на разширението колко отговора се изпълняват, за да остане работата на заден план видима след затваряне на панела.",
+      "runningBadge_background": "Само на заден план",
+      "runningBadge_always": "Винаги",
+      "runningBadge_never": "Изключено",
       "sendKey": "Клавиш за изпращане",
       "sendKeyDesc": "Изпращане с Enter или с Enter + клавиш-модификатор (Ctrl/⌘/Alt/Shift).",
       "busySend": "По време на отговор",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Персонализиран",
       "autoCollapseReasoning": "Автоматично свиване на разсъждението",
       "autoCollapseReasoningDesc": "Свива блока с разсъждение след края на потока, вместо да го оставя отворен.",
+      "autoCollapseReasoning_collapse": "Сгъване при завършване",
+      "autoCollapseReasoning_expand": "Остави разгънато",
       "groupMessageToolbar": "Лента с инструменти на съобщението",
       "toolbarCopy": "Копирай",
       "toolbarRegenerate": "Генерирай отново",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Персонализиран",
       "groupExperimental": "Експериментални",
       "programmaticTools": "Програмни инструменти",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell двигател",
+      "shellEngineDesc": "just-bash: JS bash симулатор (по подразбиране). unkernel: wasm Alpine Linux виртуална машина.",
+      "closePanel": "Когато страничният панел се затвори",
+      "closePanelDesc": "Дълга задача може да продължи да работи след затваряне на панела; отворете го отново, за да намерите отговора. Изберете \"Прекъсни\", за да спрете отговора заедно с панела.",
+      "closePanel_continue": "Продължи изпълнението",
+      "closePanel_stop": "Прекъсни"
     },
     "chatDebug": {
       "title": "Отстраняване на грешки",

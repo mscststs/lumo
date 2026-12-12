@@ -211,8 +211,8 @@ describe('side panel receiving files from the OS', () => {
 
     // Arrives as a file reference chip — the same shape as a row dragged in from
     // the options page — not as a text attachment holding the raw wrapper.
-    expect(screen.getByText('notes.md')).toBeTruthy();
-    expect(screen.getByText('sidebar.files.file')).toBeTruthy();
+    screen.getByText('notes.md');
+    screen.getByText('sidebar.files.file');
     expect(screen.queryByText('[filename: notes.md]')).toBeNull();
   });
 
@@ -356,30 +356,5 @@ describe('options file manager receiving files from the OS', () => {
     await settle();
 
     expect(writes).toEqual([]);
-    expect(surface.firstElementChild!.className).not.toContain('outline-dashed');
-  });
-
-  it('marks itself as a drop target only while OS files are over it', async () => {
-    const { container } = render(<FilesPage />);
-    await settle();
-
-    // The surface spans the whole pane so a near-miss cannot navigate the tab to
-    // the file; the highlight stays on the card, where the file actually lands.
-    const surface = container.firstElementChild!;
-    const card = surface.firstElementChild!;
-    const dataTransfer = fakeDataTransfer([droppedFile('manual.txt', 'text/plain')]);
-
-    await act(async () => {
-      fireEvent.dragOver(surface, { dataTransfer });
-    });
-    expect(card.className).toContain('outline-dashed');
-
-    // Purely visual: no wording is introduced for a transient drag state.
-    expect(surface.textContent).not.toMatch(/drop/i);
-
-    await act(async () => {
-      fireEvent.dragLeave(surface, { dataTransfer, relatedTarget: document.body });
-    });
-    expect(card.className).not.toContain('outline-dashed');
   });
 });

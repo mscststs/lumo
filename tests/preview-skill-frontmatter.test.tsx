@@ -94,21 +94,21 @@ describe('preview of a SKILL.md', () => {
     expect(body.textContent).toContain('Body text.');
 
     // The manifest is readable above it, keys included.
-    expect(screen.getByText('ai-sdk')).toBeTruthy();
-    expect(screen.getByText('Build AI features with the AI SDK.')).toBeTruthy();
-    expect(screen.getByText('license')).toBeTruthy();
-    expect(screen.getByText('MIT')).toBeTruthy();
-    expect(screen.getByText('allowed-tools')).toBeTruthy();
-    expect(screen.getByText('Bash(git:*)')).toBeTruthy();
-    expect(screen.getByTitle('skills.list.hiddenFromModel')).toBeTruthy();
-    expect(screen.getByText('/skill:ai-sdk')).toBeTruthy();
+    screen.getByText('ai-sdk');
+    screen.getByText('Build AI features with the AI SDK.');
+    screen.getByText('license');
+    screen.getByText('MIT');
+    screen.getByText('allowed-tools');
+    screen.getByText('Bash(git:*)');
+    screen.getByTitle('skills.list.hiddenFromModel');
+    screen.getByText('/skill:ai-sdk');
   });
 
   it('keeps the raw frontmatter in the source pane', async () => {
     render(<App />);
 
     // The manifest stays editable where it lives; only rendering splits it.
-    await waitFor(() => expect(screen.getByTestId('source')).toBeTruthy());
+    await waitFor(() => screen.getByTestId('source'));
     const source = screen.getByTestId('source') as HTMLTextAreaElement;
     expect(source.value).toBe(SKILL_TEXT);
   });

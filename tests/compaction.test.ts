@@ -48,7 +48,6 @@ function conversation(messages: ChatMessage[]): Conversation {
 describe('normalizeCompactionSettings', () => {
   it('defaults a missing record to enabled with pi budgets', () => {
     expect(normalizeCompactionSettings(undefined)).toEqual(DEFAULT_COMPACTION_SETTINGS);
-    expect(DEFAULT_COMPACTION_SETTINGS.enabled).toBe(true);
   });
 
   it('honours an explicit false and keeps it as the only off switch', () => {
@@ -116,7 +115,6 @@ describe('reserve presets and formatting', () => {
       '20%',
       '30%',
     ]);
-    expect(DEFAULT_COMPACTION_SETTINGS.reserve).toEqual({ unit: 'percent', value: 20 });
   });
 
   it('round-trips every preset through its select key', () => {

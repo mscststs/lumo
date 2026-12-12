@@ -230,6 +230,14 @@
       "baseUrlHint": "Laat leeg om de standaard van de provider te gebruiken.",
       "baseUrlHintOpencode": "Laat leeg om het OpenCode-eindpunt van het geselecteerde protocol te gebruiken.",
       "baseUrlHintMagpie": "Laat leeg om de lokale Magpie-gateway te gebruiken.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API-sleutel",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Model toevoegen",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Kan modellen niet ophalen.",
       "searchModels": "Modellen zoeken",
       "noMatchingModels": "Geen overeenkomende modellen",
+      "noMatchingBaseUrl": "Geen overeenkomende adressen",
       "modelName": "Weergavenaam",
       "modelNamePlaceholder": "bijv. GPT-4o",
       "isVision": "Vision-model",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Groot (17px)",
       "fontSizeVeryLarge": "Zeer groot (18px)",
       "groupGeneral": "Algemeen",
-      "groupSidebar": "Zijpaneel en chat",
+      "groupSidebar": "Zijpaneel",
+      "groupChatInput": "Chat en invoer",
       "maxSplitPanels": "Max. panelen naast elkaar",
       "maxSplitPanelsDesc": "Maximaal aantal chatpanelen naast elkaar wanneer het zijpaneel breed genoeg is.",
+      "runningBadge": "Werkbalkbadge",
+      "runningBadgeDesc": "Toont op het extensiepictogram hoeveel antwoorden er lopen, zodat achtergrondwerk zichtbaar blijft nadat het paneel is gesloten.",
+      "runningBadge_background": "Alleen op de achtergrond",
+      "runningBadge_always": "Altijd",
+      "runningBadge_never": "Uit",
       "sendKey": "Verzendtoets",
       "sendKeyDesc": "Verzend met Enter, of met Enter + een modificatietoets (Ctrl/⌘/Alt/Shift).",
       "busySend": "Tijdens een antwoord",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Aangepast",
       "autoCollapseReasoning": "Redenering automatisch inklappen",
       "autoCollapseReasoningDesc": "Klapt een redeneringsblok in zodra het streamen klaar is, in plaats van het open te laten.",
+      "autoCollapseReasoning_collapse": "Inklappen na afloop",
+      "autoCollapseReasoning_expand": "Uitgeklapt laten",
       "groupMessageToolbar": "Werkbalk van bericht",
       "toolbarCopy": "Kopiëren",
       "toolbarRegenerate": "Opnieuw genereren",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Aangepast",
       "groupExperimental": "Experimenteel",
       "programmaticTools": "Programmatische tools",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell-engine",
+      "shellEngineDesc": "just-bash: bash-simulator in JS (standaard). unkernel: Alpine Linux-VM in wasm.",
+      "closePanel": "Bij sluiten van het zijpaneel",
+      "closePanelDesc": "Een lange taak kan doorlopen nadat het paneel is gesloten; open het opnieuw om het antwoord te vinden. Kies \"Onderbreken\" om het antwoord samen met het paneel te stoppen.",
+      "closePanel_continue": "Blijven uitvoeren",
+      "closePanel_stop": "Onderbreken"
     },
     "chatDebug": {
       "title": "Foutopsporing",

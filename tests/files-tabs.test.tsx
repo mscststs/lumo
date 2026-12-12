@@ -100,7 +100,7 @@ async function renderPage(hash = '') {
   window.location.hash = hash;
   render(<FilesPage />);
   // The library loads asynchronously; waiting keeps act() warnings out.
-  await waitFor(() => expect(screen.getByText('options.files.title')).toBeTruthy());
+  await waitFor(() => screen.getByText('options.files.title'));
   return screen;
 }
 
@@ -118,7 +118,7 @@ describe('files page tabs', () => {
     await renderPage();
 
     expect(screen.getByText('chat/quarterly.md').closest('[class]')).not.toBeNull();
-    expect(screen.getByText('options.files.upload')).toBeTruthy();
+    screen.getByText('options.files.upload');
     // Importing a skill belongs to the skills view; the files view does not
     // offer a second place for the same act.
     expect(screen.queryByTitle('skills.import.button')).toBeNull();
@@ -127,10 +127,10 @@ describe('files page tabs', () => {
   it('opens the skills view directly from the hash', async () => {
     await renderPage('files/skills');
 
-    expect(screen.getByTitle('skills.import.button')).toBeTruthy();
+    screen.getByTitle('skills.import.button');
     expect(screen.queryByText('options.files.upload')).toBeNull();
-    expect(screen.getByText('Extract and fill PDF forms')).toBeTruthy();
-    expect(screen.getByText('/skill:pdf-tools')).toBeTruthy();
+    screen.getByText('Extract and fill PDF forms');
+    screen.getByText('/skill:pdf-tools');
   });
 
   it('switches views and updates the hash', async () => {
@@ -143,7 +143,7 @@ describe('files page tabs', () => {
     });
 
     await waitFor(() => expect(window.location.hash).toBe('#files/skills'));
-    expect(screen.getByText('Extract and fill PDF forms')).toBeTruthy();
+    screen.getByText('Extract and fill PDF forms');
   });
 
   it('shows a skill that does not load, with the reason', async () => {
@@ -154,7 +154,7 @@ describe('files page tabs', () => {
     expect(
       screen.getByText('a skill requires a non-empty "description" to be routable'),
     ).toBeTruthy();
-    expect(screen.getByText('skills.list.needsAttention')).toBeTruthy();
+    screen.getByText('skills.list.needsAttention');
   });
 
   it('deletes a whole skill from the row menu, behind a confirmation', async () => {
@@ -176,7 +176,7 @@ describe('files page tabs', () => {
 
     // Nothing is deleted until the confirmation is answered.
     expect(deletePath).not.toHaveBeenCalled();
-    await waitFor(() => expect(screen.getByText('skills.list.deleteConfirm')).toBeTruthy());
+    await waitFor(() => screen.getByText('skills.list.deleteConfirm'));
 
     fireEvent.click(screen.getByText('common.delete'));
 
@@ -188,10 +188,10 @@ describe('files page tabs', () => {
     const search = screen.getByPlaceholderText('options.files.search');
 
     fireEvent.change(search, { target: { value: 'quarterly planning' } });
-    await waitFor(() => expect(screen.getByText('chat/quarterly.md')).toBeTruthy());
+    await waitFor(() => screen.getByText('chat/quarterly.md'));
     expect(screen.queryByText('skills/pdf-tools/')).toBeNull();
 
     fireEvent.change(search, { target: { value: 'nothing-like-this' } });
-    await waitFor(() => expect(screen.getByText('options.files.noResults')).toBeTruthy());
+    await waitFor(() => screen.getByText('options.files.noResults'));
   });
 });

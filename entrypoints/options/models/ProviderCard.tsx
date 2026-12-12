@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { Reorder } from 'motion/react';
 import { Badge } from '@/components/ui/badge';
+import { providerBrandById, providerEndpointOf } from '@/lib/ai/provider-endpoints';
 import { Button } from '@/components/ui/button';
 import {
   Collapsible,
@@ -24,7 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { PROVIDER_TYPE_I18N_KEY, PROVIDER_VENDOR_I18N_KEY } from '@/lib/ai/provider-type';
+import { PROVIDER_TYPE_I18N_KEY, providerBrandIdOf } from '@/lib/ai/provider-type';
 import type { ModelConfig, ProviderConfig } from '@/types';
 import { ConfirmDeleteBar } from '@/entrypoints/options/components/ConfirmDeleteBar';
 import { ModelRow } from './ModelRow';
@@ -95,12 +96,17 @@ export function ProviderCard({
   const typeLabel = t(
     `options.models.providerTypes.${PROVIDER_TYPE_I18N_KEY[provider.type]}.label`,
   );
-  // Shown only for a real vendor: tagging every provider "Custom" would put a
-  // badge with no distinguishing power on the default case.
-  const vendorLabel =
-    provider.vendor && provider.vendor !== 'custom'
-      ? t(`options.models.vendors.${PROVIDER_VENDOR_I18N_KEY[provider.vendor]}.label`)
-      : null;
+  // Shown only when it says something: a brand (and its region, which is a
+  // different host). The brand is the stored one, so the badge keeps naming the
+  // provider the user picked even after the address was edited by hand; tagging
+  // every provider "Custom" would put a badge with no distinguishing power on
+  // the default case.
+  const brandId = providerBrandIdOf(provider);
+  const endpoint = providerEndpointOf(provider.baseUrl, provider.type);
+  const brandLabel =
+    brandId === 'custom'
+      ? null
+      : [providerBrandById(brandId)?.name, endpoint?.variant].filter(Boolean).join(' · ');
 
   return (
     <Collapsible
@@ -124,7 +130,7 @@ export function ProviderCard({
                 window drops these onto a second line instead of hiding them. */}
             <span className="flex flex-wrap items-center gap-1.5">
               <Badge variant="outline">{typeLabel}</Badge>
-              {vendorLabel && <Badge variant="accent">{vendorLabel}</Badge>}
+              {brandLabel && <Badge variant="accent">{brandLabel}</Badge>}
               <Badge variant={provider.models.length > 0 ? 'default' : 'outline'}>
                 {provider.models.length > 0
                   ? t('options.models.modelCount', { count: provider.models.length })

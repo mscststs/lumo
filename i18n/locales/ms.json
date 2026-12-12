@@ -230,6 +230,14 @@
       "baseUrlHint": "Biarkan kosong untuk menggunakan lalai pembekal.",
       "baseUrlHintOpencode": "Biarkan kosong untuk menggunakan titik akhir OpenCode protokol yang dipilih.",
       "baseUrlHintMagpie": "Biarkan kosong untuk menggunakan get laluan Magpie setempat.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Kunci API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Tambah model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Tidak dapat mendapatkan model.",
       "searchModels": "Cari model",
       "noMatchingModels": "Tiada model yang sepadan",
+      "noMatchingBaseUrl": "Tiada alamat yang sepadan",
       "modelName": "Nama paparan",
       "modelNamePlaceholder": "cth. GPT-4o",
       "isVision": "Model penglihatan",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Besar (17px)",
       "fontSizeVeryLarge": "Sangat besar (18px)",
       "groupGeneral": "Umum",
-      "groupSidebar": "Panel sisi & sembang",
+      "groupSidebar": "Panel sisi",
+      "groupChatInput": "Sembang & input",
       "maxSplitPanels": "Maks. panel bersebelahan",
       "maxSplitPanelsDesc": "Bilangan maksimum panel sembang yang dipaparkan bersebelahan apabila panel sisi cukup lebar.",
+      "runningBadge": "Lencana bar alat",
+      "runningBadgeDesc": "Menunjukkan pada ikon sambungan berapa banyak balasan sedang berjalan, supaya kerja latar belakang kekal kelihatan selepas panel ditutup.",
+      "runningBadge_background": "Latar belakang sahaja",
+      "runningBadge_always": "Sentiasa",
+      "runningBadge_never": "Mati",
       "sendKey": "Kekunci hantar",
       "sendKeyDesc": "Hantar dengan Enter, atau dengan Enter + kekunci pengubah (Ctrl/⌘/Alt/Shift).",
       "busySend": "Semasa menjawab",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Tersuai",
       "autoCollapseReasoning": "Kuncupkan penaakulan secara automatik",
       "autoCollapseReasoningDesc": "Menguncupkan blok penaakulan selepas penstriman tamat, dan bukannya membiarkannya terbuka.",
+      "autoCollapseReasoning_collapse": "Runtuhkan apabila selesai",
+      "autoCollapseReasoning_expand": "Biarkan terbuka",
       "groupMessageToolbar": "Bar alat mesej",
       "toolbarCopy": "Salin",
       "toolbarRegenerate": "Jana semula",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Tersuai",
       "groupExperimental": "Eksperimen",
       "programmaticTools": "Alat programatik",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Enjin shell",
+      "shellEngineDesc": "just-bash: simulator bash JS (lalai). unkernel: mesin maya Alpine Linux wasm.",
+      "closePanel": "Apabila panel sisi ditutup",
+      "closePanelDesc": "Tugasan panjang boleh terus berjalan selepas panel ditutup; buka semula untuk melihat balasan. Pilih \"Ganggu\" untuk menghentikan balasan bersama panel.",
+      "closePanel_continue": "Terus berjalan",
+      "closePanel_stop": "Ganggu"
     },
     "chatDebug": {
       "title": "Nyahpepijat",

@@ -108,8 +108,8 @@ describe('skill import menu', () => {
     // The regression: the trigger used to send the archive picker straight to
     // the user, before they had said anything about the packaging.
     expect(picks).toEqual([]);
-    expect(screen.getByText('skills.import.fromArchive')).toBeTruthy();
-    expect(screen.getByText('skills.import.fromFolder')).toBeTruthy();
+    screen.getByText('skills.import.fromArchive');
+    screen.getByText('skills.import.fromFolder');
   });
 
   it('opens the archive picker only when that channel is chosen', async () => {
@@ -160,10 +160,10 @@ describe('skill import review', () => {
     fireEvent.change(folderInput);
 
     // A package with exactly one skill still gets a review: importing is a write.
-    await waitFor(() => expect(screen.getByText('skills.review.title')).toBeTruthy());
-    expect(screen.getByText('demo-skill')).toBeTruthy();
-    expect(screen.getByText('Demonstrates the review step.')).toBeTruthy();
+    await waitFor(() => screen.getByText('skills.review.title'));
+    screen.getByText('demo-skill');
+    screen.getByText('Demonstrates the review step.');
     // Nothing is installed until the review is confirmed.
-    expect(screen.getByText('skills.review.confirm')).toBeTruthy();
+    screen.getByText('skills.review.confirm');
   });
 });

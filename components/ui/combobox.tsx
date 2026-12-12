@@ -55,6 +55,15 @@ interface ComboboxProps {
   className?: string;
   /** Render the value in the code face. */
   mono?: boolean;
+  /**
+   * Whether the trailing chevron is drawn. Defaults to `true`.
+   *
+   * The chevron is what tells a user this field is a list; a field whose value is
+   * something they type or paste (a URL) reads as "not editable" once one sits on
+   * it. Those callers drop it and keep the list as a convenience the field opens
+   * on click or while typing.
+   */
+  showChevron?: boolean;
 }
 
 /**
@@ -80,6 +89,7 @@ export function Combobox({
   'aria-invalid': invalid,
   className,
   mono,
+  showChevron = true,
 }: ComboboxProps) {
   const reactId = React.useId();
   const listId = `${reactId}-listbox`;
@@ -229,28 +239,32 @@ export function Combobox({
             onKeyDown={handleKeyDown}
             onClick={openList}
             placeholder={placeholder}
-            // Trailing padding clears the chevron; `pe-9` keeps long ids from
-            // running underneath it when the sidebar is narrow.
-            className={cn('pe-9', mono && 'font-mono text-xs')}
+            // Trailing padding clears the chevron; without one the field keeps
+            // the same inset as every other input in the form. `mono` uses the
+            // size the rest of the form's code-ish inputs use, so the field does
+            // not change height or rhythm next to the plain `Input` it replaces.
+            className={cn(!showChevron && 'pe-3', mono && 'font-mono text-xs')}
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label={listLabel}
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            // Keeping focus in the field makes the chevron a pointer-only
-            // affordance layered on a keyboard-complete control, rather than a
-            // second focus stop that would leave the arrows dead.
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => (open ? closeList() : openList())}
-            className="absolute end-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground"
-          >
-            <ChevronDown
-              className={cn('h-4 w-4 transition-transform duration-150', open && 'rotate-180')}
-            />
-          </Button>
+          {showChevron && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label={listLabel}
+              aria-haspopup="listbox"
+              aria-expanded={open}
+              // Keeping focus in the field makes the chevron a pointer-only
+              // affordance layered on a keyboard-complete control, rather than a
+              // second focus stop that would leave the arrows dead.
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => (open ? closeList() : openList())}
+              className="absolute end-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground hover:bg-transparent hover:text-foreground"
+            >
+              <ChevronDown
+                className={cn('h-4 w-4 transition-transform duration-150', open && 'rotate-180')}
+              />
+            </Button>
+          )}
         </div>
       </PopoverAnchor>
 
@@ -305,15 +319,24 @@ export function Combobox({
                   }}
                   onMouseEnter={() => setActiveIndex(index)}
                   className={cn(
-                    'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-start transition-colors',
+                    // Same geometry as `SelectItem`: the check occupies the
+                    // leading gutter of every row, so picking an address and
+                    // picking a protocol read as the same list under the same
+                    // control, not two menus that happen to be adjacent.
+                    'relative flex w-full items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm transition-colors',
                     'data-[active]:bg-accent data-[active]:text-accent-foreground',
                   )}
                 >
+                  <span className="absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
+                    {selected && <Check className="h-4 w-4" />}
+                  </span>
                   <span
-                    className={cn(
-                      'min-w-0 flex-1 truncate text-xs',
-                      mono && 'font-mono',
-                    )}
+                    // Two labels, one column of text: the secondary value sits
+                    // immediately after the primary one instead of being pinned
+                    // to the far edge, where it read as a separate right-hand
+                    // column and spread every row apart. Both shrink, so a long
+                    // value truncates rather than pushing its neighbour out.
+                    className={cn('min-w-0 truncate', mono && 'font-mono')}
                     dir="ltr"
                   >
                     {option.label ?? option.value}
@@ -321,14 +344,14 @@ export function Combobox({
                   {option.description && (
                     <span
                       className={cn(
-                        'max-w-[45%] shrink-0 truncate text-[0.6875rem]',
+                        'min-w-0 truncate text-xs',
+                        mono && 'font-mono',
                         active ? 'text-accent-foreground/70' : 'text-muted-foreground',
                       )}
                     >
                       {option.description}
                     </span>
                   )}
-                  {selected && <Check className="h-3.5 w-3.5 shrink-0" />}
                 </button>
               );
             })

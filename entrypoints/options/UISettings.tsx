@@ -35,12 +35,17 @@ import {
   normalizeChatScrollMode,
   type ChatScrollMode,
 } from '@/lib/settings/chat-scroll';
-import { Switch } from '@/components/ui/switch';
+import {
+  DEFAULT_RUNNING_BADGE,
+  RUNNING_BADGE_MODES,
+  normalizeRunningBadge,
+  type RunningBadgeMode,
+} from '@/lib/settings/running-badge';
 import { storage } from '@/lib/platform/storage';
 import { isTabOwnedInSession } from '@/lib/platform/panel-ownership';
 import { useSidePanelPresence } from '@/lib/platform/side-panel-presence';
 import { PasteThresholdField } from './components/PasteThresholdField';
-import { PanelOwnershipDialog } from './components/PanelOwnershipDialog';
+import { PanelOwnershipDialog } from '@/components/settings/PanelOwnershipDialog';
 import { SendKeyBadge } from './components/SendKeyBadge';
 import { LanguagePicker } from '@/components/ui/language-picker';
 import { SettingRow } from './components/SettingRow';
@@ -63,6 +68,7 @@ export function UISettingsPage() {
   const [language, setLanguage] = useState<UISettings['language']>('auto');
   const [fontSize, setFontSize] = useState<FontSize>(DEFAULT_FONT_SIZE);
   const [maxSplitPanels, setMaxSplitPanels] = useState<UISettings['maxSplitPanels']>(1);
+  const [runningBadge, setRunningBadge] = useState<RunningBadgeMode>(DEFAULT_RUNNING_BADGE);
   const [panelScope, setPanelScope] = useState<PanelScopeMode>(DEFAULT_PANEL_SCOPE_MODE);
   const [panelNewTab, setPanelNewTab] = useState<PanelNewTabMode>(DEFAULT_PANEL_NEW_TAB_MODE);
   /**
@@ -103,6 +109,7 @@ export function UISettingsPage() {
       setLanguage(settings.language);
       setFontSize(settings.fontSize ?? DEFAULT_FONT_SIZE);
       setMaxSplitPanels(settings.maxSplitPanels ?? 1);
+      setRunningBadge(normalizeRunningBadge(settings.runningBadge));
       setPanelScope(settings.panelScope ?? DEFAULT_PANEL_SCOPE_MODE);
       setPanelNewTab(settings.panelNewTab ?? DEFAULT_PANEL_NEW_TAB_MODE);
       setSendKey(settings.sendKey ?? 'enter');
@@ -139,6 +146,13 @@ export function UISettingsPage() {
     setMaxSplitPanels(panels);
     const settings = await storage.getUISettings();
     await storage.setUISettings({ ...settings, maxSplitPanels: panels });
+  };
+
+  const handleRunningBadgeChange = async (val: string) => {
+    const mode = normalizeRunningBadge(val);
+    setRunningBadge(mode);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, runningBadge: mode });
   };
 
   /** Write the ownership pair; the worker applies it and reloads when it must. */
@@ -219,10 +233,15 @@ export function UISettingsPage() {
     await storage.setUISettings({ ...settings, pasteThreshold: threshold });
   };
 
-  const handleAutoCollapseReasoningChange = async (checked: boolean) => {
-    setAutoCollapseReasoning(checked);
+  /**
+   * Two options, one stored boolean: the select exists to read like every other
+   * row, not to widen the model.
+   */
+  const handleAutoCollapseReasoningChange = async (val: string) => {
+    const collapse = val === 'collapse';
+    setAutoCollapseReasoning(collapse);
     const settings = await storage.getUISettings();
-    await storage.setUISettings({ ...settings, autoCollapseReasoning: checked });
+    await storage.setUISettings({ ...settings, autoCollapseReasoning: collapse });
   };
 
   const handleMetricVisibilityChange = async (
@@ -291,7 +310,10 @@ export function UISettingsPage() {
           </SettingRow>
         </SettingsGroup>
 
-        {/* Side panel and composer behaviour. */}
+        {/*
+          Whose panel it is, how many can sit side by side, and what the toolbar
+          still reports once the panel is closed.
+        */}
         <SettingsGroup title={t('options.ui.groupSidebar')}>
           <SettingRow
             label={t('options.ui.panelScope')}
@@ -361,6 +383,78 @@ export function UISettingsPage() {
             </Select>
           </SettingRow>
 
+          {/*
+            The toolbar badge is how a closed panel keeps reporting work; it sits
+            beside the split-panel count because both answer "what is the sidebar
+            doing right now".
+          */}
+          <SettingRow
+            label={t('options.ui.runningBadge')}
+            description={t('options.ui.runningBadgeDesc')}
+          >
+            <Select value={runningBadge} onValueChange={handleRunningBadgeChange}>
+              <SelectTrigger
+                className="w-40"
+                aria-label={t('options.ui.runningBadge')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {RUNNING_BADGE_MODES.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {t(`options.ui.runningBadge_${mode}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingRow>
+        </SettingsGroup>
+
+        {/* How the transcript renders and what the composer does. */}
+        <SettingsGroup title={t('options.ui.groupChatInput')}>
+          <SettingRow
+            label={t('options.ui.chatScrollMode')}
+            description={t('options.ui.chatScrollModeDesc')}
+          >
+            <Select value={chatScrollMode} onValueChange={handleChatScrollModeChange}>
+              <SelectTrigger className="w-40" aria-label={t('options.ui.chatScrollMode')}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CHAT_SCROLL_MODES.map((mode) => (
+                  <SelectItem key={mode} value={mode}>
+                    {t(`options.ui.chatScrollMode${mode === 'auto' ? 'Auto' : 'Anchor'}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </SettingRow>
+
+          <SettingRow
+            label={t('options.ui.autoCollapseReasoning')}
+            description={t('options.ui.autoCollapseReasoningDesc')}
+          >
+            <Select
+              value={autoCollapseReasoning ? 'collapse' : 'expand'}
+              onValueChange={handleAutoCollapseReasoningChange}
+            >
+              <SelectTrigger
+                className="w-40"
+                aria-label={t('options.ui.autoCollapseReasoning')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="collapse">
+                  {t('options.ui.autoCollapseReasoning_collapse')}
+                </SelectItem>
+                <SelectItem value="expand">
+                  {t('options.ui.autoCollapseReasoning_expand')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </SettingRow>
+
           <SettingRow label={t('options.ui.sendKey')} description={t('options.ui.sendKeyDesc')}>
             <Select value={sendKey} onValueChange={handleSendKeyChange}>
               <SelectTrigger className="w-40" aria-label={t('options.ui.sendKey')}>
@@ -396,41 +490,12 @@ export function UISettingsPage() {
           </SettingRow>
 
           <SettingRow
-            label={t('options.ui.chatScrollMode')}
-            description={t('options.ui.chatScrollModeDesc')}
-          >
-            <Select value={chatScrollMode} onValueChange={handleChatScrollModeChange}>
-              <SelectTrigger className="w-40" aria-label={t('options.ui.chatScrollMode')}>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CHAT_SCROLL_MODES.map((mode) => (
-                  <SelectItem key={mode} value={mode}>
-                    {t(`options.ui.chatScrollMode${mode === 'auto' ? 'Auto' : 'Anchor'}`)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </SettingRow>
-
-          <SettingRow
             label={t('options.ui.pasteThreshold')}
             description={t('options.ui.pasteThresholdDesc')}
           >
             <PasteThresholdField
               value={pasteThreshold}
               onChange={handlePasteThresholdChange}
-            />
-          </SettingRow>
-
-          <SettingRow
-            label={t('options.ui.autoCollapseReasoning')}
-            description={t('options.ui.autoCollapseReasoningDesc')}
-          >
-            <Switch
-              checked={autoCollapseReasoning}
-              onCheckedChange={handleAutoCollapseReasoningChange}
-              aria-label={t('options.ui.autoCollapseReasoning')}
             />
           </SettingRow>
         </SettingsGroup>

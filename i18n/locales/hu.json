@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modellek",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Utasítás",
       "commands": "Parancsok",
       "mentions": "Említések",
       "ui": "Személyre szabás",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Hagyja üresen a szolgáltató alapértelmezésének használatához.",
       "baseUrlHintOpencode": "Hagyja üresen a kiválasztott protokoll OpenCode-végpontjának használatához.",
       "baseUrlHintMagpie": "Hagyja üresen a helyi Magpie átjáró használatához.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API-kulcs",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Modell hozzáadása",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Nem sikerült lekérni a modelleket.",
       "searchModels": "Modellek keresése",
       "noMatchingModels": "Nincs egyező modell",
+      "noMatchingBaseUrl": "Nincs egyező cím",
       "modelName": "Megjelenített név",
       "modelNamePlaceholder": "pl. GPT-4o",
       "isVision": "Látásmodell",
@@ -277,13 +286,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Utasítás",
       "description": "Minden beszélgetés előtt elküldött utasítások. Meghatározzák az asszisztens szerepét, hangnemét és a böngészőeszközök használatát.",
       "enabled": "Rendszerprompt engedélyezése",
       "enabledDesc": "Kikapcsolva nem küld rendszerutasításokat, és a modell csak az eszközsémákra támaszkodik.",
       "injectTime": "Aktuális idő beillesztése",
       "injectTimeDesc": "A rendszerprompt elejére illeszti az aktuális helyi időt, hogy a modell ismerje az időkontextust.",
-      "prompt": "Prompt",
+      "prompt": "Utasítás",
       "placeholder": "Írja le, hogyan viselkedjen az asszisztens...",
       "charCount": "Karakterek: {{count}}",
       "reset": "Alapértelmezés visszaállítása",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Nagy (17px)",
       "fontSizeVeryLarge": "Nagyon nagy (18px)",
       "groupGeneral": "Általános",
-      "groupSidebar": "Oldalsáv és csevegés",
+      "groupSidebar": "Oldalsáv",
+      "groupChatInput": "Csevegés és bevitel",
       "maxSplitPanels": "Max. egymás melletti panelek",
       "maxSplitPanelsDesc": "Az egymás mellett megjelenített csevegőpanelek maximális száma, ha az oldalsáv elég széles.",
+      "runningBadge": "Eszköztár-jelvény",
+      "runningBadgeDesc": "A bővítmény ikonján mutatja a futó válaszok számát, hogy a háttérmunka a panel bezárása után is látható maradjon.",
+      "runningBadge_background": "Csak háttérben",
+      "runningBadge_always": "Mindig",
+      "runningBadge_never": "Kikapcsolva",
       "sendKey": "Küldésbillentyű",
       "sendKeyDesc": "Küldés Enterrel, vagy Enterrel + módosító billentyűvel (Ctrl/⌘/Alt/Shift).",
       "busySend": "Válasz közben",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Egyéni",
       "autoCollapseReasoning": "Érvelés automatikus összecsukása",
       "autoCollapseReasoningDesc": "A streamelés végén összecsukja az érvelési blokkot, ahelyett hogy nyitva hagyná.",
+      "autoCollapseReasoning_collapse": "Összecsukás a végén",
+      "autoCollapseReasoning_expand": "Nyitva tartás",
       "groupMessageToolbar": "Üzeneteszköztár",
       "toolbarCopy": "Másolás",
       "toolbarRegenerate": "Újragenerálás",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Egyéni",
       "groupExperimental": "Kísérleti",
       "programmaticTools": "Programozott eszközök",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell motor",
+      "shellEngineDesc": "just-bash: JS bash szimulátor (alapértelmezett). unkernel: wasm Alpine Linux virtuális gép.",
+      "closePanel": "Az oldalsáv bezárásakor",
+      "closePanelDesc": "Egy hosszú feladat az oldalsáv bezárása után is futhat tovább; nyissa meg újra, hogy lássa a választ. Válassza a \"Megszakítás\" lehetőséget, ha a választ az oldalsávval együtt szeretné leállítani.",
+      "closePanel_continue": "Futás folytatása",
+      "closePanel_stop": "Megszakítás"
     },
     "chatDebug": {
       "title": "Hibakeresés",

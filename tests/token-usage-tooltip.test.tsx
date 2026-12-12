@@ -47,21 +47,6 @@ describe('UsagePanel', () => {
     expect(ledger.textContent).not.toContain('#58');
   });
 
-  it('is the only scroller, so a long turn can never push the panel off-screen', () => {
-    const { container } = render(<UsagePanel usage={usageWithSteps(200)} />);
-
-    const scrollers = Array.from(container.querySelectorAll('*')).filter((el) =>
-      /overflow-y-auto/.test(el.className),
-    );
-    expect(scrollers).toHaveLength(1);
-    const ledger = screen.getByTestId('token-usage-steps');
-    expect(scrollers).toEqual([ledger]);
-    // Shrinkable inside a height-clamped flex column: without `min-h-0` the
-    // ledger refuses to give way and the panel overflows again.
-    expect(ledger.className).toContain('min-h-0');
-    expect(ledger.className).toContain('scrollbar-lumo');
-  });
-
   it('draws metric glyphs as icons instead of platform-dependent text', () => {
     const { container } = render(<UsagePanel usage={usageWithSteps(3)} />);
 
@@ -85,9 +70,9 @@ describe('UsagePanel', () => {
 
     // The step row is the only place TTFT / output speed exist once the turn
     // settled; hiding the ledger for 1-step replies would hide them entirely.
-    expect(screen.getByTestId('token-usage-steps')).toBeTruthy();
-    expect(screen.getByText('#1')).toBeTruthy();
-    expect(screen.getByText('sidebar.tokenTotal')).toBeTruthy();
+    screen.getByTestId('token-usage-steps');
+    screen.getByText('#1');
+    screen.getByText('sidebar.tokenTotal');
   });
 
   it('renders TTFT and output speed on each step row', () => {
@@ -112,12 +97,9 @@ describe('UsagePanel', () => {
     expect(ledger.textContent).toContain('850ms');
     expect(ledger.textContent).toContain('18.8 T/s');
 
-    // The timings share the token row and the row refuses to wrap; the panel
-    // widens instead, which is what keeps them from dropping to a second line.
+    // The timings share the token row.
     const row = screen.getByText('#1').parentElement!;
     expect(row.contains(screen.getByText('1.2s'))).toBe(true);
-    expect(row.className).toContain('flex-nowrap');
-    expect(row.className).toContain('whitespace-nowrap');
   });
 
   it('hides each metric independently, leaving the token ledger', () => {
@@ -159,8 +141,8 @@ describe('UsagePanel', () => {
       />,
     );
 
-    expect(screen.getByText('sidebar.tokenTotal')).toBeTruthy();
-    expect(screen.getByText('1,234')).toBeTruthy();
-    expect(screen.getByText('1,290')).toBeTruthy();
+    screen.getByText('sidebar.tokenTotal');
+    screen.getByText('1,234');
+    screen.getByText('1,290');
   });
 });

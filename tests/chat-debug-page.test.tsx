@@ -204,20 +204,20 @@ describe('initial panel selection', () => {
 });
 
 describe('switcher layout and labels', () => {
-  it('lays the buttons out left to right, matching the sidebar', async () => {
-    // Default order [2,1,0]: slot 2 leftmost, slot 0 rightmost. The button
-    // labelled "Right" must come last, not first.
-    visibleOrder = [2, 1, 0];
+  it.each([
+    ['the default three-panel layout', [2, 1, 0], { Left: 2, Middle: 1, Right: 0 }],
+    ['a reordered two-panel layout', [1, 0], { Left: 1, Right: 0 }],
+    ['a layout whose rightmost panel is slot 1', [0, 2, 1], { Left: 0, Middle: 2, Right: 1 }],
+  ] as const)('labels the buttons by position in %s', async (_label, order, expected) => {
+    visibleOrder = [...order];
     const { container } = await renderDebugPage();
 
-    expect(switcherLabels(container)).toEqual(['Left', 'Middle', 'Right']);
-  });
-
-  it('lays out two panels left to right', async () => {
-    visibleOrder = [1, 0];
-    const { container } = await renderDebugPage();
-
-    expect(switcherLabels(container)).toEqual(['Left', 'Right']);
+    // Reading order is left to right, matching where the panels actually sit.
+    expect(switcherLabels(container)).toEqual(Object.keys(expected));
+    // And the name follows the position, not the slot number: slot 0 is only
+    // "Right" when it is the rightmost panel.
+    expect(labelToSlot(container, visibleOrder)).toEqual(expected);
+    cleanup();
   });
 
   it('hides the switcher when only one panel is open', async () => {
@@ -225,30 +225,6 @@ describe('switcher layout and labels', () => {
     const { container } = await renderDebugPage();
 
     expect(switcherLabels(container)).toEqual([]);
-  });
-
-  it('names slot 0 the right panel in the default layout', async () => {
-    visibleOrder = [2, 1, 0];
-    const { container } = await renderDebugPage();
-
-    expect(labelToSlot(container, visibleOrder)).toEqual({ Left: 2, Middle: 1, Right: 0 });
-  });
-
-  it('names the reordered rightmost slot the right panel', async () => {
-    // With slot-derived labels, slot 0 would still be called "Right" while
-    // sitting on the left.
-    visibleOrder = [0, 2, 1];
-    const { container } = await renderDebugPage();
-
-    expect(labelToSlot(container, visibleOrder)).toEqual({ Left: 0, Middle: 2, Right: 1 });
-    expect(switcherLabels(container)).toEqual(['Left', 'Middle', 'Right']);
-  });
-
-  it('names a reordered two-panel layout by position', async () => {
-    visibleOrder = [0, 1];
-    const { container } = await renderDebugPage();
-
-    expect(labelToSlot(container, visibleOrder)).toEqual({ Left: 0, Right: 1 });
   });
 });
 
@@ -304,7 +280,7 @@ describe('a live reorder', () => {
     const { container } = await renderDebugPage();
     const selectedLabel = () =>
       [...container.querySelectorAll('button')]
-        .find((button) => !button.className.includes('border-input'))
+        .find((button) => button.getAttribute('aria-pressed') === 'true')
         ?.textContent?.trim();
     expect(selectedLabel()).toBe('Right');
 

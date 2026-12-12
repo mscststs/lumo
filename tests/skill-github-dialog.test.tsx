@@ -76,12 +76,12 @@ describe('GitHubImportDialog', () => {
     renderDialog();
     start('https://github.com/o/r');
 
-    await waitFor(() => expect(screen.getByText('skills.github.scanning')).toBeTruthy());
-    expect(screen.getByText('skills.github.stop')).toBeTruthy();
+    await waitFor(() => screen.getByText('skills.github.scanning'));
+    screen.getByText('skills.github.stop');
 
     // Falling back to the archive is a different wait, and worth saying.
     report?.('archive');
-    await waitFor(() => expect(screen.getByText(/skills\.github\.downloading/)).toBeTruthy());
+    await waitFor(() => screen.getByText(/skills\.github\.downloading/));
   });
 
   it.each([
@@ -96,7 +96,7 @@ describe('GitHubImportDialog', () => {
     const { onPrepared } = renderDialog();
     start('https://github.com/o/r');
 
-    await waitFor(() => expect(screen.getByText(key)).toBeTruthy());
+    await waitFor(() => screen.getByText(key));
     expect(onPrepared).not.toHaveBeenCalled();
   });
 
@@ -115,7 +115,7 @@ describe('GitHubImportDialog', () => {
     const { onPrepared, onClose } = renderDialog();
     start('https://github.com/o/r');
 
-    await waitFor(() => expect(screen.getByText('skills.github.stop')).toBeTruthy());
+    await waitFor(() => screen.getByText('skills.github.stop'));
     fireEvent.click(screen.getByText('skills.github.stop'));
 
     await waitFor(() => expect(onClose).toHaveBeenCalled());

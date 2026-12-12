@@ -178,7 +178,7 @@
     "nav": {
       "models": "Mudelid",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Käsklus",
       "commands": "Käsud",
       "mentions": "Mainimised",
       "ui": "Isikupärastamine",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Jätke tühjaks, et kasutada pakkuja vaikeväärtust.",
       "baseUrlHintOpencode": "Jätke tühjaks, et kasutada valitud protokolli OpenCode'i lõpp-punkti.",
       "baseUrlHintMagpie": "Jätke tühjaks, et kasutada kohalikku Magpie lüüsi.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API võti",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Lisa mudel",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Mudeleid ei õnnestunud hankida.",
       "searchModels": "Otsi mudeleid",
       "noMatchingModels": "Ükski mudel ei vasta",
+      "noMatchingBaseUrl": "Ükski aadress ei vasta",
       "modelName": "Kuvatav nimi",
       "modelNamePlaceholder": "nt GPT-4o",
       "isVision": "Nägemismudel",
@@ -277,13 +286,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Käsklus",
       "description": "Juhised, mis saadetakse enne igat vestlust. Need määravad assistendi rolli, tooni ja viisi, kuidas brauseri tööriistu kasutada.",
       "enabled": "Luba süsteemiprompt",
       "enabledDesc": "Kui väljas, süsteemijuhiseid ei saadeta ja mudel tugineb ainult tööriistade skeemidele.",
       "injectTime": "Sisesta praegune aeg",
       "injectTimeDesc": "Lisab süsteemiprompti algusesse praeguse kohaliku aja, et mudel teaks ajakonteksti.",
-      "prompt": "Prompt",
+      "prompt": "Käsklus",
       "placeholder": "Kirjeldage, kuidas assistent peaks käituma...",
       "charCount": "Märke: {{count}}",
       "reset": "Taasta vaikeväärtus",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Suur (17px)",
       "fontSizeVeryLarge": "Väga suur (18px)",
       "groupGeneral": "Üldine",
-      "groupSidebar": "Külgpaneel ja vestlus",
+      "groupSidebar": "Külgpaneel",
+      "groupChatInput": "Vestlus ja sisestus",
       "maxSplitPanels": "Maks. kõrvuti paneelid",
       "maxSplitPanelsDesc": "Maksimaalne kõrvuti kuvatavate vestluspaneele arv, kui külgpaneel on piisavalt lai.",
+      "runningBadge": "Tööriistariba märk",
+      "runningBadgeDesc": "Näitab laienduse ikoonil, kui mitu vastust parasjagu töötab, et taustatöö jääks paneeli sulgemise järel nähtavaks.",
+      "runningBadge_background": "Ainult taustal",
+      "runningBadge_always": "Alati",
+      "runningBadge_never": "Väljas",
       "sendKey": "Saatmisklahv",
       "sendKeyDesc": "Saatke Enteriga või Enteriga + muuteklahviga (Ctrl/⌘/Alt/Shift).",
       "busySend": "Vastuse ajal",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Kohandatud",
       "autoCollapseReasoning": "Ahenda arutlemine automaatselt",
       "autoCollapseReasoningDesc": "Ahendab arutlemisploki pärast voogedastuse lõppu, selle asemel et see lahti jätta.",
+      "autoCollapseReasoning_collapse": "Ahenda lõppedes",
+      "autoCollapseReasoning_expand": "Jäta avatuks",
       "groupMessageToolbar": "Sõnumi tööriistariba",
       "toolbarCopy": "Kopeeri",
       "toolbarRegenerate": "Genereeri uuesti",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Kohandatud",
       "groupExperimental": "Eksperimentaalne",
       "programmaticTools": "Programmeerimistööriistad",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shelli mootor",
+      "shellEngineDesc": "just-bash: JS bash-i simulaator (vaikimisi). unkernel: wasm Alpine Linux virtuaalmasin.",
+      "closePanel": "Kui külgpaneel suletakse",
+      "closePanelDesc": "Pikk ülesanne võib jätkata tööd ka pärast paneeli sulgemist; ava paneel uuesti, et vastus leida. Vali \"Katkesta\", et vastus koos paneeliga peatada.",
+      "closePanel_continue": "Jätka töötamist",
+      "closePanel_stop": "Katkesta"
     },
     "chatDebug": {
       "title": "Silumine",

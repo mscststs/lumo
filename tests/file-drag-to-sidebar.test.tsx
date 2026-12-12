@@ -236,8 +236,8 @@ describe('side panel receiving a file dragged from another document', () => {
 
     // The chip shows the file name under a "file" label; a text attachment would
     // instead show the raw `[filename: ...]` wrapper.
-    expect(screen.getByText(FILE_NAME)).toBeTruthy();
-    expect(screen.getByText('sidebar.files.file')).toBeTruthy();
+    screen.getByText(FILE_NAME);
+    screen.getByText('sidebar.files.file');
     expect(screen.queryByText(`[filename: ${FILE_NAME}]`)).toBeNull();
   });
 });

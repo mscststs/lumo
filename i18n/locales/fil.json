@@ -149,8 +149,8 @@
       "exit": "Isara ang side panel"
     },
     "badge": {
-      "builtin": "Built-in",
-      "user": "Custom",
+      "builtin": "Nakapaloob",
+      "user": "Pasadya",
       "skill": "Skill"
     }
   },
@@ -203,7 +203,7 @@
       "providerProtocol": "Protocol",
       "vendors": {
         "custom": {
-          "label": "Custom"
+          "label": "Pasadya"
         },
         "opencode": {
           "label": "OpenCode"
@@ -230,6 +230,14 @@
       "baseUrlHint": "Iwanang blangko para gamitin ang default ng provider.",
       "baseUrlHintOpencode": "Iwanang blangko para gamitin ang OpenCode endpoint ng napiling protocol.",
       "baseUrlHintMagpie": "Iwanang blangko para gamitin ang lokal na Magpie gateway.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API key",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Magdagdag ng modelo",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Hindi makuha ang mga modelo.",
       "searchModels": "Maghanap ng mga modelo",
       "noMatchingModels": "Walang tugmang modelo",
+      "noMatchingBaseUrl": "Walang tugmang address",
       "modelName": "Display name",
       "modelNamePlaceholder": "hal. GPT-4o",
       "isVision": "Vision model",
@@ -251,7 +260,7 @@
       "reasoningEffort": "Pagsisikap sa pangangatwiran",
       "reasoningEffortDefault": "Default ng provider (walang ipapadala)",
       "contextWindow": "Window ng konteksto",
-      "contextWindowCustom": "Custom",
+      "contextWindowCustom": "Pasadya",
       "contextWindowUnset": "Hindi nakatakda",
       "modelCount_one": "{{count}} modelo",
       "modelCount_other": "{{count}} mga modelo",
@@ -300,8 +309,8 @@
       "applyTiming": "Oras ng pag-trigger",
       "applyTimingSend": "Kapag ipinadala",
       "applyTimingSelect": "Kapag pinili",
-      "builtinSection": "Built-in",
-      "userSection": "Custom",
+      "builtinSection": "Nakapaloob",
+      "userSection": "Pasadya",
       "addCommand": "Magdagdag ng command",
       "editCommand": "I-edit ang command",
       "name": "Trigger",
@@ -348,13 +357,19 @@
       "fontSizeSmall": "Maliit (13px)",
       "fontSizeMedium": "Katamtaman (14px)",
       "fontSizeMediumLarge": "Katamtamang malaki (15px)",
-      "fontSizeDefault": "Default (16px)",
+      "fontSizeDefault": "Karaniwan (16px)",
       "fontSizeLarge": "Malaki (17px)",
       "fontSizeVeryLarge": "Napakalaki (18px)",
       "groupGeneral": "Pangkalahatan",
-      "groupSidebar": "Side panel at chat",
+      "groupSidebar": "Side panel",
+      "groupChatInput": "Chat at input",
       "maxSplitPanels": "Max na magkatabing panel",
       "maxSplitPanelsDesc": "Ang maximum na bilang ng chat panel na ipinapakita nang magkatabi kapag sapat ang lapad ng side panel.",
+      "runningBadge": "Badge sa toolbar",
+      "runningBadgeDesc": "Ipinapakita sa icon ng extension kung ilang tugon ang tumatakbo, para manatiling nakikita ang background na gawain pagkatapos isara ang panel.",
+      "runningBadge_background": "Background lang",
+      "runningBadge_always": "Palagi",
+      "runningBadge_never": "Naka-off",
       "sendKey": "Key sa pagpapadala",
       "sendKeyDesc": "Ipadala gamit ang Enter, o Enter + modifier key (Ctrl/⌘/Alt/Shift).",
       "busySend": "Habang sumasagot",
@@ -370,9 +385,11 @@
       "pasteThresholdNever": "Hindi kailanman",
       "pasteThresholdAlways": "Palagi",
       "pasteThresholdChars": "{{chars}} character o higit pa",
-      "pasteThresholdCustom": "Custom",
+      "pasteThresholdCustom": "Pasadya",
       "autoCollapseReasoning": "Awtomatikong i-collapse ang pangangatwiran",
       "autoCollapseReasoningDesc": "Kinokollapse ang reasoning block kapag natapos ang streaming, sa halip na iwanang bukas.",
+      "autoCollapseReasoning_collapse": "I-collapse kapag tapos",
+      "autoCollapseReasoning_expand": "Iwanang nakabukas",
       "groupMessageToolbar": "Toolbar ng mensahe",
       "toolbarCopy": "Kopyahin",
       "toolbarRegenerate": "Muling buuin",
@@ -412,7 +429,7 @@
       "maxStepsDesc": "Gaano karaming tool call ang maaaring pagsunud-sunurin ng isang tugon bago huminto.",
       "maxStepsNever": "Huwag kailanman i-pause",
       "maxStepsCount": "Mga hakbang: {{steps}}",
-      "maxStepsCustom": "Custom",
+      "maxStepsCustom": "Pasadya",
       "turnNotification": "Abisuhan kapag tapos na",
       "turnNotificationDesc": "Nagpapakita ng system notification kapag tapos na ang tugon, para makatakbo ang mahabang gawain sa background.",
       "turnNotification_never": "Hindi kailanman",
@@ -425,20 +442,15 @@
       "compactionReserve": "Reserba sa pag-compress",
       "compactionReserveDesc": "Espasyong iniiwang libre para sa susunod na tugon bago mag-compress — fixed na token count o bahagi ng model window.",
       "compactionKeepRecent": "Mga pinapanatiling pinakabagong token",
-      "tokenBudgetCustom": "Custom",
+      "tokenBudgetCustom": "Pasadya",
       "groupExperimental": "Eksperimental",
       "programmaticTools": "Mga programmatic na tool",
       "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux virtual machine.",
+      "closePanel": "Kapag isinara ang side panel",
+      "closePanelDesc": "Ang mahabang gawain ay maaaring magpatuloy pagkatapos isara ang panel; buksan muli ito para makita ang tugon. Piliin ang \"Ihinto\" para ihinto ang tugon kasama ng panel.",
+      "closePanel_continue": "Ipagpatuloy ang pagtakbo",
+      "closePanel_stop": "Ihinto"
     },
     "chatDebug": {
       "title": "Debug",
@@ -500,7 +512,7 @@
       "authReasonServerFailed": "Hindi natapos ang pag-sign in. Subukang muli; kung patuloy na nabibigo, suriin ang OAuth configuration ng server o magdagdag ng Authorization header.",
       "authReasonTemporary": "Nililimitahan ng authorization server ang mga kahilingan mula sa browser na ito. Maghintay sandali at subukang muli.",
       "authReasonExtensionApproval": "Aprubahan ang Lumo sa mga setting ng extension na ito para magamit ang mga tool nito.",
-      "builtin": "Built-in",
+      "builtin": "Nakapaloob",
       "external": "Panlabas",
       "enabled": "Naka-enable",
       "disabled": "Naka-disable",
@@ -637,7 +649,7 @@
       "zoomOut": "Mag-zoom out",
       "resetZoom": "I-reset ang zoom",
       "rendered": "Na-render",
-      "source": "Source",
+      "source": "Pinagmulan",
       "switchMode": "Palitan ang view mode",
       "copy": "Kopyahin ang source",
       "openWith": "Buksan gamit ang…",
@@ -682,7 +694,7 @@
         "importTitle": "Mag - import ng data",
         "conversations": "Mga Pag - uusap",
         "files": "Mga File",
-        "config": "Configuration",
+        "config": "Konpigurasyon",
         "configDetail": "Mga Provider, API key at kagustuhan",
         "overwrite": "Palitan ang umiiral nang data",
         "conflicts": "Umiiral na ang {{count}} item",

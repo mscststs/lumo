@@ -8,9 +8,20 @@ import type {
 import {
   normalizeReasoningEffort,
 } from '@/lib/ai/reasoning-effort';
-import { deriveOpenCodeSession, openCodeBaseUrl, openCodeModelsUrl } from '@/lib/ai/opencode';
+import { deriveOpenCodeSession, openCodeBaseUrl, openCodeCatalogOf, openCodeModelsUrl, type OpenCodeCatalog } from '@/lib/ai/opencode';
+import {
+  PROVIDER_TYPES,
+  providerBrandById,
+  providerBrandEndpoints,
+  providerBrandIdOfUrl,
+  providerBrandProtocols,
+  providerDefaultBaseUrl,
+  providerEndpointListsModels,
+} from '@/lib/ai/provider-endpoints';
 import { magpieBaseUrl } from '@/lib/ai/magpie';
 import { normalizeContextWindow } from '@/lib/ai/context-window';
+
+export { PROVIDER_TYPES };
 
 /** i18n key suffix under `options.models.providerTypes` for each type. */
 export const PROVIDER_TYPE_I18N_KEY: Record<ProviderType, string> = {
@@ -18,34 +29,6 @@ export const PROVIDER_TYPE_I18N_KEY: Record<ProviderType, string> = {
   google: 'google',
   'openai-chat': 'openaiChat',
   'openai-responses': 'openaiResponses',
-};
-
-/** Order shown in the provider type picker, most portable option first. */
-export const PROVIDER_TYPES: ProviderType[] = [
-  'openai-chat',
-  'openai-responses',
-  'anthropic',
-  'google',
-];
-
-/** i18n key suffix under `options.models.vendors` for each vendor. */
-export const PROVIDER_VENDOR_I18N_KEY: Record<ProviderVendor, string> = {
-  custom: 'custom',
-  opencode: 'opencode',
-  magpie: 'magpie',
-};
-
-/** Order shown in the vendor picker, the generic option first. */
-export const PROVIDER_VENDORS: ProviderVendor[] = ['custom', 'opencode', 'magpie'];
-
-/** Default base URL hint per provider type, used as an input placeholder. */
-const PROVIDER_BASE_URL_PLACEHOLDER: Record<ProviderType, string> = {
-  anthropic: 'https://api.anthropic.com',
-  // Gemini's base carries the API version: the SDK appends
-  // `/models/{id}:generateContent` to it verbatim.
-  google: 'https://generativelanguage.googleapis.com/v1beta',
-  'openai-chat': 'https://api.openai.com/v1',
-  'openai-responses': 'https://api.openai.com/v1',
 };
 
 /**
@@ -79,6 +62,19 @@ export function normalizeProviderType(type: StoredProviderType | undefined): Pro
 }
 
 /**
+ * Map a persisted brand id onto a current one.
+ *
+ * Unlike the vendor, a brand is stored so the form can keep the provider the
+ * user picked instead of re-deriving it from the URL every time. Unknown ids
+ * (a config from a build that lists a brand this one does not) degrade to
+ * `'custom'`, which is the only brand that claims nothing about the endpoint.
+ */
+function normalizeProviderBrand(brand: string | undefined): string | undefined {
+  if (brand === undefined) return undefined;
+  return providerBrandById(brand)?.id ?? 'custom';
+}
+
+/**
  * Read a stored model with its reasoning effort migrated to a current value.
  *
  * An absent field is left absent: it already *means* "provider default", and
@@ -108,19 +104,36 @@ function normalizeModel(model: ModelConfig): ModelConfig {
   return next;
 }
 
-/** Read a stored provider with its vendor, type and models migrated to current values. */
+/**
+ * Read a stored provider with its vendor, type and models migrated.
+ *
+ * A missing brand is *left missing*: `providerBrandIdOf` derives one from the
+ * URL whenever the form or a card needs it, so a plain read does not rewrite a
+ * config the user never edited (and does not hand React a new identity for
+ * every row). The dialog writes the brand the first time the provider is saved,
+ * after which it is stored state and the URL is never asked again.
+ */
 export function normalizeProvider(provider: ProviderConfig): ProviderConfig {
   const type = normalizeProviderType(provider.type as StoredProviderType);
   const vendor = normalizeProviderVendor(provider.vendor);
+  const brand = normalizeProviderBrand(provider.brand);
   // Tolerate a `models`-less object rather than throwing: this also runs on
   // imported config files, which are not guaranteed to be well-formed.
   const models = Array.isArray(provider.models) ? provider.models.map(normalizeModel) : undefined;
   const modelsChanged = models?.some((model, i) => model !== provider.models[i]) ?? false;
-  if (type === provider.type && vendor === provider.vendor && !modelsChanged) return provider;
+  if (
+    type === provider.type &&
+    vendor === provider.vendor &&
+    brand === provider.brand &&
+    !modelsChanged
+  ) {
+    return provider;
+  }
   return {
     ...provider,
     type,
     ...(vendor !== provider.vendor ? { vendor } : {}),
+    ...(brand !== provider.brand ? { brand } : {}),
     ...(modelsChanged ? { models: models! } : {}),
   };
 }
@@ -138,6 +151,7 @@ export function isOpenCodeVendor(provider: ProviderConfig): boolean {
  * satisfies this structurally.
  */
 interface ProviderEndpointInput {
+  brand?: string;
   vendor?: ProviderVendor;
   type: ProviderType;
   baseUrl?: string;
@@ -151,16 +165,105 @@ function inputIsOpenCode(input: ProviderEndpointInput): boolean {
  * Default base URL for a known vendor, or `undefined` for a custom endpoint.
  *
  * OpenCode's differs per protocol; Magpie serves every protocol from one base.
+ *
+ * OpenCode falls back to the pay-as-you-go catalogue, not the subscription one:
+ * this is what every provider stored before the subscription catalogue existed
+ * already resolves to, and re-pointing those at a plan their key may not have
+ * would break them silently. New providers are given an explicit URL instead
+ * (see `providerBaseUrlOptions`), so this fallback only ever applies to rows
+ * that never typed one.
  */
 function vendorBaseUrl(vendor: ProviderVendor | undefined, type: ProviderType): string | undefined {
   switch (normalizeProviderVendor(vendor)) {
     case 'opencode':
-      return openCodeBaseUrl(normalizeProviderType(type));
+      return openCodeBaseUrl(normalizeProviderType(type), 'zen');
     case 'magpie':
       return magpieBaseUrl();
     default:
       return undefined;
   }
+}
+
+/**
+ * One row of the provider form's address picker.
+ *
+ * The label is not localised here: `brand` and `variant` are proper nouns, and
+ * `plan` names copy the form already ships translations for. Building the string
+ * in `lib` would put the app's only user-facing language choice in a data table.
+ */
+interface ProviderBaseUrlChoice {
+  /** The value written into the field. */
+  url: string;
+  /** Brand proper noun. */
+  brand: string;
+  /** Region/plan tag (`CN`, `AMS`, `SGP`) distinguishing same-brand rows. */
+  variant?: string;
+  /** Set for OpenCode, whose two rows are plans rather than brands. */
+  plan?: OpenCodeCatalog;
+}
+
+/**
+ * The addresses a brand offers for one protocol, in display order.
+ *
+ * Scoped by the brand picked above it: this is where its regions and plans live
+ * (Xiaomi's four hosts, Z.AI's two, OpenCode's two catalogues). An empty list
+ * means the brand has nothing to pick from — Custom and Magpie take a typed
+ * address instead — never a fallback to another brand's rows.
+ */
+export function providerBaseUrlOptions(
+  brandId: string,
+  type: ProviderType,
+): ProviderBaseUrlChoice[] {
+  const brand = providerBrandById(brandId);
+  if (!brand) return [];
+  return providerBrandEndpoints(brand.id, type).map((endpoint) => ({
+    url: endpoint.baseUrl,
+    brand: brand.name,
+    ...(endpoint.variant !== undefined ? { variant: endpoint.variant } : {}),
+    ...(endpoint.plan !== undefined ? { plan: endpoint.plan } : {}),
+  }));
+}
+
+/**
+ * Which brand a draft currently is, as the provider picker's value.
+ *
+ * The stored brand wins; the vendor and the URL are only consulted for configs
+ * that have no brand yet. That asymmetry is the point of the field: after the
+ * user picks a provider, editing the protocol or pasting another address must
+ * not move the provider to a different brand.
+ */
+export function providerBrandIdOf(input: {
+  brand?: string;
+  vendor?: ProviderVendor;
+  type: ProviderType;
+  baseUrl?: string;
+}): string {
+  const vendor = normalizeProviderVendor(input.vendor);
+  // The two vendors this project implements itself are behaviours, not brands
+  // the URL can name, so they win over everything else.
+  if (vendor === 'opencode') return 'opencode';
+  if (vendor === 'magpie') return 'magpie';
+
+  const stored = providerBrandById(normalizeProviderBrand(input.brand));
+  if (stored && (stored.freeform || providerBrandProtocols(stored.id).includes(input.type))) {
+    return stored.id;
+  }
+  return providerBrandIdOfUrl(input.baseUrl, input.type) ?? 'custom';
+}
+
+/**
+ * The catalogue a provider's URL points at, for a vendor that has more than one.
+ *
+ * `undefined` when the vendor has no catalogues or the URL is not recognisable
+ * as one of them (a proxy, a self-hosted root spelled otherwise, a typed URL).
+ */
+export function providerBaseUrlCatalog(
+  vendor: ProviderVendor | undefined,
+  baseUrl: string | undefined,
+): OpenCodeCatalog | undefined {
+  if (!vendor || normalizeProviderVendor(vendor) !== 'opencode') return undefined;
+  const url = baseUrl?.trim();
+  return url ? openCodeCatalogOf(url) : undefined;
 }
 
 /**
@@ -221,13 +324,28 @@ export function resolveModelListRequest(
   const url = resolveModelsUrl(input);
   if (!url) return undefined;
   const apiKey = input.apiKey.trim();
-  if (normalizeProviderType(input.type) === 'google') {
+  const type = normalizeProviderType(input.type);
+  if (type === 'google') {
     // Gemini pages its catalogue at 50 models unless told otherwise, so the
     // default request would succeed while hiding most of it. One page of 1000 is
     // the ceiling the API accepts, so a single request returns the whole list.
     return {
       url: `${url}${url.includes('?') ? '&' : '?'}pageSize=1000`,
       headers: { 'x-goog-api-key': apiKey },
+    };
+  }
+  if (type === 'anthropic') {
+    // Anthropic-compatible hosts disagree on how a list is authenticated:
+    // OpenRouter and Fireworks take a Bearer token, MiniMax follows Anthropic's
+    // own `x-api-key`. Both headers are sent because a host ignores the one it
+    // does not read, and guessing wrong is a 401 the dialog could not explain.
+    return {
+      url,
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
     };
   }
   return { url, headers: { Authorization: `Bearer ${apiKey}` } };
@@ -239,23 +357,37 @@ export function resolveModelListRequest(
  * The fetch authenticates the way the protocol itself does, and every case here
  * has a header the endpoint accepts: OpenAI-protocol endpoints and both known
  * vendors take a Bearer token, and Gemini's list is read with the same
- * `x-goog-api-key` its API uses. The official Anthropic API is the exception —
- * it wants `x-api-key` against `{baseUrl}/models` and publishes no list there —
- * so a custom Anthropic provider is left to a typed model id rather than shown a
- * button that cannot succeed.
+ * `x-goog-api-key` its API uses. The exceptions are stated in the endpoint
+ * table rather than guessed from the protocol — the official Anthropic API and
+ * Moonshot's Anthropic path publish no list this app can read — while the
+ * third-party Anthropic-compatible hosts that do publish one keep their button.
  */
 export function canFetchModels(input: ProviderEndpointInput): boolean {
   if (normalizeProviderType(input.type) === 'google') return true;
   const vendor = normalizeProviderVendor(input.vendor);
-  return (vendor !== undefined && vendor !== 'custom') || isOpenAIProvider(input.type);
+  if (vendor !== undefined && vendor !== 'custom') return true;
+  if (isOpenAIProvider(input.type)) return true;
+  return normalizeProviderType(input.type) === 'anthropic'
+    ? providerEndpointListsModels(input.baseUrl, 'anthropic')
+    : false;
 }
 
-/** Placeholder for the provider's base URL field, aware of the vendor. */
-export function providerBaseUrlPlaceholder(
-  vendor: ProviderVendor | undefined,
-  type: ProviderType,
-): string {
-  return vendorBaseUrl(vendor, type) ?? PROVIDER_BASE_URL_PLACEHOLDER[type];
+/**
+ * Placeholder for the provider's base URL field, aware of the brand.
+ *
+ * Only the freeform brands reach this with an empty field (Custom and Magpie);
+ * for a picked brand the address is a list value. A Custom provider therefore
+ * sees the protocol's first known address — the same value the picker would
+ * write — rather than a second copy of an upstream default.
+ */
+export function providerBaseUrlPlaceholder(brandId: string, type: ProviderType): string {
+  const protocol = normalizeProviderType(type);
+  const brand = providerBrandById(brandId);
+  return (
+    vendorBaseUrl(brand?.vendor, protocol) ??
+    providerBrandEndpoints(brand?.id ?? '', protocol)[0]?.baseUrl ??
+    providerDefaultBaseUrl(protocol)
+  );
 }
 
 /**

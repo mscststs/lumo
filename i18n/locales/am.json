@@ -230,6 +230,14 @@
       "baseUrlHint": "የአቅራቢውን ነባሪ ለመጠቀም ባዶ ይተዉት።",
       "baseUrlHintOpencode": "የተመረጠውን ፕሮቶኮል የOpenCode መጨረሻ ለመጠቀም ባዶ ይተዉት።",
       "baseUrlHintMagpie": "የአካባቢውን Magpie መግቢያ ለመጠቀም ባዶ ይተዉት።",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "የAPI ቁልፍ",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "ሞዴል አክል",
@@ -243,6 +251,7 @@
       "fetchModelsError": "ሞዴሎችን ማምጣት አልተቻለም።",
       "searchModels": "ሞዴሎችን ፈልግ",
       "noMatchingModels": "የሚዛመድ ሞዴል የለም",
+      "noMatchingBaseUrl": "የሚዛመድ አድራሻ የለም",
       "modelName": "የሚታይ ስም",
       "modelNamePlaceholder": "ለምሳሌ GPT-4o",
       "isVision": "የራዕይ ሞዴል",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "ትልቅ (17px)",
       "fontSizeVeryLarge": "በጣም ትልቅ (18px)",
       "groupGeneral": "አጠቃላይ",
-      "groupSidebar": "የጎን ፓነልና ውይይት",
+      "groupSidebar": "የጎን ፓነል",
+      "groupChatInput": "ውይይትና ግቤት",
       "maxSplitPanels": "ከጎን ለጎን የሚታዩ ፓነሎች ገደብ",
       "maxSplitPanelsDesc": "የጎን ፓነሉ ሲሰፋ ከጎን ለጎን የሚታዩ የውይይት ፓነሎች ከፍተኛ ቁጥር።",
+      "runningBadge": "የመሣሪያ አሞሌ ባጅ",
+      "runningBadgeDesc": "በኤክስቴንሽኑ አዶ ላይ በሂደት ላይ ያሉ ምላሾችን ቁጥር ያሳያል፣ ፓነሉ ከተዘጋ በኋላም የዳራ ስራ እንዲታይ ያደርጋል።",
+      "runningBadge_background": "ዳራ ብቻ",
+      "runningBadge_always": "ሁልጊዜ",
+      "runningBadge_never": "ጠፍቷል",
       "sendKey": "የመላኪያ ቁልፍ",
       "sendKeyDesc": "በEnter ወይም በEnter + ማሻሻያ ቁልፍ (Ctrl/⌘/Alt/Shift) ይላኩ።",
       "busySend": "በምላሽ ጊዜ",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "ብጁ",
       "autoCollapseReasoning": "አመክንዮን በራስ-ሰር አጥፋ",
       "autoCollapseReasoningDesc": "ዥረቱ ሲጠናቀቅ የአመክንዮ ክፍሉን ክፍት ከመተው ይልቅ ይሰበስባል።",
+      "autoCollapseReasoning_collapse": "ሲጨርስ አጥፋ",
+      "autoCollapseReasoning_expand": "ክፍት አድርግ",
       "groupMessageToolbar": "የመልእክት መሣሪያ አሞሌ",
       "toolbarCopy": "ቅዳ",
       "toolbarRegenerate": "እንደገና ፍጠር",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "ብጁ",
       "groupExperimental": "ሙከራዊ",
       "programmaticTools": "ፕሮግራማዊ መሣሪያዎች",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "የShell ሞተር",
+      "shellEngineDesc": "just-bash፦ የJS bash አስመሳይ (ነባሪ)። unkernel፦ wasm Alpine Linux ምናባዊ ማሽን።",
+      "closePanel": "የጎን ፓነል ሲዘጋ",
+      "closePanelDesc": "አንድ ረጅም ተግባር ፓነሉ ከተዘጋ በኋላም መሮጥ ይችላል፤ ምላሹን ለማግኘት እንደገና ይክፈቱት። ምላሹ ከፓነሉ ጋር እንዲቆም \"አቋርጥ\" ይምረጡ።",
+      "closePanel_continue": "መሮጥን ቀጥል",
+      "closePanel_stop": "አቋርጥ"
     },
     "chatDebug": {
       "title": "ማረሚያ",

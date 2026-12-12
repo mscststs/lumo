@@ -21,6 +21,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 import { ChatPanel } from '@/components/chat/ChatPanel';
 import { setBackgroundTurns } from '@/lib/platform/background-turns';
+import type { RunningTurnInfo } from '@/lib/turn-host/protocol';
 import type { ConversationMeta } from '@/lib/conversation/store';
 
 vi.mock('react-i18next', () => ({
@@ -104,6 +105,20 @@ const META: ConversationMeta = {
   modelId: 'm',
 };
 
+/** The running turn as the host reports it, with its own tab's panel open. */
+function runningTurn(overrides: Partial<RunningTurnInfo> = {}): RunningTurnInfo {
+  return {
+    conversationId: META.id,
+    scope: { windowId: 1, tabId: 11 },
+    slot: 0,
+    startedAt: 0,
+    attached: true,
+    visible: false,
+    parked: false,
+    ...overrides,
+  };
+}
+
 const stream = vi.hoisted(() => ({
   setIsHistoryOpen: vi.fn(),
   handleSelectConversation: vi.fn(async () => {}),
@@ -144,19 +159,7 @@ beforeEach(() => {
   focus.focusWindow.mockResolvedValue(true);
   stream.setIsHistoryOpen.mockClear();
   stream.handleSelectConversation.mockClear();
-  setBackgroundTurns(
-    [
-      {
-        conversationId: META.id,
-        scope: { windowId: 1, tabId: 11 },
-        slot: 0,
-        startedAt: 0,
-        visible: false,
-        parked: false,
-      },
-    ],
-    [],
-  );
+  setBackgroundTurns([runningTurn()], []);
 });
 
 afterEach(() => {
@@ -175,5 +178,21 @@ describe('history row selection', () => {
     // come from the local open path.
     await vi.waitFor(() => expect(focus.focusTab).toHaveBeenCalledWith(11));
     expect(stream.handleSelectConversation).not.toHaveBeenCalled();
+  });
+
+  it('adopts the turn instead of travelling when its tab has no panel', async () => {
+    // `tab + isolated`: the user opened the panel on tab 11, sent a message,
+    // closed the panel (the turn kept running in the offscreen host), then came
+    // here. The tab is still open and still points at the conversation, but
+    // nothing would render it there — travelling would strand the user on a tab
+    // with no panel, so the reply has to arrive in this one.
+    setBackgroundTurns([runningTurn({ attached: false })], []);
+    const view = renderPanel();
+
+    fireEvent.click(view.getByText('Working elsewhere'));
+
+    expect(stream.setIsHistoryOpen).toHaveBeenCalledWith(false);
+    await vi.waitFor(() => expect(stream.handleSelectConversation).toHaveBeenCalledWith(META.id));
+    expect(focus.focusTab).not.toHaveBeenCalled();
   });
 });

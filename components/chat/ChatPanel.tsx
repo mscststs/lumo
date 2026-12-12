@@ -589,9 +589,13 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
    * The test is `owningTabToFocus`, not "does the tab exist". A conversation
    * the user parked by switching chats in that very panel still has a live tab,
    * but that tab is now showing the conversation they moved to — going there
-   * lands on the wrong chat. Only a turn whose tab is merely not in front (or one
-   * that is visible in another window) is worth travelling to; otherwise the turn
-   * is adopted into this panel, which the host does by re-binding the slot.
+   * lands on the wrong chat. Nor is "is the turn detached" enough: in tab-owned
+   * mode (`tab + isolated`) closing a tab's panel destroys it and clears that
+   * tab's entry, so the reply has nothing to come back to there and travelling
+   * would strand the user on a tab with no panel. Only a turn with a panel view
+   * still bound to it — not in front, parked nowhere — is worth travelling to;
+   * otherwise the turn is adopted into this panel, which the host does by
+   * re-binding the slot (`adoptable`) so the reply keeps arriving mid-stream.
    *
    * Picking a row is a commit, so the overlay retracts here rather than inside
    * `handleSelectConversation`: that only covers the outcome where the

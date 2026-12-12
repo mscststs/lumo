@@ -230,6 +230,14 @@
       "baseUrlHint": "اتركه فارغًا لاستخدام القيمة الافتراضية للمزوّد.",
       "baseUrlHintOpencode": "اتركه فارغًا لاستخدام نقطة نهاية OpenCode للبروتوكول المحدد.",
       "baseUrlHintMagpie": "اتركه فارغًا لاستخدام بوابة Magpie المحلية.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "مفتاح API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "إضافة نموذج",
@@ -243,6 +251,7 @@
       "fetchModelsError": "تعذّر جلب النماذج.",
       "searchModels": "ابحث في النماذج",
       "noMatchingModels": "لا توجد نماذج مطابقة",
+      "noMatchingBaseUrl": "لا يوجد عنوان مطابق",
       "modelName": "الاسم المعروض",
       "modelNamePlaceholder": "مثل GPT-4o",
       "isVision": "نموذج رؤية",
@@ -356,9 +365,15 @@
       "fontSizeLarge": "كبير (17px)",
       "fontSizeVeryLarge": "كبير جدًا (18px)",
       "groupGeneral": "عام",
-      "groupSidebar": "اللوحة الجانبية والمحادثة",
+      "groupSidebar": "اللوحة الجانبية",
+      "groupChatInput": "المحادثة والإدخال",
       "maxSplitPanels": "الحد الأقصى للوحات جنبًا إلى جنب",
       "maxSplitPanelsDesc": "الحد الأقصى لعدد لوحات المحادثة المعروضة جنبًا إلى جنب عندما تكون اللوحة الجانبية واسعة بما يكفي.",
+      "runningBadge": "شارة شريط الأدوات",
+      "runningBadgeDesc": "يعرض عدد الردود الجارية على أيقونة الإضافة، ليبقى العمل في الخلفية مرئيًا بعد إغلاق اللوحة.",
+      "runningBadge_background": "الخلفية فقط",
+      "runningBadge_always": "دائمًا",
+      "runningBadge_never": "إيقاف",
       "sendKey": "مفتاح الإرسال",
       "sendKeyDesc": "أرسل بمفتاح Enter أو بـ Enter + مفتاح تعديل (Ctrl/⌘/Alt/Shift).",
       "busySend": "أثناء الرد",
@@ -377,6 +392,8 @@
       "pasteThresholdCustom": "مخصص",
       "autoCollapseReasoning": "طيّ الاستدلال تلقائيًا",
       "autoCollapseReasoningDesc": "يطوي كتلة الاستدلال عند انتهاء البث بدلًا من تركها مفتوحة.",
+      "autoCollapseReasoning_collapse": "الطي عند الانتهاء",
+      "autoCollapseReasoning_expand": "الإبقاء مفتوحًا",
       "groupMessageToolbar": "شريط أدوات الرسالة",
       "toolbarCopy": "نسخ",
       "toolbarRegenerate": "إعادة الإنشاء",
@@ -432,17 +449,12 @@
       "tokenBudgetCustom": "مخصص",
       "groupExperimental": "تجريبي",
       "programmaticTools": "أدوات برمجية",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "محرك Shell",
+      "shellEngineDesc": "just-bash: محاكي bash بلغة JS (افتراضي). unkernel: جهاز Alpine Linux افتراضي عبر wasm.",
+      "closePanel": "عند إغلاق اللوحة الجانبية",
+      "closePanelDesc": "يمكن للمهمة الطويلة أن تستمر بعد إغلاق اللوحة؛ أعد فتحها لتجد الرد. اختر \"مقاطعة\" لإيقاف الرد مع اللوحة.",
+      "closePanel_continue": "متابعة التشغيل",
+      "closePanel_stop": "مقاطعة"
     },
     "chatDebug": {
       "title": "التصحيح",

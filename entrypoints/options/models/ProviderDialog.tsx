@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
 import {
   Dialog,
   DialogContent,
@@ -20,20 +21,26 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
-  PROVIDER_TYPES,
   PROVIDER_TYPE_I18N_KEY,
-  PROVIDER_VENDORS,
-  PROVIDER_VENDOR_I18N_KEY,
+  providerBaseUrlOptions,
   providerBaseUrlPlaceholder,
+  providerBrandIdOf,
 } from '@/lib/ai/provider-type';
-import type { ProviderConfig, ProviderType, ProviderVendor } from '@/types';
+import {
+  providerBrandById,
+  providerBrandProtocols,
+  providerBrands,
+} from '@/lib/ai/provider-endpoints';
+import type { ProviderConfig, ProviderType } from '@/types';
 import {
   hasErrors,
   normalizeProviderDraft,
+  switchProviderBrand,
+  switchProviderProtocol,
   validateProvider,
   type ProviderField,
   type ValidationErrors,
-} from './validation';
+} from '@/lib/ai/provider-form';
 
 interface ProviderDialogProps {
   /** The draft to edit. `null` closes the dialog. */
@@ -46,6 +53,28 @@ interface ProviderDialogProps {
   onClose: () => void;
 }
 
+/**
+ * The draft plus the brand it currently is.
+ *
+ * Configs written before the brand was stored only have a URL to go on, so the
+ * derived brand is written into the draft on open; saving then keeps the
+ * provider the user picked instead of re-deriving it from an address they may
+ * since have edited.
+ */
+function seed(draft: ProviderConfig | null): ProviderConfig | null {
+  return draft ? { ...draft, brand: providerBrandIdOf(draft) } : null;
+}
+
+/** Path part of a URL, shown beside the label as the list's secondary text. */
+function urlLabel(url: string): string {
+  try {
+    const { host, pathname } = new URL(url);
+    return `${host}${pathname}`;
+  } catch {
+    return url;
+  }
+}
+
 export function ProviderDialog({
   draft,
   isExisting,
@@ -54,7 +83,7 @@ export function ProviderDialog({
   onClose,
 }: ProviderDialogProps) {
   const { t } = useTranslation();
-  const [value, setValue] = useState<ProviderConfig | null>(draft);
+  const [value, setValue] = useState<ProviderConfig | null>(seed(draft));
   const [errors, setErrors] = useState<ValidationErrors<ProviderField>>({});
   const [revealKey, setRevealKey] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -63,7 +92,7 @@ export function ProviderDialog({
   // the transient bits so a previous attempt's errors or a revealed key never
   // leak into the next session.
   useEffect(() => {
-    setValue(draft);
+    setValue(seed(draft));
     setErrors({});
     setRevealKey(false);
   }, [draft]);
@@ -92,7 +121,31 @@ export function ProviderDialog({
     }
   };
 
-  const vendor = value.vendor ?? 'custom';
+  // The cascade is read off the persisted brand, not the URL: the provider is
+  // picked first and owns the protocol list and the address list below it, so
+  // neither of those can move the provider to another brand.
+  const brandId = providerBrandIdOf(value);
+  const brand = providerBrandById(brandId);
+  const protocols = providerBrandProtocols(brandId);
+  const brandOptions = providerBrands().map((option) => ({
+    value: option.id,
+    label: option.labelKey ? t(option.labelKey) : option.name,
+  }));
+  // The addresses this brand serves for the protocol above; empty means the
+  // brand takes a typed address (Custom, Magpie) rather than a picked one.
+  const baseUrlChoices = providerBaseUrlOptions(brandId, value.type);
+  const baseUrlOptions: ComboboxOption[] = baseUrlChoices.map((choice) => ({
+    value: choice.url,
+    // A plan is localised copy; a brand and its region tag are proper nouns and
+    // are shown as the vendor spells them.
+    label: choice.plan
+      ? t(`options.models.baseUrlPresets.${choice.plan}.label`)
+      : [choice.brand, choice.variant].filter(Boolean).join(' · '),
+    // The host is what tells same-brand rows apart (`.io` vs `.com`, a token-plan
+    // domain), so it is never hidden the way the scheme can be.
+    description: urlLabel(choice.url),
+  }));
+  const pickAddress = !brand?.freeform && baseUrlOptions.length > 0;
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -128,21 +181,34 @@ export function ProviderDialog({
             )}
           </Field>
 
-          {/* Vendor first: it decides which paths and request headers the
-              protocol choice below will actually be spoken to. */}
+          {/* Provider first: it decides which protocols exist below it, which is
+              the part nobody should have to look up. */}
           <Field label={t('options.models.providerVendor')}>
             {({ id, 'aria-describedby': describedBy }) => (
               <Select
-                value={vendor}
-                onValueChange={(next) => patch({ vendor: next as ProviderVendor })}
+                value={brandId}
+                onValueChange={(next) => {
+                  const changes = switchProviderBrand(value, next);
+                  // A brand names the provider it belongs to, so an empty name
+                  // field fills itself; a name the user wrote is never replaced.
+                  // `Custom` is a word rather than a brand, so it adds nothing.
+                  const nextBrand = providerBrandById(next);
+                  const label = brandOptions.find((option) => option.value === next)?.label;
+                  patch(
+                    label && nextBrand && !nextBrand.freeform && !value.name.trim()
+                      ? { ...changes, name: label }
+                      : changes,
+                    'name',
+                  );
+                }}
               >
                 <SelectTrigger id={id} aria-describedby={describedBy}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PROVIDER_VENDORS.map((option) => (
-                    <SelectItem key={option} value={option}>
-                      {t(`options.models.vendors.${PROVIDER_VENDOR_I18N_KEY[option]}.label`)}
+                  {brandOptions.map((option) => (
+                    <SelectItem key={option.value} value={option.value}>
+                      {option.label}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -150,50 +216,71 @@ export function ProviderDialog({
             )}
           </Field>
 
-          {/* The two OpenAI variants hit different endpoints, so the choice
-              itself has to distinguish them; the labels do. */}
-          <Field label={t('options.models.providerProtocol')}>
-            {({ id, 'aria-describedby': describedBy }) => (
-              <Select
-                value={value.type}
-                onValueChange={(next) => patch({ type: next as ProviderType })}
-              >
-                <SelectTrigger id={id} aria-describedby={describedBy}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {PROVIDER_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {t(`options.models.providerTypes.${PROVIDER_TYPE_I18N_KEY[type]}.label`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-          </Field>
+          {/* Hidden when the brand serves one protocol: there is nothing to
+              choose, and the address below already shows which path it is. */}
+          {protocols.length > 1 && (
+            <Field label={t('options.models.providerProtocol')}>
+              {({ id, 'aria-describedby': describedBy }) => (
+                <Select
+                  value={value.type}
+                  onValueChange={(next) =>
+                    patch(switchProviderProtocol(value, next as ProviderType))
+                  }
+                >
+                  <SelectTrigger id={id} aria-describedby={describedBy}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {protocols.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {t(`options.models.providerTypes.${PROVIDER_TYPE_I18N_KEY[type]}.label`)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            </Field>
+          )}
 
           <Field
             label={t('options.models.baseUrl')}
             hint={
-              vendor === 'opencode'
+              brand?.vendor === 'opencode'
                 ? t('options.models.baseUrlHintOpencode')
-                : vendor === 'magpie'
+                : brand?.vendor === 'magpie'
                   ? t('options.models.baseUrlHintMagpie')
                   : t('options.models.baseUrlHint')
             }
             error={errors.baseUrl && t(errors.baseUrl)}
           >
-            {(props) => (
-              <Input
-                {...props}
-                value={value.baseUrl ?? ''}
-                onChange={(e) => patch({ baseUrl: e.target.value }, 'baseUrl')}
-                placeholder={providerBaseUrlPlaceholder(vendor, value.type)}
-                dir="ltr"
-                spellCheck={false}
-                className="font-mono text-xs"
-              />
-            )}
+            {(props) =>
+              // A picked address is what the brand serves; a typed one is the
+              // freeform escape hatch. Picking never changes brand or protocol:
+              // this field only carries the URL.
+              pickAddress ? (
+                <Combobox
+                  {...props}
+                  value={value.baseUrl ?? ''}
+                  onChange={(next) => patch({ baseUrl: next }, 'baseUrl')}
+                  options={baseUrlOptions}
+                  placeholder={providerBaseUrlPlaceholder(brandId, value.type)}
+                  emptyLabel={t('options.models.noMatchingBaseUrl')}
+                  listLabel={t('options.models.baseUrl')}
+                  showChevron={false}
+                  mono
+                />
+              ) : (
+                <Input
+                  {...props}
+                  value={value.baseUrl ?? ''}
+                  onChange={(e) => patch({ baseUrl: e.target.value }, 'baseUrl')}
+                  placeholder={providerBaseUrlPlaceholder(brandId, value.type)}
+                  dir="ltr"
+                  spellCheck={false}
+                  className="font-mono text-xs"
+                />
+              )
+            }
           </Field>
 
           <Field

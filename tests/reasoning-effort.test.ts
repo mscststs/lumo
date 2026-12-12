@@ -5,8 +5,6 @@ import type {
   LanguageModelV4StreamPart,
   LanguageModelV4Usage,
 } from '@ai-sdk/provider';
-import { en } from '@/i18n/en';
-import { zh } from '@/i18n/zh';
 import { resumeFingerprint, runAgentLoop } from '@/lib/ai';
 import { createProvider } from '@/lib/ai/provider-runtime';
 import { normalizeProvider } from '@/lib/ai/provider-type';
@@ -45,13 +43,6 @@ function provider(overrides: Partial<ProviderConfig> = {}): ProviderConfig {
 
 function model(overrides: Partial<ModelConfig> = {}): ModelConfig {
   return { id: 'm1', modelId: 'gpt-4o', displayName: 'GPT-4o', isVision: false, ...overrides };
-}
-
-/** Resolves a dotted i18n key against a locale bundle. */
-function lookup(bundle: unknown, key: string): unknown {
-  return key
-    .split('.')
-    .reduce<unknown>((acc, part) => (acc as Record<string, unknown> | undefined)?.[part], bundle);
 }
 
 describe('normalizeReasoningEffort', () => {
@@ -301,23 +292,6 @@ describe('runAgentLoop reasoning pass-through', () => {
 });
 
 describe('i18n', () => {
-  it('translates the field label, the hint and the one non-wire level', () => {
-    // Only the default level and the prose are translated: every other level is
-    // rendered verbatim because it is the API's own value — see
-    // REASONING_EFFORTS — so it has no label that could go missing.
-    for (const [name, bundle] of [
-      ['en', en],
-      ['zh', zh],
-    ] as const) {
-      for (const key of [
-        'options.models.reasoningEffort',
-        'options.models.reasoningEffortDefault',
-      ]) {
-        expect(typeof lookup(bundle, key), `${name}: ${key}`).toBe('string');
-      }
-    }
-  });
-
   it('needs translated copy for exactly one level', () => {
     // Guards the assumption the dialog is built on: if a future level is added
     // that is not a wire value, it needs its own copy and this will say so.

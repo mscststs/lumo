@@ -104,14 +104,14 @@ describe('ConversationFiles', () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByText('sidebar.files.count:1')).toBeTruthy();
+    screen.getByText('sidebar.files.count:1');
   });
 
   it('drops a file that was deleted elsewhere', async () => {
     storedFiles = [meta('notes.md')];
     render(<ConversationFiles conversationId="c1" onReference={() => {}} />);
     await settle();
-    expect(screen.getByText('sidebar.files.count:1')).toBeTruthy();
+    screen.getByText('sidebar.files.count:1');
 
     storedFiles = [];
     await act(async () => {
@@ -166,7 +166,7 @@ describe('FilesPage', () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByText('notes.md')).toBeTruthy();
+    screen.getByText('notes.md');
   });
 
   it('reloads silently, keeping the list on screen instead of flashing a spinner', async () => {
@@ -179,12 +179,12 @@ describe('FilesPage', () => {
       emitEvent('files:changed', { names: ['b.md'], reason: 'write' });
       // Deliberately assert mid-reload, before the read resolves: the existing
       // row must still be rendered rather than replaced by the loading state.
-      expect(screen.getByText('a.md')).toBeTruthy();
+      screen.getByText('a.md');
       await Promise.resolve();
       await Promise.resolve();
     });
 
-    expect(screen.getByText('b.md')).toBeTruthy();
+    screen.getByText('b.md');
   });
 
   it('stops reacting once unmounted', async () => {

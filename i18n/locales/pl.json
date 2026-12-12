@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modele",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Polecenie",
       "commands": "Polecenia",
       "mentions": "Wzmianki",
       "ui": "Personalizacja",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Pozostaw puste, aby użyć domyślnej wartości dostawcy.",
       "baseUrlHintOpencode": "Pozostaw puste, aby użyć punktu końcowego OpenCode dla wybranego protokołu.",
       "baseUrlHintMagpie": "Pozostaw puste, aby użyć lokalnej bramy Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Klucz API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Dodaj model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Nie udało się pobrać modeli.",
       "searchModels": "Szukaj modeli",
       "noMatchingModels": "Brak pasujących modeli",
+      "noMatchingBaseUrl": "Brak pasujących adresów",
       "modelName": "Nazwa wyświetlana",
       "modelNamePlaceholder": "np. GPT-4o",
       "isVision": "Model wizyjny",
@@ -279,13 +288,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Polecenie",
       "description": "Instrukcje wysyłane przed każdą rozmową. Określają rolę, ton i sposób korzystania z narzędzi przeglądarki.",
       "enabled": "Włącz prompt systemowy",
       "enabledDesc": "Po wyłączeniu żadne instrukcje systemowe nie są wysyłane, a model opiera się wyłącznie na schematach narzędzi.",
       "injectTime": "Wstaw aktualny czas",
       "injectTimeDesc": "Dodaje aktualny czas lokalny na początku promptu systemowego, aby model znał kontekst czasowy.",
-      "prompt": "Prompt",
+      "prompt": "Polecenie",
       "placeholder": "Opisz, jak powinien zachowywać się asystent...",
       "charCount": "Znaków: {{count}}",
       "reset": "Przywróć domyślne",
@@ -354,9 +363,15 @@
       "fontSizeLarge": "Duży (17px)",
       "fontSizeVeryLarge": "Bardzo duży (18px)",
       "groupGeneral": "Ogólne",
-      "groupSidebar": "Panel boczny i czat",
+      "groupSidebar": "Panel boczny",
+      "groupChatInput": "Czat i wprowadzanie",
       "maxSplitPanels": "Maks. paneli obok siebie",
       "maxSplitPanelsDesc": "Maksymalna liczba paneli czatu wyświetlanych obok siebie, gdy panel boczny jest wystarczająco szeroki.",
+      "runningBadge": "Odznaka na pasku narzędzi",
+      "runningBadgeDesc": "Pokazuje na ikonie rozszerzenia, ile odpowiedzi jest w toku, aby praca w tle pozostawała widoczna po zamknięciu panelu.",
+      "runningBadge_background": "Tylko w tle",
+      "runningBadge_always": "Zawsze",
+      "runningBadge_never": "Wyłączona",
       "sendKey": "Klawisz wysyłania",
       "sendKeyDesc": "Wysyłaj Enterem lub Enterem + klawiszem modyfikującym (Ctrl/⌘/Alt/Shift).",
       "busySend": "Podczas odpowiedzi",
@@ -375,6 +390,8 @@
       "pasteThresholdCustom": "Niestandardowe",
       "autoCollapseReasoning": "Automatycznie zwijaj rozumowanie",
       "autoCollapseReasoningDesc": "Zwicha blok rozumowania po zakończeniu strumieniowania, zamiast zostawiać go otwartym.",
+      "autoCollapseReasoning_collapse": "Zwiń po zakończeniu",
+      "autoCollapseReasoning_expand": "Pozostaw rozwinięte",
       "groupMessageToolbar": "Pasek narzędzi wiadomości",
       "toolbarCopy": "Kopiuj",
       "toolbarRegenerate": "Wygeneruj ponownie",
@@ -430,17 +447,12 @@
       "tokenBudgetCustom": "Niestandardowe",
       "groupExperimental": "Eksperymentalne",
       "programmaticTools": "Narzędzia programistyczne",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Silnik powłoki",
+      "shellEngineDesc": "just-bash: symulator basha w JS (domyślnie). unkernel: maszyna wirtualna Alpine Linux na wasm.",
+      "closePanel": "Po zamknięciu panelu bocznego",
+      "closePanelDesc": "Długie zadanie może działać dalej po zamknięciu panelu; otwórz go ponownie, aby zobaczyć odpowiedź. Wybierz \"Przerwij\", aby zatrzymać odpowiedź razem z panelem.",
+      "closePanel_continue": "Kontynuuj działanie",
+      "closePanel_stop": "Przerwij"
     },
     "chatDebug": {
       "title": "Debugowanie",

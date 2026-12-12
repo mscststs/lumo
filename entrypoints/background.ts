@@ -7,17 +7,45 @@ import { parseTurnNotificationId } from '@/lib/shared/turn-notification-id';
 import { runMigrations } from '@/lib/platform/migrations';
 
 /**
- * Brings the browser back to the front when the user acts on a completion
- * notification. The panel itself is already open in that window — the turn could
- * not have finished otherwise — so focusing is all that is needed.
+ * Bring the panel back before activating its tab, when the click is the only
+ * chance to.
+ *
+ * The premise this handler used to work on — "the panel is already open in that
+ * window, the turn could not have finished otherwise" — is false in two ways: a
+ * session can keep a turn running after the panel goes away
+ * (`closePanelBehavior: 'continue'`, the default), and in `tab + isolated` mode
+ * closing one tab's panel clears that tab's entry
+ * (`lib/platform/panel-ownership.ts`). Activating the tab then shows no panel at
+ * all, and the notification is the last thing pointing at the reply.
+ *
+ * `sidePanel.open()` needs a user gesture, and an `await` between the click and the
+ * call is what makes Chrome drop it (measured, see `lib/prompt/context-menu.ts`),
+ * so this runs first and unconditionally: with the panel already open it is a
+ * no-op, and where the call is refused (an old Chrome, a closing window) the
+ * navigation below still happens — an uncaught rejection would only add console
+ * noise to a click that mostly worked.
  */
+function reopenFinishedPanel(target: { windowId: number | null; tabId: number | null }): void {
+  const sidePanel = typeof chrome !== 'undefined' ? chrome.sidePanel : undefined;
+  if (!sidePanel?.open) return;
+  const where =
+    target.tabId != null
+      ? { tabId: target.tabId }
+      : target.windowId != null
+        ? { windowId: target.windowId }
+        : null;
+  if (!where) return;
+  void sidePanel.open(where).catch(() => {});
+}
+
 /**
  * Take the user back to the reply the notification is about.
  *
  * The id names the window and tab that finished, so this is a real navigation:
  * focus that window, then activate that tab (the side panel follows it when it is
- * tab-scoped). "Focus the last focused window" was the previous body and could not
- * work — that window is the one already in front.
+ * tab-scoped, and {@link reopenFinishedPanel} has already asked for it). "Focus the
+ * last focused window" was the previous body and could not work — that window is
+ * the one already in front.
  */
 async function openFinishedTurn(target: {
   windowId: number | null;
@@ -106,6 +134,7 @@ export default defineBackground({
     chrome.notifications.onClicked.addListener((notificationId) => {
       const target = parseTurnNotificationId(notificationId);
       if (!target) return;
+      reopenFinishedPanel(target);
       void openFinishedTurn(target);
       void chrome.notifications.clear(notificationId).catch(() => {});
     });

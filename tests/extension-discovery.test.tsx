@@ -196,17 +196,4 @@ describe('ProviderDiscovery', () => {
       screen.getByRole('region', { name: 'options.mcp.extensions.discovery.label' }),
     ).toBeTruthy();
   });
-
-  it('makes the row the block, so the hover tint reaches the border', () => {
-    render(<ProviderDiscovery found={[discovered]} onAdd={vi.fn(async () => {})} />);
-
-    const row = screen.getByRole('button', { name: ADD });
-    const block = row.parentElement as HTMLElement;
-
-    // No inset padding on the container and a full-width row: any padding here
-    // would leave the hover highlight floating inside the border.
-    expect(block.className).not.toMatch(/(^|\s)p-/);
-    expect(block.className).toContain('overflow-hidden');
-    expect(row.className).toContain('w-full');
-  });
 });

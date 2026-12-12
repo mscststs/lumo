@@ -4,7 +4,7 @@ import type { McpHttpServerConfig } from '@/lib/mcp/types';
 /**
  * Field-level validation for the MCP add dialogs.
  *
- * Mirrors `options/models/validation.ts`: these functions are pure and return an
+ * Mirrors `lib/ai/provider-form.ts`: these functions are pure and return an
  * i18n *key* per field, so the dialogs can render a translated message next to
  * the offending control instead of the single hard-coded English string the old
  * inline forms showed ("Invalid URL format") — or, worse, a silent no-op.

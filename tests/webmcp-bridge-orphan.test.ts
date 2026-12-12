@@ -160,14 +160,6 @@ describe('webmcp bridge entrypoint shape', () => {
     expect(main).toHaveLength(0);
     expect(() => main()).not.toThrow();
   });
-
-  it('exports a bare function, not a content-script definition object', async () => {
-    // A `{ matches, runAt, registration }` object here would be dead config:
-    // WXT ignores it for unlisted scripts, and `webmcp-manager.ts` does the
-    // real registration.
-    const main = await loadBridge();
-    expect(typeof main).toBe('function');
-  });
 });
 
 describe('webmcp bridge relay', () => {

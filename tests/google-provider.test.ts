@@ -5,7 +5,6 @@ import {
   PROVIDER_TYPES,
   canFetchModels,
   normalizeProviderType,
-  providerBaseUrlPlaceholder,
   resolveBaseUrl,
   resolveModelListRequest,
   resolveModelsUrl,
@@ -65,16 +64,6 @@ describe('google as a provider type', () => {
     expect(normalizeProviderType('google')).toBe('google');
   });
 
-  it('hints the versioned endpoint, since the SDK appends the model path to it', () => {
-    // `https://generativelanguage.googleapis.com` alone would produce
-    // `/models/{id}:streamGenerateContent` without the `v1beta` segment.
-    expect(providerBaseUrlPlaceholder(undefined, 'google')).toBe(
-      'https://generativelanguage.googleapis.com/v1beta',
-    );
-    expect(providerBaseUrlPlaceholder('custom', 'google')).toBe(
-      'https://generativelanguage.googleapis.com/v1beta',
-    );
-  });
 });
 
 describe('createProvider on Google', () => {

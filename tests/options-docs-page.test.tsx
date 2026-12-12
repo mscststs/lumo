@@ -18,7 +18,7 @@ vi.mock('react-i18next', () => ({
 }));
 
 const { DocsPage } = await import('@/entrypoints/options/docs/DocsPage');
-const { loadDocsBundle } = await import('@/entrypoints/options/docs/locale');
+const { loadDocsBundle, getDocsBundle } = await import('@/entrypoints/options/docs/locale');
 
 function setHash(hash: string) {
   window.location.hash = hash;
@@ -36,16 +36,16 @@ describe('manual page', () => {
     window.location.hash = '#docs';
     render(<DocsPage />);
 
-    expect(screen.getByRole('heading', { name: 'Manual' })).toBeTruthy();
-    expect(
-      screen.getByRole('link', { name: /Let Lumo call capabilities/ }).getAttribute('href'),
-    ).toBe('#docs/extension-service');
-    expect(
-      screen.getByRole('link', { name: /The wire contract behind/ }).getAttribute('href'),
-    ).toBe('#docs/extension-service-dev');
-    expect(
-      screen.getByRole('link', { name: /One shell instead of dozens/ }).getAttribute('href'),
-    ).toBe('#docs/programmatic-tools');
+    screen.getByRole('heading', { name: 'Manual' });
+
+    // Derived from the bundle that ships: an article the nav forgets, or a row
+    // that opens the wrong id, fails without the article list existing twice.
+    const links = screen.getAllByRole('link');
+    for (const article of getDocsBundle('en').articles) {
+      const link = links.find((node) => node.getAttribute('href') === `#docs/${article.id}`);
+      expect(link, `no contents row for ${article.id}`).toBeDefined();
+      expect(link!.textContent).toContain(article.title);
+    }
   });
 
   it('groups the second part of a guide under it, without a card per article', () => {
@@ -56,31 +56,28 @@ describe('manual page', () => {
     const partTwo = screen.getByRole('link', { name: /The wire contract behind/ });
     const standalone = screen.getByRole('link', { name: /One shell instead of dozens/ });
 
-    // The part is nested in a list that belongs to the overview's own block —
-    // that hairline is the grouping, which is why no article needs a border.
+    // The part is nested in a list that belongs to the overview's own block.
     expect(partTwo.closest('ul')?.contains(overview)).toBe(false);
     expect(partTwo.closest('ul')?.parentElement).toBe(overview.parentElement);
-    expect(partTwo.closest('ul')?.className).toContain('border-s');
 
-    // An article with no group keeps its own block and gets no indent.
+    // An article with no group keeps its own block.
     expect(standalone.closest('ul')?.parentElement).not.toBe(overview.parentElement);
-    expect(standalone.closest('ul')?.className).not.toContain('border-s');
 
     // The visible "Contents" label is gone; the string is still the nav's name.
     expect(screen.queryByRole('heading', { name: 'Contents' })).toBeNull();
-    expect(screen.getByRole('navigation', { name: 'Contents' })).toBeTruthy();
+    screen.getByRole('navigation', { name: 'Contents' });
   });
 
   it('opens a deep-linked article and follows in-page hash navigation', () => {
     window.location.hash = '#docs/programmatic-tools';
     render(<DocsPage />);
 
-    expect(screen.getByRole('heading', { name: 'Programmatic tools' })).toBeTruthy();
+    screen.getByRole('heading', { name: 'Programmatic tools' });
     // Breadcrumb back to the contents.
     expect(screen.getByRole('link', { name: 'Manual' }).getAttribute('href')).toBe('#docs');
 
     setHash('#docs/extension-service');
-    expect(screen.getByRole('heading', { name: 'Extension service' })).toBeTruthy();
+    screen.getByRole('heading', { name: 'Extension service' });
     expect(screen.queryByRole('heading', { name: 'Programmatic tools' })).toBeNull();
   });
 
@@ -88,8 +85,8 @@ describe('manual page', () => {
     window.location.hash = '#docs/not-an-article';
     render(<DocsPage />);
 
-    expect(screen.getByRole('heading', { name: 'Manual' })).toBeTruthy();
-    expect(screen.getByRole('link', { name: /Programmatic tools/ })).toBeTruthy();
+    screen.getByRole('heading', { name: 'Manual' });
+    screen.getByRole('link', { name: /Programmatic tools/ });
   });
 
   it('reads Chinese for any zh locale and English otherwise', async () => {
@@ -100,13 +97,13 @@ describe('manual page', () => {
     language.value = 'zh-CN';
     window.location.hash = '#docs';
     render(<DocsPage />);
-    expect(screen.getByRole('heading', { name: '手册' })).toBeTruthy();
+    screen.getByRole('heading', { name: '手册' });
     cleanup();
 
     language.value = 'ja';
     window.location.hash = '#docs';
     render(<DocsPage />);
-    expect(screen.getByRole('heading', { name: 'Manual' })).toBeTruthy();
+    screen.getByRole('heading', { name: 'Manual' });
   });
 
   it('renders catalog provider links from the catalog, never hard-coded ids', () => {

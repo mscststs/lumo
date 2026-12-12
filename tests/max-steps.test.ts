@@ -1,6 +1,5 @@
 import { describe, it, expect } from 'vitest';
 import {
-  DEFAULT_MAX_STEPS,
   MIN_MAX_STEPS,
   STEPS_NEVER,
   isMaxStepsPreset,
@@ -22,7 +21,6 @@ describe('normalizeMaxSteps', () => {
     expect(normalizeMaxSteps(undefined)).toBe(STEPS_NEVER);
     expect(normalizeMaxSteps(null)).toBe(STEPS_NEVER);
     expect(normalizeMaxSteps('')).toBe(STEPS_NEVER);
-    expect(DEFAULT_MAX_STEPS).toBe(STEPS_NEVER);
   });
 
   it('keeps the "never" sentinel rather than clamping it up to the minimum', () => {

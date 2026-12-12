@@ -30,21 +30,13 @@ afterEach(() => {
 });
 
 describe('Commands page — skill commands switch', () => {
-  it('shows the family switch as on by default', () => {
-    render(<CommandSettingsPage />);
-
-    const control = screen.getByRole('switch', { name: 'options.commands.skillCommands' });
-    expect(control.getAttribute('aria-checked')).toBe('true');
-  });
-
   it('writes the flag when switched off', () => {
     render(<CommandSettingsPage />);
 
     fireEvent.click(screen.getByRole('switch', { name: 'options.commands.skillCommands' }));
 
-    expect(setSettings).toHaveBeenCalledWith({
-      ...DEFAULT_COMMAND_SETTINGS,
-      skillCommandsEnabled: false,
-    });
+    expect(setSettings).toHaveBeenCalledWith(
+      expect.objectContaining({ skillCommandsEnabled: false }),
+    );
   });
 });

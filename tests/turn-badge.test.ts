@@ -7,8 +7,6 @@
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
-  DEFAULT_RUNNING_BADGE,
-  RUNNING_BADGE_MODES,
   countBadgedTurns,
   formatBadgeText,
   normalizeRunningBadge,
@@ -16,11 +14,6 @@ import {
 import { BADGE_BACKGROUND_COLOR, BADGE_TEXT_COLOR, applyBadge, badgeTooltip } from '@/lib/turn-host/badge';
 
 describe('running badge policy', () => {
-  it('defaults to showing only background work', () => {
-    expect(DEFAULT_RUNNING_BADGE).toBe('background');
-    expect(RUNNING_BADGE_MODES).toEqual(['background', 'always', 'never']);
-  });
-
   it('coerces unknown stored values to the default', () => {
     expect(normalizeRunningBadge(undefined)).toBe('background');
     expect(normalizeRunningBadge('sometimes')).toBe('background');

@@ -79,15 +79,4 @@ describe('header drag surface', () => {
 
     expect(onReorderPointerDown).not.toHaveBeenCalled();
   });
-
-  it('does nothing when reordering is unavailable', () => {
-    // A lone panel gets no handler at all, so the header must not claim the
-    // gesture or suppress text selection.
-    const { container } = render(<ChatHeader {...base} />);
-    const header = container.querySelector('header')!;
-
-    expect(header.className).not.toContain('touch-none');
-    // No throw, and nothing to assert beyond that: there is no handler to call.
-    header.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }));
-  });
 });

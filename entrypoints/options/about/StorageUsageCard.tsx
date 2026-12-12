@@ -184,6 +184,10 @@ function OriginQuota({ origin }: { origin: StorageUsageReport['origin'] }) {
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <div
           className="h-full rounded-full bg-primary"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(percent)}
           // Floored at a hairline so a small-but-nonzero usage is still visible.
           style={{ width: `${percent > 0 ? Math.max(percent, 1) : 0}%` }}
         />

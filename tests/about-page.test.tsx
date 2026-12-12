@@ -14,7 +14,7 @@
  * may go anywhere near the settings area where providers and API keys live.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, cleanup, act } from '@testing-library/react';
+import { render, cleanup, act, screen } from '@testing-library/react';
 import { CHROME_STORE_ID, EDGE_STORE_ID } from '@/lib/platform/extension-info';
 import type { StorageUsageReport } from '@/lib/settings/storage-usage';
 
@@ -237,7 +237,6 @@ describe('StorageUsageCard quota bar', () => {
     );
 
     expect(container.textContent).toContain('options.about.storage.origin');
-    const bar = container.querySelector<HTMLElement>('.bg-primary');
-    expect(bar?.style.width).toBe('25%');
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('25');
   });
 });

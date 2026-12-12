@@ -165,7 +165,7 @@ describe('Combobox', () => {
     fireEvent.change(input, { target: { value: 'unlisted-model' } });
 
     expect(screen.queryAllByRole('option')).toHaveLength(0);
-    expect(screen.getByText('no match')).toBeTruthy();
+    screen.getByText('no match');
     expect(input.value).toBe('unlisted-model');
   });
 
@@ -181,6 +181,28 @@ describe('Combobox', () => {
 
     fireEvent.click(chevron);
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+
+  it('can drop the chevron while staying openable from the field', () => {
+    // A field whose value is typed or pasted (a URL) must not wear a control
+    // that reads as "choose, don't type"; the list stays reachable from the
+    // field itself, which is where the user is already looking.
+    render(
+      <Combobox
+        value=""
+        onChange={() => {}}
+        options={OPTIONS}
+        placeholder="url"
+        emptyLabel="no match"
+        listLabel="base url"
+        showChevron={false}
+      />,
+    );
+    const input = screen.getByRole('combobox') as HTMLInputElement;
+
+    expect(screen.queryByRole('button', { name: 'base url' })).toBeNull();
+    fireEvent.click(input);
+    expect(screen.getAllByRole('option')).toHaveLength(OPTIONS.length);
   });
 
   it('opens on ArrowDown for keyboard users', () => {

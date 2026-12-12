@@ -6,7 +6,7 @@ import {
   normalizeProviderDraft,
   validateModel,
   validateProvider,
-} from '@/entrypoints/options/models/validation';
+} from '@/lib/ai/provider-form';
 import type { ModelConfig, ProviderConfig } from '@/types';
 
 function provider(overrides: Partial<ProviderConfig> = {}): ProviderConfig {

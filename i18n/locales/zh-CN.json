@@ -230,6 +230,14 @@
       "baseUrlHint": "留空则使用该提供商的默认地址。",
       "baseUrlHintOpencode": "留空则按协议自动使用 OpenCode 官方地址。",
       "baseUrlHintMagpie": "留空则使用本机的 Magpie 网关。",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API 密钥",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "添加模型",
@@ -243,6 +251,7 @@
       "fetchModelsError": "模型列表获取失败。",
       "searchModels": "搜索模型",
       "noMatchingModels": "没有匹配的模型",
+      "noMatchingBaseUrl": "没有匹配的地址",
       "modelName": "显示名称",
       "modelNamePlaceholder": "例如 GPT-4o",
       "isVision": "视觉模型",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "大 (17px)",
       "fontSizeVeryLarge": "极大 (18px)",
       "groupGeneral": "全局",
-      "groupSidebar": "侧边栏与聊天",
+      "groupSidebar": "侧边栏",
+      "groupChatInput": "聊天与输入",
       "maxSplitPanels": "最大并排会话数",
       "maxSplitPanelsDesc": "侧边栏足够宽时，可并排显示的最大聊天面板数量。",
+      "runningBadge": "工具栏徽标",
+      "runningBadgeDesc": "在扩展图标上显示正在运行的回复数量，让关闭侧边栏后的后台任务依然可见。",
+      "runningBadge_background": "仅后台",
+      "runningBadge_always": "始终显示",
+      "runningBadge_never": "关闭",
       "sendKey": "发送按键",
       "sendKeyDesc": "Enter 直接发送；或任意修饰键（Ctrl/⌘/Alt/⇧）+ Enter 发送。",
       "busySend": "繁忙时发送",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "自定义",
       "autoCollapseReasoning": "自动折叠思考过程",
       "autoCollapseReasoningDesc": "思考输出结束后自动收起推理内容，而不是一直展开。",
+      "autoCollapseReasoning_collapse": "结束后折叠",
+      "autoCollapseReasoning_expand": "保持展开",
       "groupMessageToolbar": "消息工具栏",
       "toolbarCopy": "复制",
       "toolbarRegenerate": "重新生成",
@@ -433,12 +450,7 @@
       "closePanel": "关闭侧边栏时",
       "closePanelDesc": "长任务可以在侧边栏关闭后继续执行，重新打开即可看到回复。选择「中断」则在关闭侧边栏时停止回复。",
       "closePanel_continue": "后台继续",
-      "closePanel_stop": "中断回合",
-      "runningBadge": "工具栏徽标",
-      "runningBadgeDesc": "在扩展图标上显示正在运行的回复数量，让关闭侧边栏后的后台任务依然可见。",
-      "runningBadge_background": "仅后台",
-      "runningBadge_always": "始终显示",
-      "runningBadge_never": "关闭"
+      "closePanel_stop": "中断回合"
     },
     "chatDebug": {
       "title": "调试",

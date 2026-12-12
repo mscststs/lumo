@@ -52,9 +52,9 @@ describe('FrontmatterCard', () => {
       license: 'MIT',
     });
 
-    expect(screen.getByText('ai-sdk')).toBeTruthy();
-    expect(screen.getByText('Build AI features with the AI SDK.')).toBeTruthy();
-    expect(screen.getByText('MIT')).toBeTruthy();
+    screen.getByText('ai-sdk');
+    screen.getByText('Build AI features with the AI SDK.');
+    screen.getByText('MIT');
 
     const command = screen.getByText('/skill:ai-sdk');
     fireEvent.click(command);
@@ -68,18 +68,18 @@ describe('FrontmatterCard', () => {
       'allowed-tools': 'Bash(git:*) Edit',
     });
 
-    expect(screen.getByText('compatibility')).toBeTruthy();
-    expect(screen.getByText('Requires poppler')).toBeTruthy();
-    expect(screen.getByText('allowed-tools')).toBeTruthy();
+    screen.getByText('compatibility');
+    screen.getByText('Requires poppler');
+    screen.getByText('allowed-tools');
     // The spec allows one whitespace-separated string; both tools become chips.
-    expect(screen.getByText('Bash(git:*)')).toBeTruthy();
-    expect(screen.getByText('Edit')).toBeTruthy();
+    screen.getByText('Bash(git:*)');
+    screen.getByText('Edit');
   });
 
   it('flags a skill that is hidden from model invocation', () => {
     renderCard({ name: 'quiet', 'disable-model-invocation': true });
 
-    expect(screen.getByTitle('skills.list.hiddenFromModel')).toBeTruthy();
+    screen.getByTitle('skills.list.hiddenFromModel');
   });
 
   it('shows arbitrary metadata and unknown keys by the same rules', () => {
@@ -90,12 +90,12 @@ describe('FrontmatterCard', () => {
       title: 'ignored because name wins',
     });
 
-    expect(screen.getByText('metadata')).toBeTruthy();
-    expect(screen.getByText('author')).toBeTruthy();
-    expect(screen.getByText('Ada')).toBeTruthy();
-    expect(screen.getByText('version')).toBeTruthy();
-    expect(screen.getByText('tags')).toBeTruthy();
-    expect(screen.getByText('writing')).toBeTruthy();
+    screen.getByText('metadata');
+    screen.getByText('author');
+    screen.getByText('Ada');
+    screen.getByText('version');
+    screen.getByText('tags');
+    screen.getByText('writing');
     // `title` is an alias of `name`, not a second field.
     expect(screen.queryByText('ignored because name wins')).toBeNull();
   });

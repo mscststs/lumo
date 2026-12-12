@@ -230,6 +230,14 @@
       "baseUrlHint": "Deixa-ho buit per utilitzar el valor per defecte del proveïdor.",
       "baseUrlHintOpencode": "Deixa-ho buit per utilitzar el punt final d'OpenCode del protocol seleccionat.",
       "baseUrlHintMagpie": "Deixeu-ho buit per utilitzar la passarel·la local de Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Clau API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Afegeix un model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "No s'han pogut obtenir els models.",
       "searchModels": "Cerca models",
       "noMatchingModels": "Cap model coincideix",
+      "noMatchingBaseUrl": "Cap adreça coincideix",
       "modelName": "Nom mostrat",
       "modelNamePlaceholder": "p. ex. GPT-4o",
       "isVision": "Model de visió",
@@ -353,9 +362,15 @@
       "fontSizeLarge": "Gran (17px)",
       "fontSizeVeryLarge": "Molt gran (18px)",
       "groupGeneral": "General",
-      "groupSidebar": "Plafó lateral i xat",
+      "groupSidebar": "Plafó lateral",
+      "groupChatInput": "Xat i entrada",
       "maxSplitPanels": "Màxim de plafons costat a costat",
       "maxSplitPanelsDesc": "El nombre màxim de plafons de xat mostrats costat a costat quan el plafó lateral és prou ample.",
+      "runningBadge": "Insígnia de la barra d'eines",
+      "runningBadgeDesc": "Mostra a la icona de l'extensió quantes respostes s'estan executant, perquè la feina en segon pla segueixi visible després de tancar el plafó.",
+      "runningBadge_background": "Només en segon pla",
+      "runningBadge_always": "Sempre",
+      "runningBadge_never": "Desactivada",
       "sendKey": "Tecla d'enviament",
       "sendKeyDesc": "Envia amb Retorn, o Retorn + tecla modificadora (Ctrl/⌘/Alt/Shift).",
       "busySend": "Mentre respon",
@@ -374,6 +389,8 @@
       "pasteThresholdCustom": "Personalitzat",
       "autoCollapseReasoning": "Replega el raonament automàticament",
       "autoCollapseReasoningDesc": "Replega el bloc de raonament quan acaba la transmissió, en lloc de deixar-lo obert.",
+      "autoCollapseReasoning_collapse": "Replega en acabar",
+      "autoCollapseReasoning_expand": "Mantén desplegat",
       "groupMessageToolbar": "Barra d'eines dels missatges",
       "toolbarCopy": "Copia",
       "toolbarRegenerate": "Torna a generar",
@@ -429,17 +446,12 @@
       "tokenBudgetCustom": "Personalitzat",
       "groupExperimental": "Experimental",
       "programmaticTools": "Eines programàtiques",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Motor de shell",
+      "shellEngineDesc": "just-bash: simulador de bash en JS (per defecte). unkernel: màquina virtual Alpine Linux en wasm.",
+      "closePanel": "En tancar el plafó lateral",
+      "closePanelDesc": "Una tasca llarga pot continuar després de tancar el plafó; torna'l a obrir per veure la resposta. Tria \"Interromp\" per aturar la resposta amb el plafó.",
+      "closePanel_continue": "Continua executant-se",
+      "closePanel_stop": "Interromp"
     },
     "chatDebug": {
       "title": "Depuració",

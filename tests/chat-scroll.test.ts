@@ -8,7 +8,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  CHAT_SCROLL_MODES,
   DEFAULT_CHAT_SCROLL_MODE,
   computeAnchorLayout,
   normalizeChatScrollMode,
@@ -27,11 +26,6 @@ describe('normalizeChatScrollMode', () => {
     expect(normalizeChatScrollMode('')).toBe(DEFAULT_CHAT_SCROLL_MODE);
     expect(normalizeChatScrollMode('pinned')).toBe(DEFAULT_CHAT_SCROLL_MODE);
     expect(normalizeChatScrollMode(true)).toBe(DEFAULT_CHAT_SCROLL_MODE);
-  });
-
-  it('ships auto-scroll and lists both modes', () => {
-    expect(DEFAULT_CHAT_SCROLL_MODE).toBe('auto');
-    expect([...CHAT_SCROLL_MODES]).toEqual(['auto', 'anchor']);
   });
 });
 

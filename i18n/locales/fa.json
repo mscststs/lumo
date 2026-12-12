@@ -230,6 +230,14 @@
       "baseUrlHint": "برای استفاده از مقدار پیش‌فرض ارائه‌دهنده خالی بگذارید.",
       "baseUrlHintOpencode": "برای استفاده از نقطه پایانی OpenCode پروتکل انتخاب‌شده خالی بگذارید.",
       "baseUrlHintMagpie": "برای استفاده از درگاه محلی Magpie خالی بگذارید.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "کلید API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "افزودن مدل",
@@ -243,6 +251,7 @@
       "fetchModelsError": "دریافت مدل‌ها ممکن نشد.",
       "searchModels": "جستجوی مدل‌ها",
       "noMatchingModels": "مدلی مطابقت ندارد",
+      "noMatchingBaseUrl": "نشانی مطابقت ندارد",
       "modelName": "نام نمایشی",
       "modelNamePlaceholder": "مثلاً GPT-4o",
       "isVision": "مدل بینایی",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "بزرگ (17px)",
       "fontSizeVeryLarge": "خیلی بزرگ (18px)",
       "groupGeneral": "عمومی",
-      "groupSidebar": "پنل کناری و گفتگو",
+      "groupSidebar": "پنل کناری",
+      "groupChatInput": "گفتگو و ورودی",
       "maxSplitPanels": "حداکثر پنل‌های کنار هم",
       "maxSplitPanelsDesc": "حداکثر تعداد پنل‌های گفتگو که وقتی پنل کناری به‌اندازه کافی پهن است کنار هم نمایش داده می‌شوند.",
+      "runningBadge": "نشان نوار ابزار",
+      "runningBadgeDesc": "تعداد پاسخ‌های در حال اجرا را روی نماد افزونه نشان می‌دهد تا کار پس‌زمینه پس از بستن پنل دیده شود.",
+      "runningBadge_background": "فقط پس‌زمینه",
+      "runningBadge_always": "همیشه",
+      "runningBadge_never": "خاموش",
       "sendKey": "کلید ارسال",
       "sendKeyDesc": "با Enter ارسال کنید یا با Enter + کلید اصلاح‌کننده (Ctrl/⌘/Alt/Shift).",
       "busySend": "در حین پاسخ",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "سفارشی",
       "autoCollapseReasoning": "جمع‌کردن خودکار استدلال",
       "autoCollapseReasoningDesc": "وقتی جریان تمام شد بلوک استدلال را جمع می‌کند به‌جای اینکه باز بگذارد.",
+      "autoCollapseReasoning_collapse": "جمع شدن پس از پایان",
+      "autoCollapseReasoning_expand": "باز بماند",
       "groupMessageToolbar": "نوار ابزار پیام",
       "toolbarCopy": "کپی",
       "toolbarRegenerate": "بازتولید",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "سفارشی",
       "groupExperimental": "آزمایشی",
       "programmaticTools": "ابزارهای برنامه‌نویسی",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "موتور Shell",
+      "shellEngineDesc": "just-bash: شبیه‌ساز bash با JS (پیش‌فرض). unkernel: ماشین مجازی Alpine Linux بر پایه wasm.",
+      "closePanel": "هنگام بستن پنل کناری",
+      "closePanelDesc": "یک کار طولانی می‌تواند پس از بستن پنل ادامه یابد؛ برای دیدن پاسخ دوباره آن را باز کنید. برای توقف پاسخ همراه با پنل، \"قطع\" را انتخاب کنید.",
+      "closePanel_continue": "ادامه اجرا",
+      "closePanel_stop": "قطع"
     },
     "chatDebug": {
       "title": "اشکال‌زدایی",

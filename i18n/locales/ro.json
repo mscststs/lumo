@@ -230,6 +230,14 @@
       "baseUrlHint": "Lasă gol pentru a folosi valoarea implicită a furnizorului.",
       "baseUrlHintOpencode": "Lasă gol pentru a folosi endpointul OpenCode al protocolului selectat.",
       "baseUrlHintMagpie": "Lăsați gol pentru a folosi gateway-ul Magpie local.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Cheie API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Adaugă model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Nu s-au putut obține modelele.",
       "searchModels": "Caută modele",
       "noMatchingModels": "Niciun model nu corespunde",
+      "noMatchingBaseUrl": "Nicio adresă nu corespunde",
       "modelName": "Nume afișat",
       "modelNamePlaceholder": "ex. GPT-4o",
       "isVision": "Model de vedere",
@@ -353,9 +362,15 @@
       "fontSizeLarge": "Mare (17px)",
       "fontSizeVeryLarge": "Foarte mare (18px)",
       "groupGeneral": "General",
-      "groupSidebar": "Panou lateral și chat",
+      "groupSidebar": "Panou lateral",
+      "groupChatInput": "Chat și introducere",
       "maxSplitPanels": "Număr maxim de panouri alăturate",
       "maxSplitPanelsDesc": "Numărul maxim de panouri de chat afișate alăturat când panoul lateral este suficient de lat.",
+      "runningBadge": "Insignă pe bara de instrumente",
+      "runningBadgeDesc": "Arată pe pictograma extensiei câte răspunsuri rulează, astfel încât munca din fundal să rămână vizibilă după închiderea panoului.",
+      "runningBadge_background": "Doar în fundal",
+      "runningBadge_always": "Întotdeauna",
+      "runningBadge_never": "Dezactivat",
       "sendKey": "Tasta de trimitere",
       "sendKeyDesc": "Trimite cu Enter sau cu Enter + o tastă modificatoare (Ctrl/⌘/Alt/Shift).",
       "busySend": "În timpul răspunsului",
@@ -374,6 +389,8 @@
       "pasteThresholdCustom": "Personalizat",
       "autoCollapseReasoning": "Restrânge automat raționamentul",
       "autoCollapseReasoningDesc": "Restrânge un bloc de raționament după terminarea fluxului, în loc să îl lase deschis.",
+      "autoCollapseReasoning_collapse": "Restrânge la final",
+      "autoCollapseReasoning_expand": "Păstrează extins",
       "groupMessageToolbar": "Bara de instrumente a mesajului",
       "toolbarCopy": "Copiază",
       "toolbarRegenerate": "Regenerează",
@@ -429,17 +446,12 @@
       "tokenBudgetCustom": "Personalizat",
       "groupExperimental": "Experimental",
       "programmaticTools": "Instrumente programatice",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Motor de shell",
+      "shellEngineDesc": "just-bash: simulator bash în JS (implicit). unkernel: mașină virtuală Alpine Linux pe wasm.",
+      "closePanel": "La închiderea panoului lateral",
+      "closePanelDesc": "O sarcină lungă poate rula în continuare după închiderea panoului; redeschideți-l pentru a găsi răspunsul. Alegeți \"Întrerupe\" pentru a opri răspunsul odată cu panoul.",
+      "closePanel_continue": "Continuă rularea",
+      "closePanel_stop": "Întrerupe"
     },
     "chatDebug": {
       "title": "Depanare",

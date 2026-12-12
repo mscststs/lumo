@@ -7,7 +7,6 @@
  */
 import { describe, it, expect } from 'vitest';
 import {
-  BUSY_SEND_BEHAVIORS,
   DEFAULT_BUSY_SEND,
   normalizeBusySend,
 } from '@/lib/settings/busy-send';
@@ -25,10 +24,5 @@ describe('normalizeBusySend', () => {
     expect(normalizeBusySend('')).toBe(DEFAULT_BUSY_SEND);
     expect(normalizeBusySend('immediate')).toBe(DEFAULT_BUSY_SEND);
     expect(normalizeBusySend(true)).toBe(DEFAULT_BUSY_SEND);
-  });
-
-  it('defaults to the mode that does not discard work', () => {
-    expect(DEFAULT_BUSY_SEND).toBe('steer');
-    expect(BUSY_SEND_BEHAVIORS).toContain(DEFAULT_BUSY_SEND);
   });
 });

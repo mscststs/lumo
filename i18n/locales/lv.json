@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modeļi",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Uzvedne",
       "commands": "Komandas",
       "mentions": "Pieminējumi",
       "ui": "Personalizācija",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Atstājiet tukšu, lai izmantotu piegādātāja noklusējuma vērtību.",
       "baseUrlHintOpencode": "Atstājiet tukšu, lai izmantotu izvēlētā protokola OpenCode galapunktu.",
       "baseUrlHintMagpie": "Atstājiet tukšu, lai izmantotu lokālo Magpie vārteju.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API atslēga",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Pievienot modeli",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Modeļus neizdevās iegūt.",
       "searchModels": "Meklēt modeļus",
       "noMatchingModels": "Neviens modelis neatbilst",
+      "noMatchingBaseUrl": "Neviena adrese neatbilst",
       "modelName": "Parādāmais nosaukums",
       "modelNamePlaceholder": "piem. GPT-4o",
       "isVision": "Redzes modelis",
@@ -278,13 +287,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Uzvedne",
       "description": "Instrukcijas, kas tiek sūtītas pirms katras sarunas. Tās nosaka asistenta lomu, toni un darbu ar pārlūka rīkiem.",
       "enabled": "Iespējot sistēmas prompt",
       "enabledDesc": "Kad izslēgts, sistēmas instrukcijas netiek sūtītas, un modelis balstās tikai uz rīku shēmām.",
       "injectTime": "Ievietot pašreizējo laiku",
       "injectTimeDesc": "Pievieno pašreizējo vietējo laiku sistēmas prompt sākumā, lai modelis zinātu laika kontekstu.",
-      "prompt": "Prompt",
+      "prompt": "Uzvedne",
       "placeholder": "Aprakstiet, kā asistentam jāuzvedas...",
       "charCount": "Rakstzīmes: {{count}}",
       "reset": "Atjaunot noklusējumu",
@@ -353,9 +362,15 @@
       "fontSizeLarge": "Liels (17px)",
       "fontSizeVeryLarge": "Ļoti liels (18px)",
       "groupGeneral": "Vispārīgi",
-      "groupSidebar": "Sānu panelis un čats",
+      "groupSidebar": "Sānu panelis",
+      "groupChatInput": "Čats un ievade",
       "maxSplitPanels": "Maks. blakus esošie paneļi",
       "maxSplitPanelsDesc": "Maksimālais blakus rādāmo čata paneļu skaits, kad sānu panelis ir pietiekami plats.",
+      "runningBadge": "Rīkjoslas emblēma",
+      "runningBadgeDesc": "Rāda paplašinājuma ikonā, cik atbilžu pašlaik darbojas, lai darbs fonā būtu redzams arī pēc paneļa aizvēršanas.",
+      "runningBadge_background": "Tikai fonā",
+      "runningBadge_always": "Vienmēr",
+      "runningBadge_never": "Izslēgts",
       "sendKey": "Sūtīšanas taustiņš",
       "sendKeyDesc": "Sūtīt ar Enter vai Enter + modificējošo taustiņu (Ctrl/⌘/Alt/Shift).",
       "busySend": "Atbildes laikā",
@@ -374,6 +389,8 @@
       "pasteThresholdCustom": "Pielāgots",
       "autoCollapseReasoning": "Automātiski sakļaut spriešanu",
       "autoCollapseReasoningDesc": "Pēc straumēšanas beigām sakļauj spriešanas bloku, nevis atstāj to atvērtu.",
+      "autoCollapseReasoning_collapse": "Sakļaut pēc pabeigšanas",
+      "autoCollapseReasoning_expand": "Atstāt atvērtu",
       "groupMessageToolbar": "Ziņojuma rīkjosla",
       "toolbarCopy": "Kopēt",
       "toolbarRegenerate": "Ģenerēt no jauna",
@@ -429,17 +446,12 @@
       "tokenBudgetCustom": "Pielāgots",
       "groupExperimental": "Eksperimentāls",
       "programmaticTools": "Programmatiskie rīki",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell dzinējs",
+      "shellEngineDesc": "just-bash: JS bash simulators (noklusējums). unkernel: wasm Alpine Linux virtuālā mašīna.",
+      "closePanel": "Kad sānu panelis tiek aizvērts",
+      "closePanelDesc": "Ilgs uzdevums var turpināties arī pēc paneļa aizvēršanas; atveriet to vēlreiz, lai atrastu atbildi. Izvēlieties \"Pārtraukt\", lai apturētu atbildi kopā ar paneli.",
+      "closePanel_continue": "Turpināt darbību",
+      "closePanel_stop": "Pārtraukt"
     },
     "chatDebug": {
       "title": "Atkļūdošana",

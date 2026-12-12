@@ -16,7 +16,7 @@ import { useProviders } from './models/useProviders';
  * Models settings page.
  *
  * Composition only: data lives in `useProviders`, validation in
- * `models/validation`, and each row/card/dialog is its own component. The page
+ * `lib/ai/provider-form`, and each row/card/dialog is its own component. The page
  * keeps just the two "which draft is open" flags, because that is view state
  * with no meaning outside this screen.
  */

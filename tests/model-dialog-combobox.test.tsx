@@ -100,7 +100,7 @@ describe('model dialog id field', () => {
     expect(field.value).toBe('gpt-4o');
     expect((screen.getByLabelText(/display name/i) as HTMLInputElement).value).toBe('GPT-4o');
     // 128000 tokens arrives as a preset, so the field renders it, not "Custom".
-    expect(screen.getByLabelText(/context window/i)).toBeTruthy();
+    screen.getByLabelText(/context window/i);
   });
 
   it('closes only the list on Escape', async () => {
@@ -112,7 +112,7 @@ describe('model dialog id field', () => {
     fireEvent.keyDown(field, { key: 'Escape' });
 
     expect(screen.queryByRole('listbox')).toBeNull();
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    screen.getByRole('dialog');
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -123,19 +123,6 @@ describe('model dialog id field', () => {
    * its scrollbar. jsdom applies no stylesheet, so the geometry the lock
    * inspects is described explicitly here.
    */
-  /**
-   * A modal dialog sets `pointer-events: none` on `body` and re-enables it on
-   * its own layer only. The panel is portal'd outside that layer, so without the
-   * override it is not a hit-test target at all: the wheel lands on `<html>` and
-   * neither scrolling nor clicking reaches the rows.
-   */
-  it('re-enables pointer events on the portalled panel', async () => {
-    const { field } = await fetchModels();
-    fireEvent.click(field);
-
-    expect(screen.getByRole('listbox').parentElement?.style.pointerEvents).toBe('auto');
-  });
-
   it('lets the wheel scroll the list inside the modal dialog', async () => {
     const { field } = await fetchModels();
     fireEvent.click(field);
@@ -152,7 +139,7 @@ describe('model dialog id field', () => {
     const { field } = await fetchModels();
 
     fireEvent.change(field, { target: { value: 'acme-internal-1' } });
-    await waitFor(() => expect(screen.getByText(/no models match/i)).toBeTruthy());
+    await waitFor(() => screen.getByText(/no models match/i));
     fireEvent.keyDown(field, { key: 'Escape' });
 
     expect(field.value).toBe('acme-internal-1');

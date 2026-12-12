@@ -4,7 +4,10 @@ import {
   isOpenCodeVendor,
   normalizeProvider,
   normalizeProviderVendor,
+  providerBaseUrlCatalog,
+  providerBaseUrlOptions,
   providerBaseUrlPlaceholder,
+  providerBrandIdOf,
   resolveBaseUrl,
   resolveModelsUrl,
   resolveProviderSessionId,
@@ -13,8 +16,10 @@ import {
   OPENCODE_CLIENT,
   deriveOpenCodeSession,
   openCodeBaseUrl,
+  openCodeCatalogOf,
   openCodeModelsUrl,
 } from '@/lib/ai/opencode';
+import { switchProviderBrand, switchProviderProtocol } from '@/lib/ai/provider-form';
 import type { ModelConfig, ProviderConfig } from '@/types';
 
 /**
@@ -80,12 +85,15 @@ describe('normalizeProviderVendor', () => {
     expect(normalizeProviderVendor('mystery-vendor')).toBe('custom');
   });
 
-  it('leaves a provider without a vendor identity-stable', () => {
-    const stored = provider();
+  it('leaves a provider without a brand identity-stable', () => {
+    // The brand is derived when the form or a card needs it, so a plain read
+    // does not rewrite untouched configs or hand React a new row identity.
+    const stored = provider({ baseUrl: 'https://api.deepseek.com' });
     expect(normalizeProvider(stored)).toBe(stored);
+    expect(providerBrandIdOf(stored)).toBe('deepseek');
   });
 
-  it('adds the vendor when a stored one is stale', () => {
+  it('adds the vendor a stale value does not name', () => {
     const normalized = normalizeProvider(provider({ vendor: 'mystery-vendor' as never }));
     expect(normalized.vendor).toBe('custom');
   });
@@ -95,9 +103,11 @@ describe('resolveBaseUrl', () => {
   it.each([
     ['openai-chat', 'https://opencode.ai/inference/openai/v1'],
     ['openai-responses', 'https://opencode.ai/inference/openai/v1'],
-    ['anthropic', 'https://opencode.ai/inference/anthropic'],
+    ['anthropic', 'https://opencode.ai/inference/anthropic/v1'],
     ['google', 'https://opencode.ai/inference/google/v1beta'],
   ] as const)('derives the OpenCode %s endpoint', (type, expected) => {
+    // The pay-as-you-go catalogue is the fallback: it is where every provider
+    // stored before the subscription one existed already sends its requests.
     expect(resolveBaseUrl(provider({ vendor: 'opencode', type }))).toBe(expected);
   });
 
@@ -126,19 +136,38 @@ describe('resolveModelsUrl', () => {
     // extra `/v1beta` segment that has to go too — `${base}/models` is a 404.
     expect(
       resolveModelsUrl(
-        provider({ vendor: 'opencode', type: 'google', baseUrl: openCodeBaseUrl('google') }),
+        provider({ vendor: 'opencode', type: 'google', baseUrl: openCodeBaseUrl('google', 'zen') }),
       ),
     ).toBe('https://opencode.ai/inference/v1/models');
   });
 
   it('derives the OpenCode list endpoint from a typed protocol URL', () => {
     // The failure this guards: appending `/models` to the Anthropic base gives
-    // `https://opencode.ai/inference/models`, which 404s.
+    // `https://opencode.ai/inference/models`, which 404s. The Anthropic base
+    // carries its own `/v1`, which has to be stripped along with the rest.
     expect(
       resolveModelsUrl(
-        provider({ vendor: 'opencode', type: 'anthropic', baseUrl: openCodeBaseUrl('anthropic') }),
+        provider({
+          vendor: 'opencode',
+          type: 'anthropic',
+          baseUrl: openCodeBaseUrl('anthropic', 'zen'),
+        }),
       ),
     ).toBe('https://opencode.ai/inference/v1/models');
+  });
+
+  it('keeps the catalogue a typed base points at', () => {
+    // Both catalogues publish a list, and a Go key cannot read the other one:
+    // the list has to follow the base URL rather than a hardcoded origin.
+    expect(
+      resolveModelsUrl(
+        provider({
+          vendor: 'opencode',
+          type: 'anthropic',
+          baseUrl: openCodeBaseUrl('anthropic', 'go'),
+        }),
+      ),
+    ).toBe('https://opencode.ai/inference/go/v1/models');
   });
 
   it('keeps a self-hosted OpenCode subpath', () => {
@@ -248,15 +277,152 @@ describe('vendor helpers', () => {
 
   it('hints the derived endpoint as the placeholder', () => {
     expect(providerBaseUrlPlaceholder('opencode', 'anthropic')).toBe(
-      'https://opencode.ai/inference/anthropic',
+      'https://opencode.ai/inference/anthropic/v1',
     );
-    expect(providerBaseUrlPlaceholder(undefined, 'anthropic')).toBe('https://api.anthropic.com');
-    expect(providerBaseUrlPlaceholder('custom', 'openai-chat')).toBe('https://api.openai.com/v1');
+    // A custom provider is hinted at the first hosted row for the protocol, so
+    // the hint and the picker can never disagree about what the default is.
+    expect(providerBaseUrlPlaceholder('custom', 'anthropic')).toBe('https://api.deepseek.com/anthropic/v1');
+    expect(providerBaseUrlPlaceholder('custom', 'openai-chat')).toBe('https://api.deepseek.com');
   });
 
   it('builds the OpenCode list URL from a base URL', () => {
     expect(openCodeModelsUrl('https://opencode.ai/inference/openai/v1')).toBe(
       'https://opencode.ai/inference/v1/models',
     );
+  });
+});
+
+describe('OpenCode catalogues', () => {
+  it.each([
+    ['openai-chat', 'go', 'https://opencode.ai/inference/go/openai/v1'],
+    ['openai-responses', 'go', 'https://opencode.ai/inference/go/openai/v1'],
+    ['anthropic', 'go', 'https://opencode.ai/inference/go/anthropic/v1'],
+    ['google', 'go', 'https://opencode.ai/inference/go/google/v1beta'],
+    ['openai-chat', 'zen', 'https://opencode.ai/inference/openai/v1'],
+    ['openai-responses', 'zen', 'https://opencode.ai/inference/openai/v1'],
+    ['anthropic', 'zen', 'https://opencode.ai/inference/anthropic/v1'],
+    ['google', 'zen', 'https://opencode.ai/inference/google/v1beta'],
+  ] as const)('spells the %s endpoint of the %s catalogue', (type, catalog, expected) => {
+    expect(openCodeBaseUrl(type, catalog)).toBe(expected);
+  });
+
+  it('keeps a self-hosted origin when deriving either catalogue', () => {
+    const origin = 'https://oc.internal:8443';
+    expect(openCodeBaseUrl('openai-chat', 'go', origin)).toBe(
+      'https://oc.internal:8443/inference/go/openai/v1',
+    );
+    expect(openCodeBaseUrl('google', 'zen', origin)).toBe(
+      'https://oc.internal:8443/inference/google/v1beta',
+    );
+  });
+
+  it('offers the subscription catalogue first, and only for OpenCode', () => {
+    // The form's default comes from this order. Magpie and Custom take a typed
+    // address, so their picker has nothing in it — never another brand's rows.
+    expect(providerBaseUrlOptions('opencode', 'anthropic')).toEqual([
+      {
+        url: 'https://opencode.ai/inference/go/anthropic/v1',
+        brand: 'OpenCode',
+        plan: 'go',
+      },
+      {
+        url: 'https://opencode.ai/inference/anthropic/v1',
+        brand: 'OpenCode',
+        plan: 'zen',
+      },
+    ]);
+    expect(providerBaseUrlOptions('magpie', 'openai-chat')).toEqual([]);
+    expect(providerBaseUrlOptions('custom', 'openai-chat')).toEqual([]);
+  });
+
+  it('reads the catalogue back off a saved URL', () => {
+    expect(openCodeCatalogOf('https://opencode.ai/inference/go/openai/v1')).toBe('go');
+    expect(openCodeCatalogOf('https://opencode.ai/inference/go/anthropic/v1/')).toBe('go');
+    expect(openCodeCatalogOf('https://opencode.ai/inference/openai/v1')).toBe('zen');
+    expect(openCodeCatalogOf('https://oc.example/self/inference/go')).toBe('go');
+    expect(openCodeCatalogOf('https://proxy.internal/v1')).toBeUndefined();
+    // Not attributable to a vendor that has no catalogues at all.
+    expect(providerBaseUrlCatalog('custom', 'https://opencode.ai/inference/go/openai/v1')).toBe(
+      undefined,
+    );
+    expect(providerBaseUrlCatalog('opencode', undefined)).toBeUndefined();
+  });
+});
+
+describe('provider form switching', () => {
+  it('answers all three cascade steps when a brand is picked', () => {
+    expect(switchProviderBrand(provider({ vendor: 'custom', baseUrl: '' }), 'opencode')).toEqual({
+      brand: 'opencode',
+      vendor: 'opencode',
+      type: 'openai-chat',
+      baseUrl: 'https://opencode.ai/inference/go/openai/v1',
+    });
+    // A brand with no protocol/address of its own is a typed endpoint, and the
+    // protocol resets to the catalogue's first.
+    expect(switchProviderBrand(provider({ vendor: 'custom', baseUrl: '' }), 'deepseek')).toEqual({
+      brand: 'deepseek',
+      vendor: 'custom',
+      type: 'openai-chat',
+      baseUrl: 'https://api.deepseek.com',
+    });
+  });
+
+  it('drops a known brand address when moving to a freeform brand', () => {
+    const deepseek = provider({ brand: 'deepseek', baseUrl: 'https://api.deepseek.com' });
+    expect(switchProviderBrand(deepseek, 'custom')).toEqual({
+      brand: 'custom',
+      vendor: 'custom',
+      type: 'openai-chat',
+      baseUrl: undefined,
+    });
+    expect(switchProviderBrand(deepseek, 'magpie')).toEqual({
+      brand: 'magpie',
+      vendor: 'magpie',
+      type: 'openai-chat',
+      baseUrl: undefined,
+    });
+  });
+
+  it('keeps a hand-typed address when the brand becomes Custom', () => {
+    // Nothing about a proxy URL names a brand, so there is nothing to drop.
+    const proxy = provider({ baseUrl: 'https://proxy.internal/v1' });
+    expect(switchProviderBrand(proxy, 'custom')).toEqual({
+      brand: 'custom',
+      vendor: 'custom',
+      type: 'openai-chat',
+      baseUrl: 'https://proxy.internal/v1',
+    });
+  });
+
+  it('rebases the address within the brand when the protocol changes', () => {
+    const go = provider({
+      brand: 'opencode',
+      vendor: 'opencode',
+      type: 'openai-chat',
+      baseUrl: openCodeBaseUrl('openai-chat', 'go'),
+    });
+    expect(switchProviderProtocol(go, 'google')).toEqual({
+      type: 'google',
+      baseUrl: 'https://opencode.ai/inference/go/google/v1beta',
+    });
+  });
+
+  it('moves between a brand’s protocols without changing the brand', () => {
+    const deepseek = provider({
+      brand: 'deepseek',
+      type: 'openai-chat',
+      baseUrl: 'https://api.deepseek.com',
+    });
+    // The result names only the two fields it owns: brand and vendor are the
+    // user's earlier choice and must not move here.
+    expect(switchProviderProtocol(deepseek, 'anthropic')).toEqual({
+      type: 'anthropic',
+      baseUrl: 'https://api.deepseek.com/anthropic/v1',
+    });
+  });
+
+  it('leaves a freeform brand’s typed address alone when the protocol changes', () => {
+    const proxy = provider({ brand: 'custom', baseUrl: 'https://proxy.internal/v1' });
+    expect(switchProviderProtocol(proxy, 'anthropic')).toEqual({ type: 'anthropic' });
   });
 });

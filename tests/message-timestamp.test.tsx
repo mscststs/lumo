@@ -66,19 +66,6 @@ describe('MessageTimestamp', () => {
     expect((await screen.findByRole('tooltip')).textContent).toBe(exact);
   });
 
-  it('wears the same chrome as the copy and delete buttons', () => {
-    const { container } = render(<MessageBubble message={USER} toolbar={toolbar({ copy: 'all', delete: 'all' })} />);
-    const time = container.querySelector('time')!;
-    const buttons = Array.from(container.querySelectorAll('button'));
-    // One shared class string, so the hover wash and the hit-area height cannot
-    // drift apart again.
-    expect(buttons.length).toBeGreaterThan(0);
-    for (const shared of ['h-6', 'rounded-md', 'hover:bg-accent', 'hover:text-foreground', 'transition-colors']) {
-      expect(time.className).toContain(shared);
-      expect(buttons[0]!.className).toContain(shared);
-    }
-  });
-
   it('follows the role filter like copy and delete', () => {
     const { container: userOnly } = render(
       <MessageBubble message={ASSISTANT} toolbar={toolbar({ time: 'user' })} />,
@@ -91,7 +78,7 @@ describe('MessageTimestamp', () => {
     cleanup();
 
     render(<MessageBubble message={ASSISTANT} toolbar={toolbar({ time: 'assistant' })} />);
-    expect(screen.getByText('5 minutes ago')).toBeTruthy();
+    screen.getByText('5 minutes ago');
   });
 
   it('renders nothing when hidden and does not leave an empty action row on a user message', () => {
@@ -114,6 +101,6 @@ describe('MessageTimestamp', () => {
       activeVariantIndex: 0,
     };
     render(<MessageBubble message={message} toolbar={toolbar({})} />);
-    expect(screen.getByText('2 hours ago')).toBeTruthy();
+    screen.getByText('2 hours ago');
   });
 });

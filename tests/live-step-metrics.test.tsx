@@ -33,15 +33,15 @@ const STREAMING_MESSAGE: ChatMessage = {
 describe('LiveStepMetrics', () => {
   it('renders both values with tabular digits', () => {
     const { container } = render(<LiveStepMetrics metrics={METRICS} />);
-    expect(screen.getByText('1.2s')).toBeTruthy();
-    expect(screen.getByText('42.1 T/s')).toBeTruthy();
+    screen.getByText('1.2s');
+    screen.getByText('42.1 T/s');
     // Two glyphs, no written labels.
     expect(container.querySelectorAll('svg')).toHaveLength(2);
   });
 
   it('shows only what is measurable yet', () => {
     render(<LiveStepMetrics metrics={{ step: 0, ttftMs: 850, tps: null }} />);
-    expect(screen.getByText('850ms')).toBeTruthy();
+    screen.getByText('850ms');
     expect(screen.queryByText(/T\/s/)).toBeNull();
   });
 
@@ -56,8 +56,8 @@ describe('MessageBubble live metrics slot', () => {
     render(
       <MessageBubble message={STREAMING_MESSAGE} isStreaming liveMetrics={METRICS} />,
     );
-    expect(screen.getByText('1.2s')).toBeTruthy();
-    expect(screen.getByText('42.1 T/s')).toBeTruthy();
+    screen.getByText('1.2s');
+    screen.getByText('42.1 T/s');
   });
 
   it('hides each metric independently when its setting is off', () => {
@@ -70,7 +70,7 @@ describe('MessageBubble live metrics slot', () => {
       />,
     );
     expect(screen.queryByText('1.2s')).toBeNull();
-    expect(screen.getByText('42.1 T/s')).toBeTruthy();
+    screen.getByText('42.1 T/s');
     unmount();
 
     render(
@@ -81,7 +81,7 @@ describe('MessageBubble live metrics slot', () => {
         liveMetrics={METRICS}
       />,
     );
-    expect(screen.getByText('1.2s')).toBeTruthy();
+    screen.getByText('1.2s');
     expect(screen.queryByText(/T\/s/)).toBeNull();
   });
 

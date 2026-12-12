@@ -36,7 +36,7 @@ import {
   validateModel,
   type ModelField,
   type ValidationErrors,
-} from './validation';
+} from '@/lib/ai/provider-form';
 
 interface ModelDialogProps {
   /** The draft to edit. `null` closes the dialog. */
@@ -236,7 +236,11 @@ export function ModelDialog({
                     className="font-mono text-xs"
                   />
                 )}
-                {canFetchModels({ vendor: providerVendor, type: providerType }) && (
+                {canFetchModels({
+                  vendor: providerVendor,
+                  type: providerType,
+                  baseUrl: providerBaseUrl,
+                }) && (
                   <Button type="button" variant="outline" size="default" onClick={() => void fetchModels()} disabled={fetchingModels} className="h-10 shrink-0 gap-1.5 px-3">
                     {fetchingModels ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                     {t('options.models.fetchModels')}

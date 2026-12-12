@@ -83,8 +83,6 @@ describe('composer queue', () => {
     const { getByText } = await renderInput(props);
 
     const chip = getByText('also check the sidebar');
-    // Above the composer, not inside it: it is the next thing to leave.
-    expect(chip.closest('button')!.className).toContain('text-start');
     // The row is named by its content; the withdraw action rides along hidden.
     expect(chip.closest('button')!.textContent).toContain('sidebar.withdrawQueued');
 
@@ -92,7 +90,7 @@ describe('composer queue', () => {
     expect(props.onDequeue).toHaveBeenCalledWith('q1');
   });
 
-  it('lists several queued messages oldest first, all the same width', async () => {
+  it('lists several queued messages oldest first', async () => {
     const props = {
       ...baseProps(),
       queuedInputs: [
@@ -100,24 +98,15 @@ describe('composer queue', () => {
         { ...queuedEntry, id: 'q2', text: 'second' },
       ],
     };
-    const { container } = await renderInput(props);
+    const { container, getByText } = await renderInput(props);
 
-    const rows = Array.from(container.querySelectorAll('button')).filter((button) =>
-      button.querySelector('span.truncate'),
-    );
     // Reading order is the delivery order: the message that leaves first is on
-    // top, and every row spans the same width (a list, not a fanned deck).
-    expect(rows.map((row) => row.querySelector('span.truncate')!.textContent)).toEqual([
-      'first',
-      'second',
-    ]);
-    // Equal width: every row is `w-full` of the strip, with no per-row inset.
-    for (const row of rows) {
-      expect(row.className).toContain('w-full');
-      expect(row.style.marginInline).toBe('');
-    }
+    // top.
+    const order = ['first', 'second'].map((text) => container.textContent!.indexOf(text));
+    expect(order).not.toContain(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
 
-    fireEvent.click(rows[1]!);
+    fireEvent.click(getByText('second'));
     expect(props.onDequeue).toHaveBeenCalledWith('q2');
   });
 

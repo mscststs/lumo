@@ -230,6 +230,14 @@
       "baseUrlHint": "Оставите празно за подразумевану вредност добављача.",
       "baseUrlHintOpencode": "Оставите празно за OpenCode крајњу тачку изабраног протокола.",
       "baseUrlHintMagpie": "Оставите празно да бисте користили локални Magpie мрежни пролаз.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API кључ",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Додај модел",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Моделе није могуће преузети.",
       "searchModels": "Претражи моделе",
       "noMatchingModels": "Нема модела који се подударају",
+      "noMatchingBaseUrl": "Нема адреса које се подударају",
       "modelName": "Приказни назив",
       "modelNamePlaceholder": "нпр. GPT-4o",
       "isVision": "Модел вида",
@@ -353,9 +362,15 @@
       "fontSizeLarge": "Велика (17px)",
       "fontSizeVeryLarge": "Веома велика (18px)",
       "groupGeneral": "Опште",
-      "groupSidebar": "Бочни панел и разговор",
+      "groupSidebar": "Бочни панел",
+      "groupChatInput": "Разговор и унос",
       "maxSplitPanels": "Макс. панела један поред другог",
       "maxSplitPanelsDesc": "Највећи број панела разговора приказаних један поред другог кад је бочни панел довољно широк.",
+      "runningBadge": "Значка на траци са алаткама",
+      "runningBadgeDesc": "На икони проширења приказује колико се одговора извршава, да рад у позадини остане видљив и након затварања панела.",
+      "runningBadge_background": "Само у позадини",
+      "runningBadge_always": "Увек",
+      "runningBadge_never": "Искључено",
       "sendKey": "Тастер за слање",
       "sendKeyDesc": "Шаљите Enter-ом или Enter-ом + модификационим тастером (Ctrl/⌘/Alt/Shift).",
       "busySend": "Током одговора",
@@ -374,6 +389,8 @@
       "pasteThresholdCustom": "Прилагођено",
       "autoCollapseReasoning": "Аутоматски сажми резоновање",
       "autoCollapseReasoningDesc": "Сажима блок резоновања након завршетка стримовања уместо да га остави отвореним.",
+      "autoCollapseReasoning_collapse": "Скупи по завршетку",
+      "autoCollapseReasoning_expand": "Остави проширено",
       "groupMessageToolbar": "Трака са алаткама поруке",
       "toolbarCopy": "Копирај",
       "toolbarRegenerate": "Поново генериши",
@@ -429,17 +446,12 @@
       "tokenBudgetCustom": "Прилагођено",
       "groupExperimental": "Експериментално",
       "programmaticTools": "Програмски алати",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell мотор",
+      "shellEngineDesc": "just-bash: JS bash симулатор (подразумевано). unkernel: wasm Alpine Linux виртуелна машина.",
+      "closePanel": "Када се бочни панел затвори",
+      "closePanelDesc": "Дуг задатак може да се настави и након затварања панела; отворите га поново да пронађете одговор. Изаберите \"Прекини\" да одговор зауставите заједно са панелом.",
+      "closePanel_continue": "Настави извршавање",
+      "closePanel_stop": "Прекини"
     },
     "chatDebug": {
       "title": "Отклањање грешака",

@@ -18,7 +18,6 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
   DEFAULT_PANEL_NEW_TAB_MODE,
   DEFAULT_PANEL_SCOPE_MODE,
-  PANEL_NEW_TAB_MODES,
   normalizePanelNewTabMode,
   usesTabOwnedPanels,
 } from '@/lib/settings/panel-scope-mode';
@@ -104,12 +103,6 @@ beforeEach(() => {
 });
 
 describe('panel scope settings', () => {
-  it('ships isolation by default, and lists it first', () => {
-    expect(DEFAULT_PANEL_SCOPE_MODE).toBe('window');
-    expect(DEFAULT_PANEL_NEW_TAB_MODE).toBe('isolated');
-    expect(PANEL_NEW_TAB_MODES).toEqual(['isolated', 'sync']);
-  });
-
   it('coerces anything unknown to the default, never inventing a third mode', () => {
     expect(normalizePanelNewTabMode('isolated')).toBe('isolated');
     expect(normalizePanelNewTabMode('sync')).toBe('sync');

@@ -230,6 +230,14 @@
       "baseUrlHint": "प्रदाता के डिफ़ॉल्ट का उपयोग करने के लिए खाली छोड़ें।",
       "baseUrlHintOpencode": "चयनित प्रोटोकॉल के OpenCode एंडपॉइंट का उपयोग करने के लिए खाली छोड़ें।",
       "baseUrlHintMagpie": "स्थानीय Magpie गेटवे का उपयोग करने के लिए खाली छोड़ें।",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API कुंजी",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "मॉडल जोड़ें",
@@ -243,6 +251,7 @@
       "fetchModelsError": "मॉडल प्राप्त नहीं हो सके।",
       "searchModels": "मॉडल खोजें",
       "noMatchingModels": "कोई मॉडल मेल नहीं खाता",
+      "noMatchingBaseUrl": "कोई पता मेल नहीं खाता",
       "modelName": "प्रदर्शित नाम",
       "modelNamePlaceholder": "जैसे GPT-4o",
       "isVision": "विज़न मॉडल",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "बड़ा (17px)",
       "fontSizeVeryLarge": "बहुत बड़ा (18px)",
       "groupGeneral": "सामान्य",
-      "groupSidebar": "साइड पैनल और चैट",
+      "groupSidebar": "साइड पैनल",
+      "groupChatInput": "चैट और इनपुट",
       "maxSplitPanels": "अधिकतम साथ-साथ पैनल",
       "maxSplitPanelsDesc": "साइड पैनल पर्याप्त चौड़ा होने पर साथ-साथ दिखाए जाने वाले चैट पैनलों की अधिकतम संख्या।",
+      "runningBadge": "टूलबार बैज",
+      "runningBadgeDesc": "एक्सटेंशन आइकन पर दिखाता है कि कितने उत्तर चल रहे हैं, ताकि पैनल बंद होने के बाद भी पृष्ठभूमि का काम दिखाई देता रहे।",
+      "runningBadge_background": "केवल पृष्ठभूमि में",
+      "runningBadge_always": "हमेशा",
+      "runningBadge_never": "बंद",
       "sendKey": "भेजने की कुंजी",
       "sendKeyDesc": "Enter से भेजें, या Enter + किसी संशोधक कुंजी (Ctrl/⌘/Alt/Shift) से भेजें।",
       "busySend": "उत्तर के दौरान",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "कस्टम",
       "autoCollapseReasoning": "तर्क स्वचालित रूप से समेटें",
       "autoCollapseReasoningDesc": "स्ट्रीमिंग समाप्त होने पर तर्क ब्लॉक को खुला छोड़ने के बजाय समेट देता है।",
+      "autoCollapseReasoning_collapse": "पूरा होने पर सिकोड़ें",
+      "autoCollapseReasoning_expand": "विस्तृत रखें",
       "groupMessageToolbar": "संदेश टूलबार",
       "toolbarCopy": "कॉपी करें",
       "toolbarRegenerate": "फिर से बनाएँ",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "कस्टम",
       "groupExperimental": "प्रयोगात्मक",
       "programmaticTools": "प्रोग्रामेटिक टूल्स",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "शेल इंजन",
+      "shellEngineDesc": "just-bash: JS bash सिम्युलेटर (डिफ़ॉल्ट)। unkernel: wasm Alpine Linux वर्चुअल मशीन।",
+      "closePanel": "साइड पैनल बंद होने पर",
+      "closePanelDesc": "पैनल बंद होने के बाद भी लंबा कार्य चलता रह सकता है; उत्तर देखने के लिए इसे फिर खोलें। उत्तर को पैनल के साथ रोकने के लिए \"बाधित करें\" चुनें।",
+      "closePanel_continue": "चलता रहने दें",
+      "closePanel_stop": "बाधित करें"
     },
     "chatDebug": {
       "title": "डीबग",

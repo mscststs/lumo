@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modeliai",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Užklausa",
       "commands": "Komandos",
       "mentions": "Paminėjimai",
       "ui": "Personalizavimas",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Palikite tuščią, kad būtų naudojama tiekėjo numatytoji reikšmė.",
       "baseUrlHintOpencode": "Palikite tuščią, kad būtų naudojamas pasirinkto protokolo OpenCode galinis taškas.",
       "baseUrlHintMagpie": "Palikite tuščią, kad būtų naudojamas vietinis Magpie šliuzas.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API raktas",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Pridėti modelį",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Nepavyko gauti modelių.",
       "searchModels": "Ieškoti modelių",
       "noMatchingModels": "Nė vienas modelis neatitinka",
+      "noMatchingBaseUrl": "Nė vienas adresas neatitinka",
       "modelName": "Rodomas pavadinimas",
       "modelNamePlaceholder": "pvz. GPT-4o",
       "isVision": "Regos modelis",
@@ -279,13 +288,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Užklausa",
       "description": "Instrukcijos, siunčiamos prieš kiekvieną pokalbį. Jos nustato asistento vaidmenį, toną ir darbo su naršyklės įrankiais būdą.",
       "enabled": "Įjungti sistemos prompt",
       "enabledDesc": "Kai išjungta, sistemos instrukcijos nesiunčiamos, o modelis remiasi tik įrankių schemomis.",
       "injectTime": "Įterpti dabartinį laiką",
       "injectTimeDesc": "Prideda dabartinį vietinį laiką sistemos prompt pradžioje, kad modelis žinotų laiko kontekstą.",
-      "prompt": "Prompt",
+      "prompt": "Užklausa",
       "placeholder": "Aprašykite, kaip asistentas turėtų elgtis...",
       "charCount": "Simbolių: {{count}}",
       "reset": "Atkurti numatytąjį",
@@ -354,9 +363,15 @@
       "fontSizeLarge": "Didelis (17px)",
       "fontSizeVeryLarge": "Labai didelis (18px)",
       "groupGeneral": "Bendra",
-      "groupSidebar": "Šoninis skydelis ir pokalbis",
+      "groupSidebar": "Šoninis skydelis",
+      "groupChatInput": "Pokalbis ir įvestis",
       "maxSplitPanels": "Maks. skydelių greta",
       "maxSplitPanelsDesc": "Didžiausias greta rodomų pokalbio skydelių skaičius, kai šoninis skydelis pakankamai platus.",
+      "runningBadge": "Įrankių juostos ženklelis",
+      "runningBadgeDesc": "Plėtinio piktogramoje rodo, kiek atsakymų vykdoma, kad darbas fone liktų matomas uždarius skydelį.",
+      "runningBadge_background": "Tik fone",
+      "runningBadge_always": "Visada",
+      "runningBadge_never": "Išjungta",
       "sendKey": "Siuntimo klavišas",
       "sendKeyDesc": "Siųsti Enter arba Enter + modifikavimo klavišu (Ctrl/⌘/Alt/Shift).",
       "busySend": "Atsakymo metu",
@@ -375,6 +390,8 @@
       "pasteThresholdCustom": "Pasirinktinis",
       "autoCollapseReasoning": "Automatiškai sutraukti samprotavimą",
       "autoCollapseReasoningDesc": "Pasibaigus srautui sutraukia samprotavimo bloką, o ne palieka jį atidarytą.",
+      "autoCollapseReasoning_collapse": "Sutraukti pasibaigus",
+      "autoCollapseReasoning_expand": "Palikti išskleista",
       "groupMessageToolbar": "Žinutės įrankių juosta",
       "toolbarCopy": "Kopijuoti",
       "toolbarRegenerate": "Generuoti iš naujo",
@@ -430,17 +447,12 @@
       "tokenBudgetCustom": "Pasirinktinis",
       "groupExperimental": "Eksperimentinis",
       "programmaticTools": "Programiniai įrankiai",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell variklis",
+      "shellEngineDesc": "just-bash: JS bash simuliatorius (numatytasis). unkernel: wasm Alpine Linux virtualioji mašina.",
+      "closePanel": "Uždarant šoninį skydelį",
+      "closePanelDesc": "Ilga užduotis gali tęstis ir uždarius skydelį; atidarykite jį dar kartą, kad rastumėte atsakymą. Pasirinkite \"Nutraukti\", jei norite sustabdyti atsakymą kartu su skydeliu.",
+      "closePanel_continue": "Tęsti vykdymą",
+      "closePanel_stop": "Nutraukti"
     },
     "chatDebug": {
       "title": "Derinimas",

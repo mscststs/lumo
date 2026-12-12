@@ -11,10 +11,11 @@
  *
  * The same rule settles where the panel *scope* goes: it describes the sidebar's
  * workspace (which tab a panel is about), not what the agent is allowed to do, so
- * it belongs beside the split-panel count.
+ * it belongs beside the split-panel count — and the toolbar badge follows it for
+ * the same reason: it reports what the sidebar is still doing.
  */
 import { describe, it, expect, vi, afterEach, beforeAll, afterAll } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, screen, cleanup, within } from '@testing-library/react';
 import { DEFAULT_COMPACTION_SETTINGS } from '@/lib/ai/compaction';
 import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
 import { DEFAULT_TURN_NOTIFICATION } from '@/lib/settings/turn-notification';
@@ -74,6 +75,7 @@ const settings = {
   shellEngine: 'just-bash',
   panelScope: 'window',
   panelNewTab: 'sync',
+  runningBadge: 'background',
 };
 
 h.state = settings;
@@ -127,19 +129,20 @@ describe('execution settings page', () => {
 
   it('renders every execution row', async () => {
     render(<ExecutionSettingsPage />);
-    for (const key of EXECUTION_KEYS) {
-      expect(await screen.findByText(key)).toBeTruthy();
-    }
+    for (const key of EXECUTION_KEYS) await screen.findByText(key);
   });
 
-  it('offers the shell backend as a select while programmatic tools is on', async () => {
+  it('does not carry the toolbar badge row', async () => {
     render(<ExecutionSettingsPage />);
-    expect(
-      await screen.findByRole('combobox', { name: 'options.execution.shellEngine' }),
-    ).toBeTruthy();
+    await screen.findByText('options.execution.maxSteps');
+    expect(screen.queryByText('options.execution.runningBadge')).toBeNull();
   });
 
-  it('hides the shell backend select while programmatic tools is off', async () => {
+  it('offers the shell backend select only while programmatic tools is on', async () => {
+    render(<ExecutionSettingsPage />);
+    await screen.findByRole('combobox', { name: 'options.execution.shellEngine' });
+
+    cleanup();
     settings.programmaticTools = false;
     render(<ExecutionSettingsPage />);
     await screen.findByText('options.execution.programmaticTools');
@@ -155,7 +158,7 @@ describe('execution settings page', () => {
   it('reads the tool step limit through the shared preset list', async () => {
     render(<ExecutionSettingsPage />);
     // `maxSteps` defaults to 0, which the field renders as "never pause".
-    expect(await screen.findByText('options.execution.maxStepsNever')).toBeTruthy();
+    await screen.findByText('options.execution.maxStepsNever');
   });
 
   it('hides the compaction budgets while compaction is off', async () => {
@@ -188,15 +191,43 @@ describe('personalization page', () => {
     render(<UISettingsPage />);
     await screen.findByText('options.ui.title');
     // The composer rows it keeps, so a silent render failure cannot pass this.
-    expect(screen.getByText('options.ui.sendKey')).toBeTruthy();
-    expect(screen.getByText('options.ui.ttftVisibility')).toBeTruthy();
-    expect(screen.getByText('options.ui.throughputVisibility')).toBeTruthy();
+    screen.getByText('options.ui.sendKey');
+    screen.getByText('options.ui.ttftVisibility');
+    screen.getByText('options.ui.throughputVisibility');
     // The sidebar's workspace rows: whose panel, then how many.
-    expect(screen.getByText('options.ui.panelScope')).toBeTruthy();
-    expect(screen.getByText('options.ui.maxSplitPanels')).toBeTruthy();
+    screen.getByText('options.ui.panelScope');
+    screen.getByText('options.ui.maxSplitPanels');
+    // The toolbar badge reports work the closed panel can no longer show.
+    screen.getByText('options.ui.runningBadge');
     for (const key of EXECUTION_KEYS) {
       expect(screen.queryByText(key)).toBeNull();
     }
+  });
+
+  it('splits the sidebar rows from the composer rows', async () => {
+    render(<UISettingsPage />);
+    const section = (key: string) => screen.getByText(key).closest('section') as HTMLElement;
+    const sidebar = section('options.ui.groupSidebar');
+    const chat = section('options.ui.groupChatInput');
+    const SIDEBAR = ['options.ui.panelScope', 'options.ui.maxSplitPanels', 'options.ui.runningBadge'];
+    const CHAT = [
+      'options.ui.chatScrollMode',
+      'options.ui.autoCollapseReasoning',
+      'options.ui.sendKey',
+      'options.ui.busySend',
+      'options.ui.pasteThreshold',
+    ];
+    // Membership, both ways: a row missing from its group, or sitting in the
+    // other one, is exactly the bug this guards.
+    expect(SIDEBAR.filter((key) => !within(sidebar).queryByText(key))).toEqual([]);
+    expect(CHAT.filter((key) => !within(chat).queryByText(key))).toEqual([]);
+    expect(within(sidebar).queryByText('options.ui.chatScrollMode')).toBeNull();
+    expect(within(chat).queryByText('options.ui.runningBadge')).toBeNull();
+    // Reading order, top to bottom: each label's offset in the rendered text.
+    const text = document.body.textContent ?? '';
+    const offsets = [...SIDEBAR, ...CHAT].map((key) => text.indexOf(key));
+    expect(offsets).not.toContain(-1);
+    expect(offsets).toEqual([...offsets].sort((a, b) => a - b));
   });
 
   it('offers the new-tab row only while the panel follows the tab', async () => {
@@ -212,7 +243,7 @@ describe('personalization page', () => {
     settings.panelScope = 'tab';
     render(<UISettingsPage />);
 
-    expect(await screen.findByText('options.ui.panelNewTab')).toBeTruthy();
+    await screen.findByText('options.ui.panelNewTab');
     const row = await screen.findByRole('combobox', { name: 'options.ui.panelNewTab' });
     // Enabled only once the applied session mode is known: guessing would either
     // skip the reload question or ask it about a mode the session is not in.

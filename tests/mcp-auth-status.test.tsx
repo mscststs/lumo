@@ -65,7 +65,7 @@ function renderCard(overrides: Partial<McpServerState> = {}) {
 describe('authorization states on the server card', () => {
   it('reports the challenge as its own state', () => {
     render(<StatusBadge status="unauthorized" />);
-    expect(screen.getByText('options.mcp.unauthorized')).toBeTruthy();
+    screen.getByText('options.mcp.unauthorized');
   });
 
   it('turns the reconnect affordance into sign-in', () => {
@@ -85,7 +85,7 @@ describe('authorization states on the server card', () => {
     // Still the sign-in affordance, but busy and not clickable twice.
     expect(button.disabled).toBe(true);
     expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(screen.getByText('options.mcp.authorizing')).toBeTruthy();
+    screen.getByText('options.mcp.authorizing');
   });
 
   it('keeps the reconnect affordance for every other state', () => {
@@ -136,7 +136,7 @@ describe('authorization states on the server card', () => {
 
     // The sentence is the translated reason; the SDK text is context underneath
     // it, never the headline of a localized card.
-    expect(screen.getByText('options.mcp.authReasonNoRegistration')).toBeTruthy();
+    screen.getByText('options.mcp.authReasonNoRegistration');
     expect(
       screen.getByText('Incompatible auth server: does not support dynamic client registration'),
     ).toBeTruthy();
@@ -147,7 +147,7 @@ describe('authorization states on the server card', () => {
       <ServerExpandedContent state={state({ status: 'error', error: 'HTTP 500' })} config={config} />,
     );
 
-    expect(screen.getByText('HTTP 500')).toBeTruthy();
+    screen.getByText('HTTP 500');
     expect(screen.queryByText('options.mcp.authReasonNoRegistration')).toBeNull();
   });
 });

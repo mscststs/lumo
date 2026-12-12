@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modelos",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Indicación",
       "commands": "Comandos",
       "mentions": "Menciones",
       "ui": "Personalización",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Déjala vacía para usar el valor predeterminado del proveedor.",
       "baseUrlHintOpencode": "Déjala vacía para usar el endpoint de OpenCode del protocolo seleccionado.",
       "baseUrlHintMagpie": "Déjalo vacío para usar la pasarela local de Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Clave API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Añadir modelo",
@@ -243,6 +251,7 @@
       "fetchModelsError": "No se pudieron obtener los modelos.",
       "searchModels": "Buscar modelos",
       "noMatchingModels": "Ningún modelo coincide",
+      "noMatchingBaseUrl": "Ninguna dirección coincide",
       "modelName": "Nombre visible",
       "modelNamePlaceholder": "p. ej. GPT-4o",
       "isVision": "Modelo de visión",
@@ -278,13 +287,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Indicación",
       "description": "Instrucciones que se envían antes de cada conversación. Definen el rol, el tono y cómo se usan las herramientas del navegador.",
       "enabled": "Activar prompt del sistema",
       "enabledDesc": "Si se desactiva, no se envían instrucciones del sistema y el modelo se apoya solo en los esquemas de herramientas.",
       "injectTime": "Inyectar hora actual",
       "injectTimeDesc": "Añade la hora local actual al principio del prompt del sistema para que el modelo conozca el contexto temporal.",
-      "prompt": "Prompt",
+      "prompt": "Indicación",
       "placeholder": "Describe cómo debe comportarse el asistente...",
       "charCount": "{{count}} caracteres",
       "reset": "Restaurar predeterminado",
@@ -353,9 +362,15 @@
       "fontSizeLarge": "Grande (17px)",
       "fontSizeVeryLarge": "Muy grande (18px)",
       "groupGeneral": "General",
-      "groupSidebar": "Panel lateral y chat",
+      "groupSidebar": "Panel lateral",
+      "groupChatInput": "Chat y entrada",
       "maxSplitPanels": "Máximo de paneles en paralelo",
       "maxSplitPanelsDesc": "Número máximo de paneles de chat mostrados en paralelo cuando el panel lateral es lo bastante ancho.",
+      "runningBadge": "Distintivo de la barra",
+      "runningBadgeDesc": "Muestra en el icono de la extensión cuántas respuestas están en marcha, para que el trabajo en segundo plano siga visible al cerrar el panel.",
+      "runningBadge_background": "Solo en segundo plano",
+      "runningBadge_always": "Siempre",
+      "runningBadge_never": "Desactivado",
       "sendKey": "Tecla de envío",
       "sendKeyDesc": "Enviar con Intro, o con Intro + una tecla modificadora (Ctrl/⌘/Alt/Mayús).",
       "busySend": "Mientras responde",
@@ -374,6 +389,8 @@
       "pasteThresholdCustom": "Personalizado",
       "autoCollapseReasoning": "Contraer el razonamiento automáticamente",
       "autoCollapseReasoningDesc": "Contrae un bloque de razonamiento cuando termina de transmitirse, en lugar de dejarlo abierto.",
+      "autoCollapseReasoning_collapse": "Contraer al terminar",
+      "autoCollapseReasoning_expand": "Mantener desplegado",
       "groupMessageToolbar": "Barra de herramientas del mensaje",
       "toolbarCopy": "Copiar",
       "toolbarRegenerate": "Regenerar",
@@ -429,17 +446,12 @@
       "tokenBudgetCustom": "Personalizado",
       "groupExperimental": "Experimental",
       "programmaticTools": "Herramientas programáticas",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
+      "shellEngine": "Motor de shell",
+      "shellEngineDesc": "just-bash: simulador de bash en JS (predeterminado). unkernel: máquina virtual Alpine Linux en wasm.",
       "closePanel": "Al cerrar el panel lateral",
       "closePanelDesc": "Una tarea larga sigue ejecutándose tras cerrar el panel; vuelve a abrirlo para ver la respuesta. «Interrumpir» detiene la respuesta.",
       "closePanel_continue": "Seguir en segundo plano",
-      "closePanel_stop": "Interrumpir",
-      "runningBadge": "Distintivo de la barra",
-      "runningBadgeDesc": "Muestra en el icono de la extensión cuántas respuestas están en marcha, para que el trabajo en segundo plano siga visible al cerrar el panel.",
-      "runningBadge_background": "Solo en segundo plano",
-      "runningBadge_always": "Siempre",
-      "runningBadge_never": "Desactivado"
+      "closePanel_stop": "Interrumpir"
     },
     "chatDebug": {
       "title": "Depuración",

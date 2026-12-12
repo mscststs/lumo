@@ -211,24 +211,29 @@ every scope, so the list marks conversations that are running **in another tab, 
 another window, or parked behind another chat in this very panel**. The
 conversation list marks those conversations with a running dot.
 
-### Two independent questions
+### Three independent questions
 
-A running slot carries two separate facts, and conflating them is what makes the
+A running slot carries three separate facts, and conflating them is what makes the
 history list jump to the wrong chat:
 
 | fact | field | meaning |
 |---|---|---|
 | identity | `scope`, `slot` | which tab/window and which panel slot |
+| reachability | `attached` | whether a panel view is still bound to it (the scope's panel document exists) |
 | ownership | `parked` | whether it still owns that scope's conversation pointer |
-| presentation | `visible` | whether the user can see it (panel attached *and* on screen) |
+| presentation | `visible` | whether the user can see it (`attached` *and* on screen) |
 
-`visible: false` means two opposite things: the user switched *tabs* (the slot
-still owns that tab's pointer, so returning shows the reply), or the user switched
-*conversations* in that same panel (the pointer now names another chat, so
-returning shows the wrong one). `parked` is the difference. `visible` is one field
-on purpose: the badge and the completion notification used to ask two different
-questions ("is a panel attached?" vs "is the panel on screen?") and disagreed for a
-panel in a background window.
+`visible: false` covers three different situations: the user switched *tabs* (the
+slot still owns that tab's pointer and still has a view, so returning shows the
+reply), the user switched *conversations* in that same panel (`parked`: the pointer
+now names another chat, so returning shows the wrong one), or the panel itself is
+**gone** (in `tab + isolated` mode closing a tab's panel destroys its document and
+Chrome clears that tab's entry, so returning shows nothing at all). `visible` is
+still one field on purpose: the badge and the completion notification used to ask
+two different questions ("is a panel attached?" vs "is the panel on screen?") and
+disagreed for a panel in a background window. The two halves are reported
+separately — `visible` stays the presentation, `attached` is the reachability —
+because only the second one decides whether travelling is worth it.
 
 So selecting a running conversation follows one rule
 (`owningTabToFocus`, `lib/platform/background-turns.ts`):
@@ -236,12 +241,24 @@ So selecting a running conversation follows one rule
 | slot state | what the user expects | action |
 |---|---|---|
 | `visible` | it is on screen somewhere | go to that tab/window (`lib/platform/focus-tab.ts`) |
-| detached, not parked | that tab restores it from its pointer | go to that tab |
+| attached, not parked, not in front | that tab restores it from its pointer | go to that tab |
+| detached, not parked | its panel document is gone (`tab + isolated`, panel closed) | **do not travel** — adopt it here |
 | parked | that tab is showing a different chat | **do not travel** — adopt it here |
 | tab gone | nowhere to go | adopt it here |
 
-Adoption (`host.attach` → `adoptable`) is what makes the last two rows work: the
+Adoption (`host.attach` → `adoptable`) is what makes the last three rows work: the
 live slot is re-keyed into this panel, so the reply keeps arriving mid-stream.
+
+`attached` is part of `host-state`'s change key (`collectRunning` →
+`publishRunning`) as well as of the payload: a *hidden* panel going away moves
+neither `visible` nor `parked`, so `attached` is the only field that describes what
+changed. (`held` happens to move with the port too, so that publish would occur
+even without it — it is in the key so the rule does not rest on that coincidence.)
+
+The completion notification asks the same question from the worker side. It cannot
+adopt anything — there is no panel there — so its click reopens the panel
+(`sidePanel.open`) before activating the tab, while the click's user gesture is
+still valid (`entrypoints/background.ts`).
 
 Whichever row applies, choosing a conversation in the history list closes the
 list (`ChatPanel`'s select handler, before it navigates): the row has been

@@ -230,6 +230,14 @@
       "baseUrlHint": "เว้นว่างเพื่อใช้ค่าเริ่มต้นของผู้ให้บริการ",
       "baseUrlHintOpencode": "เว้นว่างเพื่อใช้ปลายทาง OpenCode ของโปรโตคอลที่เลือก",
       "baseUrlHintMagpie": "เว้นว่างไว้เพื่อใช้เกตเวย์ Magpie ในเครื่อง",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "คีย์ API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "เพิ่มโมเดล",
@@ -243,6 +251,7 @@
       "fetchModelsError": "ไม่สามารถดึงโมเดลได้",
       "searchModels": "ค้นหาโมเดล",
       "noMatchingModels": "ไม่พบโมเดลที่ตรงกัน",
+      "noMatchingBaseUrl": "ไม่พบที่อยู่ที่ตรงกัน",
       "modelName": "ชื่อที่แสดง",
       "modelNamePlaceholder": "เช่น GPT-4o",
       "isVision": "โมเดลการมองเห็น",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "ใหญ่ (17px)",
       "fontSizeVeryLarge": "ใหญ่มาก (18px)",
       "groupGeneral": "ทั่วไป",
-      "groupSidebar": "แผงด้านข้างและแชท",
+      "groupSidebar": "แผงด้านข้าง",
+      "groupChatInput": "แชทและการป้อน",
       "maxSplitPanels": "จำนวนแผงสูงสุดที่วางเคียงกัน",
       "maxSplitPanelsDesc": "จำนวนแผงแชทสูงสุดที่แสดงเคียงกันเมื่อแผงด้านข้างกว้างพอ",
+      "runningBadge": "ป้ายบนแถบเครื่องมือ",
+      "runningBadgeDesc": "แสดงจำนวนคำตอบที่กำลังทำงานบนไอคอนส่วนขยาย เพื่อให้งานเบื้องหลังยังมองเห็นได้หลังจากปิดแผง",
+      "runningBadge_background": "เฉพาะเบื้องหลัง",
+      "runningBadge_always": "เสมอ",
+      "runningBadge_never": "ปิด",
       "sendKey": "ปุ่มส่ง",
       "sendKeyDesc": "ส่งด้วย Enter หรือ Enter + ปุ่มปรับแต่ง (Ctrl/⌘/Alt/Shift)",
       "busySend": "ขณะกำลังตอบ",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "กำหนดเอง",
       "autoCollapseReasoning": "พับการให้เหตุผลอัตโนมัติ",
       "autoCollapseReasoningDesc": "พับบล็อกการให้เหตุผลเมื่อสตรีมเสร็จ แทนที่จะเปิดค้างไว้",
+      "autoCollapseReasoning_collapse": "พับเมื่อเสร็จ",
+      "autoCollapseReasoning_expand": "คงขยายไว้",
       "groupMessageToolbar": "แถบเครื่องมือข้อความ",
       "toolbarCopy": "คัดลอก",
       "toolbarRegenerate": "สร้างใหม่",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "กำหนดเอง",
       "groupExperimental": "ทดลอง",
       "programmaticTools": "เครื่องมือเชิงโปรแกรม",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "เอนจินเชลล์",
+      "shellEngineDesc": "just-bash: ตัวจำลอง bash ด้วย JS (ค่าเริ่มต้น) unkernel: เครื่องเสมือน Alpine Linux บน wasm",
+      "closePanel": "เมื่อปิดแผงด้านข้าง",
+      "closePanelDesc": "งานยาวสามารถทำงานต่อได้หลังจากปิดแผง เปิดแผงอีกครั้งเพื่อดูคำตอบ เลือก \"ขัดจังหวะ\" เพื่อหยุดคำตอบพร้อมกับแผง",
+      "closePanel_continue": "ทำงานต่อ",
+      "closePanel_stop": "ขัดจังหวะ"
     },
     "chatDebug": {
       "title": "ดีบัก",

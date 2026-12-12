@@ -33,7 +33,7 @@ function signature(runs: readonly RunningTurnInfo[], holds: readonly HeldConvers
     runs
       .map(
         (item) =>
-          `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.slot}:${item.visible}:${item.parked}`,
+          `${item.conversationId}:${item.scope.windowId}.${item.scope.tabId ?? 'w'}:${item.slot}:${item.attached}:${item.visible}:${item.parked}`,
       )
       .join('|') +
     '#' +
@@ -81,23 +81,33 @@ export function subscribeBackgroundTurns(listener: () => void): () => void {
 /**
  * The tab selecting this running conversation should send the user to, if any.
  *
- * Only when that tab would actually *show* it. Two states look identical from the
- * outside — a running turn with no panel attached — but mean opposite things:
+ * Only when that tab would actually *show* it. Three states look identical from the
+ * outside — a running turn with nothing on screen — but mean different things:
  *
  * - a slot whose tab is simply not in front still owns that tab's conversation
- *   pointer, so returning to the tab brings the reply back on screen: go there.
+ *   pointer **and** still has a panel view bound to it, so returning to the tab
+ *   brings the reply back on screen: go there.
  * - a **parked** slot lost that ownership the moment the user switched to another
  *   chat in the same panel. Its tab is now showing that other chat, so going
  *   there would land on the wrong conversation: the reply has to be adopted into
  *   the panel the user is looking at instead.
+ * - a detached **unparked** slot lost the panel itself: the tab still exists and
+ *   still points at the conversation, but nothing would render it. That is the
+ *   ordinary case in `tab + isolated` mode — closing a tab's panel destroys its
+ *   document and Chrome clears that tab's entry, while the turn keeps running in
+ *   the offscreen host (`lib/platform/panel-ownership.ts`). Going there lands on a
+ *   tab with no panel at all, which is why `attached` is the test and "the tab
+ *   exists" is not. Adoption (`host.attach` → `adoptable`) is what makes the turn
+ *   continue in the panel that asked.
  *
- * A visible turn is never parked, so the same test covers it.
+ * A visible turn is never parked and therefore always attached, so one test covers
+ * it.
  */
 export function owningTabToFocus(
   running: RunningTurnInfo | undefined,
   currentTabId: number | null,
 ): number | null {
-  if (!running || running.parked) return null;
+  if (!running || running.parked || !running.attached) return null;
   const tabId = running.scope.tabId;
   return tabId !== null && tabId !== currentTabId ? tabId : null;
 }

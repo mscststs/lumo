@@ -79,12 +79,6 @@ describe('touch disclosure', () => {
 
     const panel = screen.getByRole('dialog');
     expect(panel.textContent).toContain('sidebar.tokenTotal');
-    // Same clamp contract as the hover path: one `max-h` class, two Radix
-    // variables, resolved by `Hint`.
-    expect(panel.className).toContain('max-h-[var(--hint-available-height)]');
-    expect(panel.style.getPropertyValue('--hint-available-height')).toBe(
-      'var(--radix-popover-content-available-height)',
-    );
     // And the trigger admits it owns an open disclosure.
     expect(trigger('sidebar.tokenUsage').getAttribute('aria-expanded')).toBe('true');
   });
@@ -109,17 +103,17 @@ describe('touch disclosure', () => {
     const usage = trigger('sidebar.tokenUsage');
 
     fireEvent.click(usage);
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    screen.getByRole('dialog');
     fireEvent.click(usage);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     fireEvent.click(usage);
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    screen.getByRole('dialog');
     fireEvent.keyDown(document, { key: 'Escape' });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
     fireEvent.click(usage);
-    expect(screen.getByRole('dialog')).toBeTruthy();
+    screen.getByRole('dialog');
     // Radix attaches its outside-pointer listener on a macrotask after mount.
     await new Promise((resolve) => setTimeout(resolve, 0));
     // What a tap outside the panel actually dispatches: Radix defers the

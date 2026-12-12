@@ -230,6 +230,14 @@
       "baseUrlHint": "வழங்குநரின் இயல்புநிலையைப் பயன்படுத்த காலியாக விடவும்.",
       "baseUrlHintOpencode": "தேர்ந்தெடுத்த நெறிமுறையின் OpenCode முனையைப் பயன்படுத்த காலியாக விடவும்.",
       "baseUrlHintMagpie": "உள்ளூர் Magpie நுழைவாயிலைப் பயன்படுத்த காலியாக விடவும்.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API விசை",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "மாதிரியைச் சேர்",
@@ -243,6 +251,7 @@
       "fetchModelsError": "மாதிரிகளைப் பெற முடியவில்லை.",
       "searchModels": "மாதிரிகளைத் தேடு",
       "noMatchingModels": "பொருந்தும் மாதிரிகள் இல்லை",
+      "noMatchingBaseUrl": "பொருந்தும் முகவரிகள் இல்லை",
       "modelName": "காட்சிப் பெயர்",
       "modelNamePlaceholder": "எ.கா. GPT-4o",
       "isVision": "பார்வை மாதிரி",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "பெரியது (17px)",
       "fontSizeVeryLarge": "மிகப் பெரியது (18px)",
       "groupGeneral": "பொது",
-      "groupSidebar": "பக்கப் பேனல் மற்றும் அரட்டை",
+      "groupSidebar": "பக்கப் பேனல்",
+      "groupChatInput": "அரட்டை மற்றும் உள்ளீடு",
       "maxSplitPanels": "அதிகபட்ச பக்கத்து பேனல்கள்",
       "maxSplitPanelsDesc": "பக்கப் பேனல் போதுமான அகலமாக இருக்கும்போது பக்கத்து பக்கமாகக் காட்டப்படும் அரட்டை பேனல்களின் அதிகபட்ச எண்ணிக்கை.",
+      "runningBadge": "கருவிப்பட்டி பேட்ஜ்",
+      "runningBadgeDesc": "பேனலை மூடிய பிறகும் பின்னணிப் பணி தெரியும் வகையில், நீட்டிப்பு ஐகானில் எத்தனை பதில்கள் இயங்குகின்றன என்பதைக் காட்டுகிறது.",
+      "runningBadge_background": "பின்னணியில் மட்டும்",
+      "runningBadge_always": "எப்போதும்",
+      "runningBadge_never": "அணைக்கப்பட்டது",
       "sendKey": "அனுப்பு விசை",
       "sendKeyDesc": "Enter மூலம் அனுப்பவும், அல்லது Enter + ஏதேனும் மாற்றி விசை (Ctrl/⌘/Alt/Shift) மூலம் அனுப்பவும்.",
       "busySend": "பதில் வரும்போது",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "தனிப்பயன்",
       "autoCollapseReasoning": "பகுத்தறிவைத் தானாகச் சுருக்கு",
       "autoCollapseReasoningDesc": "ஸ்ட்ரீமிங் முடிந்ததும் பகுத்தறிவுத் தொகுதியைத் திறந்து வைக்காமல் சுருக்குகிறது.",
+      "autoCollapseReasoning_collapse": "முடிந்ததும் சுருக்கு",
+      "autoCollapseReasoning_expand": "திறந்தே வை",
       "groupMessageToolbar": "செய்தி கருவிப்பட்டி",
       "toolbarCopy": "நகலெடு",
       "toolbarRegenerate": "மீண்டும் உருவாக்கு",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "தனிப்பயன்",
       "groupExperimental": "சோதனை",
       "programmaticTools": "நிரலாக்கக் கருவிகள்",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "ஷெல் இன்ஜின்",
+      "shellEngineDesc": "just-bash: JS bash சிமுலேட்டர் (இயல்பு). unkernel: wasm Alpine Linux மெய்நிகர் இயந்திரம்.",
+      "closePanel": "பக்கப் பேனலை மூடும்போது",
+      "closePanelDesc": "பேனலை மூடிய பிறகும் நீண்ட பணி தொடரலாம்; பதிலைக் காண அதை மீண்டும் திறக்கவும். பேனலுடன் பதிலை நிறுத்த \"இடைநிறுத்து\" என்பதைத் தேர்ந்தெடுக்கவும்.",
+      "closePanel_continue": "இயக்கத்தைத் தொடரவும்",
+      "closePanel_stop": "இடைநிறுத்து"
     },
     "chatDebug": {
       "title": "பிழைத்திருத்தம்",

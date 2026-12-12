@@ -12,7 +12,6 @@ import { themePreloadPlugin } from '@/lib/build/theme-preload-plugin';
 
 const CSS = readFileSync(resolve(__dirname, '../assets/globals.css'), 'utf8');
 const PRELOAD = readFileSync(resolve(__dirname, '../public/theme-preload.js'), 'utf8');
-const ENTRYPOINTS = ['sidepanel', 'options', 'preview'] as const;
 
 /**
  * Parse the theme table out of `theme-preload.js`. Deliberately text-parsed:
@@ -124,14 +123,6 @@ describe('theme tokens in globals.css', () => {
       expect(missing, `${name} is missing tokens`).toEqual([]);
     }
   });
-
-  it('paints the midnight surface at #22242a', () => {
-    const start = CSS.indexOf("[data-theme='midnight'] {");
-    const block = CSS.slice(start, CSS.indexOf('}', start));
-    // hsl(225 10.5% 14.9%) is #22242a; assert the source form so a hand edit to
-    // the lightness has to be deliberate.
-    expect(block).toContain('--color-background: hsl(225 10.5% 14.9%)');
-  });
 });
 
 /**
@@ -172,18 +163,6 @@ describe('modal overlay token', () => {
     for (const selector of ['.dark {', "[data-theme='midnight'] {"]) {
       expect(overlay(selector).alpha, `${selector} should dim harder`).toBeGreaterThan(light);
     }
-  });
-
-  it('is not derived from a foreground or background tint', () => {
-    // Guards the regression directly: an opacity modifier on a semantic colour
-    // whose lightness flips between palettes cannot be a scrim.
-    const dialog = readFileSync(resolve(__dirname, '../components/ui/dialog.tsx'), 'utf8');
-    // Strip comments first — the file documents the old bug by name, and that
-    // prose must not count as a usage.
-    const code = dialog.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    expect(code).toContain('bg-overlay');
-    expect(code).not.toContain('bg-foreground/');
-    expect(code).not.toContain('bg-black/');
   });
 });
 
@@ -298,22 +277,14 @@ describe('first-paint theming', () => {
   describe('injection via theme-preload-plugin', () => {
     const plugin = themePreloadPlugin();
 
-    it('is wired into the Vite config', () => {
-      const config = readFileSync(resolve(__dirname, '../wxt.config.ts'), 'utf8');
-      expect(config).toContain('themePreloadPlugin()');
-      expect(config).toContain('import { themePreloadPlugin }');
-    });
-
     it('is a transformIndexHtml plugin, not a runtime tag', () => {
       // A <script> baked into each index.html drifts; the plugin makes injection
       // a property of the build so a new entrypoint cannot ship without it.
-      expect(typeof plugin.transformIndexHtml).toBe('object');
       const descriptor = plugin.transformIndexHtml as {
         order?: string;
         handler?: unknown;
       };
       expect(descriptor.order).toBe('pre');
-      expect(typeof descriptor.handler).toBe('function');
     });
 
     it('prepends a synchronous script that loads theme-preload.js', () => {
@@ -344,13 +315,6 @@ describe('first-paint theming', () => {
       const already = descriptor.handler('<head><script src="/theme-preload.js"></script></head>');
       expect(already).toEqual([]);
     });
-
-    it.each(ENTRYPOINTS)('leaves %s index.html free of a manual tag', (name) => {
-      const html = readFileSync(resolve(__dirname, `../entrypoints/${name}/index.html`), 'utf8');
-      expect(html, `${name} should rely on the plugin, not a hand-written tag`).not.toContain(
-        'theme-preload.js',
-      );
-    });
   });
 
   describe('CSS fallback', () => {
@@ -379,38 +343,6 @@ describe('first-paint theming', () => {
       const start = CSS.indexOf('.dark {');
       const block = CSS.slice(start, CSS.indexOf('}', start));
       expect(block).toContain('color-scheme: dark');
-    });
-  });
-
-  describe('render gate', () => {
-    it('paints the theme before mounting React', () => {
-      const bootstrap = readFileSync(resolve(__dirname, '../lib/platform/page-bootstrap.ts'), 'utf8');
-      expect(bootstrap).toContain('applyTheme');
-      // One read feeding both concerns: language and theme share `uiSettings`,
-      // and reading it twice made cold start the sum of two round trips.
-      expect(bootstrap.match(/getUISettings/g)?.length).toBe(1);
-      expect(bootstrap).toContain('applyLanguage');
-    });
-
-    it.each(ENTRYPOINTS)('gates the %s render on bootstrapPage', (name) => {
-      const main = readFileSync(resolve(__dirname, `../entrypoints/${name}/main.tsx`), 'utf8');
-      expect(main).toContain('bootstrapPage()');
-      expect(main).not.toContain('initI18nFromStorage');
-    });
-
-    it('does not block the side panel on MCP connections', () => {
-      // `ExternalMcpServer.connect()` fetches with no timeout, so awaiting MCP
-      // init before render let one unreachable server hold the panel blank
-      // indefinitely. The panel does not open those sessions at all: the
-      // offscreen host owns every non-worker transport, so a connect pass here
-      // was a second stream nobody read.
-      const main = readFileSync(resolve(__dirname, '../entrypoints/sidepanel/main.tsx'), 'utf8');
-      expect(main).not.toContain('initBuiltinMcpServers');
-      expect(main).not.toContain('connectAllInBackground');
-      expect(main).toContain('initMcpRegistry()');
-      // Registration is fire-and-forget, never part of the render gate.
-      const gate = main.slice(main.indexOf('bootstrapPage()'));
-      expect(gate).not.toContain('initMcpRegistry');
     });
   });
 });

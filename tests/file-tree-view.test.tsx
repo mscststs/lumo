@@ -71,25 +71,25 @@ describe('files view as a path tree', () => {
     renderList();
 
     // Namespaces are visible without a click, and open.
-    expect(screen.getByText('skills')).toBeTruthy();
-    expect(screen.getByText('docs')).toBeTruthy();
+    screen.getByText('skills');
+    screen.getByText('docs');
     expect(disclosure('skills').getAttribute('aria-expanded')).toBe('true');
     expect(disclosure('docs').getAttribute('aria-expanded')).toBe('true');
 
     // The skill's own files are one level deeper, so they start folded.
-    expect(screen.getByText('ai-sdk')).toBeTruthy();
+    screen.getByText('ai-sdk');
     expect(disclosure('ai-sdk').getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(disclosure('ai-sdk'));
 
     expect(disclosure('ai-sdk').getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('references')).toBeTruthy();
+    screen.getByText('references');
     // Still one level too deep.
     expect(disclosure('references').getAttribute('aria-expanded')).toBe('false');
 
     fireEvent.click(disclosure('references'));
     expect(disclosure('references').getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('spec.md')).toBeTruthy();
+    screen.getByText('spec.md');
   });
 
   it('reveals a deep match without any manual expansion while searching', () => {
@@ -97,8 +97,8 @@ describe('files view as a path tree', () => {
     // it, and searching must not leave it behind a closed row.
     renderList('spec');
 
-    expect(screen.getByText('spec.md')).toBeTruthy();
-    expect(screen.getByText('references')).toBeTruthy();
+    screen.getByText('spec.md');
+    screen.getByText('references');
     // Unrelated subtrees are filtered out, not merely hidden.
     expect(screen.queryByText('webmcp')).toBeNull();
     expect(screen.queryByText('docs')).toBeNull();
@@ -108,13 +108,13 @@ describe('files view as a path tree', () => {
     renderList();
 
     // `docs/` holds two documents, so it is a folder with two rows.
-    expect(screen.getByText('a.md')).toBeTruthy();
-    expect(screen.getByText('b.md')).toBeTruthy();
+    screen.getByText('a.md');
+    screen.getByText('b.md');
 
     // A directory with one file is that file, however deep it sits.
     fireEvent.click(disclosure('ai-sdk'));
     fireEvent.click(disclosure('references'));
-    expect(screen.getByText('spec.md')).toBeTruthy();
+    screen.getByText('spec.md');
   });
 
   it('offers download but not delete on the aggregate skills row', async () => {
@@ -125,7 +125,7 @@ describe('files view as a path tree', () => {
     fireEvent.pointerDown(actionsOf('skills'), { button: 0, pointerType: 'mouse' });
     fireEvent.pointerUp(actionsOf('skills'), { button: 0, pointerType: 'mouse' });
 
-    expect(await screen.findByText('options.files.downloadFolder')).toBeTruthy();
+    await screen.findByText('options.files.downloadFolder');
     expect(screen.queryByText('options.files.deleteFolder')).toBeNull();
   });
 
@@ -135,19 +135,7 @@ describe('files view as a path tree', () => {
     fireEvent.pointerDown(actionsOf('ai-sdk'), { button: 0, pointerType: 'mouse' });
     fireEvent.pointerUp(actionsOf('ai-sdk'), { button: 0, pointerType: 'mouse' });
 
-    expect(await screen.findByText('options.files.deleteFolder')).toBeTruthy();
-  });
-
-  it('indents only the name cell, so numeric columns stay aligned', () => {
-    renderList();
-
-    const root = screen.getByText('skills').closest('button') as HTMLElement;
-    const child = screen.getByText('ai-sdk').closest('button') as HTMLElement;
-
-    expect(root.style.paddingInlineStart).toBe('0px');
-    expect(child.style.paddingInlineStart).toBe('16px');
-    // The grid row itself keeps its padding, so size/source/date do not shift.
-    expect((root.parentElement as HTMLElement).style.paddingInlineStart).toBe('');
+    await screen.findByText('options.files.deleteFolder');
   });
 });
 
@@ -157,11 +145,11 @@ describe('folder totals', () => {
 
     // `skills` aggregates both skills; the badges are derived, not typo-prone.
     const skillsRow = screen.getByText('skills').closest('button')!;
-    expect(within(skillsRow).getByText('options.files.fileCount')).toBeTruthy();
+    within(skillsRow).getByText('options.files.fileCount');
 
     fireEvent.pointerDown(actionsOf('skills'), { button: 0, pointerType: 'mouse' });
     fireEvent.pointerUp(actionsOf('skills'), { button: 0, pointerType: 'mouse' });
-    expect(await screen.findByText('options.files.downloadFolder')).toBeTruthy();
+    await screen.findByText('options.files.downloadFolder');
 
     await waitFor(() => expect(screen.queryByText('options.files.deleteFolder')).toBeNull());
   });

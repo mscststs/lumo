@@ -2,10 +2,16 @@
  * Which running conversations the history list may travel to, and which it must
  * adopt instead.
  *
- * The regression this pins down: a reply parked behind another chat in the same
- * panel still had a live tab, so selecting it from a *different* tab jumped to
- * that tab — landing on the conversation the user had switched to there, not on
- * the reply they asked for.
+ * Two regressions are pinned here:
+ *
+ * - a reply parked behind another chat in the same panel still had a live tab, so
+ *   selecting it from a *different* tab jumped to that tab — landing on the
+ *   conversation the user had switched to there, not on the reply they asked for;
+ * - a reply whose panel had been **closed** (`tab + isolated`: the tab exists, the
+ *   panel does not) looked exactly like the first case on `parked` alone, so the
+ *   jump stranded the user on a tab that had nothing to show. `attached` is the
+ *   fact that separates them — what the user expects there is the reply adopted
+ *   into the panel they are looking at.
  */
 
 import { describe, it, expect, vi } from 'vitest';
@@ -25,6 +31,7 @@ function running(overrides: Partial<RunningTurnInfo> = {}): RunningTurnInfo {
     scope: { windowId: 1, tabId: 11 },
     slot: 0,
     startedAt: 0,
+    attached: true,
     visible: false,
     parked: false,
     ...overrides,
@@ -43,6 +50,16 @@ describe('owningTabToFocus', () => {
   it('never travels to a parked turn: that tab shows another chat now', () => {
     expect(owningTabToFocus(running({ parked: true }), 22)).toBeNull();
     expect(owningTabToFocus(running({ parked: true, visible: true }), 22)).toBeNull();
+    // Parking takes the binding out of reach, so a parked turn is never attached.
+    expect(owningTabToFocus(running({ parked: true, attached: false }), 22)).toBeNull();
+  });
+
+  it('never travels to a tab whose panel is gone: nothing would render the reply', () => {
+    // The `tab + isolated` case: the user closed that tab's side panel, Chrome
+    // cleared its entry, and the turn kept running in the offscreen host.
+    expect(owningTabToFocus(running({ attached: false }), 22)).toBeNull();
+    // Reachability is not about being on screen — a hidden panel is still a panel.
+    expect(owningTabToFocus(running({ attached: false, visible: false }), 22)).toBeNull();
   });
 
   it('stays put when the turn is already in this tab', () => {
@@ -78,13 +95,28 @@ describe('background turns list', () => {
     expect(getBackgroundTurns()[0]!.parked).toBe(true);
     expect(seen).toHaveBeenCalledTimes(2);
 
+    // `attached` is its own dimension: a hidden panel going away changes nothing
+    // about `visible` or `parked`, and the jump policy turns on it — so the list
+    // must announce it even though the other two fields are back where they were.
+    setBackgroundTurns([running()]);
+    expect(seen).toHaveBeenCalledTimes(3);
+    const before = getBackgroundTurns()[0]!;
+    setBackgroundTurns([running({ attached: false })]);
+    const after = getBackgroundTurns()[0]!;
+    expect(seen).toHaveBeenCalledTimes(4);
+    expect(after.attached).toBe(false);
+    expect({ visible: after.visible, parked: after.parked }).toEqual({
+      visible: before.visible,
+      parked: before.parked,
+    });
+
     setBackgroundTurns([]);
     expect(getBackgroundTurns()).toHaveLength(0);
     stop();
 
     // Unsubscribed: further changes do not reach this listener.
     setBackgroundTurns([running()]);
-    expect(seen).toHaveBeenCalledTimes(3);
+    expect(seen).toHaveBeenCalledTimes(5);
     setBackgroundTurns([]);
   });
 });

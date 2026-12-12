@@ -178,7 +178,7 @@
     "nav": {
       "models": "Modeli",
       "ocr": "OCR",
-      "systemPrompt": "Prompt",
+      "systemPrompt": "Poziv",
       "commands": "Ukazi",
       "mentions": "Omembe",
       "ui": "Prilagoditev",
@@ -230,6 +230,14 @@
       "baseUrlHint": "Pustite prazno za privzeto vrednost ponudnika.",
       "baseUrlHintOpencode": "Pustite prazno za končno točko OpenCode izbranega protokola.",
       "baseUrlHintMagpie": "Pustite prazno za uporabo lokalnega prehoda Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Ključ API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Dodaj model",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Modelov ni bilo mogoče pridobiti.",
       "searchModels": "Iskanje modelov",
       "noMatchingModels": "Noben model se ne ujema",
+      "noMatchingBaseUrl": "Noben naslov se ne ujema",
       "modelName": "Prikazno ime",
       "modelNamePlaceholder": "npr. GPT-4o",
       "isVision": "Model vida",
@@ -279,13 +288,13 @@
       }
     },
     "systemPrompt": {
-      "title": "Prompt",
+      "title": "Poziv",
       "description": "Navodila, poslana pred vsakim pogovorom. Določajo vlogo, ton in način uporabe orodij brskalnika.",
       "enabled": "Omogoči sistemski prompt",
       "enabledDesc": "Ko je izklopljeno, se sistemska navodila ne pošiljajo in model se opira le na sheme orodij.",
       "injectTime": "Vstavi trenutni čas",
       "injectTimeDesc": "Doda trenutni lokalni čas na začetek sistemskega prompta, da model pozna časovni kontekst.",
-      "prompt": "Prompt",
+      "prompt": "Poziv",
       "placeholder": "Opišite, kako naj se pomočnik obnaša...",
       "charCount": "Znakov: {{count}}",
       "reset": "Obnovi privzeto",
@@ -354,9 +363,15 @@
       "fontSizeLarge": "Velika (17px)",
       "fontSizeVeryLarge": "Zelo velika (18px)",
       "groupGeneral": "Splošno",
-      "groupSidebar": "Stranska plošča in klepet",
+      "groupSidebar": "Stranska plošča",
+      "groupChatInput": "Klepet in vnos",
       "maxSplitPanels": "Najv. plošč druga ob drugi",
       "maxSplitPanelsDesc": "Največje število klepetalnih plošč, prikazanih druga ob drugi, ko je stranska plošča dovolj široka.",
+      "runningBadge": "Značka v orodni vrstici",
+      "runningBadgeDesc": "Na ikoni razširitve prikazuje, koliko odgovorov se izvaja, da delo v ozadju ostane vidno tudi po zaprtju plošče.",
+      "runningBadge_background": "Samo v ozadju",
+      "runningBadge_always": "Vedno",
+      "runningBadge_never": "Izklopljeno",
       "sendKey": "Tipka za pošiljanje",
       "sendKeyDesc": "Pošljite z Enter ali z Enter + modifikacijsko tipko (Ctrl/⌘/Alt/Shift).",
       "busySend": "Med odgovorom",
@@ -375,6 +390,8 @@
       "pasteThresholdCustom": "Po meri",
       "autoCollapseReasoning": "Samodejno strni sklepanje",
       "autoCollapseReasoningDesc": "Po koncu pretakanja strne blok sklepanja, namesto da bi ga pustil odprtega.",
+      "autoCollapseReasoning_collapse": "Strni po koncu",
+      "autoCollapseReasoning_expand": "Pusti razprto",
       "groupMessageToolbar": "Orodna vrstica sporočila",
       "toolbarCopy": "Kopiraj",
       "toolbarRegenerate": "Znova ustvari",
@@ -430,17 +447,12 @@
       "tokenBudgetCustom": "Po meri",
       "groupExperimental": "Eksperimentalno",
       "programmaticTools": "Programska orodja",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell motor",
+      "shellEngineDesc": "just-bash: simulator basha v JS (privzeto). unkernel: navidezni stroj Alpine Linux v wasm.",
+      "closePanel": "Ko se stranska plošča zapre",
+      "closePanelDesc": "Dolga naloga se lahko izvaja tudi po zaprtju plošče; odprite jo znova, da najdete odgovor. Izberite \"Prekini\", da odgovor ustavite skupaj s ploščo.",
+      "closePanel_continue": "Nadaljuj z izvajanjem",
+      "closePanel_stop": "Prekini"
     },
     "chatDebug": {
       "title": "Odpravljanje napak",

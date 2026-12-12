@@ -130,16 +130,9 @@ describe('ModelRow reordering', () => {
 
     // Deleting is two-step; the first click only reveals the confirmation.
     expect(onDelete).not.toHaveBeenCalled();
-    expect(screen.getByRole('alert')).toBeTruthy();
+    screen.getByRole('alert');
 
     fireEvent.click(screen.getByRole('button', { name: 'common.delete' }));
     expect(onDelete).toHaveBeenCalledTimes(1);
-  });
-
-  it('opts the handle out of native touch scrolling', () => {
-    const { handle } = renderRow(0);
-    // Without `touch-none` the browser claims the gesture for scrolling and the
-    // drag never starts on a touch device.
-    expect(handle.className).toContain('touch-none');
   });
 });

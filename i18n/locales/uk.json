@@ -230,6 +230,14 @@
       "baseUrlHint": "Залиште порожнім, щоб використати типове значення постачальника.",
       "baseUrlHintOpencode": "Залиште порожнім, щоб використати ендпоінт OpenCode для вибраного протоколу.",
       "baseUrlHintMagpie": "Залиште порожнім, щоб використовувати локальний шлюз Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Ключ API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Додати модель",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Не вдалося отримати моделі.",
       "searchModels": "Пошук моделей",
       "noMatchingModels": "Відповідних моделей немає",
+      "noMatchingBaseUrl": "Відповідних адрес немає",
       "modelName": "Назва для показу",
       "modelNamePlaceholder": "наприклад, GPT-4o",
       "isVision": "Модель зору",
@@ -354,9 +363,15 @@
       "fontSizeLarge": "Великий (17px)",
       "fontSizeVeryLarge": "Дуже великий (18px)",
       "groupGeneral": "Загальні",
-      "groupSidebar": "Бічна панель і чат",
+      "groupSidebar": "Бічна панель",
+      "groupChatInput": "Чат і введення",
       "maxSplitPanels": "Макс. панелей поруч",
       "maxSplitPanelsDesc": "Максимальна кількість панелей чату, показаних поруч, коли бічна панель достатньо широка.",
+      "runningBadge": "Значок на панелі інструментів",
+      "runningBadgeDesc": "Показує на значку розширення, скільки відповідей виконується, щоб робота у фоні залишалася видимою після закриття панелі.",
+      "runningBadge_background": "Лише у фоні",
+      "runningBadge_always": "Завжди",
+      "runningBadge_never": "Вимкнено",
       "sendKey": "Клавіша надсилання",
       "sendKeyDesc": "Надсилати клавішею Enter або Enter + клавіша-модифікатор (Ctrl/⌘/Alt/Shift).",
       "busySend": "Під час відповіді",
@@ -375,6 +390,8 @@
       "pasteThresholdCustom": "Власне",
       "autoCollapseReasoning": "Автозгортання міркувань",
       "autoCollapseReasoningDesc": "Згортає блок міркувань після завершення потоку, замість того щоб залишати його відкритим.",
+      "autoCollapseReasoning_collapse": "Згортати після завершення",
+      "autoCollapseReasoning_expand": "Залишати розгорнутим",
       "groupMessageToolbar": "Панель повідомлення",
       "toolbarCopy": "Копіювати",
       "toolbarRegenerate": "Знову",
@@ -430,17 +447,12 @@
       "tokenBudgetCustom": "Власне",
       "groupExperimental": "Експериментально",
       "programmaticTools": "Програмні інструменти",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Рушій shell",
+      "shellEngineDesc": "just-bash: симулятор bash на JS (типово). unkernel: віртуальна машина Alpine Linux на wasm.",
+      "closePanel": "Коли бічна панель закривається",
+      "closePanelDesc": "Довге завдання може продовжувати виконуватися після закриття панелі; відкрийте її знову, щоб побачити відповідь. Виберіть \"Перервати\", щоб зупинити відповідь разом із панеллю.",
+      "closePanel_continue": "Продовжити виконання",
+      "closePanel_stop": "Перервати"
     },
     "chatDebug": {
       "title": "Налагодження",

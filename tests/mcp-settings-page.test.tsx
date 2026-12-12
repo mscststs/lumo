@@ -114,8 +114,8 @@ describe('McpSettings composition', () => {
     fireEvent.click(screen.getByRole('button', { name: ADD_SERVER }));
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByRole('heading', { name: ADD_SERVER })).toBeTruthy();
-    expect(screen.getByText('options.mcp.noExternalServers')).toBeTruthy();
+    within(dialog).getByRole('heading', { name: ADD_SERVER });
+    screen.getByText('options.mcp.noExternalServers');
   });
 
   it('persists a server submitted through the dialog and closes it', async () => {
@@ -150,7 +150,7 @@ describe('McpSettings composition', () => {
     fireEvent.click(screen.getByRole('button', { name: ADD_EXTENSION }));
 
     const dialog = await screen.findByRole('dialog');
-    expect(within(dialog).getByLabelText('options.mcp.extensions.idLabel', { exact: false })).toBeTruthy();
+    within(dialog).getByLabelText('options.mcp.extensions.idLabel', { exact: false });
   });
 
   it('offers authorization on the card and asks the provider only when pressed', async () => {
@@ -166,7 +166,7 @@ describe('McpSettings composition', () => {
       // Adding never prompted the provider — this is the button that does.
       const button = await screen.findByRole('button', { name: 'options.mcp.extensions.authorize' });
       expect(authorize).not.toHaveBeenCalled();
-      expect(screen.getByText('options.mcp.extensions.unauthorized')).toBeTruthy();
+      screen.getByText('options.mcp.extensions.unauthorized');
 
       fireEvent.click(button);
       expect(getServer).toHaveBeenCalledWith(`ext:${id}`);

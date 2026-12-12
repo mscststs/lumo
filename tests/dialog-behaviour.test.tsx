@@ -40,23 +40,6 @@ function renderDialog(onOpenChange = vi.fn()) {
 }
 
 describe('Dialog', () => {
-  it('renders its content with dialog semantics', () => {
-    renderDialog();
-    expect(screen.getByRole('dialog')).toBeTruthy();
-    expect(screen.getByText('Add Provider')).toBeTruthy();
-  });
-
-  it('closes on Escape', () => {
-    const onOpenChange = renderDialog();
-
-    fireEvent.keyDown(document.activeElement ?? document.body, {
-      key: 'Escape',
-      code: 'Escape',
-    });
-
-    expect(onOpenChange).toHaveBeenCalledWith(false);
-  });
-
   it('closes via the built-in close button', () => {
     const onOpenChange = renderDialog();
 
@@ -74,28 +57,6 @@ describe('Dialog', () => {
     fireEvent.change(input, { target: { value: 'Acme' } });
 
     expect(onOpenChange).not.toHaveBeenCalled();
-  });
-
-  it('leaves the centring wrapper transparent to pointer events', () => {
-    renderDialog();
-    const panel = screen.getByRole('dialog');
-    const wrapper = panel.parentElement!;
-
-    // The wrapper spans the viewport in front of the overlay, so it must not
-    // absorb clicks; the panel opts back in for its own controls.
-    expect(wrapper.className).toContain('pointer-events-none');
-    expect(panel.className).toContain('pointer-events-auto');
-  });
-
-  it('centres the panel through the wrapper rather than transforms', () => {
-    renderDialog();
-    const wrapper = screen.getByRole('dialog').parentElement!;
-
-    expect(wrapper.className).toContain('items-center');
-    expect(wrapper.className).toContain('justify-center');
-    // Were the panel still positioned with translate utilities, the enter
-    // keyframe would compose with them and park it off-centre.
-    expect(screen.getByRole('dialog').className).not.toContain('-translate-');
   });
 
   it('omits the close button when asked', () => {

@@ -230,6 +230,14 @@
       "baseUrlHint": "Để trống để dùng giá trị mặc định của nhà cung cấp.",
       "baseUrlHintOpencode": "Để trống để dùng điểm cuối OpenCode của giao thức đã chọn.",
       "baseUrlHintMagpie": "Để trống để dùng cổng Magpie cục bộ.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Khóa API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Thêm mô hình",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Không thể lấy danh sách mô hình.",
       "searchModels": "Tìm mô hình",
       "noMatchingModels": "Không có mô hình phù hợp",
+      "noMatchingBaseUrl": "Không có địa chỉ phù hợp",
       "modelName": "Tên hiển thị",
       "modelNamePlaceholder": "ví dụ: GPT-4o",
       "isVision": "Mô hình thị giác",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Lớn (17px)",
       "fontSizeVeryLarge": "Rất lớn (18px)",
       "groupGeneral": "Chung",
-      "groupSidebar": "Bảng bên và trò chuyện",
+      "groupSidebar": "Bảng bên",
+      "groupChatInput": "Trò chuyện và nhập",
       "maxSplitPanels": "Số bảng tối đa cạnh nhau",
       "maxSplitPanelsDesc": "Số bảng trò chuyện tối đa hiển thị cạnh nhau khi bảng bên đủ rộng.",
+      "runningBadge": "Huy hiệu thanh công cụ",
+      "runningBadgeDesc": "Hiển thị trên biểu tượng tiện ích số câu trả lời đang chạy, để công việc nền vẫn hiển thị sau khi đóng bảng.",
+      "runningBadge_background": "Chỉ nền",
+      "runningBadge_always": "Luôn luôn",
+      "runningBadge_never": "Tắt",
       "sendKey": "Phím gửi",
       "sendKeyDesc": "Gửi bằng Enter, hoặc Enter + phím bổ trợ (Ctrl/⌘/Alt/Shift).",
       "busySend": "Khi đang trả lời",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Tùy chỉnh",
       "autoCollapseReasoning": "Tự động thu gọn suy luận",
       "autoCollapseReasoningDesc": "Thu gọn khối suy luận khi quá trình truyền xong, thay vì để mở.",
+      "autoCollapseReasoning_collapse": "Thu gọn khi xong",
+      "autoCollapseReasoning_expand": "Giữ mở rộng",
       "groupMessageToolbar": "Thanh công cụ tin nhắn",
       "toolbarCopy": "Sao chép",
       "toolbarRegenerate": "Tạo lại",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Tùy chỉnh",
       "groupExperimental": "Thử nghiệm",
       "programmaticTools": "Công cụ lập trình",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Bộ máy shell",
+      "shellEngineDesc": "just-bash: trình giả lập bash bằng JS (mặc định). unkernel: máy ảo Alpine Linux trên wasm.",
+      "closePanel": "Khi đóng bảng bên",
+      "closePanelDesc": "Tác vụ dài có thể tiếp tục chạy sau khi đóng bảng; mở lại để xem câu trả lời. Chọn \"Ngắt\" để dừng câu trả lời cùng với bảng.",
+      "closePanel_continue": "Tiếp tục chạy",
+      "closePanel_stop": "Ngắt"
     },
     "chatDebug": {
       "title": "Gỡ lỗi",

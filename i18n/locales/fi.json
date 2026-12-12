@@ -230,6 +230,14 @@
       "baseUrlHint": "Jätä tyhjäksi, jos haluat käyttää tarjoajan oletusarvoa.",
       "baseUrlHintOpencode": "Jätä tyhjäksi, jos haluat käyttää valitun protokollan OpenCode-päätepistettä.",
       "baseUrlHintMagpie": "Jätä tyhjäksi käyttääksesi paikallista Magpie-yhdyskäytävää.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "API-avain",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Lisää malli",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Mallien hakeminen epäonnistui.",
       "searchModels": "Hae malleja",
       "noMatchingModels": "Mikään malli ei vastaa",
+      "noMatchingBaseUrl": "Mikään osoite ei vastaa",
       "modelName": "Näyttönimi",
       "modelNamePlaceholder": "esim. GPT-4o",
       "isVision": "Näkömalli",
@@ -352,9 +361,15 @@
       "fontSizeLarge": "Suuri (17px)",
       "fontSizeVeryLarge": "Hyvin suuri (18px)",
       "groupGeneral": "Yleiset",
-      "groupSidebar": "Sivupaneeli ja chat",
+      "groupSidebar": "Sivupaneeli",
+      "groupChatInput": "Chat ja syöte",
       "maxSplitPanels": "Enintään paneeleja vierekkäin",
       "maxSplitPanelsDesc": "Enimmäismäärä chat-paneeleja vierekkäin, kun sivupaneeli on tarpeeksi leveä.",
+      "runningBadge": "Työkalupalkin merkki",
+      "runningBadgeDesc": "Näyttää laajennuksen kuvakkeessa, kuinka monta vastausta on käynnissä, jotta taustatyö pysyy näkyvissä paneelin sulkemisen jälkeen.",
+      "runningBadge_background": "Vain taustalla",
+      "runningBadge_always": "Aina",
+      "runningBadge_never": "Pois",
       "sendKey": "Lähetysnäppäin",
       "sendKeyDesc": "Lähetä Enterillä tai Enter + muunnosnäppäimellä (Ctrl/⌘/Alt/Shift).",
       "busySend": "Vastauksen aikana",
@@ -373,6 +388,8 @@
       "pasteThresholdCustom": "Mukautettu",
       "autoCollapseReasoning": "Tiivistä päättely automaattisesti",
       "autoCollapseReasoningDesc": "Tiivistää päättelylohkon, kun suoratoisto päättyy, sen sijaan että jättäisi sen auki.",
+      "autoCollapseReasoning_collapse": "Tiivistä valmistuttua",
+      "autoCollapseReasoning_expand": "Jätä avoimeksi",
       "groupMessageToolbar": "Viestin työkalupalkki",
       "toolbarCopy": "Kopioi",
       "toolbarRegenerate": "Luo uudelleen",
@@ -428,17 +445,12 @@
       "tokenBudgetCustom": "Mukautettu",
       "groupExperimental": "Kokeellinen",
       "programmaticTools": "Ohjelmalliset työkalut",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Shell-moottori",
+      "shellEngineDesc": "just-bash: JS bash -simulaattori (oletus). unkernel: wasm Alpine Linux -virtuaalikone.",
+      "closePanel": "Kun sivupaneeli suljetaan",
+      "closePanelDesc": "Pitkä tehtävä voi jatkua paneelin sulkemisen jälkeen; avaa paneeli uudelleen niin vastaus löytyy. Valitse \"Keskeytä\", jos haluat pysäyttää vastauksen paneelin mukana.",
+      "closePanel_continue": "Jatka suorittamista",
+      "closePanel_stop": "Keskeytä"
     },
     "chatDebug": {
       "title": "Virheenjäljitys",

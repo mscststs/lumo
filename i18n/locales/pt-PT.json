@@ -230,6 +230,14 @@
       "baseUrlHint": "Deixe vazio para usar a predefinição do fornecedor.",
       "baseUrlHintOpencode": "Deixe vazio para usar o endpoint do OpenCode do protocolo selecionado.",
       "baseUrlHintMagpie": "Deixe vazio para utilizar o gateway local do Magpie.",
+      "baseUrlPresets": {
+        "go": {
+          "label": "OpenCode Go"
+        },
+        "zen": {
+          "label": "OpenCode Zen"
+        }
+      },
       "apiKey": "Chave API",
       "apiKeyPlaceholder": "sk-...",
       "addModel": "Adicionar modelo",
@@ -243,6 +251,7 @@
       "fetchModelsError": "Não foi possível buscar os modelos.",
       "searchModels": "Pesquisar modelos",
       "noMatchingModels": "Nenhum modelo corresponde",
+      "noMatchingBaseUrl": "Nenhum endereço corresponde",
       "modelName": "Nome de exibição",
       "modelNamePlaceholder": "ex.: GPT-4o",
       "isVision": "Modelo de visão",
@@ -353,9 +362,15 @@
       "fontSizeLarge": "Grande (17px)",
       "fontSizeVeryLarge": "Muito grande (18px)",
       "groupGeneral": "Geral",
-      "groupSidebar": "Painel lateral e chat",
+      "groupSidebar": "Painel lateral",
+      "groupChatInput": "Chat e entrada",
       "maxSplitPanels": "Máximo de painéis lado a lado",
       "maxSplitPanelsDesc": "Número máximo de painéis de chat exibidos lado a lado quando o painel lateral é largo o suficiente.",
+      "runningBadge": "Distintivo da barra de ferramentas",
+      "runningBadgeDesc": "Mostra no ícone da extensão quantas respostas estão em curso, para que o trabalho em segundo plano continue visível depois de fechar o painel.",
+      "runningBadge_background": "Apenas em segundo plano",
+      "runningBadge_always": "Sempre",
+      "runningBadge_never": "Desativado",
       "sendKey": "Tecla de envio",
       "sendKeyDesc": "Enviar com Enter, ou com Enter + uma tecla modificadora (Ctrl/⌘/Alt/Shift).",
       "busySend": "Durante a resposta",
@@ -374,6 +389,8 @@
       "pasteThresholdCustom": "Personalizado",
       "autoCollapseReasoning": "Recolher raciocínio automaticamente",
       "autoCollapseReasoningDesc": "Recolhe um bloco de raciocínio quando ele termina de transmitir, em vez de deixá-lo aberto.",
+      "autoCollapseReasoning_collapse": "Recolher ao terminar",
+      "autoCollapseReasoning_expand": "Manter expandido",
       "groupMessageToolbar": "Barra de ferramentas da mensagem",
       "toolbarCopy": "Copiar",
       "toolbarRegenerate": "Regenerar",
@@ -429,17 +446,12 @@
       "tokenBudgetCustom": "Personalizado",
       "groupExperimental": "Experimental",
       "programmaticTools": "Ferramentas programáticas",
-      "shellEngine": "Shell engine",
-      "shellEngineDesc": "just-bash: JS bash simulator (default). unkernel: wasm Alpine Linux VM.",
-      "closePanel": "When the Side Panel Closes",
-      "closePanelDesc": "A long task can keep running after the panel is closed; reopen it to find the reply. Choose \"Interrupt\" to stop the reply with the panel.",
-      "closePanel_continue": "Keep Running",
-      "closePanel_stop": "Interrupt",
-      "runningBadge": "Toolbar Badge",
-      "runningBadgeDesc": "Show how many replies are running on the extension icon, so background work stays visible after the panel is closed.",
-      "runningBadge_background": "Background Only",
-      "runningBadge_always": "Always",
-      "runningBadge_never": "Off"
+      "shellEngine": "Motor de shell",
+      "shellEngineDesc": "just-bash: simulador de bash em JS (predefinido). unkernel: máquina virtual Alpine Linux em wasm.",
+      "closePanel": "Ao fechar o painel lateral",
+      "closePanelDesc": "Uma tarefa longa pode continuar depois de fechar o painel; reabra-o para encontrar a resposta. Escolha \"Interromper\" para parar a resposta com o painel.",
+      "closePanel_continue": "Continuar em execução",
+      "closePanel_stop": "Interromper"
     },
     "chatDebug": {
       "title": "Depuração",
