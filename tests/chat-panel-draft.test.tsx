@@ -14,7 +14,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act, cleanup } from '@testing-library/react';
+import { render, act, cleanup, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { ChatPanel, type ChatPanelHandle } from '@/components/chat/ChatPanel';
 import type { ComposerDraft } from '@/lib/conversation/composer-draft';
@@ -283,7 +283,7 @@ describe('ChatPanel composer hydration', () => {
     });
 
     expect(stream.handleSend).toHaveBeenCalledTimes(1);
-    expect(view.queryByText('Page')).toBeNull();
+    await waitFor(() => expect(view.queryByText('Page')).toBeNull());
     expect(handle.current!.getRoutingState().hasUserContent).toBe(false);
   });
 
