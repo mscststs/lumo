@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'motion/react';
 import { FileText, Globe, Sparkles, X } from 'lucide-react';
 import { attachmentLabel } from '@/lib/conversation/attachment-display';
+import { useImageRefUrl } from '@/lib/hooks/use-image-ref-url';
 import type { TextAttachment } from '@/types';
 
 /**
@@ -49,35 +50,13 @@ export function AttachmentPreviews({
         >
         {/* Image attachments */}
         {images.map((img, i) => (
-          <div
+          <DraftImageChip
             key={`img-${i}`}
-            className="relative shrink-0 group cursor-grab active:cursor-grabbing"
-            draggable
-            onDragStart={(e) => onImageDragStart(e, img)}
-            onDragEnd={(e) => onDragEnd(e, () => onRemoveImage(i))}
-          >
-            <img
-              src={img}
-              width={56}
-              height={56}
-              decoding="async"
-              className="h-14 w-14 object-cover rounded-lg"
-              alt=""
-            />
-            <button
-              type="button"
-              onClick={() => onRemoveImage(i)}
-              aria-label={t('common.delete')}
-              // `reveal-on-hover` defaults to visible where hovering is not a
-              // thing (touch) and gives way to the three real triggers: the
-              // chip is hovered, its subtree holds focus, or this button is
-              // itself focus-visible. A bare `opacity-0 group-hover:*` made
-              // the control unreachable without a mouse.
-              className="reveal-on-hover group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 absolute -top-1.5 -end-1.5 bg-foreground/80 text-background rounded-full p-0.5"
-            >
-              <X className="h-3 w-3" />
-            </button>
-          </div>
+            imageRef={img}
+            onRemove={() => onRemoveImage(i)}
+            onDragStart={onImageDragStart}
+            onDragEnd={onDragEnd}
+          />
         ))}
         {/* Text attachments */}
         {textAttachments.map((attachment) => (
@@ -117,5 +96,63 @@ export function AttachmentPreviews({
         </motion.div>
       )}
     </AnimatePresence>
+  );
+}
+
+/**
+ * One pending attachment's thumbnail.
+ *
+ * The composer holds a reference to a library file, not the pixels, because the
+ * image is one stored thing the model and the shell can also reach. So the
+ * thumbnail resolves the reference exactly the way a transcript image does, and
+ * a file that is gone shows a placeholder instead of a broken image.
+ */
+function DraftImageChip({
+  imageRef,
+  onRemove,
+  onDragStart,
+  onDragEnd,
+}: {
+  imageRef: string;
+  onRemove: () => void;
+  onDragStart: (event: React.DragEvent, image: string) => void;
+  onDragEnd: (event: React.DragEvent, remove: () => void) => void;
+}) {
+  const { t } = useTranslation();
+  const state = useImageRefUrl(imageRef);
+
+  return (
+    <div
+      className="relative shrink-0 group cursor-grab active:cursor-grabbing"
+      draggable
+      onDragStart={(e) => onDragStart(e, imageRef)}
+      onDragEnd={(e) => onDragEnd(e, onRemove)}
+    >
+      {state.status === 'ready' ? (
+        <img
+          src={state.url}
+          width={56}
+          height={56}
+          decoding="async"
+          className="h-14 w-14 object-cover rounded-lg"
+          alt=""
+        />
+      ) : (
+        <div className="h-14 w-14 rounded-lg border border-dashed border-border bg-muted" />
+      )}
+      <button
+        type="button"
+        onClick={onRemove}
+        aria-label={t('common.delete')}
+        // `reveal-on-hover` defaults to visible where hovering is not a thing
+        // (touch) and gives way to the three real triggers: the chip is hovered,
+        // its subtree holds focus, or this button is itself focus-visible. A
+        // bare `opacity-0 group-hover:*` made the control unreachable without a
+        // mouse.
+        className="reveal-on-hover group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 absolute -top-1.5 -end-1.5 bg-foreground/80 text-background rounded-full p-0.5"
+      >
+        <X className="h-3 w-3" />
+      </button>
+    </div>
   );
 }

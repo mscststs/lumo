@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Håndbok",
   "title": "Håndbok",
-  "description": "Funksjonsguider, integrasjonskontrakter og grensene bak dem.",
+  "description": "Slik fungerer det, og slik rettes feil.",
   "indexLabel": "Innhold",
   "backLabel": "Håndbok",
   "relatedLabel": "Relatert",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Kilde",
+  "copyLabel": "Kopier",
+  "copiedLabel": "Kopiert",
+  "versionNotice": "En nyere utgave av denne håndboken er under oversettelse; dette er den forrige utgaven.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Start",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Egenskaper",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Grenser",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Utviklere",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Bruk nettleseren",
+      "summary": "Les sider, klikk, fyll ut skjemaer, undersøk forespørsler, kjør skript. Når panelet lukkes, fortsetter oppgaven å kjøre.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo-håndbok",
+              "title": "Bruk nettleseren",
+              "subtitle": "Les sider, klikk, fyll ut skjemaer, undersøk forespørsler, kjør skript. Når panelet lukkes, fortsetter oppgaven å kjøre.",
+              "actions": [
+                {
+                  "label": "Legg til en modell",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Kom i gang",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hva den gjør",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Les sider",
+                  "text": "Les sideinnhold for sammendrag, oversettelse og tabeller. Merk tekst eller et bilde for å spørre om det.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Bruk sider",
+                  "text": "Klikk, fyll ut skjemaer og fullfør oppgaver på tvers av faner. Hvert kall registreres i samtalen.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Koble til verktøy",
+                  "text": "Fem innebygde verktøysett for nettleseren, i tillegg til eksterne MCP-servere, andre utvidelser og verktøy som siden tilbyr.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Lagre ferdigheter",
+                  "text": "Lagre en fremgangsmåte som en ferdighetsfil og kjør den igjen med én setning.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Inndata og kontekst",
+                  "text": "Vedlegg, @-referanser og skråstrekkommandoer. Lang tekst blir et vedlegg automatisk.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Feilsøking",
+                  "text": "Finn årsaken etter symptom: autentisering, kontekstoverløp, mislykkede verktøykall, avbrutte svar i bakgrunnen.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hvordan den skiller seg fra andre AI-sidepaneler",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Den bruker siden.** Klikk på knapper, fyll ut skjemaer, endre forespørselshoder. Hvert verktøykall, argumentene og resultatet vises i samtalen, og du kan stoppe når som helst.",
+                "**Oppgaver fortsetter når panelet lukkes.** Det sendes et varsel når svaret er ferdig, og ikonet på verktøylinjen viser hvor mange svar som kjører.",
+                "**Den kobler til andre utvidelser.** Andre utvidelser gir verktøy til Lumo gjennom utvidelsestjenesten. [Utvidelsestjeneste](#docs/extension-service)",
+                "**Sider kan tilby verktøy.** En WebMCP-side registrerer sine egne verktøy hos Lumo. [Koble til verktøy](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Eksempelinstrukser",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Oppsummer en side",
+                  "text": "Oppsummer denne siden i fem punkter og foreslå én handling."
+                },
+                {
+                  "label": "Fyll ut et skjema på tvers av faner",
+                  "text": "Fullfør registreringsskjemaet i disse tre fanene. Bruk opplysningene fra filene mine, spør meg om noe er uklart, og stopp før innsending."
+                },
+                {
+                  "label": "Undersøk en forespørsel",
+                  "text": "Forespørselen som nettopp ble sendt, returnerte 401. Finn den, sjekk hodene og informasjonskapslene, og si meg hvor det gikk galt."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ofte stilte spørsmål",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Trenger jeg en API-nøkkel?",
+                  "answer": "Ja. Legg til en modellleverandør først: OpenAI-kompatibel, OpenAI Responses, Anthropic, Gemini eller din egen gateway."
+                },
+                {
+                  "question": "Hvilke nettlesere støttes?",
+                  "answer": "Chrome og Edge. Firefox kan bygges fra kildekoden, men et svar stopper når panelet lukkes."
+                },
+                {
+                  "question": "Kan den klikke feil på siden min?",
+                  "answer": "Hvert verktøykall, argumentene og resultatet vises i samtalen; du kan stoppe når som helst og senke grensen for verktøytrinn. Ved innsending, betaling eller sletting: be den bekrefte først."
+                },
+                {
+                  "question": "Hvor lagres dataene mine?",
+                  "answer": "Samtaler, filer og innstillinger lagres i utvidelsens lagring i denne nettleseren og kan eksporteres. Innhold som sendes til modellen, går gjennom leverandøren du har konfigurert."
+                },
+                {
+                  "question": "Er det en grense for antall ferdigheter?",
+                  "answer": "En ferdighet opptar én indekslinje i prompten og leses i sin helhet bare når den brukes, så antallet ferdigheter påvirker konteksten lite."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Omfang",
+              "text": "Integrasjonskontrakten står i [Utvidelsestjeneste · utvikling](#docs/extension-service-dev); feil er omtalt i [Grenser og feilsøking](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Kom i gang",
+      "summary": "Installer utvidelsen, legg til en modell, send den første meldingen.",
+      "sections": [
+        {
+          "heading": "Oppsett",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Installer utvidelsen",
+                  "detail": "Installer fra Chrome Web Store eller Edge Add-ons og fest ikonet til verktøylinjen."
+                },
+                {
+                  "title": "Åpne panelet",
+                  "detail": "Klikk på ikonet på verktøylinjen. Som standard er det én samtale per vindu; for en egen samtale per fane setter du «Personalisering → Omfang for sidepanelet» til «Fane»."
+                },
+                {
+                  "title": "Legg til en modell",
+                  "detail": "Gå til «Lumo-innstillinger → Modeller → Legg til leverandør». Velg en protokoll, fyll inn endepunktet og API-nøkkelen, og klikk «Hent modeller» for å velge en."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Velge protokoll",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokoll",
+                "Når den brukes"
+              ],
+              "rows": [
+                [
+                  "OpenAI-kompatibel (Chat)",
+                  "Videresendingstjenester, selvhostede gatewayer, lokale proxyer og kompatible endepunkter som OpenRouter eller Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAIs Responses-API, med verktøykall og resonnering."
+                ],
+                [
+                  "Anthropic",
+                  "Det offisielle Claude-API-et."
+                ],
+                [
+                  "Google Gemini",
+                  "Det offisielle Gemini-API-et, med lang kontekst og bildeinndata."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Én leverandør kan ha flere modeller, hver med sitt eget kontekstvindu og resonneringsnivå. Modellen som er valgt i nedtrekkslisten, brukes for neste svar."
+            }
+          ]
+        },
+        {
+          "heading": "Eksempelinstrukser",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Gi modellen oversikt",
+                  "text": "Beskriv hva du kan gjøre akkurat nå: hvilken side jeg er på og hvilke verktøy som er tilgjengelige."
+                },
+                {
+                  "label": "Kjør en oppgave",
+                  "text": "Gjør tabellen på denne siden om til Markdown, lagre den som data.md, og rapporter kolonneoverskriftene og antall rader."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Uten modell",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Når panelet viser «Ingen modeller er konfigurert», bruker du knappen ved siden av til å åpne modellinnstillingene. Uten en modell kan ingenting sendes; handlinger i kontekstmenyen skriver bare innholdet sitt inn i inndatafeltet."
+            }
+          ]
+        },
+        {
+          "heading": "Vanlige feil",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: sjekk API-nøkkelen, endepunktet og saldoen på kontoen.",
+                "404 eller «modellen ble ikke funnet»: modell-ID-en samsvarer ikke med leverandøren; bruk «Hent modeller» for å velge den på nytt.",
+                "Konteksten er full: slå på komprimering, kjør `/compact`, eller bytt til en modell med større kontekstvindu.",
+                "Andre problemer er omtalt i [Grenser og feilsøking](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Samtalefunksjoner",
+      "summary": "Inndata, svarkontroller, kontekst og historikk.",
+      "sections": [
+        {
+          "heading": "Inndatafeltet",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter sender. Under «Personalisering → Sendetast» kan det endres til en valgfri modifikatortast + Enter.",
+                "Bilder: dra inn, lim inn eller velg via vedleggsknappen. En modell uten syn bruker OCR automatisk.",
+                "Filer: dra inn i panelet, eller skriv `@` og velg en lagret fil.",
+                "Sider: skriv `@` og velg en fane for å bruke den siden som kontekst.",
+                "Kommandoer: skriv `/` for innebygde kommandoer og egendefinerte fraser.",
+                "Lang tekst: alt over den konfigurerte lengden blir et tekstvedlegg og fyller ikke inndatafeltet."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Svarkontroller",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Stopp**: avbryter genereringen; det som er produsert, beholdes.",
+                "**Prøv igjen**: kjører det samme spørsmålet på nytt.",
+                "**Rediger og send på nytt**: endre spørsmålet og kjør på nytt fra den meldingen.",
+                "**Kø**: send mens et svar pågår. Som standard settes meldingen inn etter at neste verktøykall er ferdig; den kan også avbryte umiddelbart.",
+                "**Versjoner**: alle svar som er generert på nytt, beholdes, og du kan bytte mellom dem."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontekst og bruk",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Ringen over inndatafeltet viser kontekstbruken. Nær grensen komprimeres eldre historikk til et sammendrag.",
+                "Kjør `/compact` for å komprimere med en gang; en skillelinje markerer hvor det skjedde.",
+                "Tokenbruk kan slås på under «Personalisering → Verktøylinje for melding»; den viser inndata, utdata, cache-lesinger og resonnering."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Komprimeringsreserve og hvor mye som beholdes, settes under «Utførelse → Kontekstkomprimering». For lange oppgaver er det bedre å komprimere tidlig enn sent."
+            }
+          ]
+        },
+        {
+          "heading": "Historikk",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Åpne historikken øverst; den støtter søk og sletting. Samtaler som fortsatt kjører i bakgrunnen, er merket.",
+                "Hvert panel beholder sin egen kladd, så den går ikke tapt når du bytter fane eller åpner panelet igjen.",
+                "Tøm historikk og filer under «Om → Lagring», som også viser faktisk bruk."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hvor lenge et svar varer",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Et svar kan kalle verktøy mange ganger; grensen settes under «Utførelse → Grense for verktøytrinn». Når grensen nås, stopper svaret og beholder det som er fullført."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "En oppgave omfatter ofte dusinvis av verktøykall. Grensen styrer kostnaden og varigheten av kjøringen."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Les en side",
+      "summary": "Les innhold via kontekstmenyen og sidereferanser.",
+      "sections": [
+        {
+          "heading": "Kontekstmeny",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Hvor du klikker",
+                "Handlinger"
+              ],
+              "rows": [
+                [
+                  "Tomt område på siden",
+                  "Oppsummer siden, oversett siden, trekk ut nøkkelpunkter, trekk ut strukturerte data, forklar siden"
+                ],
+                [
+                  "Merket tekst",
+                  "Spør om, oversett, forklar eller oppsummer markeringen"
+                ],
+                [
+                  "Et bilde",
+                  "Spør om bildet, beskriv det, trekk ut teksten i det"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Resultatene vises i panelet. Innhold som kan besvares direkte, sendes; det som trenger mer fra deg, skrives først inn i inndatafeltet."
+            }
+          ]
+        },
+        {
+          "heading": "Hva den leser",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo leser sidens tilgjengelighetsøyeblikksbilde: knappenavn, inndatamerker og lenkemål."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementer forblir mulige å finne etter rulling eller ny layout: en referanse knyttes til elementet, ikke til faste koordinater."
+            }
+          ]
+        },
+        {
+          "heading": "Sidereferanser",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Skriv `@` og velg en fane for å bruke den siden i dette svaret.",
+                "En ny samtale tar med den gjeldende siden som standard; slå det av under «Personalisering → Legg ved fane i inndata».",
+                "Filer og bilder kan dras inn som kontekst."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bilder",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "En modell med syn leser bilder direkte. Uten det velger du en synsmodell under «Bildegjenkjenning (OCR)», og bildet gjøres først om til en tekstbeskrivelse. Skjermbilder, plakater og fotograferte tabeller fungerer alle."
+            }
+          ]
+        },
+        {
+          "heading": "Sider som ikke kan leses",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://`-sider, utvidelsesbutikker og den innebygde PDF-viseren tillater ikke injiserte skript. Innhold i iframes fra andre domener kan vanligvis heller ikke leses. Lim inn innholdet i samtalen i stedet."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Bruk en side",
+      "summary": "Klikk, skjemaer og arbeid på tvers av faner, med hvert trinn registrert.",
+      "sections": [
+        {
+          "heading": "Handlinger som støttes",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klikk, skriv, velg og rull, og vent på at et element vises før den fortsetter.",
+                "Bytt mellom faner for å fullføre en flyt som går over flere sider.",
+                "Undersøk og endre nettverksforespørsler: blokker etter URL, endre omdirigeringer og forespørselshoder.",
+                "Simuler ekte inndata, les tilgjengelighetstreet, ta skjermbilder av hele sider, bytt enhet og nettverksforhold.",
+                "Administrer nedlastinger, bokmerker, historikk og informasjonskapsler."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hva som registreres",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Hvert verktøykall registreres i samtalen med argumenter, resultat og feil.",
+                "Stopp avbryter kjøringen umiddelbart; fullførte handlinger tilbakestilles ikke.",
+                "Når et element mangler, siden er endret eller tillatelse mangler, skrives årsaken inn i verktøyresultatet.",
+                "Grensen for verktøytrinn per svar settes under «Utførelse»."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Forbedre resultatet",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Les sidestrukturen før den handler.",
+                "Beskriv trinnene i rekkefølge: fyll ut, kontroller og send inn til slutt, med innsendingen nevnt for seg.",
+                "Si hvilke felt den kan avgjøre selv, og hvilke den må spørre om.",
+                "Lagre en gjentatt fremgangsmåte som en ferdighet."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Eksempelinstrukser",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Fullfør en flyt",
+                  "text": "Disse tre fanene er en registreringsflyt. Les hva hver side trenger, og fyll det ut fra filene mine. List opp alt som er uklart og spør meg; stopp før innsending."
+                },
+                {
+                  "label": "Diagnoser en feil",
+                  "text": "En forespørsel på denne siden returnerte 500 under lasting. Fang hodene og svarkroppen, rett feilen, prøv igjen, og si meg hva du endret."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Grenser",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo bruker nettleserens eksisterende innloggingstilstand og kan ikke omgå captcha eller botbeskyttelse. Handlinger som betaler, sletter eller sender inn, krever bekreftelse mens de kjører. `chrome://`-sider kan ikke brukes."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Koble til verktøy",
+      "summary": "Fem innebygde verktøysett, i tillegg til eksterne MCP-servere, andre utvidelser og verktøy som sider tilbyr.",
+      "sections": [
+        {
+          "heading": "Innebygde verktøy",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Verktøysett",
+                "Hva det dekker"
+              ],
+              "rows": [
+                [
+                  "Nettleserkjerne",
+                  "Faner, vinduer, bokmerker, historikk, informasjonskapsler, nedlastinger"
+                ],
+                [
+                  "Sideinteraksjon",
+                  "Sidetekst, tilgjengelighetsøyeblikksbilde, klikk, skjemaer, skjermbilder, skriptkjøring"
+                ],
+                [
+                  "Nettverksmonitor",
+                  "Fanging av forespørsler, blokkering og omdirigeringer etter URL, forespørselshoder"
+                ],
+                [
+                  "Avansert feilsøking",
+                  "Simulert inndata, tilgjengelighetstre, skjermbilder av hele sider, enhets- og nettverksemulering"
+                ],
+                [
+                  "Filbehandler",
+                  "Les, skriv, rediger og forhåndsvis filer i utvidelsen"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Eksterne MCP-servere",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Både HTTP Streamable og SSE støttes; skriv inn serveradressen for å koble til.",
+                "Servere som krever innlogging, bruker OAuth 2.1. Klikk «Logg inn», fullfør godkjenningen i nettleseren, og tokenet fornyes automatisk.",
+                "En `Authorization`-header kan settes direkte; automatisk innlogging brukes da ikke.",
+                "Hvordan et verktøy brukes, avhenger helt av serverens beskrivelse."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Andre utvidelser",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Koble til andre utvidelser via utvidelsestjenesten: over MCP kan en tilbyderutvidelse overlate funksjonene sine til Lumo. Når du har installert en tilbyder, legger du den til under «MCP → Utvidelser». [Utvidelsestjeneste](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Verktøy som sider tilbyr",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "En side som støtter WebMCP, registrerer verktøyene sine hos nettleseren. «MCP → WebMCP» viser verktøyene den gjeldende fanen tilbyr. Når fanen lukkes, fjernes de."
+            }
+          ]
+        },
+        {
+          "heading": "For mange verktøy",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Slå av servere du ikke bruker; færre verktøy reduserer sjansen for at modellen velger feil.",
+                "Når programmatiske verktøy er slått på, komprimeres listen til én `sh` og noen få filverktøy; bryteren ligger under «Utførelse».",
+                "Grensen for verktøytrinn kan også senkes."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Ferdigheter og kommandoer",
+      "summary": "Lagre en fast fremgangsmåte som en ferdighet og ofte brukte formuleringer som en kommando.",
+      "sections": [
+        {
+          "heading": "Ferdigheter",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "En ferdighet er en mappe med en `SKILL.md` som oppgir navn, formål, når den skal brukes og trinnene. Prompten inneholder bare indeksen; innholdet leses når ferdigheten brukes."
+            }
+          ]
+        },
+        {
+          "heading": "Installere en ferdighet",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Åpne importøren",
+                  "detail": "«Filer → Ferdigheter → Importer ferdigheter»."
+                },
+                {
+                  "title": "Velg en kilde",
+                  "detail": "En ZIP, en lokal mappe, noe du slipper inn, eller en adresse til et GitHub-repositorium."
+                },
+                {
+                  "title": "Gå gjennom, og installer",
+                  "detail": "Importøren viser ferdighetene den finner, med lisens og valideringsresultat; velg dem for å installere."
+                },
+                {
+                  "title": "Bruk den",
+                  "detail": "Beskriv oppgaven, eller navngi ferdigheten med `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kommandoer",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Innebygd: `/new` starter en samtale, `/compact` komprimerer konteksten, `/exit` lukker panelet.",
+                "Egendefinert: under «Kommandoer» setter du en utløser og teksten den utvides til, for eksempel `/fy` for «oversett til kinesisk».",
+                "Ferdighetskommandoer: hver ferdighet får en `/skill:<name>`-kommando."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Når du skriver en ferdighet",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Når de samme trinnene må forklares en gang til, skriv dem som en ferdighet. Oppgi inndata, trinnene og hva som regnes som ferdig; etterpå er én setning nok, og å dele én fremgangsmåte er mer pålitelig enn å kopiere prompter."
+            }
+          ]
+        },
+        {
+          "heading": "Advarsel",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "En ferdighet kan instruere modellen til å handle. Les `SKILL.md` før du installerer, og installer bare kilder du stoler på. Slett ferdigheter du ikke lenger bruker, under «Filer → Ferdigheter»."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Grenser og feilsøking",
+      "summary": "Finn årsaken og løsningen etter symptom.",
+      "sections": [
+        {
+          "heading": "Vanlige problemer",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Symptom",
+                "Årsak",
+                "Hva du gjør"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Ugyldig API-nøkkel, feil endepunkt eller ingen saldo på kontoen",
+                  "Skriv inn API-nøkkelen på nytt under «Modeller» og kontroller adressen og saldoen"
+                ],
+                [
+                  "404 eller «modellen ble ikke funnet»",
+                  "Modell-ID-en samsvarer ikke med leverandøren",
+                  "Velg den på nytt med «Hent modeller», eller følg leverandørens dokumentasjon"
+                ],
+                [
+                  "Konteksten er full",
+                  "Samtalen overstiger modellens kontekstvindu",
+                  "Slå på komprimering, kjør `/compact`, eller bytt til en modell med større vindu"
+                ],
+                [
+                  "Grensen for verktøytrinn er nådd",
+                  "Oppgaven har for mange trinn, eller modellen gjentar seg",
+                  "Øk grensen, eller del opp oppgaven"
+                ],
+                [
+                  "Et verktøy feiler hele tiden",
+                  "Siden er endret, elementet er utenfor skjermen, eller tillatelse mangler",
+                  "Utvid verktøyresultatet for å lese feilen; les siden før du handler"
+                ],
+                [
+                  "Et bilde sendes ikke",
+                  "Modellen har ikke syn, og OCR er av",
+                  "Velg en synsmodell under «Bildegjenkjenning (OCR)»"
+                ],
+                [
+                  "Utvidelsen viser «godkjenning kreves»",
+                  "Lumo er ikke godkjent i tilbyderutvidelsen",
+                  "Klikk «Autoriser» på kortet og fullfør hos tilbyderen"
+                ],
+                [
+                  "Et svar stopper når panelet lukkes",
+                  "«Utførelse → Når sidepanelet lukkes» er satt til «Avbryt»",
+                  "Sett den til «Fortsett å kjøre»"
+                ],
+                [
+                  "Ingen varsel for en bakgrunnsoppgave",
+                  "Varsler er satt til «Aldri», eller systemvarsler er av",
+                  "Sett «Varsle når ferdig» til «Når jeg er borte» eller «Alltid»"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hva den ikke kan gjøre",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://`-sider, utvidelsesbutikker og den innebygde PDF-viseren kan ikke leses.",
+                "Innhold i iframes fra andre domener kan vanligvis ikke leses.",
+                "Captcha, botbeskyttelse og automatiseringsregler som et nettsted har satt, omgås ikke.",
+                "Firefox kan ikke kjøre arbeid i bakgrunnen; et svar stopper når panelet lukkes.",
+                "Skript for programmatiske verktøy kjører inne i panelet; en uendelig løkke blokkerer grensesnittet og kan ikke stoppes."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Bakgrunnsarbeid krever Chrome eller Edge. Data, sikkerhetskopier og sletting ligger under «Om». Integrasjonskontrakten står i [Utvidelsestjeneste · utvikling](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Utvidelsestjeneste",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Utvidelsestjeneste · utvikling",
       "summary": "Kontrakten bak utvidelsestjenester: to lese- og handlemeldinger på L0, standard MCP over en kjøretidsport på L1, og reglene en tilbyder må følge.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts er den første tilbyderen bygget på denne kontrakten: sondering, bufret porttransport, policy-styrt verktøyflate, godkjenningskø, revisjon og hastighetsbegrensning for skriving. [Se kildekoden](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programmatiske verktøy",
-      "summary": "Ett skall i stedet for dusinvis av verktøydeklarasjoner: kjede MCP-kall sammen med piper, hold mellomresultater i filer, og skript de repeterende delene.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Hva bryteren endrer",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Område",
-                "Av (standard)",
-                "På"
-              ],
-              "rows": [
-                [
-                  "Modellens verktøyliste",
-                  "Hvert MCP-verktøy, ett per egenskap (`browser_tabs`, `page_snapshot`, …)",
-                  "Fire verktøy: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP-servere",
-                  "Kalles direkte av modellen",
-                  "Tilgjengelige som skallkommandoer (`mcp call <tool>`)"
-                ],
-                [
-                  "Sammensetting",
-                  "Ett kall om gangen, hvert resultat går tilbake til modellen",
-                  "Piper, løkker og skript kjører lokalt; bare resultatet går tilbake"
-                ],
-                [
-                  "Historikk",
-                  "Lesbar",
-                  "Lesbar begge veier; eldre runder spilles av uendret"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Å slå av modusen gjenoppretter den flate listen nøyaktig. Modusen er en del av samtalens fingeravtrykk, så en runde gjenopptas aldri under en verktøyflate den ikke ble skrevet med."
-            }
-          ]
-        },
-        {
-          "heading": "Hva som blir bedre",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Én runde kan kjede dusinvis av kall uten å bruke en runde frem og tilbake til modellen på hvert av dem.",
-                "Filtrering skjer i skallet: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` og `wc` holder store nyttelaster utenfor konteksten.",
-                "Resultater vedvarer. `mcp call … --output tmp/out.json` skriver til samme filbibliotek som filverktøyene bruker, så neste kommando eller neste runde kan lese det.",
-                "Løkker, nye forsøk og samtidighet skrives i `node -e`, i stedet for å forespørres ett kall om gangen.",
-                "Ledeteksten bærer en egenskapsindeks i stedet for dusinvis av verktøyskjemaer, og gir dermed mer plass til samtalen."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Eksempler",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Finn et verktøy, og les deretter bare skjemaet\nmcp find tabs\nmcp describe browser_tabs\n\n# Kjed to servere sammen og behold bare titlene\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Kjør uavhengige kall parallelt\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Skjermbilder går til en fil; modellen ser bildet ved neste lesing\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Slik kjøres det",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Skallet er just-bash. `node -e` kjører JavaScript i QuickJS kompilert til WebAssembly. Begge kjører inne i sidepanelet, ikke i en ekstern sandkasse; ingenting lastes opp noe sted."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Filsystemet er utvidelsens eget filbibliotek (IndexedDB). `/notes.md` i skallet og `notes.md` i `file_read` er samme fil.",
-                "Nettverkstilgang bruker utvidelsens vertstillatelse — samme rekkevidde som en MCP-server. Skript kan ikke røre `chrome.*`.",
-                "Tolkeren er en egen chunk som lastes ved det første `sh`-kallet; å la modusen være av koster ingenting ved oppstart.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, arkiver og de vanlige tekstverktøyene er tilgjengelige. `TZ` følger nettleserens tidssone."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Grenser",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Før du slår det på",
-              "text": "Skript kjører i sidepanelet. En tett løkke blokkerer grensesnittet, og rundens avbrytelsessignal kan ikke avbryte den."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Ingen sockets (`http`/`net`/`dns`), ingen Python, ingen SQLite, ingen symboliske lenker. Bruk `curl` eller `fetch` for HTTP.",
-                "Utdata som er synlig for modellen, er begrenset til 2000 linjer / 50 kB; lengre tekst skrives til `tmp/` og banen rapporteres.",
-                "`tmp/` er kladd: skjult for Filer, omtaler, forhåndsvisning og sikkerhetskopier, og oppføringer eldre enn sju dager ryddes ved oppstart.",
-                "Det finnes ingen strukturell budsjettgrense: bortsett fra nettleserens minne er den eneste harde grensen `timeoutMs` som du oppgir.",
-                "Skript er isolert fra `chrome.*`, men nettverkstilgang er ubegrenset med vilje. Behandle et skript som et verktøykall og gjennomgå hva det gjør."
-              ]
             }
           ]
         }

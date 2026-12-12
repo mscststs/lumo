@@ -83,9 +83,9 @@ export interface RunAgentLoopOptions {
   maxSteps?: number;
   /**
    * Tool declarations used only to convert stored history (never advertised to
-   * the model). Defaults to the full descriptor catalogue; programmatic mode
-   * advertises four tools but still needs every declaration to replay old
-   * results during compaction.
+   * the model). Defaults to the full descriptor catalogue: the shell advertises
+   * four tools but still needs every declaration to replay old results during
+   * compaction.
    */
   conversionTools?: ToolSet;
   /**

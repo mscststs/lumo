@@ -20,14 +20,24 @@
  * sides of that contract are here rather than in `lib/ai`: the transcript never
  * holds megabytes, and the AI layer never opens the database.
  *
- * **User-supplied images stay inline.** Unlike screenshots these *are* replayed
- * on every turn (`toUIMessages` → `convertToModelMessages`), so keeping them in
- * the record avoids rehydrating on the hot send path. The rule is: offload what
- * the prompt carries occasionally, inline what it carries every time.
+ * **User-supplied images are references to library files.** An attachment is
+ * written once into the shared library (`lib/files/attachment.ts`) and the
+ * record keeps a `lumo-file:<path>` pointer, so one image is one stored thing:
+ * the bubble, the prompt, a shell command and `file_read` all reach the same
+ * bytes, and the model is told the path rather than only shown the pixels.
+ * Reading happens at request time, like a stored screenshot — the difference is
+ * only which store answers.
+ *
+ * Records written before that rule still hold an inline data URL and keep
+ * working: `normalizeMessage` reads them as file parts, and the projection
+ * treats inline bytes exactly as it always did. There is no migration, so a
+ * legacy image is the one case where a single image is stored twice.
  */
 
 import { extractText, normalizeMessage } from '@/lib/conversation/message-parts';
+import { fileStorage } from '@/lib/files/storage';
 import { blobRef, parseBlobRef } from '@/lib/platform/blob-ref';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import { base64FromBytes } from '@/lib/shared/encoding';
 import {
   IMAGE_SNIFF_HEADER_BYTES,
@@ -274,13 +284,27 @@ export async function imagePayloadFromBlob(
 }
 
 /**
- * Read a stored screenshot back as an inline image, for the model prompt.
+ * Read an image reference back as bytes, for the model prompt.
  *
- * The counterpart of `resolveBlobUrl`: the UI wants a URL, the prompt wants
- * base64. Returns `null` for a reference that is gone, is not a reference at
- * all, or no longer decodes — the projection turns that into one line of text.
+ * Both kinds of reference a transcript can carry arrive here, because the
+ * projection has one reader injected and does not care which store the bytes
+ * live in:
+ *
+ * - `lumo-blob:<id>` — a tool-produced screenshot, kept out of the record;
+ * - `lumo-file:<path>` — a user attachment, which is a real file in the shared
+ *   library (see `lib/files/attachment.ts`). The file is read at request time,
+ *   so the conversation holds a path rather than a copy, and a file the user
+ *   deleted or renamed simply stops resolving.
+ *
+ * Returns `null` for a reference that is gone, is not a reference at all, or no
+ * longer decodes — the projection turns that into one line of text.
  */
 export async function readStoredImage(ref: string): Promise<NormalizedImagePayload | null> {
+  const path = parseFileRef(ref);
+  if (path !== undefined) {
+    return imagePayloadFromBlob(await fileStorage.readFileAsBlob(path));
+  }
+
   const id = parseBlobRef(ref);
   if (!id) return null;
 

@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "手冊",
   "title": "手冊",
-  "description": "功能導覽、整合契約，以及它們背後的界線。",
+  "description": "運作方式與修正方法。",
   "indexLabel": "目錄",
   "backLabel": "手冊",
   "relatedLabel": "相關",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome 線上應用程式商店",
   "storeEdge": "Microsoft Edge 附加元件",
   "sourceLabel": "原始碼",
+  "copyLabel": "複製",
+  "copiedLabel": "已複製",
+  "versionNotice": "本手冊的新版正在翻譯中，目前顯示的是上一版。",
+  "sections": [
+    {
+      "id": "start",
+      "title": "開始",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "能力",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "限制",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "開發者",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "操作瀏覽器",
+      "summary": "讀取頁面、點擊、填寫表單、檢視請求、執行腳本。側邊欄關閉後，任務仍會繼續執行。",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo 手冊",
+              "title": "操作瀏覽器",
+              "subtitle": "讀取頁面、點擊、填寫表單、檢視請求、執行腳本。側邊欄關閉後，任務仍會繼續執行。",
+              "actions": [
+                {
+                  "label": "新增模型",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "快速開始",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "功能",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "讀取頁面",
+                  "text": "讀取頁面內容，用於摘要、翻譯與表格。選取文字或圖片即可提問。",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "操作頁面",
+                  "text": "跨分頁點擊、填寫表單並完成任務。每次呼叫都會記錄在對話中。",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "連接工具",
+                  "text": "五組內建瀏覽器工具，加上外部 MCP 伺服器、其他擴充功能與網頁提供的工具。",
+                  "docId": "tools"
+                },
+                {
+                  "title": "儲存技能",
+                  "text": "把流程存成技能檔案，之後一句話就能重跑。",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "輸入與上下文",
+                  "text": "附件、@ 引用與斜線指令。長文字會自動轉為附件。",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "疑難排解",
+                  "text": "依症狀找出原因：驗證、上下文溢出、工具呼叫失敗、背景回合中斷。",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "與其他 AI 側邊欄的差異",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**它會操作頁面。** 點擊按鈕、填寫表單、修改請求標頭。每次工具呼叫、其參數與結果都會出現在對話中，可隨時停止。",
+                "**側邊欄關閉後任務仍會繼續。** 完成時會發出通知，工具列圖示顯示正在執行的回合數。",
+                "**它能連接其他擴充功能。** 其他擴充功能透過擴充功能服務把工具提供給 Lumo。[擴充功能服務](#docs/extension-service)",
+                "**網頁也能提供工具。** 支援 WebMCP 的網頁會把自己的工具註冊給 Lumo。[連接工具](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "指令範例",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "摘要頁面",
+                  "text": "用五點摘要這個頁面，並建議一個動作。"
+                },
+                {
+                  "label": "跨分頁填寫表單",
+                  "text": "在這三個分頁完成註冊表單。使用我檔案裡的資料，不清楚的地方問我，送出前先停下。"
+                },
+                {
+                  "label": "追查請求",
+                  "text": "剛才那個請求回傳 401。找出它，檢查標頭與 Cookie，告訴我哪裡出錯。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "常見問答",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "需要 API 金鑰嗎？",
+                  "answer": "需要。先新增模型供應商：OpenAI 相容、OpenAI Responses、Anthropic、Gemini，或自己的閘道。"
+                },
+                {
+                  "question": "支援哪些瀏覽器？",
+                  "answer": "Chrome 與 Edge。Firefox 可以從原始碼建置，但側邊欄關閉時回覆會停止。"
+                },
+                {
+                  "question": "它會誤點我的頁面嗎？",
+                  "answer": "每次工具呼叫、其參數與結果都會顯示在對話中；可隨時停止，也能調低工具步驟上限。送出、付款或刪除前，先要求它確認。"
+                },
+                {
+                  "question": "資料儲存在哪裡？",
+                  "answer": "對話、檔案與設定儲存在這個瀏覽器的擴充功能儲存空間中，可以匯出。傳送給模型的內容會經過所設定的供應商。"
+                },
+                {
+                  "question": "技能有數量上限嗎？",
+                  "answer": "每項技能在提示詞中只佔一行索引，使用時才完整讀取，因此技能數量對上下文的影響很小。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "範圍",
+              "text": "整合契約見[擴充功能服務 · 開發](#docs/extension-service-dev)；失敗情況見[限制與疑難排解](#docs/limits)。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "快速開始",
+      "summary": "安裝擴充功能、新增模型、送出第一則訊息。",
+      "sections": [
+        {
+          "heading": "初始設定",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "安裝擴充功能",
+                  "detail": "從 Chrome 線上應用程式商店或 Microsoft Edge 附加元件安裝，並把圖示釘選到工具列。"
+                },
+                {
+                  "title": "開啟側邊欄",
+                  "detail": "點擊工具列圖示。預設每個視窗一份對話；需要每個分頁各自對話時，把「個人化 → 側邊欄作用域」設為「分頁」。"
+                },
+                {
+                  "title": "新增模型",
+                  "detail": "前往「設定 → 模型 → 新增供應商」。選擇協定，填入介面位址與 API 金鑰，再點「自動取得」挑選模型。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "選擇協定",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "協定",
+                "適用情況"
+              ],
+              "rows": [
+                [
+                  "OpenAI 相容（Chat）",
+                  "中轉服務、自架閘道、本機代理，以及 OpenRouter、Azure 等相容端點。"
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI 的 Responses API，含工具呼叫與推理。"
+                ],
+                [
+                  "Anthropic",
+                  "官方的 Claude API。"
+                ],
+                [
+                  "Google Gemini",
+                  "官方的 Gemini API，支援長上下文與圖片輸入。"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "一個供應商可以容納多個模型，各自有上下文視窗與思考強度。下拉式選單中選取的模型用於下一個回合。"
+            }
+          ]
+        },
+        {
+          "heading": "指令範例",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "讓模型了解現況",
+                  "text": "說明你現在能做什麼：我在哪個頁面，以及有哪些工具可用。"
+                },
+                {
+                  "label": "執行任務",
+                  "text": "把這個頁面的表格轉成 Markdown，存成 data.md，回報表頭與列數。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "沒有模型時",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "側邊欄顯示「未設定模型」時，用旁邊的按鈕開啟模型設定。沒有模型時無法送出任何內容；右鍵選單的操作只會把內容寫入輸入框。"
+            }
+          ]
+        },
+        {
+          "heading": "常見錯誤",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403：檢查 API 金鑰、介面位址與帳戶餘額。",
+                "404 或「找不到模型」：模型 ID 與供應商不符；用「自動取得」重新選擇。",
+                "上下文已滿：啟用壓縮、執行 `/compact`，或改用上下文視窗更大的模型。",
+                "其他問題見[限制與疑難排解](#docs/limits)。"
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "對話功能",
+      "summary": "輸入、回覆控制、上下文與歷史紀錄。",
+      "sections": [
+        {
+          "heading": "輸入",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "按 Enter 送出。可在「個人化 → 傳送按鍵」改為任意修飾鍵 + Enter。",
+                "圖片：拖曳、貼上，或透過附件按鈕選取。不支援視覺的模型會自動使用 OCR。",
+                "檔案：拖進側邊欄，或輸入 `@` 選擇已儲存的檔案。",
+                "頁面：輸入 `@` 選擇分頁，把該頁面當作上下文。",
+                "指令：輸入 `/` 使用內建指令與自訂短語。",
+                "長文字：超過設定長度的內容會變成文字附件，不會佔滿輸入框。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "回覆控制",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**停止**：中斷產生，已產生的內容會保留。",
+                "**重試**：重新執行同一個問題。",
+                "**編輯並重送**：修改問題，從該則訊息重新執行。",
+                "**排隊**：在回覆進行中送出。預設在下一次工具呼叫結束後插入訊息，也可以立即中斷。",
+                "**版本**：重新產生的回覆都會保留，可以切換。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "上下文與用量",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "輸入框上方的環形圖顯示上下文用量。接近上限時，較早的歷史會壓縮成摘要。",
+                "執行 `/compact` 立即壓縮；分隔線標出壓縮的位置。",
+                "Token 用量可在「個人化 → 訊息工具列」開啟，顯示輸入、輸出、快取讀取與推理。"
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "壓縮的預留量與保留量在「執行 → 上下文壓縮」設定。長任務宜提早壓縮，而不是延後。"
+            }
+          ]
+        },
+        {
+          "heading": "歷史紀錄",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "在頂部開啟歷史紀錄，支援搜尋與刪除。仍在背景執行的對話會有標記。",
+                "每個側邊欄各自保留草稿，切換分頁或重新開啟都不會遺失。",
+                "在「關於 → 儲存空間用量」清除歷史與檔案，該頁也顯示實際用量。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "回合能執行多久",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "一個回合可以多次呼叫工具，上限在「執行 → 工具步驟上限」設定。達到上限時回合停止，並保留已完成的部分。"
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "一個任務常包含數十次工具呼叫。上限用來控制執行的成本與時間。"
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "讀取網頁",
+      "summary": "透過右鍵選單與頁面引用讀取內容。",
+      "sections": [
+        {
+          "heading": "右鍵選單",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "點擊位置",
+                "動作"
+              ],
+              "rows": [
+                [
+                  "頁面空白處",
+                  "摘要頁面、翻譯頁面、擷取重點、擷取結構化資料、解釋頁面"
+                ],
+                [
+                  "選取的文字",
+                  "對選取內容提問、翻譯、解釋或摘要"
+                ],
+                [
+                  "圖片",
+                  "對圖片提問、描述圖片、擷取圖中文字"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "結果顯示在側邊欄。能直接回答的內容會送出；還需要其他資訊的，會先寫入輸入框。"
+            }
+          ]
+        },
+        {
+          "heading": "讀取範圍",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo 讀取頁面的無障礙快照：按鈕名稱、輸入欄位標籤與連結目標。"
+            },
+            {
+              "kind": "paragraph",
+              "text": "捲動或重排之後元素仍可定位：參照會重新綁定到元素，而不是固定座標。"
+            }
+          ]
+        },
+        {
+          "heading": "頁面引用",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "輸入 `@` 選擇分頁，這個回合就使用該頁面。",
+                "新對話預設包含目前頁面；可在「個人化 → 關聯分頁到輸入」關閉。",
+                "檔案與圖片可以拖曳進來作為上下文。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "圖片",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "支援視覺的模型會直接讀取圖片。沒有的話，在「圖片辨識（OCR）」選擇視覺模型，圖片會先轉成文字描述。螢幕截圖、海報與拍攝的表格都可以。"
+            }
+          ]
+        },
+        {
+          "heading": "無法讀取的頁面",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` 頁面、擴充功能商店與內建 PDF 檢視器不允許注入腳本。跨來源 iframe 內的內容通常也無法讀取。請改為把內容貼進對話。"
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "操作網頁",
+      "summary": "點擊、表單與跨分頁作業，每一步都有記錄。",
+      "sections": [
+        {
+          "heading": "支援的動作",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "點擊、輸入、選取與捲動，並等待元素出現後再繼續。",
+                "切換分頁，完成跨頁面的流程。",
+                "檢視與修改網路請求：依 URL 封鎖、變更重新導向與請求標頭。",
+                "模擬真實輸入、讀取無障礙樹、整頁截圖、切換裝置與網路條件。",
+                "管理下載、書籤、歷史紀錄與 Cookie。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "記錄內容",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "每次工具呼叫都會連同參數、結果與錯誤記錄在對話中。",
+                "停止會立即中斷執行；已完成的動作不會還原。",
+                "元素不存在、頁面變更或缺少權限時，原因會寫在工具結果裡。",
+                "每個回合的工具步驟上限在「執行」設定。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "改善結果",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "動作前先讀取頁面結構。",
+                "依序描述步驟：填寫、核對、送出，並另外說明送出這一步。",
+                "說明哪些欄位可以自行決定，哪些必須詢問。",
+                "把重複的流程存成技能。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "指令範例",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "完成流程",
+                  "text": "這三個分頁是一段註冊流程。讀取每頁需要的內容，再用我的檔案填寫。不清楚的列出來問我；送出前先停下。"
+                },
+                {
+                  "label": "診斷失敗",
+                  "text": "這個頁面載入時有請求回傳 500。擷取它的標頭與回應內容，修正後重試，並告訴我改了什麼。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "限制",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo 使用瀏覽器既有的登入狀態，無法繞過驗證碼或防機器人機制。付款、刪除或送出的操作在執行時需要確認。`chrome://` 頁面無法操作。"
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "連接工具",
+      "summary": "五組內建工具，加上外部 MCP 伺服器、其他擴充功能與網頁提供的工具。",
+      "sections": [
+        {
+          "heading": "內建工具",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "工具組",
+                "涵蓋範圍"
+              ],
+              "rows": [
+                [
+                  "瀏覽器核心",
+                  "分頁、視窗、書籤、歷史紀錄、Cookie、下載"
+                ],
+                [
+                  "頁面互動",
+                  "頁面文字、無障礙快照、點擊、表單、螢幕截圖、腳本執行"
+                ],
+                [
+                  "網路監控",
+                  "請求擷取、依 URL 封鎖與重新導向、請求標頭"
+                ],
+                [
+                  "進階偵錯",
+                  "輸入模擬、無障礙樹、整頁截圖、裝置與網路模擬"
+                ],
+                [
+                  "檔案管理",
+                  "讀取、寫入、編輯與預覽擴充功能檔案"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "外部 MCP 伺服器",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "支援 HTTP Streamable 與 SSE；填入伺服器位址即可連線。",
+                "需要登入的伺服器使用 OAuth 2.1。點「登入」，在瀏覽器中完成授權，權杖會自動更新。",
+                "也可以直接設定 `Authorization` 標頭；此時不會使用自動登入。",
+                "工具的用法完全取決於伺服器的描述。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "其他擴充功能",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "透過擴充功能服務連接其他擴充功能：提供者擴充功能可以透過 MCP 把自身功能交給 Lumo。安裝提供者後，在「MCP → 擴充功能服務」新增它。[擴充功能服務](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "網頁提供的工具",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "支援 WebMCP 的網頁會把工具註冊給瀏覽器。「MCP → WebMCP」列出目前分頁提供的工具。分頁關閉後，這些工具也會移除。"
+            }
+          ]
+        },
+        {
+          "heading": "工具過多",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "關閉未使用的伺服器；工具越少，模型選錯的機會越低。",
+                "啟用程式化工具後，清單會收斂成一個 `sh` 與少數檔案工具；開關在「執行」。",
+                "也可以調低工具步驟上限。"
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "技能與指令",
+      "summary": "把固定的流程存成技能，把常用的說法存成指令。",
+      "sections": [
+        {
+          "heading": "技能",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "技能是一個資料夾，內含說明名稱、用途、使用時機與步驟的 `SKILL.md`。提示詞只帶索引，使用時才讀取正文。"
+            }
+          ]
+        },
+        {
+          "heading": "安裝技能",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "開啟匯入器",
+                  "detail": "「檔案 → 技能 → 匯入技能」。"
+                },
+                {
+                  "title": "選擇來源",
+                  "detail": "ZIP、本機資料夾、拖放，或 GitHub 儲存庫位址。"
+                },
+                {
+                  "title": "檢視後安裝",
+                  "detail": "匯入器會列出找到的技能、授權條款與驗證結果；選取後安裝。"
+                },
+                {
+                  "title": "開始使用",
+                  "detail": "描述任務，或用 `/skill:<name>` 指定技能。"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "指令",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "內建：`/new` 開啟對話，`/compact` 壓縮上下文，`/exit` 關閉側邊欄。",
+                "自訂：在「指令」設定觸發字與展開的文字，例如 `/fy` 展開為「翻譯成中文」。",
+                "技能指令：每項技能都有一個 `/skill:<name>` 指令。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "何時該寫技能",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "同樣的步驟需要再說明一次時，就寫成技能。寫明輸入、步驟與完成的標準；之後一句話就夠，分享同一份流程也比複製提示詞可靠。"
+            }
+          ]
+        },
+        {
+          "heading": "注意",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "技能可以指示模型執行操作。安裝前先讀 `SKILL.md`，只安裝信任的來源。不再使用的技能在「檔案 → 技能」刪除。"
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "限制與疑難排解",
+      "summary": "依症狀找出原因與解法。",
+      "sections": [
+        {
+          "heading": "常見問題",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "症狀",
+                "原因",
+                "處理方式"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "API 金鑰無效、介面位址錯誤，或帳戶沒有餘額",
+                  "在「模型」重新輸入 API 金鑰，並檢查位址與餘額"
+                ],
+                [
+                  "404 或「找不到模型」",
+                  "模型 ID 與供應商不符",
+                  "用「自動取得」重新選擇，或參照供應商的文件"
+                ],
+                [
+                  "上下文已滿",
+                  "對話超過模型的上下文視窗",
+                  "啟用壓縮、執行 `/compact`，或改用視窗更大的模型"
+                ],
+                [
+                  "達到工具步驟上限",
+                  "任務步驟太多，或模型重複同樣的動作",
+                  "調高上限，或把任務拆開"
+                ],
+                [
+                  "工具持續失敗",
+                  "頁面已變更、元素不在畫面內，或缺少權限",
+                  "展開工具結果查看錯誤；動作前先讀取頁面"
+                ],
+                [
+                  "圖片無法送出",
+                  "模型不支援視覺，且 OCR 已關閉",
+                  "在「圖片辨識（OCR）」選擇視覺模型"
+                ],
+                [
+                  "擴充功能顯示「需要授權」",
+                  "Lumo 尚未在提供者擴充功能中核准",
+                  "在卡片上點「授權」，並在提供者端完成"
+                ],
+                [
+                  "側邊欄關閉時回覆停止",
+                  "「執行 → 關閉側邊欄時」設為「中斷回合」",
+                  "改設為「背景繼續」"
+                ],
+                [
+                  "背景任務沒有通知",
+                  "通知設為「永不」，或系統通知已關閉",
+                  "把「完成時通知」設為「離開時」或「一律」"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "無法做到的事",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` 頁面、擴充功能商店與內建 PDF 檢視器無法讀取。",
+                "跨來源 iframe 內的內容通常無法讀取。",
+                "不繞過驗證碼、防機器人機制，以及網站設定的自動化限制。",
+                "Firefox 無法在背景執行工作；側邊欄關閉時回覆會停止。",
+                "程式化工具腳本在側邊欄內執行；無限迴圈會卡住介面，且無法停止。"
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "背景工作需要 Chrome 或 Edge。資料、備份與清除在「關於」。整合契約見[擴充功能服務 · 開發](#docs/extension-service-dev)。"
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "擴充功能服務",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "擴充功能服務 · 開發",
       "summary": "擴充功能服務背後的傳輸契約：L0 的兩則讀寫分離訊息、L1 執行階段 Port 上的標準 MCP，以及提供者必須遵守的規則。",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts 是這套契約的第一個實作：探測、帶緩衝的 Port transport、依策略註冊的工具面、核准佇列、稽核與寫入速率限制。[查看原始碼](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "實驗性程式設計",
-      "summary": "用一個 shell 取代幾十個工具宣告：把多個 MCP 呼叫串成管線，把中間結果留在檔案裡，把重複的部分寫成腳本。",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "開關改變了什麼",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "項目",
-                "關閉（預設）",
-                "開啟"
-              ],
-              "rows": [
-                [
-                  "模型可見的工具清單",
-                  "每個能力一個 MCP 工具（`browser_tabs`、`page_snapshot`……）",
-                  "四個工具：`file_read`、`file_write`、`file_edit`、`sh`"
-                ],
-                [
-                  "MCP 伺服器",
-                  "由模型直接呼叫",
-                  "以 shell 指令呼叫（`mcp call <tool>`）"
-                ],
-                [
-                  "組合方式",
-                  "一次一個呼叫，每個結果都回到模型",
-                  "管線、迴圈與腳本在本機執行，只把結果帶回模型"
-                ],
-                [
-                  "歷史紀錄",
-                  "可讀取",
-                  "兩種模式都能讀取；舊回合按原樣重播"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "關閉這個模式會精確還原原本的扁平工具清單。模式是對話指紋的一部分，因此一個回合不會被接續到它當初並非使用的工具面下。"
-            }
-          ]
-        },
-        {
-          "heading": "強化了什麼",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "一個回合可以串起幾十次呼叫，不必為每次呼叫花一輪模型往返。",
-                "過濾在 shell 裡完成：`jq`、`grep`、`sed`、`awk`、`sort`、`uniq`、`head`、`wc` 讓大體積的內容不進入上下文。",
-                "結果會留下來。`mcp call … --output tmp/out.json` 寫入與檔案工具相同的檔案庫，下一條指令或下一個回合都能繼續讀取。",
-                "迴圈、重試與並行寫在 `node -e` 裡，而不是一次又一次向模型要求呼叫。",
-                "提示詞裡是一份能力索引，而不是幾十個工具 schema，對話因此有更多空間。"
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "範例",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# 先找到工具，再只讀它的 schema\nmcp find tabs\nmcp describe browser_tabs\n\n# 串接兩個伺服器，只保留標題\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# 平行執行互不相依的呼叫\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# 截圖寫入檔案；下一次讀取時模型會看到圖片\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "它如何執行",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "shell 是 just-bash；`node -e` 裡的 JavaScript 執行在編譯為 WebAssembly 的 QuickJS 上。兩者都在側邊欄內執行，沒有遠端沙箱，也不會上傳任何內容。"
-            },
-            {
-              "kind": "list",
-              "items": [
-                "檔案系統就是擴充功能自己的檔案庫（IndexedDB）。shell 裡的 `/notes.md` 與 `file_read` 的 `notes.md` 是同一個檔案。",
-                "網路存取使用擴充功能的宿主權限，與 MCP 伺服器能觸及的範圍相同；腳本無法碰觸 `chrome.*`。",
-                "解譯器是獨立的 chunk，第一次呼叫 `sh` 時才載入；不開啟這個模式不會有任何啟動成本。",
-                "`curl`、`fetch`、`node`、`yq`、`iconv`、壓縮工具與常用文字工具都可使用；`TZ` 跟隨瀏覽器時區。"
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "限制",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "開啟之前",
-              "text": "腳本在側邊欄裡執行。一個死迴圈會把 UI 一起卡住，而且無法被本回合的中斷訊號打斷。"
-            },
-            {
-              "kind": "list",
-              "items": [
-                "沒有 socket（`http`/`net`/`dns`）、沒有 Python、沒有 SQLite、沒有符號連結。HTTP 請用 `curl` 或 `fetch`。",
-                "模型看到的輸出不超過 2000 行 / 50 KB；更長的內容會寫入 `tmp/` 並回報路徑。",
-                "`tmp/` 是暫存區：不會出現在檔案庫、@ 提及、預覽與備份中，超過七天的項目會在啟動時清除。",
-                "沒有結構性預算：除了瀏覽器記憶體，唯一的硬性界線是你傳入的 `timeoutMs`。",
-                "腳本與 `chrome.*` 隔離，但網路存取依設計不設限制。把腳本當成一次工具呼叫來審視。"
-              ]
             }
           ]
         }

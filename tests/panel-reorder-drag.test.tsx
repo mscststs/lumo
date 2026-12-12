@@ -50,7 +50,7 @@ vi.mock('@/components/chat/ChatPanel', () => ({
       focus: vi.fn(),
       getCurrentSessionId: () => null,
           closePanel: () => {},
-      getRoutingState: () => ({ isStreaming: false, hasContent: false }),
+      getRoutingState: () => ({ isBusy: false, hasUserContent: false }),
       applyQuickAction: vi.fn(),
     }));
 

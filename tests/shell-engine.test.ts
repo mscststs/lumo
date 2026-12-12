@@ -66,15 +66,15 @@ describe('shell engine selection', () => {
     expect(normalize(base).shellEngine).toBe('just-bash');
   });
 
-  it('needs both settings, and falls back to just-bash', () => {
+  it('is the setting alone, wherever the VM can run', () => {
     globals.chrome = { offscreen: {} };
     setJspi(true);
     expect(resolveShellEngine({})).toBe('just-bash');
-    expect(resolveShellEngine({ programmaticTools: true })).toBe('just-bash');
+    expect(resolveShellEngine({ shellEngine: 'just-bash' })).toBe('just-bash');
+    expect(resolveShellEngine({ shellEngine: 'unkernel' })).toBe('unkernel');
+    // No JSPI, no VM — the request degrades instead of removing `sh`.
+    setJspi(false);
     expect(resolveShellEngine({ shellEngine: 'unkernel' })).toBe('just-bash');
-    expect(resolveShellEngine({ programmaticTools: true })).toBe('just-bash');
-    expect(resolveShellEngine({ programmaticTools: true, shellEngine: 'unkernel' })).toBe('unkernel');
-    expect(resolveShellEngine({ programmaticTools: true, shellEngine: 'just-bash' })).toBe('just-bash');
   });
 
   it('keeps a switch through a reload even when the retired boolean is still stored', async () => {

@@ -35,7 +35,6 @@ function installSession(initial?: unknown) {
 function request(overrides: Partial<TurnRequest> & { conversationId: string }): TurnRequest {
   return {
     at: 1_000,
-    programmatic: true,
     system: 'You are Lumo.\n\n## Capabilities\n\nbrowser — browser_tabs',
     tools: ['file_read', 'sh'],
     ...overrides,

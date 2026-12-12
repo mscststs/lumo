@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Kézikönyv",
   "title": "Kézikönyv",
-  "description": "Funkcióleírások, integrációs szerződések és a mögöttük lévő korlátok.",
+  "description": "Működés és hibaelhárítás.",
   "indexLabel": "Tartalomjegyzék",
   "backLabel": "Kézikönyv",
   "relatedLabel": "Kapcsolódó",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Forrás",
+  "copyLabel": "Másolás",
+  "copiedLabel": "Másolva",
+  "versionNotice": "A kézikönyv újabb kiadásának fordítása folyamatban van; ez az előző kiadás.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Kezdés",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Képességek",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Korlátok",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Fejlesztők",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Böngésző irányítása",
+      "summary": "Oldalak olvasása, kattintás, űrlapok kitöltése, kérések vizsgálata, szkriptek futtatása. Az oldalsáv bezárásakor a feladat tovább fut.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo kézikönyv",
+              "title": "Böngésző irányítása",
+              "subtitle": "Oldalak olvasása, kattintás, űrlapok kitöltése, kérések vizsgálata, szkriptek futtatása. Az oldalsáv bezárásakor a feladat tovább fut.",
+              "actions": [
+                {
+                  "label": "Modell hozzáadása",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Gyors kezdés",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mit tud",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Oldalak olvasása",
+                  "text": "Oldaltartalom olvasása összefoglalókhoz, fordításhoz és táblázatokhoz. Jelöljön ki szöveget vagy képet, és kérdezzen róla.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Oldalak irányítása",
+                  "text": "Kattintás, űrlapkitöltés és feladatok elvégzése több lapon át. Minden hívás rögzítve van a beszélgetésben.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Eszközök csatlakoztatása",
+                  "text": "Öt beépített böngésző-eszközkészlet, valamint külső MCP-szerverek, más bővítmények és az oldal által biztosított eszközök.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Készségek mentése",
+                  "text": "Mentsen el egy eljárást készségfájlként, és futtassa újra egyetlen mondattal.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Bevitel és kontextus",
+                  "text": "Mellékletek, @ hivatkozások és perjellel kezdődő parancsok. A hosszú szöveg automatikusan mellékletté válik.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Hibaelhárítás",
+                  "text": "Keresse meg az okot a tünet alapján: hitelesítés, a kontextus túlcsordulása, sikertelen eszközhívások, megszakadt háttérben futó válaszok.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Miben más, mint a többi AI-oldalsáv",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Irányítja az oldalt.** Kattint a gombokra, kitölti az űrlapokat, módosítja a kérésfejléceket. Minden eszközhívás, annak argumentumai és eredménye megjelenik a beszélgetésben, és bármikor leállíthatja.",
+                "**A feladatok az oldalsáv bezárása után is folytatódnak.** Befejezéskor értesítés érkezik, az eszköztár ikonja pedig mutatja, hány válasz fut.",
+                "**Kapcsolódik más bővítményekhez.** Más bővítmények a bővítményszolgáltatáson keresztül biztosítanak eszközöket a Lumónak. [Bővítményszolgáltatás](#docs/extension-service)",
+                "**Az oldalak is biztosíthatnak eszközöket.** A WebMCP-oldal regisztrálja a saját eszközeit a Lumónál. [Eszközök csatlakoztatása](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Példautasítások",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Oldal összefoglalása",
+                  "text": "Foglald össze ezt az oldalt öt pontban, és javasolj egy műveletet."
+                },
+                {
+                  "label": "Űrlap kitöltése több lapon",
+                  "text": "Töltsd ki a regisztrációs űrlapot ezen a három lapon. Használd a fájljaimban lévő adatokat, kérdezz rá mindenre, ami nem egyértelmű, és beküldés előtt állj meg."
+                },
+                {
+                  "label": "Kérés kivizsgálása",
+                  "text": "Az iménti kérés 401-et adott vissza. Keresd meg, nézd meg a fejléceket és a cookie-kat, és mondd meg, hol hibázott."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Gyakori kérdések",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Kell API-kulcs?",
+                  "answer": "Igen. Először adjon hozzá egy modellszolgáltatót: OpenAI-kompatibilis, OpenAI Responses, Anthropic, Gemini vagy saját átjáró."
+                },
+                {
+                  "question": "Mely böngészőket támogatja?",
+                  "answer": "A Chrome-ot és az Edge-et. A Firefox forrásból felépíthető, de ott a válasz leáll az oldalsáv bezárásakor."
+                },
+                {
+                  "question": "Elkattinthat rossz helyre az oldalamon?",
+                  "answer": "Minden eszközhívás, annak argumentumai és eredménye látható a beszélgetésben; bármikor leállíthatja, és csökkentheti az eszközlépés-korlátot. Beküldés, fizetés vagy törlés előtt kérje, hogy előbb kérdezzen vissza."
+                },
+                {
+                  "question": "Hol tárolódnak az adataim?",
+                  "answer": "A beszélgetések, a fájlok és a beállítások a bővítmény tárhelyén vannak ebben a böngészőben, és exportálhatók. A modellnek küldött tartalom a beállított szolgáltatón keresztül halad."
+                },
+                {
+                  "question": "Van korlát a készségek számára?",
+                  "answer": "Egy készség egyetlen sorral szerepel a promptban, és csak használatkor olvasódik be teljesen, ezért a készségek száma alig hat a kontextusra."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Hatókör",
+              "text": "Az integrációs szerződést a [Bővítményszolgáltatás · fejlesztés](#docs/extension-service-dev) írja le; a hibákkal a [Korlátok és hibaelhárítás](#docs/limits) foglalkozik."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Gyors kezdés",
+      "summary": "Telepítse a bővítményt, adjon hozzá egy modellt, és küldje el az első üzenetet.",
+      "sections": [
+        {
+          "heading": "Beállítás",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "A bővítmény telepítése",
+                  "detail": "Telepítse a Chrome Web Store-ból vagy az Edge Add-onsból, és rögzítse az ikont az eszköztárhoz."
+                },
+                {
+                  "title": "Az oldalsáv megnyitása",
+                  "detail": "Kattintson az eszköztár ikonjára. Alapértelmezés szerint ablakonként egy beszélgetés van; ha laponként külön beszélgetést szeretne, állítsa a „Személyre szabás → Az oldalsáv hatóköre” beállítást „Lap”-ra."
+                },
+                {
+                  "title": "Modell hozzáadása",
+                  "detail": "Nyissa meg a „Lumo beállítások → Modellek → Szolgáltató hozzáadása” oldalt. Válasszon protokollt, adja meg a végpontot és az API-kulcsot, majd a „Modellek lekérése” gombbal válasszon modellt."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Protokoll kiválasztása",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokoll",
+                "Mikor érdemes használni"
+              ],
+              "rows": [
+                [
+                  "OpenAI-kompatibilis (Chat)",
+                  "Továbbító szolgáltatások, saját üzemeltetésű átjárók, helyi proxyk és kompatibilis végpontok, például az OpenRouter vagy az Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "Az OpenAI Responses API-ja eszközhívással és érveléssel."
+                ],
+                [
+                  "Anthropic",
+                  "A hivatalos Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "A hivatalos Gemini API hosszú kontextussal és képbemenettel."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Egy szolgáltató több modellt is tarthat, mindegyiket saját kontextusablakkal és érvelési erőfeszítéssel. A legördülő listában kiválasztott modell a következő válaszhoz lesz használva."
+            }
+          ]
+        },
+        {
+          "heading": "Példautasítások",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "A modell tájékoztatása",
+                  "text": "Írd le, mire vagy képes most: melyik oldalon vagyok, és milyen eszközök érhetők el."
+                },
+                {
+                  "label": "Feladat futtatása",
+                  "text": "Alakítsd Markdownná az oldalon lévő táblázatot, mentsd data.md néven, és jelentsd a fejléceket és a sorok számát."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Modell nélkül",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Amikor az oldalsáv azt jelzi, hogy „Nincsenek beállított modellek”, a mellette lévő gombbal nyithatja meg a modellbeállításokat. Modell nélkül semmit nem lehet elküldeni; a helyi menü műveletei csak beírják a tartalmat a beviteli mezőbe."
+            }
+          ]
+        },
+        {
+          "heading": "Gyakori hibák",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: ellenőrizze az API-kulcsot, a végpontot és a fiók egyenlegét.",
+                "404 vagy „model not found”: a modell azonosítója nem egyezik a szolgáltatóéval; a „Modellek lekérése” gombbal válassza ki újra.",
+                "Megtelt a kontextus: engedélyezze a tömörítést, futtassa a `/compact` parancsot, vagy váltson nagyobb kontextusablakú modellre.",
+                "Más problémákkal a [Korlátok és hibaelhárítás](#docs/limits) foglalkozik."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "A beszélgetés funkciói",
+      "summary": "Bevitel, válaszvezérlés, kontextus és előzmények.",
+      "sections": [
+        {
+          "heading": "A beviteli mező",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Az Enter küld. A „Személyre szabás → Küldésbillentyű” beállításban bármilyen módosító + Enter kombinációra átállítható.",
+                "Képek: húzza be, illessze be, vagy válassza ki a mellékletgombbal. A látásra nem képes modell automatikusan OCR-t használ.",
+                "Fájlok: húzza be az oldalsávba, vagy gépelje be a `@` jelet, és válasszon egy mentett fájlt.",
+                "Oldalak: gépelje be a `@` jelet, és válasszon lapot, hogy az az oldal legyen a kontextus.",
+                "Parancsok: gépelje be a `/` jelet a beépített parancsokhoz és az egyéni kifejezésekhez.",
+                "Hosszú szöveg: a beállított hosszt meghaladó szöveg szövegmellékletté válik, és nem tölti ki a beviteli mezőt."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Válaszvezérlés",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Leállítás**: megszakítja a generálást; ami elkészült, megmarad.",
+                "**Újra**: ugyanazt a kérdést futtatja újra.",
+                "**Szerkesztés és újraküldés**: módosítja a kérdést, és onnan futtatja újra.",
+                "**Sorba állítás**: küldés futó válasz közben. Alapértelmezés szerint az üzenet a következő eszközhívás után kerül be; azonnali megszakításra is beállítható.",
+                "**Verziók**: az újragenerált válaszok mind megmaradnak, és közöttük váltani lehet."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontextus és használat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "A beviteli mező fölötti gyűrű mutatja a kontextus használatát. A korlát közelében a régebbi előzmények összefoglalóvá tömörülnek.",
+                "Az `/compact` parancs azonnal tömörít; egy elválasztó jelöli, hol történt.",
+                "A tokenhasználat a „Személyre szabás → Üzeneteszköztár” alatt kapcsolható be; bemenetet, kimenetet, gyorsítótár-olvasást és érvelést mutat."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "A tömörítési tartalék és a megtartott legutóbbi tokenek a „Végrehajtás → Kontextustömörítés” alatt állíthatók. Hosszú feladatoknál érdemes korábban tömöríteni, nem később."
+            }
+          ]
+        },
+        {
+          "heading": "Előzmények",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Az előzmények felül nyithatók meg; keresést és törlést is kezelnek. A háttérben még futó beszélgetések meg vannak jelölve.",
+                "Minden oldalsáv saját piszkozatot tart, így a lapváltás vagy az oldalsáv újranyitása nem veszíti el a piszkozatot.",
+                "Az előzmények és a fájlok a „Névjegy → Tárhely” alatt törölhetők, ahol a tényleges használat is látszik."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mennyi ideig fut egy válasz",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Egy válasz több eszközhívást is indíthat; a korlát a „Végrehajtás → Eszközlépés-korlát” alatt állítható. A korlát elérésekor a válasz leáll, és megtartja, ami elkészült."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Egy feladat gyakran több tucat eszközhívást tartalmaz. A korlát a végrehajtás költségét és idejét szabályozza."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Oldal olvasása",
+      "summary": "Tartalom olvasása a helyi menüből és oldalhivatkozásokkal.",
+      "sections": [
+        {
+          "heading": "Helyi menü",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Hol kattint",
+                "Műveletek"
+              ],
+              "rows": [
+                [
+                  "Üres oldalterület",
+                  "Oldal összefoglalása, oldal fordítása, kulcspontok kinyerése, strukturált adatok kinyerése, oldal magyarázata"
+                ],
+                [
+                  "Kijelölt szöveg",
+                  "Kérdezés, fordítás, magyarázat vagy összefoglalás a kijelölésről"
+                ],
+                [
+                  "Egy kép",
+                  "Kérdezés a képről, a kép leírása, a szöveg kinyerése"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Az eredmények az oldalsávon jelennek meg. Az azonnal megválaszolható tartalom elküldésre kerül; amit még ki kell egészítenie, az előbb a beviteli mezőbe íródik."
+            }
+          ]
+        },
+        {
+          "heading": "Mit olvas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A Lumo az oldal kisegítő lehetőségekhez készült pillanatképét olvassa: gombneveket, beviteli címkéket és hivatkozási célokat."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Az elemek görgetés vagy újratördelés után is megtalálhatók: a hivatkozás az elemhez kötődik újra, nem rögzített koordinátákhoz."
+            }
+          ]
+        },
+        {
+          "heading": "Oldalhivatkozások",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Gépelje be a `@` jelet, és válasszon lapot, hogy az a lap legyen a válasz kontextusa.",
+                "Egy új beszélgetés alapértelmezés szerint tartalmazza az aktuális oldalt; ez a „Személyre szabás → Lap csatolása a bevitelhez” alatt kapcsolható ki.",
+                "Fájlok és képek kontextusként behúzhatók."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Képek",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A látásra képes modell közvetlenül olvassa a képeket. Enélkül válasszon látásmodellt a „Képfelismerés (OCR)” alatt, és a kép előbb szöveges leírássá alakul. Képernyőképek, plakátok és lefotózott táblázatok is működnek."
+            }
+          ]
+        },
+        {
+          "heading": "Olvashatatlan oldalak",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "A `chrome://` oldalak, a bővítményáruházak és a beépített PDF-megjelenítő nem engednek be injektált szkriptet. Az eltérő eredetű iframe-ek tartalma általában szintén nem olvasható. Ilyenkor illessze be a tartalmat a beszélgetésbe."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Oldal irányítása",
+      "summary": "Kattintások, űrlapok és munka több lapon át, minden lépés rögzítésével.",
+      "sections": [
+        {
+          "heading": "Támogatott műveletek",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kattintás, gépelés, kiválasztás és görgetés, az elem megjelenésére várva a folytatás előtt.",
+                "Váltás a lapok között egy több oldalon átívelő folyamat elvégzéséhez.",
+                "Hálózati kérések vizsgálata és módosítása: tiltás URL alapján, átirányítások és kérésfejlécek módosítása.",
+                "Valódi bevitel szimulálása, a kisegítő lehetőségek fájának olvasása, teljes oldalas képernyőképek, eszköz- és hálózati feltételek váltása.",
+                "Letöltések, könyvjelzők, előzmények és cookie-k kezelése."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mi kerül rögzítésre",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Minden eszközhívás rögzítve van a beszélgetésben az argumentumaival, eredményével és hibáival.",
+                "A leállítás azonnal megszakítja a végrehajtást; a befejezett műveletek nem állnak vissza.",
+                "Ha egy elem hiányzik, az oldal megváltozott vagy hiányzik egy engedély, az ok bekerül az eszköz eredményébe.",
+                "A válaszonkénti eszközlépés-korlát a „Végrehajtás” alatt állítható."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "A jobb eredményért",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Cselekvés előtt olvassa el az oldal szerkezetét.",
+                "Írja le a lépéseket sorrendben: kitöltés, ellenőrzés, majd beküldés, a beküldést külön kiemelve.",
+                "Mondja meg, mely mezőkben dönthet szabadon, és melyekről kérdeznie kell.",
+                "Mentse el az ismétlődő eljárást készségként."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Példautasítások",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Folyamat elvégzése",
+                  "text": "Ez a három lap egy regisztrációs folyamat. Olvasd el, mire van szüksége az egyes oldalaknak, majd töltsd ki a fájljaimból. Sorold fel, ami nem egyértelmű, és kérdezz; beküldés előtt állj meg."
+                },
+                {
+                  "label": "Hiba diagnosztizálása",
+                  "text": "Az oldal egyik kérése 500-at adott vissza betöltés közben. Rögzítsd a fejléceit és a válasz törzsét, javítsd ki, próbáld újra, és mondd meg, mit változtattál."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Korlátok",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "A Lumo a böngésző meglévő bejelentkezési állapotát használja, és nem tudja megkerülni a captchákat vagy a botvédelmet. A fizető, törlő vagy beküldő műveletek futás közben megerősítést kérnek. A `chrome://` oldalak nem irányíthatók."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Eszközök csatlakoztatása",
+      "summary": "Öt beépített eszközkészlet, valamint külső MCP-szerverek, más bővítmények és az oldalak által biztosított eszközök.",
+      "sections": [
+        {
+          "heading": "Beépített eszközök",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Eszközkészlet",
+                "Mit fed le"
+              ],
+              "rows": [
+                [
+                  "Böngészőmag",
+                  "Lapok, ablakok, könyvjelzők, előzmények, cookie-k, letöltések"
+                ],
+                [
+                  "Oldalinterakció",
+                  "Oldalszöveg, kisegítő lehetőségek pillanatképe, kattintások, űrlapok, képernyőképek, szkriptfuttatás"
+                ],
+                [
+                  "Hálózatfigyelő",
+                  "Kérések rögzítése, tiltás és átirányítás URL alapján, kérésfejlécek"
+                ],
+                [
+                  "Fejlett hibakeresés",
+                  "Szimulált bevitel, kisegítő lehetőségek fája, teljes oldalas képernyőképek, eszköz- és hálózatemuláció"
+                ],
+                [
+                  "Fájlkezelő",
+                  "Bővítményfájlok olvasása, írása, szerkesztése és előnézete"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Külső MCP-szerverek",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "A HTTP Streamable és az SSE is támogatott; a csatlakozáshoz adja meg a szerver címét.",
+                "A bejelentkezést igénylő szerverek OAuth 2.1-et használnak. Kattintson a „Bejelentkezés” gombra, fejezze be a jóváhagyást a böngészőben, és a token automatikusan frissül.",
+                "`Authorization` fejléc közvetlenül is beállítható; ilyenkor az automatikus bejelentkezés nem használatos.",
+                "Egy eszköz használatát teljes egészében a szerver leírása határozza meg."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Más bővítmények",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Más bővítményeket a bővítményszolgáltatáson keresztül lehet csatlakoztatni: MCP fölött egy szolgáltató bővítmény átadhatja a funkcióit a Lumónak. Telepítés után a szolgáltatót a „MCP → Bővítmények” alatt kell hozzáadni. [Bővítményszolgáltatás](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Oldalak által biztosított eszközök",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A WebMCP-t támogató oldal regisztrálja az eszközeit a böngészőnél. A „MCP → WebMCP” listázza, milyen eszközöket biztosít az aktuális lap. A lap bezárásakor ezek megszűnnek."
+            }
+          ]
+        },
+        {
+          "heading": "Túl sok eszköz",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kapcsolja ki a nem használt szervereket; kevesebb eszköz mellett ritkábban választ a modell rosszat.",
+                "Programozott eszközök engedélyezésekor a lista egyetlen `sh`-ra és néhány fájlkezelő eszközre szűkül; a kapcsoló a „Végrehajtás” alatt van.",
+                "Az eszközlépés-korlát is csökkenthető."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Készségek és parancsok",
+      "summary": "Mentsen el egy állandó eljárást készségként, és a gyakran használt szöveget parancsként.",
+      "sections": [
+        {
+          "heading": "Készségek",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A készség egy mappa, benne egy `SKILL.md` fájllal, amely megadja a nevét, célját, a használat feltételeit és a lépéseket. A prompt csak az indexet tartalmazza; a törzs a készség használatakor olvasódik be."
+            }
+          ]
+        },
+        {
+          "heading": "Készség telepítése",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Az importáló megnyitása",
+                  "detail": "„Fájlok → Készségek → Készségek importálása”."
+                },
+                {
+                  "title": "Forrás kiválasztása",
+                  "detail": "ZIP, helyi mappa, behúzott elem vagy GitHub-tároló címe."
+                },
+                {
+                  "title": "Átnézés, majd telepítés",
+                  "detail": "Az importáló listázza a talált készségeket, azok licencét és az ellenőrzés eredményét; a kijelölésükkel telepíthet."
+                },
+                {
+                  "title": "Használat",
+                  "detail": "Írja le a feladatot, vagy nevezze meg a készséget a `/skill:<name>` formában."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Parancsok",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Beépített: a `/new` beszélgetést indít, a `/compact` tömöríti a kontextust, az `/exit` bezárja az oldalsávot.",
+                "Egyéni: a „Parancsok” alatt állítson be egy kiváltó szót és a szöveget, amire kiegészül, például `/fy` a „fordítás kínaira” szöveghez.",
+                "Készségparancsok: minden készség kap egy `/skill:<name>` parancsot."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mikor érdemes készséget írni",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Amikor ugyanazokat a lépéseket másodszor is el kell magyarázni, írja meg őket készségként. Adja meg a bemenetet, a lépéseket és azt, mi számít befejezettnek; utána egyetlen mondat elég, és egy eljárás megosztása megbízhatóbb, mint a promptok másolása."
+            }
+          ]
+        },
+        {
+          "heading": "Figyelmeztetés",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Egy készség cselekvésre utasíthatja a modellt. Telepítés előtt olvassa el a `SKILL.md` fájlt, és csak megbízható forrásból telepítsen. A már nem használt készségeket a „Fájlok → Készségek” alatt törölheti."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Korlátok és hibaelhárítás",
+      "summary": "Tünet alapján keresse meg az okot és a megoldást.",
+      "sections": [
+        {
+          "heading": "Gyakori problémák",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Tünet",
+                "Ok",
+                "Mit tegyen"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Érvénytelen API-kulcs, hibás végpont vagy nincs egyenleg a fiókon",
+                  "Adja meg újra az API-kulcsot a „Modellek” alatt, és ellenőrizze a címet és az egyenleget"
+                ],
+                [
+                  "404 vagy „model not found”",
+                  "A modell azonosítója nem egyezik a szolgáltatóéval",
+                  "Válassza ki újra a „Modellek lekérése” gombbal, vagy kövesse a szolgáltató dokumentációját"
+                ],
+                [
+                  "Megtelt a kontextus",
+                  "A beszélgetés túllépi a modell kontextusablakát",
+                  "Engedélyezze a tömörítést, futtassa a `/compact` parancsot, vagy váltson nagyobb ablakú modellre"
+                ],
+                [
+                  "Elérte az eszközlépés-korlátot",
+                  "A feladat túl sok lépésből áll, vagy a modell ismétli önmagát",
+                  "Növelje a korlátot, vagy ossza fel a feladatot"
+                ],
+                [
+                  "Egy eszköz folyton hibázik",
+                  "Az oldal megváltozott, az elem a képernyőn kívül van, vagy hiányzik egy engedély",
+                  "Nyissa ki az eszköz eredményét, hogy lássa a hibát; cselekvés előtt olvassa el az oldalt"
+                ],
+                [
+                  "A kép nem küldhető el",
+                  "A modell nem lát, és az OCR ki van kapcsolva",
+                  "Válasszon látásmodellt a „Képfelismerés (OCR)” alatt"
+                ],
+                [
+                  "A bővítmény azt jelzi: „Jóváhagyás szükséges”",
+                  "A Lumo nincs jóváhagyva a szolgáltató bővítményben",
+                  "Kattintson a kártyán az „Engedélyezés” gombra, és fejezze be a szolgáltatónál"
+                ],
+                [
+                  "A válasz leáll az oldalsáv bezárásakor",
+                  "A „Végrehajtás → Az oldalsáv bezárásakor” beállítás „Megszakítás”-ra áll",
+                  "Állítsa „Futás folytatása”-ra"
+                ],
+                [
+                  "Nincs értesítés a háttérfeladatról",
+                  "Az értesítések „Soha” értékre állnak, vagy a rendszerértesítések ki vannak kapcsolva",
+                  "Állítsa az „Értesítés befejezéskor” beállítást „Távollétkor” vagy „Mindig” értékre"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mire nem képes",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "A `chrome://` oldalak, a bővítményáruházak és a beépített PDF-megjelenítő nem olvashatók.",
+                "Az eltérő eredetű iframe-ek tartalma általában nem olvasható.",
+                "A captchákat, a botvédelmet és az oldal által beállított automatizálási szabályokat nem kerüli meg.",
+                "A Firefox nem tud háttérben dolgozni; az oldalsáv bezárásakor a válasz leáll.",
+                "A programozott eszközszkriptek az oldalsávon belül futnak; egy végtelen ciklus lefagyasztja a felületet, és nem állítható le."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "A háttérmunkához Chrome vagy Edge kell. Az adatok, a biztonsági mentések és a törlés a „Névjegy” alatt találhatók. Az integrációs szerződést a [Bővítményszolgáltatás · fejlesztés](#docs/extension-service-dev) írja le."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Bővítményszolgáltatás",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Bővítményszolgáltatás · fejlesztés",
       "summary": "A bővítményszolgáltatások mögötti protokollszerződés: két olvasó/cselekvő üzenet az L0 szinten, szabványos MCP egy runtime Porton az L1 szinten, és a szolgáltatónak betartandó szabályok.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "A Lumo Userscripts az első szolgáltató, amely erre a szerződésre épül: próba, pufferelt Port-átvitel, szabályzatvezérelt eszközfelület, jóváhagyási sor, audit és az írások sebességkorlátozása. [A forrás megtekintése](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programozott eszközök",
-      "summary": "Egyetlen héj több tucat eszközdeklaráció helyett: fűzd csőbe egymás után az MCP-hívásokat, tartsd a köztes eredményeket fájlokban, és szkripteld az ismétlődő részeket.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Mit változtat a kapcsoló",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Terület",
-                "Ki (alapértelmezett)",
-                "Be"
-              ],
-              "rows": [
-                [
-                  "A modell eszközlistája",
-                  "Minden MCP-eszköz, képességenként egy (`browser_tabs`, `page_snapshot`, …)",
-                  "Négy eszköz: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP-szerverek",
-                  "A modell közvetlenül hívja őket",
-                  "Héjparancsként érhetők el (`mcp call <tool>`)"
-                ],
-                [
-                  "Összeállítás",
-                  "Egyszerre egy hívás, minden eredmény visszakerül a modellhez",
-                  "A csövek, ciklusok és szkriptek helyben futnak; csak az eredmény kerül vissza"
-                ],
-                [
-                  "Előzmények",
-                  "Olvasható",
-                  "Mindkét irányban olvasható; a régi körök változatlanul újrajátszódnak"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "A mód kikapcsolása pontosan visszaállítja a lapos listát. A mód része a beszélgetés ujjlenyomatának, így egy kör soha nem folytatódik olyan eszközfelület mellett, amellyel nem íródott."
-            }
-          ]
-        },
-        {
-          "heading": "Mi javul",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Egyetlen kör több tucat hívást fűzhet egymáshoz anélkül, hogy mindegyik külön modellfordulót igényelne.",
-                "A szűrés a héjban történik: a `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` és `wc` távol tartják a nagy adatcsomagokat a kontextustól.",
-                "Az eredmények megmaradnak. Az `mcp call … --output tmp/out.json` ugyanabba a fájltárba ír, amelyet a fájleszközök használnak, így a következő parancs vagy a következő kör olvashatja.",
-                "A ciklusok, újrapróbálkozások és párhuzamosság `node -e`-ban íródnak meg, nem pedig hívásonként kérve.",
-                "A prompt képességjegyzéket tartalmaz több tucat eszközséma helyett, így több hely marad a beszélgetésnek."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Példák",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Keress meg egy eszközt, majd csak a sémáját olvasd\nmcp find tabs\nmcp describe browser_tabs\n\n# Láncolj össze két szervert, és csak a címeket tartsd meg\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Független hívások párhuzamos futtatása\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# A képernyőképek fájlba kerülnek; a modell a következő olvasáskor látja a képet\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Hogyan fut",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "A héj a just-bash. A `node -e` JavaScriptet futtat WebAssembly-re fordított QuickJS-ben. Mindkettő az oldalsávban fut, nem távoli homokozóban; semmi nem töltődik fel sehova."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "A fájlrendszer a bővítmény saját fájltára (IndexedDB). A héjban a `/notes.md` és a `file_read`-ban a `notes.md` ugyanaz a fájl.",
-                "A hálózati hozzáférés a bővítmény gazdagép-engedélyét használja — ugyanolyan hatókör, mint egy MCP-szerveré. A szkriptek nem érhetik el a `chrome.*`-ot.",
-                "Az értelmező külön chunk, amely az első `sh` híváskor töltődik be; a mód kikapcsolva hagyása indításkor semmibe nem kerül.",
-                "A `curl`, a `fetch`, a `node`, a `yq`, az `iconv`, az archívumok és a szokásos szöveges eszközök elérhetők. A `TZ` a böngésző időzónáját követi."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Korlátok",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Mielőtt bekapcsolod",
-              "text": "A szkriptek az oldalsávban futnak. Egy szoros ciklus blokkolja a felületet, és a kör megszakítási jelzése nem tudja megszakítani."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Nincsenek socketek (`http`/`net`/`dns`), nincs Python, nincs SQLite, nincsenek symlinkek. HTTP-hez használj `curl`-t vagy `fetch`-et.",
-                "A modell számára látható kimenet legfeljebb 2000 sor / 50 KB; a hosszabb szöveg a `tmp/`-be íródik, és az útvonal kerül jelzésre.",
-                "A `tmp/` ideiglenes terület: rejtve van a Fájlok, az említések, az előnézet és a biztonsági mentések elől, a hét napnál régebbi bejegyzések pedig indításkor törlődnek.",
-                "Nincs szerkezeti keret: a böngésző memóriáján kívül az egyetlen kemény korlát az általad átadott `timeoutMs`.",
-                "A szkriptek el vannak szigetelve a `chrome.*`-tól, de a hálózati hozzáférés tervezés szerint korlátlan. Kezeld a szkriptet eszközhívásként, és nézd át, mit tesz."
-              ]
             }
           ]
         }

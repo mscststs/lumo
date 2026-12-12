@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Manual",
   "title": "Manual",
-  "description": "Ghiduri de funcționalități, contracte de integrare și limitele din spatele lor.",
+  "description": "Cum funcționează și cum se rezolvă problemele.",
   "indexLabel": "Cuprins",
   "backLabel": "Manual",
   "relatedLabel": "Asociate",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Sursă",
+  "copyLabel": "Copiază",
+  "copiedLabel": "Copiat",
+  "versionNotice": "O ediție mai nouă a acestui manual este în curs de traducere; aceasta este ediția anterioară.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Început",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Capabilități",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Limite",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Dezvoltatori",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Operează browserul",
+      "summary": "Citește pagini, face clic, completează formulare, inspectează cereri, rulează scripturi. Când panoul se închide, sarcina continuă să ruleze.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Manualul Lumo",
+              "title": "Operează browserul",
+              "subtitle": "Citește pagini, face clic, completează formulare, inspectează cereri, rulează scripturi. Când panoul se închide, sarcina continuă să ruleze.",
+              "actions": [
+                {
+                  "label": "Adaugă un model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Început rapid",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ce face",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Citește pagini",
+                  "text": "Citește conținutul paginii pentru rezumate, traducere și tabele. Selectează text sau o imagine pentru a întreba despre ea.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Operează pagini",
+                  "text": "Face clic, completează formulare și duce la capăt sarcini în mai multe file. Fiecare apel este înregistrat în conversație.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Conectează instrumente",
+                  "text": "Cinci seturi de instrumente integrate în browser, plus servere MCP externe, alte extensii și instrumente oferite de pagină.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Salvează abilități",
+                  "text": "Salvează o procedură ca fișier de abilitate și ruleaz-o din nou cu o singură frază.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Intrare și context",
+                  "text": "Atașamente, referințe cu @ și comenzi cu bară oblică. Textul lung devine automat un atașament.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Depanare",
+                  "text": "Găsește cauza după simptom: autentificare, depășirea contextului, apeluri de instrument eșuate, răspunsuri din fundal întrerupte.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Prin ce se deosebește de alte bare laterale AI",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Operează pagina.** Face clic pe butoane, completează formulare, modifică antetele cererilor. Fiecare apel de instrument, argumentele și rezultatul lui apar în conversație, iar oprirea este posibilă oricând.",
+                "**Sarcinile continuă după închiderea panoului.** La finalizare se trimite o notificare, iar pictograma din bara de instrumente arată câte răspunsuri rulează.",
+                "**Se conectează la alte extensii.** Alte extensii oferă instrumente către Lumo prin serviciul de extensie. [Serviciu de extensie](#docs/extension-service)",
+                "**Paginile pot oferi instrumente.** O pagină WebMCP își înregistrează propriile instrumente în Lumo. [Conectează instrumente](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Exemple de instrucțiuni",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Rezumă o pagină",
+                  "text": "Rezumă această pagină în cinci puncte și propune o acțiune."
+                },
+                {
+                  "label": "Completează un formular în mai multe file",
+                  "text": "Completează formularul de înregistrare în aceste trei file. Folosește datele din fișierele mele, întreabă-mă despre orice este neclar și oprește-te înainte de trimitere."
+                },
+                {
+                  "label": "Investighează o cerere",
+                  "text": "Cererea de adineauri a returnat 401. Găsește-o, verifică antetele și cookie-urile și spune-mi unde a apărut problema."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Întrebări frecvente",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Este nevoie de o cheie API?",
+                  "answer": "Da. Se adaugă mai întâi un furnizor de modele: compatibil OpenAI, OpenAI Responses, Anthropic, Gemini sau propriul gateway."
+                },
+                {
+                  "question": "Ce browsere sunt acceptate?",
+                  "answer": "Chrome și Edge. Firefox poate fi compilat din sursă, dar un răspuns se oprește la închiderea panoului."
+                },
+                {
+                  "question": "Poate face clic greșit pe pagina mea?",
+                  "answer": "Fiecare apel de instrument, argumentele și rezultatul lui sunt afișate în conversație; oprirea este posibilă oricând și limita de pași ai instrumentelor poate fi coborâtă. Pentru trimiteri, plăți sau ștergeri, cere mai întâi confirmarea."
+                },
+                {
+                  "question": "Unde sunt stocate datele mele?",
+                  "answer": "Conversațiile, fișierele și setările sunt stocate în spațiul de stocare al extensiei din acest browser și pot fi exportate. Conținutul trimis modelului trece prin furnizorul configurat."
+                },
+                {
+                  "question": "Există o limită la abilități?",
+                  "answer": "O abilitate ocupă o singură linie de index în prompt și este citită integral doar când este folosită, așa că numărul de abilități are un efect redus asupra contextului."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Domeniu",
+              "text": "Contractul de integrare este în [Serviciu de extensie · dezvoltare](#docs/extension-service-dev); defecțiunile sunt tratate în [Limite și depanare](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Început rapid",
+      "summary": "Instalează extensia, adaugă un model, trimite primul mesaj.",
+      "sections": [
+        {
+          "heading": "Configurare",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Instalează extensia",
+                  "detail": "Instalează din Chrome Web Store sau Edge Add-ons și fixează pictograma în bara de instrumente."
+                },
+                {
+                  "title": "Deschide panoul",
+                  "detail": "Fă clic pe pictograma din bara de instrumente. Implicit există o conversație pe fereastră; pentru o conversație separată pe filă, setează „Personalizare → Aria panoului lateral” la „Filă”."
+                },
+                {
+                  "title": "Adaugă un model",
+                  "detail": "Deschide „Setări → Modele → Adaugă furnizor”. Alege un protocol, introdu endpointul și cheia API, apoi apasă „Obține modelele” pentru a alege unul."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Alegerea unui protocol",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protocol",
+                "Când se folosește"
+              ],
+              "rows": [
+                [
+                  "Compatibil OpenAI (Chat)",
+                  "Servicii de relay, gateway-uri auto-găzduite, proxy-uri locale și endpointuri compatibile precum OpenRouter sau Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "API-ul Responses al OpenAI, cu apelurile de instrumente și raționamentul lui."
+                ],
+                [
+                  "Anthropic",
+                  "API-ul oficial Claude."
+                ],
+                [
+                  "Google Gemini",
+                  "API-ul oficial Gemini, cu context lung și intrare de imagini."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Un furnizor poate conține mai multe modele, fiecare cu propria fereastră de context și propriul nivel de raționament. Modelul selectat în listă este folosit pentru răspunsul următor."
+            }
+          ]
+        },
+        {
+          "heading": "Exemple de instrucțiuni",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orientarea modelului",
+                  "text": "Descrie ce poți face acum: pe ce pagină sunt și ce instrumente sunt disponibile."
+                },
+                {
+                  "label": "Rulează o sarcină",
+                  "text": "Transformă tabelul din această pagină în Markdown, salvează-l ca data.md și raportează antetele și numărul de rânduri."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Fără un model",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Când panoul afișează „Niciun model configurat”, butonul de alături deschide setările de modele. Fără un model nu se poate trimite nimic; acțiunile din meniul contextual își scriu doar conținutul în câmpul de intrare."
+            }
+          ]
+        },
+        {
+          "heading": "Erori frecvente",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: verifică cheia API, endpointul și soldul contului.",
+                "404 sau „modelul nu a fost găsit”: ID-ul modelului nu corespunde furnizorului; folosește „Obține modelele” pentru a-l alege din nou.",
+                "Context plin: activează compactarea, rulează `/compact` sau treci la un model cu o fereastră de context mai mare.",
+                "Alte probleme sunt tratate în [Limite și depanare](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Funcțiile conversației",
+      "summary": "Intrare, comenzile răspunsului, context și istoric.",
+      "sections": [
+        {
+          "heading": "Câmpul de intrare",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter trimite. În „Personalizare → Tasta de trimitere” se poate schimba în orice tastă modificatoare + Enter.",
+                "Imagini: trage în panou, lipește sau alege prin butonul de atașare. Un model fără vedere folosește automat OCR.",
+                "Fișiere: trage în panou sau scrie `@` și alege un fișier salvat.",
+                "Pagini: scrie `@` și alege o filă pentru a folosi acea pagină ca context.",
+                "Comenzi: scrie `/` pentru comenzile integrate și frazele personalizate.",
+                "Text lung: ce depășește lungimea configurată devine un atașament text și nu umple câmpul de intrare."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Comenzile răspunsului",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Oprește**: întrerupe generarea; ce s-a produs este păstrat.",
+                "**Reîncearcă**: rulează din nou aceeași întrebare.",
+                "**Editează și retrimite**: modifică întrebarea și rulează din nou din acel mesaj.",
+                "**Coadă**: trimite în timp ce un răspuns rulează. Implicit mesajul este inserat după încheierea următorului apel de instrument; poate întrerupe și imediat.",
+                "**Versiuni**: răspunsurile regenerate sunt toate păstrate și se poate comuta între ele."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Context și consum",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Inelul de deasupra câmpului de intrare arată consumul de context. Aproape de limită, istoricul mai vechi este compactat într-un rezumat.",
+                "Rulează `/compact` pentru a compacta imediat; un separator marchează locul unde s-a întâmplat.",
+                "Utilizarea tokenurilor poate fi activată în „Personalizare → Bara de instrumente a mesajului”, arătând intrare, ieșire, citiri din cache și raționament."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezerva și păstrarea pentru compactare se setează în „Execuție → Compactarea contextului”. Pentru sarcini lungi, compactează mai devreme decât mai târziu."
+            }
+          ]
+        },
+        {
+          "heading": "Istoric",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Istoricul se deschide în partea de sus; acceptă căutare și ștergere. Conversațiile care încă rulează în fundal sunt marcate.",
+                "Fiecare panou își păstrează propria ciornă, așa că schimbarea filei sau redeschiderea panoului nu o pierde.",
+                "Șterge istoricul și fișierele din „Despre → Stocare”, care arată și consumul real."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Cât rulează un răspuns",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Un răspuns poate apela instrumente de multe ori; limita se setează în „Execuție → Limita de pași ai instrumentelor”. Când este atinsă, răspunsul se oprește și păstrează ce a finalizat."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "O sarcină include adesea zeci de apeluri de instrument. Limita controlează costul și durata execuției."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Citește o pagină",
+      "summary": "Citește conținut prin meniul contextual și prin referințe la pagini.",
+      "sections": [
+        {
+          "heading": "Meniu contextual",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Unde se face clic",
+                "Acțiuni"
+              ],
+              "rows": [
+                [
+                  "Zonă goală a paginii",
+                  "Rezumă pagina, traduce pagina, extrage punctele cheie, extrage date structurate, explică pagina"
+                ],
+                [
+                  "Text selectat",
+                  "Întreabă despre, traduce, explică sau rezumă selecția"
+                ],
+                [
+                  "O imagine",
+                  "Întreabă despre imagine, descrie-o, extrage textul ei"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezultatele apar în panou. Conținutul la care se poate răspunde direct este trimis; ce are nevoie de mai mult de la tine este scris mai întâi în câmpul de intrare."
+            }
+          ]
+        },
+        {
+          "heading": "Ce citește",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo citește instantaneul de accesibilitate al paginii: numele butoanelor, etichetele câmpurilor și destinațiile linkurilor."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementele rămân localizabile după derulare sau rearanjare: o referință este legată din nou de element, nu de coordonate fixe."
+            }
+          ]
+        },
+        {
+          "heading": "Referințe la pagini",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Scrie `@` și alege o filă pentru a folosi acea pagină în acest răspuns.",
+                "O conversație nouă include implicit pagina curentă; dezactivează asta în „Personalizare → Atașează fila la intrare”.",
+                "Fișierele și imaginile pot fi trase în panou ca context."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Imagini",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Un model de vedere citește imaginile direct. Fără el, alege un model de vedere în „Recunoașterea imaginilor (OCR)” și imaginea este convertită mai întâi într-o descriere text. Capturile de ecran, afișele și tabelele fotografiate funcționează toate."
+            }
+          ]
+        },
+        {
+          "heading": "Pagini care nu pot fi citite",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Paginile `chrome://`, magazinele de extensii și vizualizatorul PDF integrat nu permit scripturi injectate. Conținutul din iframe-uri cu origine diferită de obicei nu poate fi citit nici el. Lipește conținutul în conversație."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Operează o pagină",
+      "summary": "Clicuri, formulare și lucru în mai multe file, cu fiecare pas înregistrat.",
+      "sections": [
+        {
+          "heading": "Acțiuni acceptate",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Face clic, scrie, selectează și derulează, așteptând apariția unui element înainte de a continua.",
+                "Comută între file pentru a duce la capăt un flux care trece prin mai multe pagini.",
+                "Inspectează și modifică cererile de rețea: blochează după URL, schimbă redirecționările și antetele cererilor.",
+                "Simulează intrare reală, citește arborele de accesibilitate, face capturi de ecran pe toată pagina, schimbă condițiile de dispozitiv și de rețea.",
+                "Gestionează descărcările, marcajele, istoricul și cookie-urile."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ce se înregistrează",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Fiecare apel de instrument este înregistrat în conversație cu argumentele, rezultatul și erorile lui.",
+                "Oprirea întrerupe execuția imediat; acțiunile finalizate nu sunt anulate.",
+                "Când un element lipsește, pagina s-a schimbat sau lipsește o permisiune, motivul este scris în rezultatul instrumentului.",
+                "Limita de pași ai instrumentelor pe răspuns se setează în „Execuție”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Îmbunătățirea rezultatului",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Citește structura paginii înainte de a acționa.",
+                "Descrie pașii în ordine: completează, verifică, apoi trimite, cu trimiterea menționată separat.",
+                "Spune ce câmpuri poate decide singur și despre ce trebuie să întrebe.",
+                "Salvează o procedură repetată ca abilitate."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Exemple de instrucțiuni",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Finalizează un flux",
+                  "text": "Aceste trei file formează un flux de înregistrare. Citește ce are nevoie fiecare pagină, apoi completează din fișierele mele. Enumeră ce este neclar și întreabă-mă; oprește-te înainte de trimitere."
+                },
+                {
+                  "label": "Diagnostichează o eroare",
+                  "text": "O cerere de pe această pagină a returnat 500 la încărcare. Capturează antetele și corpul răspunsului, remediază problema, reîncearcă și spune-mi ce ai schimbat."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Limite",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo folosește starea de autentificare existentă din browser și nu poate ocoli captcha-urile sau protecția anti-bot. Operațiile care plătesc, șterg sau trimit au nevoie de confirmare în timpul rulării. Paginile `chrome://` nu pot fi operate."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Conectează instrumente",
+      "summary": "Cinci seturi de instrumente integrate, plus servere MCP externe, alte extensii și instrumente oferite de pagini.",
+      "sections": [
+        {
+          "heading": "Instrumente integrate",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Set de instrumente",
+                "Ce acoperă"
+              ],
+              "rows": [
+                [
+                  "Nucleul browserului",
+                  "File, ferestre, marcaje, istoric, cookie-uri, descărcări"
+                ],
+                [
+                  "Interacțiune cu pagina",
+                  "Textul paginii, instantaneul de accesibilitate, clicuri, formulare, capturi de ecran, executarea de scripturi"
+                ],
+                [
+                  "Monitor de rețea",
+                  "Capturarea cererilor, blocarea și redirecționarea după URL, antetele cererilor"
+                ],
+                [
+                  "Depanare avansată",
+                  "Intrare simulată, arborele de accesibilitate, capturi de ecran pe toată pagina, emularea dispozitivului și a rețelei"
+                ],
+                [
+                  "Manager de fișiere",
+                  "Citește, scrie, editează și previzualizează fișierele extensiei"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Servere MCP externe",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sunt acceptate atât HTTP Streamable, cât și SSE; introdu adresa serverului pentru a te conecta.",
+                "Serverele care cer autentificare folosesc OAuth 2.1. Apasă „Autentificare”, finalizează autorizarea în browser, iar tokenul se reîmprospătează automat.",
+                "Un antet `Authorization` poate fi setat direct; autentificarea automată nu mai este folosită atunci.",
+                "Modul în care este folosit un instrument depinde în întregime de descrierea serverului."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Alte extensii",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Alte extensii se conectează prin serviciul de extensie: prin MCP, o extensie furnizor își poate preda funcțiile către Lumo. După instalarea unui furnizor, adaugă-l în „MCP → Extensii”. [Serviciu de extensie](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Instrumente oferite de pagini",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "O pagină care suportă WebMCP își înregistrează instrumentele în browser. „MCP → WebMCP” listează instrumentele oferite de fila curentă. Când fila se închide, ele sunt eliminate."
+            }
+          ]
+        },
+        {
+          "heading": "Prea multe instrumente",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Oprește serverele pe care nu le folosești; mai puține instrumente reduc șansa ca modelul să aleagă unul greșit.",
+                "Când instrumentele programatice sunt activate, lista se reduce la un `sh` și câteva instrumente de fișiere; comutatorul este în „Execuție”.",
+                "Limita de pași ai instrumentelor poate fi și ea coborâtă."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Abilități și comenzi",
+      "summary": "Salvează o procedură fixă ca abilitate și o formulare frecventă ca comandă.",
+      "sections": [
+        {
+          "heading": "Abilități",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "O abilitate este un dosar care conține un `SKILL.md` ce îi declară numele, scopul, când se folosește și pașii. Promptul conține doar indexul; corpul este citit când abilitatea este folosită."
+            }
+          ]
+        },
+        {
+          "heading": "Instalarea unei abilități",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Deschide importatorul",
+                  "detail": "„Fișiere → Abilități → Importă abilități”."
+                },
+                {
+                  "title": "Alege o sursă",
+                  "detail": "Un ZIP, un dosar local, un fișier tras în panou sau adresa unui depozit GitHub."
+                },
+                {
+                  "title": "Verifică, apoi instalează",
+                  "detail": "Importatorul listează abilitățile găsite, licența lor și rezultatele validării; selectează-le pentru a le instala."
+                },
+                {
+                  "title": "Folosește-o",
+                  "detail": "Descrie sarcina sau numește abilitatea cu `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Comenzi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Integrate: `/new` începe o conversație, `/compact` compactează contextul, `/exit` închide panoul.",
+                "Personalizate: în „Comenzi”, setează un declanșator și textul în care se extinde, de exemplu `/fy` pentru „tradu în chineză”.",
+                "Comenzi de abilitate: fiecare abilitate primește o comandă `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Când se scrie o abilitate",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Când aceiași pași trebuie explicați a doua oară, scrie-i ca abilitate. Precizează intrarea, pașii și ce înseamnă terminat; după aceea o singură frază este suficientă, iar partajarea unei proceduri este mai sigură decât copierea prompturilor."
+            }
+          ]
+        },
+        {
+          "heading": "Atenție",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "O abilitate poate instrui modelul să acționeze. Citește `SKILL.md` înainte de instalare și instalează doar surse în care ai încredere. Șterge abilitățile pe care nu le mai folosești din „Fișiere → Abilități”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Limite și depanare",
+      "summary": "Găsește cauza și soluția după simptom.",
+      "sections": [
+        {
+          "heading": "Probleme frecvente",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Simptom",
+                "Cauză",
+                "Ce se face"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Cheie API invalidă, endpoint greșit sau sold zero în cont",
+                  "Reintrodu cheia API în „Modele” și verifică adresa și soldul"
+                ],
+                [
+                  "404 sau „modelul nu a fost găsit”",
+                  "ID-ul modelului nu corespunde furnizorului",
+                  "Alege-l din nou cu „Obține modelele” sau urmează documentația furnizorului"
+                ],
+                [
+                  "Context plin",
+                  "Conversația depășește fereastra de context a modelului",
+                  "Activează compactarea, rulează `/compact` sau treci la un model cu o fereastră mai mare"
+                ],
+                [
+                  "Limita de pași ai instrumentelor a fost atinsă",
+                  "Sarcina are prea mulți pași sau modelul se repetă",
+                  "Crește limita sau împarte sarcina"
+                ],
+                [
+                  "Un instrument eșuează repetat",
+                  "Pagina s-a schimbat, elementul este în afara ecranului sau lipsește o permisiune",
+                  "Extinde rezultatul instrumentului pentru a citi eroarea; citește pagina înainte de a acționa"
+                ],
+                [
+                  "O imagine nu se trimite",
+                  "Modelul nu are vedere și OCR este oprit",
+                  "Alege un model de vedere în „Recunoașterea imaginilor (OCR)”"
+                ],
+                [
+                  "Extensia afișează „Necesită aprobare”",
+                  "Lumo nu a fost aprobat în extensia furnizor",
+                  "Apasă „Autorizează” pe card și finalizează în furnizor"
+                ],
+                [
+                  "Un răspuns se oprește la închiderea panoului",
+                  "„Execuție → La închiderea panoului lateral” este setat la „Întrerupe”",
+                  "Setează-l la „Continuă rularea”"
+                ],
+                [
+                  "Nicio notificare pentru o sarcină din fundal",
+                  "Notificările sunt setate la „Niciodată” sau notificările de sistem sunt oprite",
+                  "Setează „Notifică la finalizare” la „Când sunt plecat” sau „Întotdeauna”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ce nu poate face",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Paginile `chrome://`, magazinele de extensii și vizualizatorul PDF integrat nu pot fi citite.",
+                "Conținutul din iframe-uri cu origine diferită de obicei nu poate fi citit.",
+                "Captcha-urile, protecția anti-bot și regulile de automatizare impuse de un site nu sunt ocolite.",
+                "Firefox nu poate rula lucru în fundal; un răspuns se oprește la închiderea panoului.",
+                "Scripturile instrumentelor programatice rulează în interiorul panoului; o buclă infinită blochează interfața și nu poate fi oprită."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lucrul în fundal necesită Chrome sau Edge. Datele, copiile de siguranță și ștergerea se află în „Despre”. Contractul de integrare este în [Serviciu de extensie · dezvoltare](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Serviciu de extensie",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Serviciu de extensie · dezvoltare",
       "summary": "Contractul de comunicație din spatele serviciilor de extensie: două mesaje de citire/acțiune pe L0, MCP standard printr-un Port de runtime pe L1 și regulile pe care trebuie să le respecte un furnizor.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts este primul furnizor construit pe acest contract: probă, transport Port cu buffer, suprafață de unelte condusă de politici, coadă de aprobare, audit și limitarea ratei de scriere. [Vezi sursa](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Unelte programatice",
-      "summary": "Un singur shell în loc de zeci de declarații de unelte: înlănțuie apeluri MCP, păstrează rezultatele intermediare în fișiere și scriptează părțile repetitive.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Ce schimbă comutatorul",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Zonă",
-                "Oprit (implicit)",
-                "Pornit"
-              ],
-              "rows": [
-                [
-                  "Lista de unelte a modelului",
-                  "Fiecare unealtă MCP, una per capabilitate (`browser_tabs`, `page_snapshot`, …)",
-                  "Patru unelte: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Servere MCP",
-                  "Apelate direct de model",
-                  "Accesibile ca comenzi de shell (`mcp call <tool>`)"
-                ],
-                [
-                  "Compoziție",
-                  "Un apel o dată, fiecare rezultat se întoarce la model",
-                  "Pipe-uri, bucle și scripturi rulează local; doar rezultatul se întoarce"
-                ],
-                [
-                  "Istoric",
-                  "Lizibil",
-                  "Lizibil în ambele sensuri; turele vechi se redau neschimbate"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Oprirea modului restaurează exact lista plată. Modul face parte din amprenta conversației, așa că o tură nu este reluată niciodată cu o suprafață de unelte cu care nu a fost scrisă."
-            }
-          ]
-        },
-        {
-          "heading": "Ce se îmbunătățește",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "O singură tură poate înlănțui zeci de apeluri fără a consuma un drum dus-întors la model pentru fiecare.",
-                "Filtrarea are loc în shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` și `wc` țin volumele mari de date în afara contextului.",
-                "Rezultatele persistă. `mcp call … --output tmp/out.json` scrie în aceeași bibliotecă de fișiere pe care o folosesc uneltele de fișiere, așa că următoarea comandă sau următoarea tură îl poate citi.",
-                "Buclele, reîncercările și concurența se scriu în `node -e`, nu se cer câte un apel o dată.",
-                "Promptul conține un index de capabilități în loc de zeci de scheme de unelte, lăsând mai mult spațiu pentru conversație."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Exemple",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Descoperă o unealtă, apoi citește doar schema ei\nmcp find tabs\nmcp describe browser_tabs\n\n# Înlănțuie două servere și păstrează doar titlurile\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Rulează apeluri independente în paralel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Capturile de ecran ajung într-un fișier; modelul vede imaginea la următoarea citire\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Cum rulează",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Shell-ul este just-bash. `node -e` rulează JavaScript în QuickJS compilat în WebAssembly. Ambele rulează în panoul lateral, nu într-un sandbox la distanță; nimic nu este încărcat nicăieri."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Sistemul de fișiere este biblioteca proprie de fișiere a extensiei (IndexedDB). `/notes.md` în shell și `notes.md` în `file_read` sunt același fișier.",
-                "Accesul la rețea folosește permisiunea de gazdă a extensiei — aceeași acoperire ca un server MCP. Scripturile nu pot atinge `chrome.*`.",
-                "Interpretorul este un chunk separat, încărcat la primul apel `sh`; lăsarea modului oprit nu costă nimic la pornire.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, arhivele și uneltele de text obișnuite sunt disponibile. `TZ` urmează fusul orar al browserului."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Limite",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Înainte de a-l activa",
-              "text": "Scripturile rulează în panoul lateral. O buclă fără pauze blochează interfața, iar semnalul de anulare al turei nu o poate întrerupe."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Fără socketuri (`http`/`net`/`dns`), fără Python, fără SQLite, fără linkuri simbolice. Folosește `curl` sau `fetch` pentru HTTP.",
-                "Ieșirea vizibilă pentru model este limitată la 2000 de linii / 50 KB; textul mai lung este scris în `tmp/` și calea este raportată.",
-                "`tmp/` este spațiu de lucru: ascuns din Fișiere, mențiuni, previzualizare și copii de siguranță, iar intrările mai vechi de șapte zile sunt eliminate la pornire.",
-                "Nu există un buget structural: în afara memoriei browserului, singura limită strictă este `timeoutMs` pe care îl transmiți.",
-                "Scripturile sunt izolate de `chrome.*`, dar accesul la rețea este nerestricționat prin design. Tratează un script ca pe un apel de unealtă și verifică ce face."
-              ]
             }
           ]
         }

@@ -94,3 +94,49 @@ export function buildPageContextAttachment(
 export function isPageContextAttachment(attachment: TextAttachment): boolean {
   return attachment.kind === 'page-context';
 }
+
+/** First line of the rendered block: `tabId: 42`. */
+const TAB_ID_LINE = /^tabId:[ \t]*(-?\d+)[ \t]*$/m;
+
+/**
+ * The tab an attachment names, or `null` when it names none.
+ *
+ * Read back out of the rendered block rather than carried in a second field: a
+ * draft resumed from an older build, or one dragged between panels, arrives as
+ * the persisted shape, and the block is the only thing every writer agrees on.
+ */
+export function pageContextTabId(attachment: TextAttachment): number | null {
+  if (!isPageContextAttachment(attachment)) return null;
+  const match = TAB_ID_LINE.exec(attachment.content);
+  if (!match) return null;
+  const tabId = Number(match[1]);
+  return Number.isSafeInteger(tabId) ? tabId : null;
+}
+
+/**
+ * Appends `attachment`, or **replaces** the page context already naming the same
+ * tab.
+ *
+ * One chip per tab is the rule because the chip *is* the page identity: two of
+ * them put the same `tabId` block in the prompt twice and show the user two
+ * cards for one page. Replacing rather than ignoring is what lets a second
+ * attach refresh a stale `title`/`url` — the tab may have navigated since the
+ * first chip was made.
+ *
+ * The position of the replaced chip is kept, so the strip does not reshuffle
+ * under the pointer; every other attachment kind is appended untouched.
+ */
+export function mergePageContextAttachment(
+  attachments: readonly TextAttachment[],
+  attachment: TextAttachment,
+): TextAttachment[] {
+  const tabId = pageContextTabId(attachment);
+  if (tabId === null) return [...attachments, attachment];
+
+  const index = attachments.findIndex((existing) => pageContextTabId(existing) === tabId);
+  if (index === -1) return [...attachments, attachment];
+
+  const merged = [...attachments];
+  merged[index] = attachment;
+  return merged;
+}

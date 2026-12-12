@@ -1,16 +1,822 @@
 {
+  "version": 2,
   "navLabel": "Priručnik",
   "title": "Priručnik",
-  "description": "Vodiči kroz značajke, integracijski ugovori i ograničenja koja stoje iza njih.",
+  "description": "Kako radi i kako otkloniti probleme.",
   "indexLabel": "Sadržaj",
   "backLabel": "Priručnik",
   "relatedLabel": "Povezano",
   "capabilitiesLabel": "Mogućnosti",
-  "installLabel": "Instalacija",
+  "installLabel": "Instaliraj",
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Izvor",
+  "copyLabel": "Kopiraj",
+  "copiedLabel": "Kopirano",
+  "versionNotice": "Novije izdanje ovog priručnika prevodi se; ovo je prethodno izdanje.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Početak",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Mogućnosti",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Ograničenja",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Razvijatelji",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Upravljanje preglednikom",
+      "summary": "Čita stranice, klikće, ispunjava obrasce, pregledava zahtjeve, pokreće skripte. Kad se ploča zatvori, zadatak se nastavlja izvršavati.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo priručnik",
+              "title": "Upravljanje preglednikom",
+              "subtitle": "Čita stranice, klikće, ispunjava obrasce, pregledava zahtjeve, pokreće skripte. Kad se ploča zatvori, zadatak se nastavlja izvršavati.",
+              "actions": [
+                {
+                  "label": "Dodajte model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Brzi početak",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Što radi",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Čitanje stranica",
+                  "text": "Čita sadržaj stranice za sažetke, prijevod i tablice. Odaberite tekst ili sliku da biste pitali o njima.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Upravljanje stranicama",
+                  "text": "Klikovi, ispunjavanje obrazaca i dovršavanje zadataka kroz kartice. Svaki se poziv bilježi u razgovoru.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Povezivanje alata",
+                  "text": "Pet ugrađenih skupova alata preglednika, plus vanjski MCP poslužitelji, druga proširenja i alati koje pruža stranica.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Spremanje vještina",
+                  "text": "Spremite postupak kao datoteku vještine i ponovno ga pokrenite jednom rečenicom.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Unos i kontekst",
+                  "text": "Privici, @ reference i naredbe s kosom crtom. Dugačak tekst automatski postaje privitak.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Rješavanje problema",
+                  "text": "Pronađite uzrok prema simptomu: autentifikacija, prekoračenje konteksta, neuspjeli pozivi alata, prekinuti odgovori u pozadini.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Po čemu se razlikuje od drugih AI bočnih ploča",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Upravlja stranicom.** Klikće gumbe, ispunjava obrasce, mijenja zaglavlja zahtjeva. Svaki poziv alata, njegovi argumenti i rezultat pojavljuju se u razgovoru, a možete zaustaviti u svakom trenutku.",
+                "**Zadaci se nastavljaju kad se ploča zatvori.** Po dovršetku se šalje obavijest, a ikona na alatnoj traci pokazuje koliko se odgovora izvršava.",
+                "**Povezuje se s drugim proširenjima.** Druga proširenja daju Lumu alate putem servisa proširenja. [Servis proširenja](#docs/extension-service)",
+                "**Stranice mogu pružati alate.** WebMCP stranica registrira vlastite alate kod Luma. [Povezivanje alata](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Primjeri uputa",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Sažmi stranicu",
+                  "text": "Sažmi ovu stranicu u pet točaka i predloži jednu radnju."
+                },
+                {
+                  "label": "Ispuni obrazac kroz kartice",
+                  "text": "Dovrši obrazac za registraciju u ove tri kartice. Upotrijebi podatke iz mojih datoteka, pitaj me za sve nejasno i zaustavi se prije slanja."
+                },
+                {
+                  "label": "Istraži zahtjev",
+                  "text": "Zahtjev koji je upravo poslan vratio je 401. Nađi ga, provjeri zaglavlja i kolačiće i reci mi gdje je pogriješio."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Česta pitanja",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Treba li mi API ključ?",
+                  "answer": "Da. Najprije dodajte pružatelja modela: OpenAI-kompatibilan, OpenAI Responses, Anthropic, Gemini ili vlastiti pristupnik."
+                },
+                {
+                  "question": "Koji su preglednici podržani?",
+                  "answer": "Chrome i Edge. Firefox se može izgraditi iz izvornog koda, ali se odgovor zaustavlja kad se ploča zatvori."
+                },
+                {
+                  "question": "Može li pogrešno kliknuti na mojoj stranici?",
+                  "answer": "Svaki poziv alata, njegovi argumenti i rezultat prikazuju se u razgovoru; možete zaustaviti u svakom trenutku i smanjiti ograničenje koraka alata. Za slanja, plaćanja ili brisanja zatražite najprije potvrdu."
+                },
+                {
+                  "question": "Gdje se pohranjuju moji podaci?",
+                  "answer": "Razgovori, datoteke i postavke pohranjuju se u pohrani proširenja u ovom pregledniku i mogu se izvesti. Sadržaj poslan modelu prolazi kroz pružatelja kojeg ste konfigurirali."
+                },
+                {
+                  "question": "Postoji li ograničenje broja vještina?",
+                  "answer": "Vještina zauzima jedan redak indeksa u promptu i čita se u cijelosti samo kad se koristi, pa broj vještina malo utječe na kontekst."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Opseg",
+              "text": "Ugovor o integraciji nalazi se u [Servis proširenja · razvoj](#docs/extension-service-dev); pogreške su obrađene u [Ograničenja i rješavanje problema](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Brzi početak",
+      "summary": "Instalirajte proširenje, dodajte model, pošaljite prvu poruku.",
+      "sections": [
+        {
+          "heading": "Postavljanje",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Instalirajte proširenje",
+                  "detail": "Instalirajte iz trgovine Chrome Web Store ili Edge Add-ons i prikvačite ikonu na alatnu traku."
+                },
+                {
+                  "title": "Otvorite ploču",
+                  "detail": "Kliknite ikonu na alatnoj traci. Prema zadanim postavkama postoji jedan razgovor po prozoru; za zaseban razgovor po kartici postavite „Prilagodba → Opseg bočne ploče” na „Kartica”."
+                },
+                {
+                  "title": "Dodajte model",
+                  "detail": "Idite na „Lumo postavke → Modeli → Dodaj pružatelja”. Odaberite protokol, unesite krajnju točku i API ključ, zatim kliknite „Dohvati modele” da biste odabrali model."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Odabir protokola",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokol",
+                "Kada ga koristiti"
+              ],
+              "rows": [
+                [
+                  "OpenAI-compatible (Chat)",
+                  "Usluge posredovanja, vlastiti pristupnici, lokalni proxy poslužitelji i kompatibilne krajnje točke poput OpenRoutera ili Azurea."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI-jev Responses API, s pozivanjem alata i rasuđivanjem."
+                ],
+                [
+                  "Anthropic",
+                  "Službeni Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "Službeni Gemini API, s dugim kontekstom i unosom slika."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Jedan pružatelj može sadržavati nekoliko modela, svaki s vlastitim kontekstnim prozorom i naporom rasuđivanja. Model odabran u padajućem popisu koristi se za sljedeći odgovor."
+            }
+          ]
+        },
+        {
+          "heading": "Primjeri uputa",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Usmjeri model",
+                  "text": "Opiši što sada možeš: na kojoj sam stranici i koji su alati dostupni."
+                },
+                {
+                  "label": "Pokreni zadatak",
+                  "text": "Pretvori tablicu na ovoj stranici u Markdown, spremi je kao data.md i navedi zaglavlja i broj redaka."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bez modela",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kad ploča prikaže „nijedan model nije konfiguriran”, upotrijebite gumb pokraj njega za otvaranje postavki modela. Bez modela ništa se ne može poslati; radnje iz kontekstnog izbornika samo upisuju svoj sadržaj u unos."
+            }
+          ]
+        },
+        {
+          "heading": "Česte pogreške",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: provjerite API ključ, krajnju točku i stanje na računu.",
+                "404 ili „model nije pronađen”: ID modela ne odgovara pružatelju; upotrijebite „Dohvati modele” da biste ga ponovno odabrali.",
+                "Kontekst je pun: omogućite sažimanje, pokrenite `/compact` ili prijeđite na model s većim kontekstnim prozorom.",
+                "Ostali su problemi obrađeni u [Ograničenja i rješavanje problema](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Značajke razgovora",
+      "summary": "Unos, upravljanje odgovorima, kontekst i povijest.",
+      "sections": [
+        {
+          "heading": "Unos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter šalje. U „Prilagodba → Tipka za slanje” može se promijeniti na bilo koji modifikator + Enter.",
+                "Slike: povucite ih, zalijepite ili odaberite gumbom za privitke. Model bez vida automatski koristi OCR.",
+                "Datoteke: povucite ih u ploču ili upišite `@` i odaberite spremljenu datoteku.",
+                "Stranice: upišite `@` i odaberite karticu da biste tu stranicu upotrijebili kao kontekst.",
+                "Naredbe: upišite `/` za ugrađene naredbe i prilagođene izraze.",
+                "Dugačak tekst: sve iznad konfigurirane duljine postaje tekstni privitak i ne ispunjava unos."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Upravljanje odgovorima",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Zaustavi**: prekida generiranje; ono što je već proizvedeno ostaje.",
+                "**Pokušaj ponovno**: ponovno izvršava isto pitanje.",
+                "**Uredi i pošalji ponovno**: promijenite pitanje i ponovno pokrenite od te poruke.",
+                "**Red čekanja**: pošaljite dok odgovor traje. Prema zadanim postavkama poruka se ubacuje nakon što završi sljedeći poziv alata; može i odmah prekinuti.",
+                "**Verzije**: svi ponovno generirani odgovori ostaju spremljeni i mogu se mijenjati."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontekst i korištenje",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Prsten iznad unosa pokazuje korištenje konteksta. Blizu ograničenja starija povijest zamjenjuje se sažetkom.",
+                "Pokrenite `/compact` za trenutačno sažimanje; razdjelnik označava gdje se dogodilo.",
+                "Korištenje tokena može se uključiti pod „Prilagodba → Alatna traka poruke”, što prikazuje ulaz, izlaz, čitanja predmemorije i rasuđivanje."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezerva za sažimanje i zadržani nedavni tokeni postavljaju se pod „Izvršavanje → Sažimanje konteksta”. Za dugačke zadatke sažimajte prije, a ne kasnije."
+            }
+          ]
+        },
+        {
+          "heading": "Povijest",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Povijest otvorite na vrhu; podržava pretraživanje i brisanje. Razgovori koji još rade u pozadini označeni su.",
+                "Svaka ploča čuva vlastitu skicu, pa se promjenom kartice ili ponovnim otvaranjem ploče ne gubi.",
+                "Očistite povijest i datoteke pod „O aplikaciji → Pohrana”, gdje se prikazuje i stvarno korištenje."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Koliko dugo traje odgovor",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Jedan odgovor može više puta pozvati alate; ograničenje se postavlja pod „Izvršavanje → Ograničenje koraka alata”. Kad se dosegne, odgovor se zaustavlja i zadržava sve dovršeno."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Zadatak često uključuje desetke poziva alata. Ograničenje kontrolira trošak i trajanje izvršavanja."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Čitanje stranice",
+      "summary": "Čitanje sadržaja putem kontekstnog izbornika i referenci na stranice.",
+      "sections": [
+        {
+          "heading": "Kontekstni izbornik",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Gdje kliknete",
+                "Radnje"
+              ],
+              "rows": [
+                [
+                  "Prazno područje stranice",
+                  "Sažmi stranicu, prevedi stranicu, izvuci ključne točke, izvuci strukturirane podatke, objasni stranicu"
+                ],
+                [
+                  "Odabrani tekst",
+                  "Pitaj o odabiru, prevedi, objasni ili sažmi odabir"
+                ],
+                [
+                  "Slika",
+                  "Pitaj o slici, opiši je, izvuci njezin tekst"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezultati se prikazuju u ploči. Sadržaj na koji se može odgovoriti izravno šalje se; sve što traži više podataka od vas najprije se upisuje u unos."
+            }
+          ]
+        },
+        {
+          "heading": "Što čita",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo čita snimku pristupačnosti stranice: nazive gumba, oznake unosa i ciljeve poveznica."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementi ostaju pronalažljivi nakon pomicanja ili promjene rasporeda: referenca se ponovno veže na element, a ne na fiksne koordinate."
+            }
+          ]
+        },
+        {
+          "heading": "Reference na stranice",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Upišite `@` i odaberite karticu da biste tu stranicu upotrijebili za ovaj odgovor.",
+                "Novi razgovor prema zadanim postavkama uključuje trenutačnu stranicu; isključite to pod „Prilagodba → Priloži karticu uz unos”.",
+                "Datoteke i slike mogu se povući kao kontekst."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Slike",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Model s vidom čita slike izravno. Bez toga odaberite model s vidom pod „Prepoznavanje slika (OCR)” i slika se najprije pretvara u tekstni opis. Rade snimke zaslona, plakati i fotografirane tablice."
+            }
+          ]
+        },
+        {
+          "heading": "Stranice koje se ne mogu čitati",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` stranice, trgovine proširenja i ugrađeni PDF preglednik ne dopuštaju ubacivanje skripti. Sadržaj u iframeovima s drugog podrijetla obično se također ne može čitati. Umjesto toga zalijepite sadržaj u razgovor."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Upravljanje stranicom",
+      "summary": "Klikovi, obrasci i rad kroz kartice, uz bilježenje svakog koraka.",
+      "sections": [
+        {
+          "heading": "Podržane radnje",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klikće, upisuje, odabire i pomiče, čekajući da se element pojavi prije nastavka.",
+                "Prebacuje između kartica radi dovršavanja toka koji obuhvaća više stranica.",
+                "Pregledava i mijenja mrežne zahtjeve: blokira po URL-u, mijenja preusmjeravanja i zaglavlja zahtjeva.",
+                "Simulira stvarni unos, čita stablo pristupačnosti, snima cijelu stranicu, mijenja uvjete uređaja i mreže.",
+                "Upravlja preuzimanjima, oznakama, poviješću i kolačićima."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Što se bilježi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Svaki poziv alata bilježi se u razgovoru zajedno s argumentima, rezultatom i pogreškama.",
+                "Zaustavi odmah prekida izvršavanje; dovršene radnje ne vraćaju se.",
+                "Kad element nedostaje, stranica se promijenila ili nema dopuštenja, razlog se upisuje u rezultat alata.",
+                "Ograničenje koraka alata po odgovoru postavlja se pod „Izvršavanje”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bolji rezultat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Pročitajte strukturu stranice prije djelovanja.",
+                "Opišite korake po redu: ispuni, provjeri, zatim pošalji, pri čemu slanje navedite zasebno.",
+                "Navedite koja polja smije odlučiti sam i o kojima vas mora pitati.",
+                "Spremite postupak koji se ponavlja kao vještinu."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Primjeri uputa",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Dovrši tok",
+                  "text": "Ove tri kartice čine tok registracije. Pročitaj što svaka stranica traži, zatim to ispuni iz mojih datoteka. Navedi sve nejasno i pitaj me; zaustavi se prije slanja."
+                },
+                {
+                  "label": "Dijagnosticiraj kvar",
+                  "text": "Zahtjev na ovoj stranici vratio je 500 tijekom učitavanja. Zabilježi njegova zaglavlja i tijelo odgovora, ispravi ga, pokušaj ponovno i reci mi što si promijenio."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ograničenja",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo koristi postojeće stanje prijave u pregledniku i ne može zaobići captcha provjere ni zaštitu od botova. Radnje koje plaćaju, brišu ili šalju traže potvrdu tijekom izvršavanja. `chrome://` stranicama ne može se upravljati."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Povezivanje alata",
+      "summary": "Pet ugrađenih skupova alata, plus vanjski MCP poslužitelji, druga proširenja i alati koje pružaju stranice.",
+      "sections": [
+        {
+          "heading": "Ugrađeni alati",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Skup alata",
+                "Što obuhvaća"
+              ],
+              "rows": [
+                [
+                  "Jezgra preglednika",
+                  "Kartice, prozori, oznake, povijest, kolačići, preuzimanja"
+                ],
+                [
+                  "Interakcija sa stranicom",
+                  "Tekst stranice, snimka pristupačnosti, klikovi, obrasci, snimke zaslona, izvršavanje skripti"
+                ],
+                [
+                  "Mrežni monitor",
+                  "Bilježenje zahtjeva, blokiranje i preusmjeravanja po URL-u, zaglavlja zahtjeva"
+                ],
+                [
+                  "Napredno otklanjanje pogrešaka",
+                  "Simulirani unos, stablo pristupačnosti, snimke cijele stranice, emulacija uređaja i mreže"
+                ],
+                [
+                  "Upravitelj datoteka",
+                  "Čitanje, pisanje, uređivanje i pregled datoteka proširenja"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Vanjski MCP poslužitelji",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Podržani su HTTP Streamable i SSE; unesite adresu poslužitelja za povezivanje.",
+                "Poslužitelji koji traže prijavu koriste OAuth 2.1. Kliknite „Prijavi se”, dovršite odobrenje u pregledniku i token se automatski osvježava.",
+                "Zaglavlje `Authorization` može se postaviti izravno; automatska prijava tada se ne koristi.",
+                "Način korištenja alata u cijelosti ovisi o opisu poslužitelja."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Druga proširenja",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Povežite druga proširenja putem servisa proširenja: preko MCP-a pružateljsko proširenje može predati svoje funkcije Lumu. Nakon instalacije pružatelja dodajte ga pod „MCP → Proširenja”. [Servis proširenja](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Alati koje pružaju stranice",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Stranica koja podržava WebMCP registrira svoje alate kod preglednika. „MCP → WebMCP” prikazuje alate koje pruža trenutačna kartica. Kad se kartica zatvori, uklanjaju se."
+            }
+          ]
+        },
+        {
+          "heading": "Previše alata",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Isključite poslužitelje koje ne koristite; manje alata smanjuje vjerojatnost da model odabere pogrešan.",
+                "Kad su uključeni programski alati, popis se svodi na jedan `sh` i nekoliko alata za datoteke; prekidač je pod „Izvršavanje”.",
+                "Ograničenje koraka alata također se može smanjiti."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Vještine i naredbe",
+      "summary": "Spremite ustaljeni postupak kao vještinu, a česte izraze kao naredbu.",
+      "sections": [
+        {
+          "heading": "Vještine",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Vještina je mapa koja sadrži `SKILL.md` u kojem su navedeni naziv, svrha, kada je koristiti i koraci. Prompt nosi samo indeks; tijelo se čita kad se vještina koristi."
+            }
+          ]
+        },
+        {
+          "heading": "Instalacija vještine",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Otvorite uvoznik",
+                  "detail": "„Datoteke → Vještine → Uvezi vještine”."
+                },
+                {
+                  "title": "Odaberite izvor",
+                  "detail": "ZIP, lokalna mapa, ispuštanje ili adresa GitHub repozitorija."
+                },
+                {
+                  "title": "Pregledajte, zatim instalirajte",
+                  "detail": "Uvoznik prikazuje pronađene vještine, njihove licence i rezultate provjere; odaberite ih za instalaciju."
+                },
+                {
+                  "title": "Upotrijebite je",
+                  "detail": "Opišite zadatak ili navedite vještinu s `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Naredbe",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Ugrađene: `/new` započinje razgovor, `/compact` sažima kontekst, `/exit` zatvara ploču.",
+                "Prilagođene: pod „Naredbe” postavite okidač i tekst u koji se razvija, primjerice `/fy` za „prevedi na kineski”.",
+                "Naredbe vještina: svaka vještina dobiva naredbu `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kada napisati vještinu",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kad iste korake treba objasniti drugi put, napišite ih kao vještinu. Navedite ulaz, korake i što se smatra dovršenim; nakon toga dovoljna je jedna rečenica, a dijeljenje jednog postupka pouzdanije je od kopiranja promptova."
+            }
+          ]
+        },
+        {
+          "heading": "Oprez",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Vještina može dati modelu upute za djelovanje. Pročitajte `SKILL.md` prije instalacije i instalirajte samo izvore kojima vjerujete. Izbrišite vještine koje više ne koristite pod „Datoteke → Vještine”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Ograničenja i rješavanje problema",
+      "summary": "Nađite uzrok i rješenje prema simptomu.",
+      "sections": [
+        {
+          "heading": "Česti problemi",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Simptom",
+                "Uzrok",
+                "Što učiniti"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Nevažeći API ključ, pogrešna krajnja točka ili nema sredstava na računu",
+                  "Ponovno unesite API ključ pod „Modeli” i provjerite adresu i stanje računa"
+                ],
+                [
+                  "404 ili „model nije pronađen”",
+                  "ID modela ne odgovara pružatelju",
+                  "Odaberite ga ponovno pomoću „Dohvati modele” ili slijedite dokumentaciju pružatelja"
+                ],
+                [
+                  "Kontekst je pun",
+                  "Razgovor premašuje kontekstni prozor modela",
+                  "Omogućite sažimanje, pokrenite `/compact` ili prijeđite na model s većim prozorom"
+                ],
+                [
+                  "Dosegnuto ograničenje koraka alata",
+                  "Zadatak ima previše koraka ili se model ponavlja",
+                  "Povećajte ograničenje ili razdijelite zadatak"
+                ],
+                [
+                  "Alat stalno ne uspijeva",
+                  "Stranica se promijenila, element je izvan zaslona ili nema dopuštenja",
+                  "Proširite rezultat alata da biste pročitali pogrešku; pročitajte stranicu prije djelovanja"
+                ],
+                [
+                  "Slika se ne šalje",
+                  "Model nema vid i OCR je isključen",
+                  "Odaberite model s vidom pod „Prepoznavanje slika (OCR)”"
+                ],
+                [
+                  "Proširenje prikazuje „potrebno je odobrenje”",
+                  "Lumo nije odobren u pružateljskom proširenju",
+                  "Kliknite „Odobri” na kartici i dovršite postupak u pružatelju"
+                ],
+                [
+                  "Odgovor se zaustavlja kad se ploča zatvori",
+                  "„Izvršavanje → Kad se bočna ploča zatvori” postavljeno je na „Prekini”",
+                  "Postavite na „Nastavi izvršavati”"
+                ],
+                [
+                  "Nema obavijesti za zadatak u pozadini",
+                  "Obavijesti su postavljene na „Nikad” ili su sistemske obavijesti isključene",
+                  "Postavite „Obavijesti po završetku” na „Kad sam odsutan” ili „Uvijek”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Što ne može",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` stranice, trgovine proširenja i ugrađeni PDF preglednik ne mogu se čitati.",
+                "Sadržaj u iframeovima s drugog podrijetla obično se ne može čitati.",
+                "Captcha provjere, zaštita od botova i pravila automatizacije koja postavlja stranica ne zaobilaze se.",
+                "Firefox ne može izvršavati rad u pozadini; odgovor se zaustavlja kad se ploča zatvori.",
+                "Skripte programskih alata izvršavaju se unutar ploče; beskonačna petlja blokira sučelje i ne može se zaustaviti."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Rad u pozadini traži Chrome ili Edge. Podaci, sigurnosne kopije i čišćenje nalaze se pod „O aplikaciji”. Ugovor o integraciji nalazi se u [Servis proširenja · razvoj](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Servis proširenja",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Servis proširenja · razvoj",
       "summary": "Ugovor o komunikaciji iza servisa proširenja: dvije poruke za čitanje i djelovanje na sloju L0, standardni MCP preko Porta u izvršnom okruženju na sloju L1 te pravila kojih se pružatelj mora držati.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts prvi je pružatelj izgrađen na ovom ugovoru: sonda, međuspremljeni transport preko Porta, skup alata vođen pravilima, red za odobravanje, revizija i ograničavanje brzine pisanja. [Pogledajte izvorni kod](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programski alati",
-      "summary": "Jedna ljuska umjesto desetaka deklaracija alata: povezujte MCP pozive u cjevovode, držite međurezultate u datotekama i skriptirajte ponavljajuće dijelove.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Što prekidač mijenja",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Područje",
-                "Isključeno (zadano)",
-                "Uključeno"
-              ],
-              "rows": [
-                [
-                  "Popis alata modela",
-                  "Svaki MCP alat, po jedan za svaku mogućnost (`browser_tabs`, `page_snapshot`, …)",
-                  "Četiri alata: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP poslužitelji",
-                  "Model ih poziva izravno",
-                  "Dostupni kao naredbe ljuske (`mcp call <tool>`)"
-                ],
-                [
-                  "Kompozicija",
-                  "Jedan poziv odjednom, svaki se rezultat vraća modelu",
-                  "Cjevovodi, petlje i skripte izvode se lokalno; vraća se samo rezultat"
-                ],
-                [
-                  "Povijest",
-                  "Čitljiva",
-                  "Čitljiva u oba smjera; stari krugovi reproduciraju se nepromijenjeni"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Isključivanje načina vraća ravni popis točno u prijašnje stanje. Način je dio otiska razgovora, pa se nijedan krug nikada ne nastavlja sa skupom alata s kojim nije zapisan."
-            }
-          ]
-        },
-        {
-          "heading": "Što se poboljšava",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Jedan krug može ulančati desetke poziva bez po jednog povratnog kruga modela za svaki od njih.",
-                "Filtriranje se odvija u ljusci: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` i `wc` drže velike sadržaje izvan konteksta.",
-                "Rezultati se zadržavaju. `mcp call … --output tmp/out.json` piše u istu biblioteku datoteka koju koriste alati za datoteke, pa ih sljedeća naredba ili sljedeći krug može pročitati.",
-                "Petlje, ponovni pokušaji i paralelnost pišu se u `node -e`, a ne traže se poziv po poziv.",
-                "Upit nosi kazalo mogućnosti umjesto desetaka shema alata, ostavljajući više prostora za razgovor."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Primjeri",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Pronađite alat, pa čitajte samo njegovu shemu\nmcp find tabs\nmcp describe browser_tabs\n\n# Povežite dva poslužitelja i zadržite samo naslove\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Pokrenite neovisne pozive paralelno\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Snimke zaslona idu u datoteku; model sliku vidi pri sljedećem čitanju\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Kako se izvodi",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Ljuska je just-bash. `node -e` pokreće JavaScript u QuickJS-u prevedenom u WebAssembly. Oba rade unutar bočne ploče, a ne u udaljenom izoliranom okruženju; ništa se nikamo ne prenosi."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Datotečni sustav vlastita je biblioteka datoteka proširenja (IndexedDB). `/notes.md` u ljusci i `notes.md` u `file_read` ista su datoteka.",
-                "Mrežni pristup koristi ovlaštenje proširenja za hostove — isti doseg kao MCP poslužitelj. Skripte ne mogu dirati `chrome.*`.",
-                "Interpretator je zasebno učitan dio koda koji se dovlači pri prvom pozivu `sh`; isključen način ne stoji ništa pri pokretanju.",
-                "Dostupni su `curl`, `fetch`, `node`, `yq`, `iconv`, arhive i uobičajeni alati za tekst. `TZ` slijedi vremensku zonu preglednika."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Ograničenja",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Prije nego što ga uključite",
-              "text": "Skripte se izvode u bočnoj ploči. Tijesna petlja blokira sučelje, a signal za prekid kruga ne može je zaustaviti."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Nema socketa (`http`/`net`/`dns`), nema Pythona, nema SQLitea, nema simboličkih poveznica. Za HTTP koristite `curl` ili `fetch`.",
-                "Izlaz vidljiv modelu ograničen je na 2000 redaka / 50 KB; dulji se tekst zapisuje u `tmp/` i prijavljuje se putanja.",
-                "`tmp/` je privremeni prostor: skriven od Datoteka, spominjanja, pretpregleda i sigurnosnih kopija, a zapisi stariji od sedam dana brišu se pri pokretanju.",
-                "Nema strukturnog proračuna: osim memorije preglednika, jedino tvrdo ograničenje jest `timeoutMs` koji predate.",
-                "Skripte su izolirane od `chrome.*`, ali je mrežni pristup namjerno neograničen. Tretirajte skriptu kao poziv alata i pregledajte što radi."
-              ]
             }
           ]
         }

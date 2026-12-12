@@ -46,13 +46,25 @@ const ATTACHMENT: TextAttachment = {
   preview: 'quoted paragraph',
 };
 
+/** The page chip a tab-scoped panel seeds itself with. */
+const SEEDED: TextAttachment = {
+  id: 'seeded-1',
+  kind: 'page-context',
+  mediaType: 'text/plain',
+  content: 'tabId: 7',
+  preview: 'Page',
+};
+
 const IMAGE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
+/**
+ * `onSend` reports acceptance, so the stub has to say yes: a refusal is what keeps
+ * the composer's content in place, and that has its own case below.
+ */
 function baseProps() {
   return {
     isStreaming: false,
-    canAcceptImages: true,
-    onSend: vi.fn(),
+    onSend: vi.fn(() => true),
     onStop: vi.fn(),
     isInternalDrag: false,
   };
@@ -124,6 +136,81 @@ describe('ChatInput drafts', () => {
     fireEvent.click(view.getByLabelText('sidebar.send'));
 
     expect(props.onSend).toHaveBeenCalledWith('send me', [IMAGE], [ATTACHMENT]);
+    expect(onDraftChange).toHaveBeenLastCalledWith({
+      text: '',
+      images: [],
+      textAttachments: [],
+    });
+  });
+
+  it('keeps the draft when the panel refuses the send', () => {
+    const onDraftChange = vi.fn();
+    const props = baseProps();
+    const view = render(
+      <ChatInput
+        {...props}
+        onSend={vi.fn(() => false)}
+        onDraftChange={onDraftChange}
+        initialDraft={{ text: 'no model configured', images: [], textAttachments: [] }}
+      />,
+    );
+
+    fireEvent.click(view.getByLabelText('sidebar.send'));
+
+    // The turn was refused (nothing selected), so nothing was sent and nothing may
+    // be destroyed: the text stays in the box and the stored draft stays on disk.
+    expect(view.container.querySelector('textarea')!.value).toBe('no model configured');
+    expect(onDraftChange).not.toHaveBeenCalled();
+  });
+
+  it('separates a page chip the panel seeded from content the user owns', () => {
+    const ref = { current: null as null | import('@/components/chat/ChatInput').ChatInputHandle };
+    const view = render(
+      <ChatInput
+        {...baseProps()}
+        ref={(handle) => {
+          ref.current = handle;
+        }}
+      />,
+    );
+
+    // The chip a tab-scoped panel attaches to its own blank chat is the panel's
+    // identity, not something a send would destroy — so it must not read as a
+    // draft, which is what used to stop every right-click action from running.
+    act(() => ref.current!.addAutoContextAttachment(SEEDED));
+    expect(ref.current!.hasContent()).toBe(true);
+    expect(ref.current!.hasUserContent()).toBe(false);
+
+    // A chip the user adds is theirs, and reads as content from then on.
+    act(() => ref.current!.addTextAttachment(ATTACHMENT));
+    expect(ref.current!.hasUserContent()).toBe(true);
+    view.unmount();
+  });
+
+  it('empties the whole composer when a sent action takes it', () => {
+    const onDraftChange = vi.fn();
+    const ref = { current: null as null | import('@/components/chat/ChatInput').ChatInputHandle };
+    render(
+      <ChatInput
+        {...baseProps()}
+        ref={(handle) => {
+          ref.current = handle;
+        }}
+        onDraftChange={onDraftChange}
+        initialDraft={{ text: 'half a thought', images: [IMAGE], textAttachments: [ATTACHMENT] }}
+      />,
+    );
+
+    act(() => {
+      ref.current!.addAutoContextAttachment(SEEDED);
+      ref.current!.clearComposer();
+    });
+
+    // Everything goes, not just the seeded chip: the click was the instruction,
+    // and anything left behind would attach itself to the user's next message.
+    expect(ref.current!.hasContent()).toBe(false);
+    expect(ref.current!.hasUserContent()).toBe(false);
+    // Reported synchronously, so an unmount cannot resurrect the replaced draft.
     expect(onDraftChange).toHaveBeenLastCalledWith({
       text: '',
       images: [],

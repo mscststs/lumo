@@ -3,7 +3,7 @@
  *
  * `Conversation.systemPrompt` is the *snapshot*: the user's own identity text,
  * the one part of a turn that is stored. Everything else — rules, capability
- * index, programmatic strategy, skills index, runtime context — is derived per
+ * index, shell strategy, skills index, runtime context — is derived per
  * request and exists only for the length of that request. That is the right
  * runtime design and the wrong debugging story: the debug page could only ever
  * show the snapshot, so a prompt regression was invisible to everyone except the
@@ -37,8 +37,6 @@ export interface TurnRequest {
   conversationId: string;
   /** When the request was built. */
   at: number;
-  /** Whether programmatic mode replaced the flat tool list. */
-  programmatic: boolean;
   /** The assembled system prompt, verbatim. */
   system: string;
   /** Names of the tools declared to the model for this request. */

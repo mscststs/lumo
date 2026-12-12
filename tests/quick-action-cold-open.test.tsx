@@ -60,12 +60,20 @@ vi.mock('@/components/chat/ChatMessageList', () => ({ ChatMessageList: () => nul
 vi.mock('@/components/chat/ConversationFiles', () => ({ ConversationFiles: () => null }));
 vi.mock('@/components/chat/ConversationHistory', () => ({ ConversationHistory: () => null }));
 
+/**
+ * The prompt the panel resolves for an action.
+ *
+ * `i18nMock` echoes keys, so what reaches the composer is the action's prompt
+ * path — the contract between the registry entry and the copy the user gets.
+ */
+const TRANSLATE_PROMPT = 'sidebar.quickActionPrompt.translatePage';
+const EXPLAIN_PROMPT = 'sidebar.quickActionPrompt.explainPage';
+
 function pending(overrides: Partial<ContextMenuPendingData> = {}): ContextMenuPendingData {
   return {
     actionId: 'lumo-page-translate',
     type: 'page',
     pageContext: { tabId: 7, title: 'Example', url: 'https://example.com' },
-    prompt: 'translate this',
     autoSend: true,
     timestamp: Date.now(),
     ...overrides,
@@ -130,7 +138,7 @@ describe('ChatPanel quick action on cold open', () => {
 
     expect(handleSend).toHaveBeenCalledTimes(1);
     const [input, images, attachments] = handleSend.mock.calls[0]!;
-    expect(input).toBe('translate this');
+    expect(input).toBe(TRANSLATE_PROMPT);
     expect(images).toEqual([]);
     // The page context must ride along so the model knows which tab it is on.
     expect(attachments).toHaveLength(1);
@@ -158,8 +166,8 @@ describe('ChatPanel quick action on cold open', () => {
     );
 
     act(() => {
-      ref.current!.applyQuickAction(pending({ prompt: 'first' }), 'send');
-      ref.current!.applyQuickAction(pending({ prompt: 'second' }), 'send');
+      ref.current!.applyQuickAction(pending({ actionId: 'lumo-page-translate' }), 'send');
+      ref.current!.applyQuickAction(pending({ actionId: 'lumo-page-explain' }), 'send');
     });
 
     await act(async () => {
@@ -167,7 +175,7 @@ describe('ChatPanel quick action on cold open', () => {
     });
 
     expect(handleSend).toHaveBeenCalledTimes(1);
-    expect(handleSend.mock.calls[0]![0]).toBe('second');
+    expect(handleSend.mock.calls[0]![0]).toBe(EXPLAIN_PROMPT);
   });
 
   it('still sends when the panel was already warm', async () => {
@@ -195,13 +203,13 @@ describe('ChatPanel quick action on cold open', () => {
     });
 
     act(() => {
-      ref.current!.applyQuickAction(pending({ prompt: 'warm' }), 'send');
+      ref.current!.applyQuickAction(pending(), 'send');
     });
     await act(async () => {
       await new Promise((r) => setTimeout(r, 10));
     });
 
     expect(handleSend).toHaveBeenCalledTimes(1);
-    expect(handleSend.mock.calls[0]![0]).toBe('warm');
+    expect(handleSend.mock.calls[0]![0]).toBe(TRANSLATE_PROMPT);
   });
 });

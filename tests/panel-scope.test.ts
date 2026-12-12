@@ -7,6 +7,7 @@ import {
   parseScopeKey,
   resolveScope,
   sameScope,
+  scopeForMode,
   scopeKey,
   tabScope,
   windowScope,
@@ -31,6 +32,15 @@ describe('panel scope keys', () => {
     expect(scopeLayoutKey(scope)).toBe('w12_splitViewVisible');
     // The turn host's slot table uses the same shape it always did.
     expect(bindingKey(scope, 0)).toBe('w12:p0');
+  });
+
+  it('resolves a mode and a subject into the scope a panel would take', () => {
+    // The worker addresses a right-click action with this: `panelScope` alone
+    // decides what a panel is about, so the key it writes must be the one the
+    // panel resolves for itself.
+    expect(scopeForMode('window', 12, 34)).toEqual(windowScope(12));
+    expect(scopeForMode('tab', 12, 34)).toEqual(tabScope(12, 34));
+    expect(scopeKey(scopeForMode('tab', 12, 34))).toBe('w12.t34');
   });
 
   it('gives a tab its own namespace in the same format', () => {

@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Manual",
   "title": "Manual",
-  "description": "Feature guides, integration contracts and the limits behind them.",
+  "description": "How it works and how to fix it.",
   "indexLabel": "Contents",
   "backLabel": "Manual",
   "relatedLabel": "Related",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Source",
+  "copyLabel": "Copy",
+  "copiedLabel": "Copied",
+  "versionNotice": "A newer edition of this manual is being translated; this is the previous edition.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Start",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Capabilities",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Limits",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Developers",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Operate the browser",
+      "summary": "Read pages, click, fill forms, inspect requests, run scripts. When the panel closes, the task keeps running.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo manual",
+              "title": "Operate the browser",
+              "subtitle": "Read pages, click, fill forms, inspect requests, run scripts. When the panel closes, the task keeps running.",
+              "actions": [
+                {
+                  "label": "Add a model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Quick start",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "What it does",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Read pages",
+                  "text": "Read page content for summaries, translation and tables. Select text or an image to ask about it.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Operate pages",
+                  "text": "Click, fill forms and complete tasks across tabs. Every call is recorded in the conversation.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Connect tools",
+                  "text": "Five built-in browser tool sets, plus external MCP servers, other extensions and tools provided by the page.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Save skills",
+                  "text": "Save a procedure as a skill file and run it again with one sentence.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Input and context",
+                  "text": "Attachments, @ references and slash commands. Long text becomes an attachment automatically.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Troubleshooting",
+                  "text": "Find the cause by symptom: authentication, context overflow, failed tool calls, interrupted background turns.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "How it differs from other AI sidebars",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**It operates the page.** Click buttons, fill forms, modify request headers. Every tool call, its arguments and its result appear in the conversation, and you can stop at any time.",
+                "**Tasks continue when the panel closes.** A notification is sent on completion, and the toolbar icon shows how many turns are running.",
+                "**It connects to other extensions.** Other extensions provide tools to Lumo through the extension service. [Extension service](#docs/extension-service)",
+                "**Pages can provide tools.** A WebMCP page registers its own tools with Lumo. [Connect tools](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Example instructions",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Summarise a page",
+                  "text": "Summarise this page in five points and suggest one action."
+                },
+                {
+                  "label": "Fill a form across tabs",
+                  "text": "Complete the signup form in these three tabs. Use the details from my files, ask me about anything unclear, and stop before submitting."
+                },
+                {
+                  "label": "Investigate a request",
+                  "text": "The request just now returned 401. Find it, check the headers and cookies, and tell me where it went wrong."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Frequently asked",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Do I need an API key?",
+                  "answer": "Yes. Add a model provider first: OpenAI-compatible, OpenAI Responses, Anthropic, Gemini or your own gateway."
+                },
+                {
+                  "question": "Which browsers are supported?",
+                  "answer": "Chrome and Edge. Firefox can be built from source, but a reply stops when the panel closes."
+                },
+                {
+                  "question": "Can it misclick on my page?",
+                  "answer": "Every tool call, its arguments and its result are shown in the conversation; you can stop at any time and lower the tool step limit. For submissions, payments or deletions, ask it to confirm first."
+                },
+                {
+                  "question": "Where is my data stored?",
+                  "answer": "Conversations, files and settings are stored in the extension's storage in this browser and can be exported. Content sent to the model passes through the provider you configured."
+                },
+                {
+                  "question": "Is there a limit on skills?",
+                  "answer": "A skill takes one index line in the prompt and is read in full only when used, so the number of skills has little effect on context."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Scope",
+              "text": "The integration contract is in [Extension service · development](#docs/extension-service-dev); failures are covered in [Limits and troubleshooting](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Quick start",
+      "summary": "Install the extension, add a model, send the first message.",
+      "sections": [
+        {
+          "heading": "Setup",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Install the extension",
+                  "detail": "Install from the Chrome Web Store or Edge Add-ons and pin the icon to the toolbar."
+                },
+                {
+                  "title": "Open the panel",
+                  "detail": "Click the toolbar icon. There is one conversation per window by default; for a separate conversation per tab, set “Personalization → Side Panel Scope” to “Tab”."
+                },
+                {
+                  "title": "Add a model",
+                  "detail": "Go to “Settings → Models → Add Provider”. Choose a protocol, enter the endpoint and API key, then click “Fetch models” to pick one."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Choosing a protocol",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protocol",
+                "When to use it"
+              ],
+              "rows": [
+                [
+                  "OpenAI-compatible (Chat)",
+                  "Relay services, self-hosted gateways, local proxies, and compatible endpoints such as OpenRouter or Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI's Responses API, with its tool calling and reasoning."
+                ],
+                [
+                  "Anthropic",
+                  "The official Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "The official Gemini API, with long context and image input."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "One provider can hold several models, each with its own context window and reasoning effort. The model selected in the dropdown is used for the next turn."
+            }
+          ]
+        },
+        {
+          "heading": "Example instructions",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orient the model",
+                  "text": "Describe what you can do right now: which page I am on and which tools are available."
+                },
+                {
+                  "label": "Run a task",
+                  "text": "Turn the table on this page into Markdown, save it as data.md, and report the headers and row count."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Without a model",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "When the panel says “no model configured”, use the button next to it to open model settings. Without a model nothing can be sent; context-menu actions only write their content into the input."
+            }
+          ]
+        },
+        {
+          "heading": "Common errors",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: check the API key, the endpoint and the account balance.",
+                "404 or “model not found”: the model ID does not match the provider; use “Fetch models” to choose it again.",
+                "Context full: enable compaction, run `/compact`, or switch to a model with a larger context window.",
+                "Other problems are covered in [Limits and troubleshooting](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Conversation features",
+      "summary": "Input, reply controls, context and history.",
+      "sections": [
+        {
+          "heading": "The input",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter sends. Under “Personalization → Send Key” it can be changed to any modifier + Enter.",
+                "Images: drag in, paste, or pick through the attachment button. A model without vision uses OCR automatically.",
+                "Files: drag into the panel, or type `@` and choose a saved file.",
+                "Pages: type `@` and choose a tab to use that page as context.",
+                "Commands: type `/` for built-in commands and custom phrases.",
+                "Long text: anything past the configured length becomes a text attachment and does not fill the input."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Reply controls",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Stop**: interrupts generation; what has been produced is kept.",
+                "**Retry**: runs the same question again.",
+                "**Edit and resend**: change the question and rerun from that message.",
+                "**Queue**: send while a reply is running. By default the message is inserted after the next tool call ends; it can also interrupt immediately.",
+                "**Versions**: regenerated replies are all kept and can be switched between."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Context and usage",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "The ring above the input shows context usage. Near the limit, older history is compacted into a summary.",
+                "Run `/compact` to compact immediately; a divider marks where it happened.",
+                "Token usage can be turned on under “Personalization → Message Toolbar”, showing input, output, cache reads and reasoning."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Compaction reserve and retention are set under “Execution → Context Compaction”. For long tasks, compact earlier rather than later."
+            }
+          ]
+        },
+        {
+          "heading": "History",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Open history at the top; it supports search and deletion. Conversations still running in the background are marked.",
+                "Each panel keeps its own draft, so switching tabs or reopening the panel does not lose it.",
+                "Clear history and files under “About → Storage”, which also shows actual usage."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "How long a turn runs",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "One turn can call tools many times; the limit is set under “Execution → Tool Step Limit”. When it is reached the turn stops and keeps what it has finished."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "A task often includes dozens of tool calls. The limit controls execution cost and duration."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Read a page",
+      "summary": "Read content through the context menu and page references.",
+      "sections": [
+        {
+          "heading": "Context menu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Where you click",
+                "Actions"
+              ],
+              "rows": [
+                [
+                  "Empty page area",
+                  "Summarise page, translate page, extract key points, extract structured data, explain page"
+                ],
+                [
+                  "Selected text",
+                  "Ask about, translate, explain or summarise the selection"
+                ],
+                [
+                  "An image",
+                  "Ask about the image, describe it, extract its text"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Results appear in the panel. Content that can be answered directly is sent; anything that needs more from you is written into the input first."
+            }
+          ]
+        },
+        {
+          "heading": "What it reads",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo reads the page's accessibility snapshot: button names, input labels and link targets."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elements stay locatable after scrolling or reflow: a reference is rebound to the element, not to fixed coordinates."
+            }
+          ]
+        },
+        {
+          "heading": "Page references",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Type `@` and choose a tab to use that page for this turn.",
+                "A new conversation includes the current page by default; turn it off under “Personalization → Attach Tab to Input”.",
+                "Files and images can be dragged in as context."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Images",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A model with vision reads images directly. Without it, choose a vision model under “Image Recognition (OCR)” and the image is converted to a text description first. Screenshots, posters and photographed tables all work."
+            }
+          ]
+        },
+        {
+          "heading": "Pages that cannot be read",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` pages, extension stores and the built-in PDF viewer do not allow injected scripts. Content inside cross-origin iframes usually cannot be read either. Paste the content into the conversation instead."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Operate a page",
+      "summary": "Clicks, forms and work across tabs, with every step recorded.",
+      "sections": [
+        {
+          "heading": "Supported actions",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Click, type, select and scroll, waiting for an element to appear before continuing.",
+                "Switch between tabs to complete a flow that spans pages.",
+                "Inspect and modify network requests: block by URL, change redirects and request headers.",
+                "Simulate real input, read the accessibility tree, take full-page screenshots, switch device and network conditions.",
+                "Manage downloads, bookmarks, history and cookies."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "What gets recorded",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Every tool call is recorded in the conversation with its arguments, result and errors.",
+                "Stop interrupts execution immediately; completed actions are not reverted.",
+                "When an element is missing, the page changed or permission is missing, the reason is written into the tool result.",
+                "The tool step limit per turn is set under “Execution”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Improving the result",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Read the page structure before acting.",
+                "Describe steps in order: fill, check, then submit, with submission called out separately.",
+                "Say which fields it may decide and which it must ask about.",
+                "Save a repeated procedure as a skill."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Example instructions",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Complete a flow",
+                  "text": "These three tabs are a signup flow. Read what each page needs, then fill it in from my files. List anything unclear and ask me; stop before submitting."
+                },
+                {
+                  "label": "Diagnose a failure",
+                  "text": "A request on this page returned 500 while loading. Capture its headers and response body, fix it, retry, and tell me what you changed."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Limits",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo uses the browser's existing login state and cannot bypass captchas or bot protection. Operations that pay, delete or submit need confirmation while they run. `chrome://` pages cannot be operated."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Connect tools",
+      "summary": "Five built-in tool sets, plus external MCP servers, other extensions and tools provided by pages.",
+      "sections": [
+        {
+          "heading": "Built-in tools",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Tool set",
+                "What it covers"
+              ],
+              "rows": [
+                [
+                  "Browser core",
+                  "Tabs, windows, bookmarks, history, cookies, downloads"
+                ],
+                [
+                  "Page interaction",
+                  "Page text, accessibility snapshot, clicks, forms, screenshots, script execution"
+                ],
+                [
+                  "Network monitor",
+                  "Request capture, blocking and redirects by URL, request headers"
+                ],
+                [
+                  "Advanced debugging",
+                  "Simulated input, accessibility tree, full-page screenshots, device and network emulation"
+                ],
+                [
+                  "File manager",
+                  "Read, write, edit and preview extension files"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "External MCP servers",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "HTTP Streamable and SSE are both supported; enter the server address to connect.",
+                "Servers that require sign-in use OAuth 2.1. Click “Sign in”, finish authorisation in the browser, and the token refreshes automatically.",
+                "An `Authorization` header can be set directly; automatic sign-in is then not used.",
+                "How a tool is used depends entirely on the server's description."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Other extensions",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Connect other extensions through the extension service: over MCP, a provider extension can hand its functions to Lumo. After installing a provider, add it under “MCP → Extensions”. [Extension service](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Tools provided by pages",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A page that supports WebMCP registers its tools with the browser. “MCP → WebMCP” lists the tools the current tab provides. When the tab closes, they are removed."
+            }
+          ]
+        },
+        {
+          "heading": "Too many tools",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Turn off servers you are not using; fewer tools reduce the chance of the model choosing the wrong one.",
+                "With programmatic tools enabled the list collapses into one `sh` and a few file tools; the switch is under “Execution”.",
+                "The tool step limit can also be lowered."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Skills and commands",
+      "summary": "Save a fixed procedure as a skill and frequent wording as a command.",
+      "sections": [
+        {
+          "heading": "Skills",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "A skill is a folder containing a `SKILL.md` that states its name, purpose, when to use it and the steps. The prompt carries only the index; the body is read when the skill is used."
+            }
+          ]
+        },
+        {
+          "heading": "Installing a skill",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Open the importer",
+                  "detail": "“Files → Skills → Import skills”."
+                },
+                {
+                  "title": "Choose a source",
+                  "detail": "A ZIP, a local folder, a drop, or a GitHub repository address."
+                },
+                {
+                  "title": "Review, then install",
+                  "detail": "The importer lists the skills found, their licence and validation results; select them to install."
+                },
+                {
+                  "title": "Use it",
+                  "detail": "Describe the task, or name the skill with `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Commands",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Built-in: `/new` starts a conversation, `/compact` compacts context, `/exit` closes the panel.",
+                "Custom: under “Commands”, set a trigger and the text it expands to, such as `/fy` for “translate into Chinese”.",
+                "Skill commands: each skill gets a `/skill:<name>` command."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "When to write a skill",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "When the same steps need explaining a second time, write them as a skill. State the input, the steps and what counts as done; afterwards one sentence is enough, and sharing one procedure is more reliable than copying prompts."
+            }
+          ]
+        },
+        {
+          "heading": "Caution",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "A skill can instruct the model to act. Read the `SKILL.md` before installing and only install sources you trust. Delete skills you no longer use under “Files → Skills”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Limits and troubleshooting",
+      "summary": "Find the cause and the fix by symptom.",
+      "sections": [
+        {
+          "heading": "Common problems",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Symptom",
+                "Cause",
+                "What to do"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Invalid API key, wrong endpoint, or no account balance",
+                  "Re-enter the API key under “Models” and check the address and balance"
+                ],
+                [
+                  "404 or “model not found”",
+                  "The model ID does not match the provider",
+                  "Choose it again with “Fetch models”, or follow the provider's documentation"
+                ],
+                [
+                  "Context full",
+                  "The conversation exceeds the model's context window",
+                  "Enable compaction, run `/compact`, or switch to a model with a larger window"
+                ],
+                [
+                  "Tool step limit reached",
+                  "The task has too many steps, or the model repeats itself",
+                  "Raise the limit, or split the task"
+                ],
+                [
+                  "A tool keeps failing",
+                  "The page changed, the element is off-screen, or permission is missing",
+                  "Expand the tool result to read the error; read the page before acting"
+                ],
+                [
+                  "An image will not send",
+                  "The model has no vision and OCR is off",
+                  "Choose a vision model under “Image Recognition (OCR)”"
+                ],
+                [
+                  "The extension shows “authorisation required”",
+                  "Lumo has not been approved in the provider extension",
+                  "Click “Authorise” on the card and finish in the provider"
+                ],
+                [
+                  "A reply stops when the panel closes",
+                  "“Execution → When the Side Panel Closes” is set to “Interrupt”",
+                  "Set it to “Keep Running”"
+                ],
+                [
+                  "No notification for a background task",
+                  "Notifications are set to “Never”, or system notifications are off",
+                  "Set “Notify When Done” to “When Away” or “Always”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "What it cannot do",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` pages, extension stores and the built-in PDF viewer cannot be read.",
+                "Content inside cross-origin iframes usually cannot be read.",
+                "Captchas, bot protection and automation rules set by a site are not bypassed.",
+                "Firefox cannot run work in the background; a reply stops when the panel closes.",
+                "Programmatic tool scripts run inside the panel; an infinite loop blocks the interface and cannot be stopped."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Background work needs Chrome or Edge. Data, backups and clearing live under “About”. The integration contract is in [Extension service · development](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Extension service",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Extension service · development",
       "summary": "The wire contract behind extension services: two read/act messages on L0, standard MCP over a runtime Port on L1, and the rules a provider must keep.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts is the first provider built on this contract: probe, buffered Port transport, policy-driven tool surface, approval queue, audit and write rate limiting. [View the source](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programmatic tools",
-      "summary": "One shell instead of dozens of tool declarations: pipe MCP calls together, keep intermediate results in files, and script the repetitive parts.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "What the switch changes",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Area",
-                "Off (default)",
-                "On"
-              ],
-              "rows": [
-                [
-                  "Model tool list",
-                  "Every MCP tool, one per capability (`browser_tabs`, `page_snapshot`, …)",
-                  "Four tools: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP servers",
-                  "Called directly by the model",
-                  "Reachable as shell commands (`mcp call <tool>`)"
-                ],
-                [
-                  "Composition",
-                  "One call at a time, each result returns to the model",
-                  "Pipes, loops and scripts run locally; only the result returns"
-                ],
-                [
-                  "History",
-                  "Readable",
-                  "Readable both ways; old turns replay unchanged"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Turning the mode off restores the flat list exactly. The mode is part of the conversation fingerprint, so a turn is never resumed under a tool surface it was not written with."
-            }
-          ]
-        },
-        {
-          "heading": "What improves",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "One turn can chain dozens of calls without spending a model round trip on each.",
-                "Filtering happens in the shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` and `wc` keep large payloads out of the context.",
-                "Results persist. `mcp call … --output tmp/out.json` writes to the same file library the file tools use, so the next command or the next turn can read it.",
-                "Loops, retries and concurrency are written in `node -e`, not requested one call at a time.",
-                "The prompt carries a capability index instead of dozens of tool schemas, leaving more room for the conversation."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Examples",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Discover a tool, then read only its schema\nmcp find tabs\nmcp describe browser_tabs\n\n# Chain two servers and keep only the titles\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Run independent calls in parallel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Screenshots go to a file; the model sees the image on the next read\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "How it runs",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "The shell is just-bash. `node -e` runs JavaScript in QuickJS compiled to WebAssembly. Both run inside the side panel, not in a remote sandbox; nothing is uploaded anywhere."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "The filesystem is the extension's own file library (IndexedDB). `/notes.md` in the shell and `notes.md` in `file_read` are the same file.",
-                "Network access uses the extension's host permission — the same reach as an MCP server. Scripts cannot touch `chrome.*`.",
-                "The interpreter is a separate chunk, loaded on the first `sh` call; leaving the mode off costs nothing at startup.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, archives and the usual text tools are available. `TZ` follows the browser's time zone."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Limits",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Before you enable it",
-              "text": "Scripts run in the side panel. A tight loop blocks the UI, and the turn's abort signal cannot interrupt it."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "No sockets (`http`/`net`/`dns`), no Python, no SQLite, no symlinks. Use `curl` or `fetch` for HTTP.",
-                "Model-visible output is capped at 2000 lines / 50 KB; longer text is written to `tmp/` and the path is reported.",
-                "`tmp/` is scratch: hidden from Files, mentions, preview and backups, and entries older than seven days are pruned at startup.",
-                "There is no structural budget: apart from browser memory, the only hard limit is the `timeoutMs` you pass.",
-                "Scripts are isolated from `chrome.*`, but network access is unrestricted by design. Treat a script like a tool call and review what it does."
-              ]
             }
           ]
         }

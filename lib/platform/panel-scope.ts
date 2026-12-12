@@ -45,6 +45,23 @@ export function isTabScope(scope: PanelScope): boolean {
   return scope.tabId !== null;
 }
 
+/**
+ * The scope a panel resolves to, for a mode and a subject.
+ *
+ * `usePanelScopeSync` derives the same value from the live document; this is the
+ * pure half of that derivation, for the contexts that have to name a panel
+ * without being it — the worker addressing a right-click action at the panel it
+ * opens (see `contextMenuPendingKey`). One rule in one place, so "which panel is
+ * this setting about" cannot be answered two ways.
+ */
+export function scopeForMode(
+  mode: PanelScopeMode,
+  windowId: number,
+  tabId: number,
+): PanelScope {
+  return mode === 'tab' ? tabScope(windowId, tabId) : windowScope(windowId);
+}
+
 export function sameScope(
   a: PanelScope | null | undefined,
   b: PanelScope | null | undefined,

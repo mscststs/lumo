@@ -46,7 +46,6 @@ vi.mock('@/lib/platform/use-storage-watch', () => ({
 
 const baseProps = {
   isStreaming: false,
-  canAcceptImages: false,
   onSend: vi.fn(),
   onStop: vi.fn(),
   isInternalDrag: false,

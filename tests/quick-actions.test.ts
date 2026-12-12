@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import en from '@/i18n/locales/en.json';
+
 import {
   QUICK_ACTIONS,
   QUICK_ACTION_PARENT_IDS,
@@ -39,6 +41,19 @@ describe('quick action registry', () => {
     // Auto-sending an action with no prompt would fire an empty request.
     for (const action of QUICK_ACTIONS) {
       if (action.autoSend) expect(action.promptKey).toBeTruthy();
+    }
+  });
+
+  it('names copy the bundles actually carry', () => {
+    // Two different readers, two different homes: the worker renders `menu` from
+    // its statically bundled table, the panel resolves prompts through i18next.
+    // A key that exists in neither is a menu item whose text is a raw path.
+    const prompts = en.sidebar.quickActionPrompt as Record<string, string>;
+    for (const action of QUICK_ACTIONS) {
+      expect((en.menu as Record<string, string>)[action.titleKey], `menu label for ${action.id}`).toBeTruthy();
+      if (action.promptKey) {
+        expect(prompts[action.promptKey], `prompt for ${action.id}`).toBeTruthy();
+      }
     }
   });
 });

@@ -57,10 +57,11 @@ vi.mock('@/lib/files/storage', async (importOriginal) => {
   };
 });
 
+// `onSend` reports acceptance: a refusal leaves the composer untouched, so the
+// stub has to accept for a send to clear the input.
 const baseProps = {
   isStreaming: false,
-  canAcceptImages: false,
-  onSend: vi.fn(),
+  onSend: vi.fn(() => true),
   onStop: vi.fn(),
   onCommand: vi.fn(),
   isInternalDrag: false,
@@ -110,7 +111,7 @@ beforeEach(() => {
       { id: 'fy', name: 'fy', phrase: '翻译此页面', enabled: true },
     ],
   };
-  baseProps.onSend = vi.fn();
+  baseProps.onSend = vi.fn(() => true);
   baseProps.onCommand = vi.fn();
   baseProps.onStop = vi.fn();
 });
@@ -139,7 +140,7 @@ describe('slash command picker', () => {
   });
 
   it('completes on Enter without sending', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, '/n');
 
@@ -164,7 +165,7 @@ describe('slash command picker', () => {
 
 describe('send-time resolution', () => {
   it('expands a user command and keeps the trailing text', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, '/fy 这一段');
     fireEvent.keyDown(textarea, { key: 'Enter' });
@@ -177,7 +178,7 @@ describe('send-time resolution', () => {
 
   it('dispatches a built-in action and keeps the rest of the draft', async () => {
     const onCommand = vi.fn();
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onCommand, onSend });
     typeValue(textarea, '/new keep me');
     fireEvent.keyDown(textarea, { key: 'Enter' });
@@ -205,7 +206,7 @@ describe('send-time resolution', () => {
   });
 
   it('sends ordinary text unchanged', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, 'hello');
     fireEvent.keyDown(textarea, { key: 'Enter' });
@@ -216,7 +217,7 @@ describe('send-time resolution', () => {
   });
 
   it('does not expand a slash that is not at the very start', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     // Leading space turns the slash into prose: the picker never opened, so
     // send must agree and deliver the draft verbatim.
@@ -236,7 +237,7 @@ describe('send-time resolution', () => {
       disabledBuiltins: [],
       userCommands: [],
     };
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const onCommand = vi.fn();
     const { textarea, container } = await renderInput({ onSend, onCommand });
 
@@ -269,7 +270,7 @@ describe('select timing', () => {
 
   it('runs a built-in action the moment the row is picked', async () => {
     const onCommand = vi.fn();
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onCommand, onSend });
     typeValue(textarea, '/n');
 
@@ -301,7 +302,7 @@ describe('select timing', () => {
   });
 
   it('expands a phrase command in place when picked', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     // Caret sits right after the trigger, so the picker is open and Enter
     // selects — which expands the phrase immediately instead of completing
@@ -316,7 +317,7 @@ describe('select timing', () => {
   });
 
   it('still expands through the send path once the picker is closed', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, '/fy 这一段');
     fireEvent.keyDown(textarea, { key: 'Enter' });
@@ -339,7 +340,7 @@ describe('skill commands', () => {
   });
 
   it('sends the skill instructions as an attachment, with the request as prompt text', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, '/skill:pdf-tools extract a.pdf');
     fireEvent.keyDown(textarea, { key: 'Enter' });
@@ -364,7 +365,7 @@ describe('skill commands', () => {
   });
 
   it('sends a skill-only message when no request was typed', async () => {
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, '/skill:pdf-tools');
     // Close the picker: with a candidate highlighted, Enter selects it instead.
@@ -381,7 +382,7 @@ describe('skill commands', () => {
 
   it('hides skill commands when the family switch is off, keeping the rest', async () => {
     commandSettings = { ...commandSettings, skillCommandsEnabled: false };
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea, container } = await renderInput({ onSend });
 
     typeValue(textarea, '/skill');
@@ -402,7 +403,7 @@ describe('skill commands', () => {
 
   it('sends the text as typed when the skill disappeared under the draft', async () => {
     skillFiles.clear();
-    const onSend = vi.fn();
+    const onSend = vi.fn(() => true);
     const { textarea } = await renderInput({ onSend });
     typeValue(textarea, '/skill:pdf-tools extract a.pdf');
     fireEvent.keyDown(textarea, { key: 'Enter' });

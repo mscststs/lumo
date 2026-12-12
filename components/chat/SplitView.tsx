@@ -728,15 +728,15 @@ export function SplitView() {
         // conversation nobody can see.
         if (!routableSlotsRef.current.has(slot)) continue;
         const position = positionBySlot.get(slot);
-        const { isStreaming, hasContent } = handle.getRoutingState();
+        const { isBusy, hasUserContent } = handle.getRoutingState();
         states.push({
           slot,
           // A panel that has not been placed yet still has to be routable on a
           // cold open, when the width has not been measured. Treat it as the
           // rightmost candidate rather than excluding it.
           logicalIndex: position === undefined ? slot : visibleCount - 1 - position,
-          isStreaming,
-          hasContent,
+          isBusy,
+          hasUserContent,
         });
       }
 
@@ -748,7 +748,13 @@ export function SplitView() {
         // makes the menu look broken.
         ?? panelHandlesRef.current.values().next().value;
 
-      target?.applyQuickAction(pending, route.delivery);
+      if (!target) {
+        // No panel exists yet. Saying so keeps the click alive: the consumer holds
+        // it and retries, instead of the action vanishing into a null handle.
+        return false;
+      }
+      target.applyQuickAction(pending, route.delivery);
+      return true;
     }, [positionBySlot, visibleCount]),
     // Hold the action until the layout has been restored from storage and the
     // container has been measured. Dispatching before that would route over a

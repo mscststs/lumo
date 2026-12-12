@@ -160,6 +160,23 @@ handleSend
 The reducer is the only place streaming state changes. The runner emits
 `StreamAction`s through a port; it never calls `setState`.
 
+### The command channel before the slot exists
+
+`engine.send` is a fire-and-forget Port message, and the two things it depends on
+are asynchronous: the offscreen document is created on demand, and the first
+`snapshot` is what proves the host processed this view's `attach`. A command sent
+before either is rejected by the host (`Cannot run "send" before attach`), so
+`TurnHostClient` **holds user actions** — `send`, `enqueue`, `retry`, `compact`,
+`regenerate` — and replays them in order on the first snapshot. View state
+(`attach`, `detach`, `visibility`, `select`, `park`) is convergent and keeps being
+re-sent rather than held.
+
+Without that, the window between "the panel document mounted" and "the slot was
+bound" was a hole that swallowed actions silently: a right-click action (or a
+message typed the instant the panel appeared) cleared the composer and started no
+turn, with nothing logged. Held actions are discarded on `dispose`/`park`, because
+they belong to a view that no longer exists.
+
 ## Steering (messages composed mid-turn)
 
 A turn is one assistant message — until the user sends something while it is

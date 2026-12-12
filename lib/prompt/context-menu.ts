@@ -9,32 +9,59 @@
  * Communication with the side panel is done via `chrome.storage.session` so the
  * panel can pick up the pending action even if it was not yet open when the
  * menu item was clicked.
+ *
+ * Labels come from `lib/platform/worker-copy.ts`, not from `i18n/load-locale.ts`: a
+ * Chrome service worker cannot `import()`, so a lazily fetched bundle can never
+ * arrive here (see that module's header). Nothing language-dependent ever leaves
+ * this file in the pending payload either — prompts are resolved by the panel.
  */
 
 import {
   QUICK_ACTIONS,
   QUICK_ACTION_PARENT_IDS,
   findQuickAction,
-  quickActionPromptPath,
-  quickActionTitlePath,
   type QuickActionDefinition,
   type QuickActionScope,
 } from '@/lib/prompt/quick-actions';
-import { loadLocaleBundle, type LocaleBundle } from '@/i18n/load-locale';
-import { resolveLanguage } from '@/i18n/locales';
+import { loadWorkerCopy, menuLabel, type WorkerCopyLocale } from '@/lib/platform/worker-copy';
 import { ensureTabPanel } from '@/lib/platform/panel-ownership';
+import { scopeForMode, scopeKey, type PanelScope } from '@/lib/platform/panel-scope';
+import { normalizePanelScopeMode } from '@/lib/settings/panel-scope-mode';
+import { storage } from '@/lib/platform/storage';
 import type { PageContext } from '@/lib/conversation/page-context';
 
 // ─── Pending payload contract ────────────────────────────────────────────────
 
 /**
- * Session storage key used to pass context-menu actions to the side panel.
- * The side panel clears it after consuming.
+ * A clicked action is addressed to **one panel**, not to the extension.
+ *
+ * `chrome.storage.session` is shared by every panel document, and in tab mode one
+ * document exists per tab that ever opened the panel (Chrome keeps a hidden one
+ * alive — `doc/panel-scope.md`). A single global key therefore had two failures:
+ * whichever document reacted first claimed the action, and a click on a second tab
+ * overwrote an action the first tab had not yet consumed.
+ *
+ * The key carries the panel's identity instead. `scopeKey` produces `w12` for a
+ * window-scoped panel and `w12.t34` for a tab-scoped one, so the write names its
+ * addressee and two tabs' actions coexist. One key per panel also means the
+ * consumer's read, watch and clear all name the same thing — no filter is needed
+ * to decide whether a payload is ours, because it is only ever there when it is.
  */
-export const CONTEXT_MENU_PENDING_KEY = 'contextMenuPending';
+const CONTEXT_MENU_PENDING_PREFIX = 'contextMenuPending';
+
+/** The session key that addresses one panel's pending action. */
+export function contextMenuPendingKey(scope: PanelScope): string {
+  return `${CONTEXT_MENU_PENDING_PREFIX}:${scopeKey(scope)}`;
+}
 
 export interface ContextMenuPendingData {
-  /** Id of the {@link QuickActionDefinition} that was clicked. */
+  /**
+   * Id of the {@link QuickActionDefinition} that was clicked.
+   *
+   * Also the panel's input for the prompt copy: it resolves
+   * `sidebar.quickActionPrompt.<promptKey>` through i18next at delivery time, so
+   * this payload carries no translated text at all.
+   */
   actionId: string;
   /** Which payload kind accompanies the action. */
   type: 'page' | 'text' | 'image';
@@ -48,46 +75,15 @@ export interface ContextMenuPendingData {
    */
   pageContext: PageContext;
   /**
-   * Prompt to place in the chat input, already localised in the background.
-   * Absent for actions that only attach context (plain "Ask Lumo").
+   * Whether the panel may dispatch this without waiting for the user.
+   *
+   * Language-independent, so it is decided here from the registry: an action
+   * with no prompt has nothing to send. The prompt text itself is *not* part of
+   * this payload — the panel localises it through i18next (see `actionId`).
    */
-  prompt?: string;
-  /** Whether the panel may dispatch this without waiting for the user. */
   autoSend: boolean;
-  /**
-   * The window the action originated from. Side panels in other windows
-   * should ignore this pending action.
-   */
-  targetWindowId?: number;
   /** Timestamp to avoid processing stale entries */
   timestamp: number;
-}
-
-// ─── i18n without React ──────────────────────────────────────────────────────
-
-/**
- * The background has no live i18next instance (and no React), so it loads the
- * same JSON bundle the UI does, resolved from the same stored preference. This
- * keeps the right-click menu in the language the user picked instead of the
- * old hard-coded `en`/`zh` fork.
- */
-async function loadLocale(): Promise<LocaleBundle> {
-  try {
-    const result = await chrome.storage.local.get('uiSettings');
-    const language = (result.uiSettings as { language?: unknown } | undefined)?.language;
-    return await loadLocaleBundle(resolveLanguage(language));
-  } catch {
-    // Fall through to English; the menu must still be usable.
-    return loadLocaleBundle('en');
-  }
-}
-
-/** Resolves a dotted i18n path against a locale object. */
-function resolvePath(locale: LocaleBundle, path: string): string | undefined {
-  const value = path
-    .split('.')
-    .reduce<unknown>((node, key) => (node as Record<string, unknown> | undefined)?.[key], locale);
-  return typeof value === 'string' ? value : undefined;
 }
 
 // ─── Registration ─────────────────────────────────────────────────────────────
@@ -136,6 +132,17 @@ export function registerContextMenus() {
 let rebuildChain: Promise<void> = Promise.resolve();
 let rebuildGeneration = 0;
 
+/**
+ * Whether *this* service-worker lifetime has already put a menu in the browser.
+ *
+ * It decides how a rebuild happens, not whether it does. A live menu only needs
+ * new titles, while a menu this worker never created has to be built from
+ * nothing (a restarted worker inherits whatever the previous one left behind).
+ * Module scope is the right home for it: a new worker starts at `false`, which is
+ * exactly the case that needs `removeAll` first.
+ */
+let menusCreated = false;
+
 function rebuildMenus(): void {
   const generation = ++rebuildGeneration;
   rebuildChain = rebuildChain
@@ -152,18 +159,38 @@ async function runRebuild(generation: number, attempt: RebuildAttempt = 'initial
   // Superseded while queued: the newer pass owns the menu now.
   if (generation !== rebuildGeneration) return;
 
-  // Resolve the titles *before* touching the live menu. The locale bundle is
+  // Resolve the titles *before* touching the live menu. The settings read is
   // the only asynchronous step in a rebuild, so doing it first leaves a
   // remove→create pair with no gap another pass could interleave with — the
   // menu is never observed half-built, and no id is ever created twice.
-  const locale = await loadLocale();
+  const locale = await loadWorkerCopy();
   if (generation !== rebuildGeneration) return;
+
+  // Relabelling is the common case: the only thing that ever triggers a rebuild
+  // after registration is a language change, and the items are already there.
+  // Recreating them would take the whole menu off the screen for the duration of
+  // a remove→create round trip, and a click in that window hits a context menu
+  // that no longer has the item the user is looking at.
+  if (menusCreated && attempt === 'initial') {
+    const missing = await relabelMenuItems(locale);
+    if (missing.length === 0) return;
+    // Items we created are gone (the extension reloaded underneath this worker,
+    // or the user removed one), so the menu is not ours to relabel. Build it.
+    console.warn(`[Lumo] Context menu no longer holds ${missing.length} item(s); rebuilding.`);
+    menusCreated = false;
+  }
 
   await removeAllMenus();
   const failures = await createMenuItems(locale);
-  if (failures.length === 0) return;
+  if (failures.length === 0) {
+    menusCreated = true;
+    return;
+  }
   if (generation !== rebuildGeneration) return;
 
+  // A partially built menu is not one to relabel next time: the missing items
+  // would keep their old titles forever.
+  menusCreated = false;
   reportMenuFailures(failures, attempt);
 
   // A duplicate id means the browser still held an item this pass did not
@@ -228,7 +255,7 @@ const SCOPE_CONTEXTS: Record<QuickActionScope, MenuContexts> = {
  * the console into something the rebuild can act on, and it collapses a full
  * failed pass into a single log line instead of one per item.
  */
-async function createMenuItems(locale: LocaleBundle): Promise<MenuCreateFailure[]> {
+async function createMenuItems(locale: WorkerCopyLocale): Promise<MenuCreateFailure[]> {
   const pending: Promise<MenuCreateFailure | undefined>[] = [];
 
   const create = (properties: MenuCreateProperties) => {
@@ -252,24 +279,64 @@ async function createMenuItems(locale: LocaleBundle): Promise<MenuCreateFailure[
   for (const scope of scopes) {
     create({
       id: QUICK_ACTION_PARENT_IDS[scope],
-      title: locale.sidebar.contextMenu.root,
+      title: menuLabel(locale.copy.menu, 'root'),
       contexts: SCOPE_CONTEXTS[scope],
     });
   }
 
   for (const action of QUICK_ACTIONS) {
-    const title = resolvePath(locale, quickActionTitlePath(action));
-    if (!title) continue; // Missing translation: skip rather than show a raw key.
     create({
       id: action.id,
       parentId: QUICK_ACTION_PARENT_IDS[action.scope],
-      title,
+      title: menuLabel(locale.copy.menu, action.titleKey),
       contexts: SCOPE_CONTEXTS[action.scope],
     });
   }
 
   const results = await Promise.all(pending);
   return results.filter((failure): failure is MenuCreateFailure => failure !== undefined);
+}
+
+/**
+ * Give every existing item its title for `locale`, in place.
+ *
+ * The menu's shape never changes after registration — only the words — so this is
+ * the whole of a language change. Ids that the browser no longer knows are
+ * returned so the caller can decide to rebuild instead of pretending it worked.
+ */
+async function relabelMenuItems(locale: WorkerCopyLocale): Promise<string[]> {
+  // Guarded rather than assumed: if the API is not there, "nothing could be
+  // relabelled" is the honest answer, and the caller's full rebuild still gets
+  // the menu right.
+  if (typeof chrome.contextMenus.update !== 'function') {
+    return Object.keys(QUICK_ACTION_PARENT_IDS);
+  }
+
+  const rootTitle = menuLabel(locale.copy.menu, 'root');
+  const titles: { id: string; title: string }[] = [];
+
+  for (const scope of Object.keys(QUICK_ACTION_PARENT_IDS) as QuickActionScope[]) {
+    titles.push({ id: QUICK_ACTION_PARENT_IDS[scope], title: rootTitle });
+  }
+  for (const action of QUICK_ACTIONS) {
+    titles.push({ id: action.id, title: menuLabel(locale.copy.menu, action.titleKey) });
+  }
+
+  const missing: string[] = [];
+  await Promise.all(
+    titles.map(
+      ({ id, title }) =>
+        new Promise<void>((resolve) => {
+          chrome.contextMenus.update(id, { title }, () => {
+            // Reading `lastError` keeps Chrome from logging it as unchecked; the
+            // id is what matters, since it means the item is not there.
+            if (chrome.runtime.lastError) missing.push(id);
+            resolve();
+          });
+        }),
+    ),
+  );
+  return missing;
 }
 
 /** Logs a pass's rejected items as one line instead of one line per item. */
@@ -301,7 +368,13 @@ function handleContextMenuClick(
   // `sidePanel.open` rejects when the call is no longer inside the user gesture
   // (a slow click handler) or the window is gone. Nothing to recover, but an
   // uncaught rejection would surface as console noise on a perfectly fine click.
-  void chrome.sidePanel.open({ tabId }).catch(() => {});
+  void chrome.sidePanel.open({ tabId }).catch((error: unknown) => {
+    // Chrome drops the call when the user gesture is gone (a slow handler) or the
+    // window disappeared. The action still runs — it is delivered to the panel
+    // document, which may be hidden — but the panel will not come to the screen,
+    // and that is worth a line in the console rather than a silent no-op.
+    console.warn('[Lumo] Could not open the side panel for the context-menu action:', error);
+  });
   // With tab-owned panels the tab needs its own entry, which is normally already
   // there (registration is eager, see `lib/platform/panel-ownership.ts`). This
   // only closes the window where a cold start missed it, and it deliberately runs
@@ -317,10 +390,6 @@ async function storePendingAction(
   tabId: number,
   action: QuickActionDefinition,
 ) {
-  const locale = await loadLocale();
-  const promptPath = quickActionPromptPath(action);
-  const prompt = promptPath ? resolvePath(locale, promptPath) : undefined;
-
   const pageContext: PageContext = {
     tabId,
     title: tab?.title ?? '',
@@ -331,11 +400,9 @@ async function storePendingAction(
     actionId: action.id,
     type: action.scope === 'selection' ? 'text' : action.scope === 'image' ? 'image' : 'page',
     pageContext,
-    prompt,
     // An action with no prompt has nothing to send, so it can never auto-send
     // regardless of how the registry entry is flagged.
-    autoSend: action.autoSend && Boolean(prompt),
-    targetWindowId: tab?.windowId,
+    autoSend: action.autoSend && Boolean(action.promptKey),
     timestamp: Date.now(),
   };
 
@@ -349,5 +416,39 @@ async function storePendingAction(
     if (info.srcUrl) pending.imageUrl = info.srcUrl;
   }
 
-  await chrome.storage.session.set({ [CONTEXT_MENU_PENDING_KEY]: pending });
+  const scope = await targetScope(tab?.windowId, tabId);
+  if (!scope) return;
+  await chrome.storage.session.set({ [contextMenuPendingKey(scope)]: pending });
+}
+
+/**
+ * The panel this click's action belongs to.
+ *
+ * The panel's scope is decided by `uiSettings.panelScope` alone
+ * (`doc/panel-scope.md`) — not by `panelNewTab`, which is about the surface rather
+ * than about what a document is *about*. Reading it here is what lets the write
+ * name its addressee; the payload itself carries no routing information.
+ *
+ * `null` when the click did not say which window it came from: a panel cannot be
+ * addressed then, and guessing would put the action in front of the wrong one. The
+ * click always carries a tab, and a tab carries its window, so this is a guard
+ * rather than a path.
+ */
+async function targetScope(
+  windowId: number | undefined,
+  tabId: number,
+): Promise<PanelScope | null> {
+  if (windowId == null) {
+    console.warn('[Lumo] Context menu click without a window; the action is dropped.');
+    return null;
+  }
+  try {
+    const settings = await storage.getUISettings();
+    return scopeForMode(normalizePanelScopeMode(settings.panelScope), windowId, tabId);
+  } catch (error) {
+    // An unreadable settings blob means the shipped default, exactly as
+    // `panel-ownership.ts` reads the same pair: a window-scoped panel.
+    console.warn('[Lumo] Could not read the panel scope for the context menu:', error);
+    return scopeForMode(normalizePanelScopeMode(undefined), windowId, tabId);
+  }
 }

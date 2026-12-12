@@ -23,7 +23,7 @@ export const DEFAULT_SYSTEM_PROMPT_SETTINGS: SystemPromptSettings = {
  *
  * The one place section order is decided. Callers pass the user's prompt first
  * and the derived sections in the order they should be read; everything else
- * (capabilities, programmatic rules, skills, runtime context) is produced by the
+ * (capabilities, shell rules, skills, runtime context) is produced by the
  * module that owns it.
  */
 export function composeSystemPrompt(

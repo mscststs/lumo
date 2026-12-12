@@ -1,9 +1,9 @@
 /**
  * Which shell backend a turn uses.
  *
- * `just-bash` is the shipped, in-process interpreter. `unkernel` is the
- * experimental Linux VM (see `doc/shell-unkernel.md`). The two are parallel:
- * disabling the experiment leaves every just-bash code path untouched.
+ * `just-bash` is the shipped, in-process interpreter. `unkernel` is the Linux VM
+ * (see `doc/shell-unkernel.md`). The two are parallel: a turn that resolves to
+ * one leaves every code path of the other untouched.
  *
  * The capability probe is deliberately cheap and DOM-free: it runs while the
  * options page renders and while a turn is prepared. The full `checkSupport()`
@@ -32,17 +32,16 @@ export function isUnkernelSupported(): boolean {
 /**
  * Resolve the engine for a turn.
  *
- * The experiment only applies to programmatic mode (the only mode that owns the
- * `sh` tool), and only where the host can run it. Everything else keeps the
- * shipped behaviour.
+ * A setting, not a mode: the shell is the tool surface, so `sh` exists on every
+ * turn and only the backend behind it can differ. An explicit choice wins where
+ * the host can actually run the VM; everywhere else the shipped in-process
+ * interpreter answers, which is what keeps `sh` available on a browser without
+ * JSPI instead of removing the capability entirely.
  */
 export function resolveShellEngine(settings: {
-  programmaticTools?: boolean;
   shellEngine?: ShellEngine;
 }): ShellEngine {
-  return settings.programmaticTools === true &&
-    settings.shellEngine === 'unkernel' &&
-    isUnkernelSupported()
+  return settings.shellEngine === 'unkernel' && isUnkernelSupported()
     ? 'unkernel'
     : 'just-bash';
 }

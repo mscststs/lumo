@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Hướng dẫn",
   "title": "Hướng dẫn",
-  "description": "Hướng dẫn tính năng, hợp đồng tích hợp và những giới hạn phía sau chúng.",
+  "description": "Cách hoạt động và cách khắc phục khi có lỗi.",
   "indexLabel": "Mục lục",
   "backLabel": "Hướng dẫn",
   "relatedLabel": "Liên quan",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Mã nguồn",
+  "copyLabel": "Sao chép",
+  "copiedLabel": "Đã sao chép",
+  "versionNotice": "Một bản mới hơn của hướng dẫn này đang được dịch; đây là bản trước đó.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Bắt đầu",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Khả năng",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Giới hạn",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Nhà phát triển",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Điều khiển trình duyệt",
+      "summary": "Đọc trang, bấm, điền biểu mẫu, xem yêu cầu mạng, chạy script. Khi đóng bảng bên, tác vụ vẫn tiếp tục chạy.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Hướng dẫn Lumo",
+              "title": "Điều khiển trình duyệt",
+              "subtitle": "Đọc trang, bấm, điền biểu mẫu, xem yêu cầu mạng, chạy script. Khi đóng bảng bên, tác vụ vẫn tiếp tục chạy.",
+              "actions": [
+                {
+                  "label": "Thêm mô hình",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Bắt đầu nhanh",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Chức năng",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Đọc trang",
+                  "text": "Đọc nội dung trang để tóm tắt, dịch và lập bảng. Chọn văn bản hoặc hình ảnh để hỏi về nội dung đó.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Điều khiển trang",
+                  "text": "Bấm, điền biểu mẫu và hoàn thành tác vụ trên nhiều thẻ. Mọi lần gọi đều được ghi lại trong cuộc trò chuyện.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Kết nối công cụ",
+                  "text": "Năm bộ công cụ trình duyệt tích hợp, cùng máy chủ MCP bên ngoài, tiện ích khác và công cụ do trang cung cấp.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Lưu kỹ năng",
+                  "text": "Lưu một quy trình thành tệp kỹ năng và chạy lại bằng một câu.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Nhập và ngữ cảnh",
+                  "text": "Tệp đính kèm, tham chiếu @ và lệnh gạch chéo. Văn bản dài tự động chuyển thành tệp đính kèm.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Xử lý sự cố",
+                  "text": "Tìm nguyên nhân theo triệu chứng: xác thực, ngữ cảnh tràn, lần gọi công cụ thất bại, phản hồi nền bị ngắt.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Khác biệt so với các thanh bên AI khác",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Nó điều khiển trang.** Bấm nút, điền biểu mẫu, sửa tiêu đề yêu cầu. Mỗi lần gọi công cụ, đối số và kết quả đều hiện trong cuộc trò chuyện, và có thể dừng bất cứ lúc nào.",
+                "**Tác vụ tiếp tục khi đóng bảng bên.** Thông báo được gửi khi xong, và biểu tượng thanh công cụ hiện số phản hồi đang chạy.",
+                "**Nó kết nối với tiện ích khác.** Tiện ích khác cung cấp công cụ cho Lumo qua dịch vụ tiện ích. [Dịch vụ tiện ích](#docs/extension-service)",
+                "**Trang có thể cung cấp công cụ.** Trang hỗ trợ WebMCP đăng ký công cụ của nó với Lumo. [Kết nối công cụ](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Câu lệnh ví dụ",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Tóm tắt một trang",
+                  "text": "Tóm tắt trang này thành năm ý và đề xuất một hành động."
+                },
+                {
+                  "label": "Điền biểu mẫu qua nhiều thẻ",
+                  "text": "Hoàn thành biểu mẫu đăng ký trong ba thẻ này. Dùng thông tin trong tệp của tôi, hỏi khi có điểm chưa rõ, và dừng trước khi gửi."
+                },
+                {
+                  "label": "Điều tra một yêu cầu",
+                  "text": "Yêu cầu vừa rồi trả về 401. Tìm yêu cầu đó, kiểm tra tiêu đề và cookie, và cho tôi biết lỗi nằm ở đâu."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Câu hỏi thường gặp",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Có cần khóa API không?",
+                  "answer": "Có. Trước tiên hãy thêm nhà cung cấp mô hình: OpenAI-compatible, OpenAI Responses, Anthropic, Gemini hoặc cổng riêng."
+                },
+                {
+                  "question": "Hỗ trợ những trình duyệt nào?",
+                  "answer": "Chrome và Edge. Firefox có thể được xây dựng từ mã nguồn, nhưng phản hồi dừng khi đóng bảng bên."
+                },
+                {
+                  "question": "Nó có thể bấm nhầm trên trang của tôi không?",
+                  "answer": "Mỗi lần gọi công cụ, đối số và kết quả đều hiện trong cuộc trò chuyện; có thể dừng bất cứ lúc nào và hạ giới hạn bước công cụ. Với thao tác gửi, thanh toán hoặc xóa, hãy yêu cầu xác nhận trước."
+                },
+                {
+                  "question": "Dữ liệu của tôi được lưu ở đâu?",
+                  "answer": "Cuộc trò chuyện, tệp và cài đặt được lưu trong bộ nhớ của tiện ích trên trình duyệt này và có thể xuất ra. Nội dung gửi đến mô hình đi qua nhà cung cấp đã cấu hình."
+                },
+                {
+                  "question": "Kỹ năng có bị giới hạn không?",
+                  "answer": "Mỗi kỹ năng chỉ chiếm một dòng chỉ mục trong lời nhắc và chỉ được đọc toàn bộ khi dùng, nên số lượng kỹ năng ít ảnh hưởng đến ngữ cảnh."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Phạm vi",
+              "text": "Hợp đồng tích hợp nằm trong [Dịch vụ tiện ích · phát triển](#docs/extension-service-dev); các lỗi được trình bày trong [Giới hạn và xử lý sự cố](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Bắt đầu nhanh",
+      "summary": "Cài tiện ích, thêm mô hình, gửi tin nhắn đầu tiên.",
+      "sections": [
+        {
+          "heading": "Thiết lập",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Cài tiện ích",
+                  "detail": "Cài từ Chrome Web Store hoặc Edge Add-ons và ghim biểu tượng lên thanh công cụ."
+                },
+                {
+                  "title": "Mở bảng bên",
+                  "detail": "Bấm biểu tượng trên thanh công cụ. Mặc định mỗi cửa sổ có một cuộc trò chuyện; để mỗi thẻ có cuộc trò chuyện riêng, đặt «Cá nhân hóa → Phạm vi bảng bên» thành «Thẻ»."
+                },
+                {
+                  "title": "Thêm mô hình",
+                  "detail": "Mở «Cài đặt Lumo → Mô hình → Thêm nhà cung cấp». Chọn giao thức, nhập điểm cuối và khóa API, rồi bấm «Lấy danh sách mô hình» để chọn một mô hình."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Chọn giao thức",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Giao thức",
+                "Khi nào dùng"
+              ],
+              "rows": [
+                [
+                  "OpenAI-compatible (Chat)",
+                  "Dịch vụ trung chuyển, cổng tự lưu trữ, proxy cục bộ và các điểm cuối tương thích như OpenRouter hay Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "API Responses của OpenAI, kèm gọi công cụ và suy luận."
+                ],
+                [
+                  "Anthropic",
+                  "API Claude chính thức."
+                ],
+                [
+                  "Google Gemini",
+                  "API Gemini chính thức, với ngữ cảnh dài và đầu vào hình ảnh."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Một nhà cung cấp có thể chứa nhiều mô hình, mỗi mô hình có cửa sổ ngữ cảnh và nỗ lực suy luận riêng. Mô hình được chọn trong danh sách thả xuống được dùng cho phản hồi tiếp theo."
+            }
+          ]
+        },
+        {
+          "heading": "Câu lệnh ví dụ",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Định hướng mô hình",
+                  "text": "Mô tả những gì có thể làm ngay lúc này: tôi đang ở trang nào và có những công cụ nào."
+                },
+                {
+                  "label": "Chạy một tác vụ",
+                  "text": "Chuyển bảng trên trang này sang Markdown, lưu thành data.md, và báo lại tên cột cùng số hàng."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Khi chưa có mô hình",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Khi bảng bên báo «chưa cấu hình mô hình», dùng nút bên cạnh để mở cài đặt mô hình. Không có mô hình thì không thể gửi gì; thao tác từ menu ngữ cảnh chỉ ghi nội dung vào ô nhập."
+            }
+          ]
+        },
+        {
+          "heading": "Lỗi thường gặp",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: kiểm tra khóa API, điểm cuối và số dư tài khoản.",
+                "404 hoặc «không tìm thấy mô hình»: ID mô hình không khớp với nhà cung cấp; dùng «Lấy danh sách mô hình» để chọn lại.",
+                "Ngữ cảnh đầy: bật nén, chạy `/compact`, hoặc chuyển sang mô hình có cửa sổ ngữ cảnh lớn hơn.",
+                "Các vấn đề khác được trình bày trong [Giới hạn và xử lý sự cố](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Tính năng trò chuyện",
+      "summary": "Nhập, điều khiển phản hồi, ngữ cảnh và lịch sử.",
+      "sections": [
+        {
+          "heading": "Ô nhập",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter để gửi. Trong «Cá nhân hóa → Phím gửi» có thể đổi thành phím bổ trợ + Enter.",
+                "Hình ảnh: kéo vào, dán, hoặc chọn qua nút đính kèm. Mô hình không có thị giác sẽ tự động dùng OCR.",
+                "Tệp: kéo vào bảng bên, hoặc gõ `@` và chọn tệp đã lưu.",
+                "Trang: gõ `@` và chọn một thẻ để dùng trang đó làm ngữ cảnh.",
+                "Lệnh: gõ `/` để dùng lệnh tích hợp và cụm từ tùy chỉnh.",
+                "Văn bản dài: nội dung vượt độ dài đã đặt sẽ thành tệp đính kèm văn bản và không làm đầy ô nhập."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Điều khiển phản hồi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Dừng**: ngắt quá trình tạo; phần đã tạo vẫn được giữ.",
+                "**Thử lại**: chạy lại đúng câu hỏi đó.",
+                "**Sửa và gửi lại**: đổi câu hỏi và chạy lại từ tin nhắn đó.",
+                "**Xếp hàng**: gửi trong khi phản hồi đang chạy. Mặc định tin nhắn được chèn sau khi lần gọi công cụ tiếp theo kết thúc; cũng có thể ngắt ngay.",
+                "**Phiên bản**: các phản hồi được tạo lại đều được giữ và có thể chuyển đổi giữa chúng."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ngữ cảnh và mức dùng",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vòng tròn phía trên ô nhập hiện mức dùng ngữ cảnh. Gần đến giới hạn, lịch sử cũ được nén thành bản tóm tắt.",
+                "Chạy `/compact` để nén ngay; một dấu phân cách đánh dấu vị trí nén.",
+                "Có thể bật mức dùng token trong «Cá nhân hóa → Thanh công cụ tin nhắn», hiển thị đầu vào, đầu ra, lần đọc bộ nhớ đệm và suy luận."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Dự trữ nén và số token gần đây được giữ đặt trong «Thực thi → Nén ngữ cảnh». Với tác vụ dài, nên nén sớm hơn là muộn."
+            }
+          ]
+        },
+        {
+          "heading": "Lịch sử",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Mở lịch sử ở phía trên; có hỗ trợ tìm kiếm và xóa. Những cuộc trò chuyện vẫn đang chạy nền được đánh dấu.",
+                "Mỗi bảng bên giữ bản nháp riêng, nên chuyển thẻ hay mở lại bảng không làm mất bản nháp.",
+                "Xóa lịch sử và tệp trong «Giới thiệu → Lưu trữ», nơi cũng hiển thị mức dùng thực tế."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Một phản hồi chạy bao lâu",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Một phản hồi có thể gọi công cụ nhiều lần; giới hạn đặt trong «Thực thi → Giới hạn bước công cụ». Khi đạt giới hạn, phản hồi dừng và giữ những gì đã hoàn thành."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Một tác vụ thường gồm hàng chục lần gọi công cụ. Giới hạn này kiểm soát chi phí và thời gian thực thi."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Đọc một trang",
+      "summary": "Đọc nội dung qua menu ngữ cảnh và tham chiếu trang.",
+      "sections": [
+        {
+          "heading": "Menu ngữ cảnh",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Vị trí bấm",
+                "Hành động"
+              ],
+              "rows": [
+                [
+                  "Vùng trống trên trang",
+                  "Tóm tắt trang, dịch trang, trích ý chính, trích dữ liệu có cấu trúc, giải thích trang"
+                ],
+                [
+                  "Văn bản được chọn",
+                  "Hỏi về, dịch, giải thích hoặc tóm tắt phần được chọn"
+                ],
+                [
+                  "Một hình ảnh",
+                  "Hỏi về hình ảnh, mô tả hình ảnh, trích văn bản trong hình"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Kết quả hiện trong bảng bên. Nội dung có thể trả lời trực tiếp sẽ được gửi đi; nội dung cần thêm thông tin sẽ được ghi vào ô nhập trước."
+            }
+          ]
+        },
+        {
+          "heading": "Những gì được đọc",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo đọc ảnh chụp trạng thái trợ năng của trang: tên nút, nhãn ô nhập và đích liên kết."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Các phần tử vẫn định vị được sau khi cuộn hoặc bố cục thay đổi: tham chiếu được gắn lại vào phần tử, không dựa vào tọa độ cố định."
+            }
+          ]
+        },
+        {
+          "heading": "Tham chiếu trang",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Gõ `@` và chọn một thẻ để dùng trang đó cho phản hồi này.",
+                "Cuộc trò chuyện mới mặc định gồm trang hiện tại; có thể tắt trong «Cá nhân hóa → Đính kèm thẻ vào ô nhập».",
+                "Tệp và hình ảnh có thể được kéo vào làm ngữ cảnh."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hình ảnh",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Mô hình có thị giác đọc hình ảnh trực tiếp. Nếu không, hãy chọn mô hình thị giác trong «Nhận dạng hình ảnh (OCR)» và hình ảnh được chuyển thành mô tả văn bản trước. Ảnh chụp màn hình, áp phích và bảng chụp ảnh đều dùng được."
+            }
+          ]
+        },
+        {
+          "heading": "Trang không đọc được",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Trang `chrome://`, cửa hàng tiện ích và trình xem PDF tích hợp không cho phép chèn script. Nội dung trong iframe khác nguồn thường cũng không đọc được. Hãy dán nội dung vào cuộc trò chuyện thay thế."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Điều khiển một trang",
+      "summary": "Bấm, biểu mẫu và thao tác qua nhiều thẻ, với mỗi bước đều được ghi lại.",
+      "sections": [
+        {
+          "heading": "Hành động được hỗ trợ",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Bấm, gõ, chọn và cuộn, chờ phần tử xuất hiện trước khi tiếp tục.",
+                "Chuyển giữa các thẻ để hoàn thành quy trình trải trên nhiều trang.",
+                "Xem và sửa yêu cầu mạng: chặn theo URL, đổi chuyển hướng và tiêu đề yêu cầu.",
+                "Mô phỏng nhập liệu thật, đọc cây trợ năng, chụp toàn trang, đổi thiết bị và điều kiện mạng.",
+                "Quản lý lượt tải xuống, dấu trang, lịch sử và cookie."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Những gì được ghi lại",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Mỗi lần gọi công cụ được ghi vào cuộc trò chuyện cùng đối số, kết quả và lỗi.",
+                "Nút Dừng ngắt thực thi ngay lập tức; các thao tác đã hoàn thành không được khôi phục.",
+                "Khi thiếu phần tử, trang đã thay đổi hoặc thiếu quyền, lý do được ghi vào kết quả công cụ.",
+                "Giới hạn bước công cụ cho mỗi phản hồi được đặt trong «Thực thi»."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Cải thiện kết quả",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Đọc cấu trúc trang trước khi hành động.",
+                "Mô tả từng bước theo thứ tự: điền, kiểm tra, rồi gửi, với bước gửi nêu riêng.",
+                "Nêu rõ trường nào được tự quyết và trường nào phải hỏi lại.",
+                "Lưu một quy trình lặp lại thành kỹ năng."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Câu lệnh ví dụ",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Hoàn thành một quy trình",
+                  "text": "Ba thẻ này là một quy trình đăng ký. Đọc yêu cầu của từng trang, rồi điền từ tệp của tôi. Liệt kê những điểm chưa rõ và hỏi tôi; dừng trước khi gửi."
+                },
+                {
+                  "label": "Chẩn đoán một lỗi",
+                  "text": "Một yêu cầu trên trang này trả về 500 khi tải. Ghi lại tiêu đề và nội dung phản hồi của yêu cầu đó, sửa, thử lại và cho tôi biết đã thay đổi những gì."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Giới hạn",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo dùng trạng thái đăng nhập sẵn có của trình duyệt và không vượt qua captcha hay lớp chống bot. Các thao tác thanh toán, xóa hoặc gửi cần xác nhận khi đang chạy. Trang `chrome://` không điều khiển được."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Kết nối công cụ",
+      "summary": "Năm bộ công cụ tích hợp, cùng máy chủ MCP bên ngoài, tiện ích khác và công cụ do trang cung cấp.",
+      "sections": [
+        {
+          "heading": "Công cụ tích hợp",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Bộ công cụ",
+                "Phạm vi"
+              ],
+              "rows": [
+                [
+                  "Lõi trình duyệt",
+                  "Thẻ, cửa sổ, dấu trang, lịch sử, cookie, lượt tải xuống"
+                ],
+                [
+                  "Tương tác trang",
+                  "Văn bản trang, ảnh chụp trạng thái trợ năng, bấm, biểu mẫu, ảnh chụp màn hình, chạy script"
+                ],
+                [
+                  "Giám sát mạng",
+                  "Ghi lại yêu cầu, chặn và chuyển hướng theo URL, tiêu đề yêu cầu"
+                ],
+                [
+                  "Gỡ lỗi nâng cao",
+                  "Nhập liệu mô phỏng, cây trợ năng, ảnh chụp toàn trang, mô phỏng thiết bị và mạng"
+                ],
+                [
+                  "Quản lý tệp",
+                  "Đọc, ghi, sửa và xem trước tệp của tiện ích"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Máy chủ MCP bên ngoài",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Hỗ trợ cả HTTP Streamable và SSE; nhập địa chỉ máy chủ để kết nối.",
+                "Máy chủ yêu cầu đăng nhập dùng OAuth 2.1. Bấm «Đăng nhập», hoàn tất ủy quyền trong trình duyệt, token sẽ tự động làm mới.",
+                "Có thể đặt trực tiếp tiêu đề `Authorization`; khi đó không dùng đăng nhập tự động.",
+                "Cách một công cụ được dùng phụ thuộc hoàn toàn vào mô tả của máy chủ."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tiện ích khác",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kết nối tiện ích khác qua dịch vụ tiện ích: qua MCP, một tiện ích nhà cung cấp có thể giao các hàm của nó cho Lumo. Sau khi cài một nhà cung cấp, thêm nó trong «MCP → Tiện ích mở rộng». [Dịch vụ tiện ích](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Công cụ do trang cung cấp",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Trang hỗ trợ WebMCP đăng ký công cụ của nó với trình duyệt. Mục «MCP → WebMCP» liệt kê công cụ mà thẻ hiện tại cung cấp. Khi đóng thẻ, các công cụ đó bị gỡ."
+            }
+          ]
+        },
+        {
+          "heading": "Quá nhiều công cụ",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Tắt những máy chủ không dùng; ít công cụ hơn giúp giảm khả năng mô hình chọn sai.",
+                "Khi bật công cụ lập trình, danh sách thu lại thành một `sh` và vài công cụ tệp; công tắc nằm trong «Thực thi».",
+                "Cũng có thể hạ giới hạn bước công cụ."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Kỹ năng và lệnh",
+      "summary": "Lưu một quy trình cố định thành kỹ năng và câu nói thường dùng thành lệnh.",
+      "sections": [
+        {
+          "heading": "Kỹ năng",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Một kỹ năng là thư mục chứa `SKILL.md` nêu tên, mục đích, thời điểm dùng và các bước. Lời nhắc chỉ mang phần chỉ mục; nội dung được đọc khi kỹ năng đó được dùng."
+            }
+          ]
+        },
+        {
+          "heading": "Cài một kỹ năng",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Mở trình nhập",
+                  "detail": "«Tệp → Kỹ năng → Nhập kỹ năng»."
+                },
+                {
+                  "title": "Chọn nguồn",
+                  "detail": "Tệp ZIP, thư mục cục bộ, kéo thả, hoặc địa chỉ kho GitHub."
+                },
+                {
+                  "title": "Xem lại rồi cài",
+                  "detail": "Trình nhập liệt kê các kỹ năng tìm thấy, giấy phép và kết quả kiểm tra; chọn để cài."
+                },
+                {
+                  "title": "Dùng kỹ năng",
+                  "detail": "Mô tả tác vụ, hoặc gọi tên kỹ năng bằng `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Lệnh",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Tích hợp: `/new` bắt đầu cuộc trò chuyện, `/compact` nén ngữ cảnh, `/exit` đóng bảng bên.",
+                "Tùy chỉnh: trong «Lệnh», đặt từ kích hoạt và đoạn văn bản nó mở rộng thành, ví dụ `/fy` cho «dịch sang tiếng Trung».",
+                "Lệnh kỹ năng: mỗi kỹ năng có một lệnh `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Khi nào nên viết kỹ năng",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Khi cùng một quy trình phải giải thích lần thứ hai, hãy viết nó thành kỹ năng. Nêu đầu vào, các bước và thế nào là xong; sau đó chỉ cần một câu, và chia sẻ một quy trình đáng tin hơn sao chép lời nhắc."
+            }
+          ]
+        },
+        {
+          "heading": "Lưu ý",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Kỹ năng có thể chỉ dẫn mô hình hành động. Đọc `SKILL.md` trước khi cài và chỉ cài nguồn tin cậy. Xóa những kỹ năng không còn dùng trong «Tệp → Kỹ năng»."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Giới hạn và xử lý sự cố",
+      "summary": "Tìm nguyên nhân và cách khắc phục theo triệu chứng.",
+      "sections": [
+        {
+          "heading": "Vấn đề thường gặp",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Triệu chứng",
+                "Nguyên nhân",
+                "Cách xử lý"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Khóa API không hợp lệ, sai điểm cuối, hoặc tài khoản không còn số dư",
+                  "Nhập lại khóa API trong «Mô hình» và kiểm tra địa chỉ cùng số dư"
+                ],
+                [
+                  "404 hoặc «không tìm thấy mô hình»",
+                  "ID mô hình không khớp với nhà cung cấp",
+                  "Chọn lại bằng «Lấy danh sách mô hình», hoặc theo tài liệu của nhà cung cấp"
+                ],
+                [
+                  "Ngữ cảnh đầy",
+                  "Cuộc trò chuyện vượt quá cửa sổ ngữ cảnh của mô hình",
+                  "Bật nén, chạy `/compact`, hoặc chuyển sang mô hình có cửa sổ lớn hơn"
+                ],
+                [
+                  "Đã đạt giới hạn bước công cụ",
+                  "Tác vụ có quá nhiều bước, hoặc mô hình lặp lại",
+                  "Nâng giới hạn, hoặc chia nhỏ tác vụ"
+                ],
+                [
+                  "Một công cụ liên tục thất bại",
+                  "Trang đã thay đổi, phần tử nằm ngoài màn hình, hoặc thiếu quyền",
+                  "Mở rộng kết quả công cụ để đọc lỗi; đọc trang trước khi hành động"
+                ],
+                [
+                  "Không gửi được hình ảnh",
+                  "Mô hình không có thị giác và OCR đang tắt",
+                  "Chọn mô hình thị giác trong «Nhận dạng hình ảnh (OCR)»"
+                ],
+                [
+                  "Tiện ích hiện «cần phê duyệt»",
+                  "Lumo chưa được phê duyệt trong tiện ích nhà cung cấp",
+                  "Bấm «Cấp quyền» trên thẻ và hoàn tất trong nhà cung cấp"
+                ],
+                [
+                  "Phản hồi dừng khi đóng bảng bên",
+                  "«Thực thi → Khi đóng bảng bên» đang đặt là «Ngắt»",
+                  "Đặt thành «Tiếp tục chạy»"
+                ],
+                [
+                  "Không có thông báo cho tác vụ chạy nền",
+                  "Thông báo đang đặt là «Không bao giờ», hoặc thông báo hệ thống đang tắt",
+                  "Đặt «Thông báo khi xong» thành «Khi tôi vắng mặt» hoặc «Luôn luôn»"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Những gì không thể làm",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Không đọc được trang `chrome://`, cửa hàng tiện ích và trình xem PDF tích hợp.",
+                "Nội dung trong iframe khác nguồn thường không đọc được.",
+                "Không vượt qua captcha, lớp chống bot và quy tắc tự động hóa do trang đặt ra.",
+                "Firefox không chạy được công việc nền; phản hồi dừng khi đóng bảng bên.",
+                "Script của công cụ lập trình chạy trong bảng bên; vòng lặp vô hạn sẽ chặn giao diện và không dừng được."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Công việc nền cần Chrome hoặc Edge. Dữ liệu, bản sao lưu và xóa nằm trong «Giới thiệu». Hợp đồng tích hợp nằm trong [Dịch vụ tiện ích · phát triển](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Dịch vụ tiện ích",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Dịch vụ tiện ích · phát triển",
       "summary": "Hợp đồng truyền dữ liệu đứng sau dịch vụ tiện ích: hai thông điệp đọc/hành động ở L0, MCP chuẩn qua Port của runtime ở L1, và những quy tắc nhà cung cấp phải giữ.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts là nhà cung cấp đầu tiên được xây dựng trên hợp đồng này: dò tìm, transport Port có đệm, bề mặt công cụ điều khiển bằng chính sách, hàng đợi phê duyệt, kiểm toán và giới hạn tần suất ghi. [Xem mã nguồn](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Công cụ lập trình",
-      "summary": "Một shell thay cho hàng chục khai báo công cụ: nối các lệnh gọi MCP với nhau, giữ kết quả trung gian trong tệp và viết script cho những phần lặp lại.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Công tắc thay đổi điều gì",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Khu vực",
-                "Tắt (mặc định)",
-                "Bật"
-              ],
-              "rows": [
-                [
-                  "Danh sách công cụ của mô hình",
-                  "Mọi công cụ MCP, mỗi khả năng một công cụ (`browser_tabs`, `page_snapshot`, …)",
-                  "Bốn công cụ: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Máy chủ MCP",
-                  "Được mô hình gọi trực tiếp",
-                  "Gọi được như các lệnh shell (`mcp call <tool>`)"
-                ],
-                [
-                  "Cách kết hợp",
-                  "Mỗi lần một lệnh gọi, mỗi kết quả trả về mô hình",
-                  "Ống dẫn, vòng lặp và script chạy cục bộ; chỉ kết quả được trả về"
-                ],
-                [
-                  "Lịch sử",
-                  "Đọc được",
-                  "Đọc được ở cả hai chế độ; các lượt cũ phát lại không thay đổi"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Tắt chế độ này sẽ khôi phục đúng danh sách phẳng. Chế độ là một phần của dấu vân tay cuộc trò chuyện, nên một lượt không bao giờ được tiếp tục dưới bề mặt công cụ khác với bề mặt đã tạo ra nó."
-            }
-          ]
-        },
-        {
-          "heading": "Những gì được cải thiện",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Một lượt có thể nối hàng chục lệnh gọi mà không tốn một vòng gọi mô hình cho mỗi lệnh.",
-                "Việc lọc diễn ra trong shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` và `wc` giữ những khối dữ liệu lớn ra khỏi ngữ cảnh.",
-                "Kết quả được lưu lại. `mcp call … --output tmp/out.json` ghi vào đúng thư viện tệp mà các công cụ tệp đang dùng, nên lệnh kế tiếp hoặc lượt kế tiếp có thể đọc được.",
-                "Vòng lặp, thử lại và chạy đồng thời được viết trong `node -e`, chứ không yêu cầu từng lệnh gọi một.",
-                "Lời nhắc chỉ mang một chỉ mục khả năng thay vì hàng chục lược đồ công cụ, để dành nhiều chỗ hơn cho cuộc trò chuyện."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Ví dụ",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Tìm một công cụ, rồi chỉ đọc lược đồ của nó\nmcp find tabs\nmcp describe browser_tabs\n\n# Nối hai máy chủ và chỉ giữ lại tiêu đề\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Chạy song song các lệnh gọi độc lập\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ảnh chụp màn hình được ghi ra tệp; mô hình sẽ thấy ảnh ở lần đọc tiếp theo\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Cách nó chạy",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Shell là just-bash. `node -e` chạy JavaScript trong QuickJS đã biên dịch sang WebAssembly. Cả hai chạy bên trong bảng bên, không phải trong một hộp cát từ xa; không có gì bị tải lên bất cứ đâu."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Hệ thống tệp chính là thư viện tệp của tiện ích (IndexedDB). `/notes.md` trong shell và `notes.md` trong `file_read` là cùng một tệp.",
-                "Truy cập mạng dùng quyền máy chủ của tiện ích — cùng tầm với một máy chủ MCP. Script không thể chạm vào `chrome.*`.",
-                "Trình thông dịch là một gói riêng, được tải ở lần gọi `sh` đầu tiên; để chế độ này tắt không tốn gì lúc khởi động.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, các công cụ nén và những công cụ văn bản quen thuộc đều có sẵn. `TZ` theo múi giờ của trình duyệt."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Giới hạn",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Trước khi bạn bật nó",
-              "text": "Script chạy trong bảng bên. Một vòng lặp quá chặt sẽ chặn giao diện, và tín hiệu hủy của lượt không thể ngắt nó."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Không có socket (`http`/`net`/`dns`), không có Python, không có SQLite, không có liên kết tượng trưng. Dùng `curl` hoặc `fetch` cho HTTP.",
-                "Đầu ra mà mô hình thấy bị giới hạn ở 2000 dòng / 50 KB; văn bản dài hơn được ghi vào `tmp/` và đường dẫn được báo lại.",
-                "`tmp/` là vùng tạm: bị ẩn khỏi Tệp, các đề cập, xem trước và sao lưu, và những mục cũ hơn bảy ngày bị dọn khi khởi động.",
-                "Không có hạn mức cấu trúc: ngoài bộ nhớ trình duyệt, giới hạn cứng duy nhất là `timeoutMs` mà bạn truyền vào.",
-                "Script được cô lập khỏi `chrome.*`, nhưng truy cập mạng là không hạn chế theo thiết kế. Hãy đối xử với một script như một lệnh gọi công cụ và xem lại những gì nó làm."
-              ]
             }
           ]
         }

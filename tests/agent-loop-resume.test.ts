@@ -501,8 +501,8 @@ describe('resumeFingerprint', () => {
     expect(resumeFingerprint(base)).toBe(resumeFingerprint({ ...base }));
   });
 
-  it('changes when the tool surface changes mode', () => {
-    expect(resumeFingerprint({ ...base, programmaticTools: true })).not.toBe(
+  it('changes when the shell backend changes', () => {
+    expect(resumeFingerprint({ ...base, shellEngine: 'unkernel' })).not.toBe(
       resumeFingerprint(base),
     );
   });

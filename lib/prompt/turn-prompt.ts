@@ -5,9 +5,9 @@
  * conversation, and replayed for the rest of that conversation. Everything else
  * is derived fresh for every request by the section registry in
  * `lib/prompt-sections.ts` — the rules, the capability map (servers connect and
- * disconnect), the programmatic strategy (the mode can be toggled), the skills
- * index (a skill can be installed in another tab), and the runtime context (the
- * clock and the active tab).
+ * disconnect), the shell strategy (its backend is a setting), the skills index
+ * (a skill can be installed in another tab), and the runtime context (the clock
+ * and the active tab).
  *
  * Keeping that split in one function is what lets the runner stay an orchestrator
  * instead of a string builder, and it gives the tests a single seam: mocking
@@ -29,9 +29,7 @@ import type { ShellEngine } from '@/lib/shell/engine';
 interface TurnPromptInput {
   /** The user's prompt, or the conversation's snapshot of it. */
   base?: string;
-  /** Whether the shell tool set replaced the flat MCP tool list. */
-  programmatic: boolean;
-  /** Which shell backend executes `sh`; only consulted in programmatic mode. */
+  /** Which shell backend executes `sh`, as the prompt describes it. */
   shellEngine?: ShellEngine;
   /** Whether to report the clock in the runtime section. */
   injectCurrentTime: boolean;
@@ -45,7 +43,6 @@ export async function buildTurnSystemPrompt(
   input: TurnPromptInput,
 ): Promise<string | undefined> {
   const context: PromptContext = {
-    programmatic: input.programmatic,
     ...(input.shellEngine ? { shellEngine: input.shellEngine } : {}),
     injectCurrentTime: input.injectCurrentTime,
     ...(input.now ? { now: input.now } : {}),

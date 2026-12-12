@@ -22,7 +22,7 @@ type NormalizedToolOutput =
   /**
    * A screenshot whose bytes live in the `blobs` store rather than in the
    * conversation record. `ref` is resolved to an object URL only when the call is
-   * expanded — see `useBlobImageUrl`.
+   * expanded — see `useImageRefUrl`.
    */
   | { kind: 'image-ref'; ref: string; caption?: string }
   | { kind: 'error'; message: string }

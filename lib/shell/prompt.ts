@@ -1,5 +1,5 @@
 /**
- * System-prompt addendum for programmatic mode.
+ * System-prompt addendum for the shell tool.
  *
  * Two rules shape this section:
  *
@@ -19,12 +19,12 @@
  * warm-up.
  */
 
-import { PROGRAMMATIC_FILE_TOOLS, SHELL_TOOL_NAME } from './descriptor';
+import { SHELL_FILE_TOOLS, SHELL_TOOL_NAME } from './descriptor';
 import type { ShellEngine } from './engine';
 
-const TOOL_LIST = [...PROGRAMMATIC_FILE_TOOLS, SHELL_TOOL_NAME].join(', ');
+const TOOL_LIST = [...SHELL_FILE_TOOLS, SHELL_TOOL_NAME].join(', ');
 
-const JUST_BASH_PROMPT = `## Programmatic mode
+const JUST_BASH_PROMPT = `## Shell
 
 You have four tools: ${TOOL_LIST}. They share one filesystem (\`/notes.md\` and \`notes.md\` are the same file); \`/skills\` is writable like any other directory.
 
@@ -34,7 +34,7 @@ You have four tools: ${TOOL_LIST}. They share one filesystem (\`/notes.md\` and 
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
 - Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`); tool images land there too, so read one with \`file_read <path>\`.`;
 
-const UNKERNEL_PROMPT = `## Programmatic mode
+const UNKERNEL_PROMPT = `## Shell
 
 You have four tools: ${TOOL_LIST}. The shell is a real Linux VM; the shared file library is \`$HOME\` (\`/home/lumo\`). **Paths from the skills index and the file tools are relative to that root**: pass \`skills/wttr-weather/SKILL.md\` to file_read, and run \`sh skills/wttr-weather/wttr.sh\` (cwd is \`$HOME\`) or \`sh ~/skills/...\`. \`~\` expands to \`$HOME\` in the shell. Never prefix a library path with \`/\`: \`/\` is the machine's own root and \`/skills\` is not a library path. \`/tmp\` is the library's \`tmp/\`.
 
@@ -45,10 +45,10 @@ You have four tools: ${TOOL_LIST}. The shell is a real Linux VM; the shared file
 - Page-scoped \`webmcp:tab<id>\` servers are the site's own API: prefer \`mcp call webmcp:tab<id>.<tool>\` over \`page_read\` / \`page_evaluate\`.
 - Write large results to tmp/ and inspect them in place (\`grep\`, \`jq\`, \`file_read\`); tool images land there too, so read one with \`file_read <path>\`.`;
 
-/** The programmatic-mode strategy section for a backend. */
-export function programmaticToolsPrompt(engine: ShellEngine = 'just-bash'): string {
+/** The shell strategy section for a backend. */
+export function shellStrategyPrompt(engine: ShellEngine = 'just-bash'): string {
   return engine === 'unkernel' ? UNKERNEL_PROMPT : JUST_BASH_PROMPT;
 }
 
 /** The shipped just-bash prompt, kept as a named export for callers. */
-export const PROGRAMMATIC_TOOLS_PROMPT = JUST_BASH_PROMPT;
+export const SHELL_STRATEGY_PROMPT = JUST_BASH_PROMPT;

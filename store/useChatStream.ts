@@ -88,6 +88,16 @@ interface UseChatStreamReturn {
    * reply into a new chat while the panel's own copy is still loading.
    */
   streamConversationId: string | null;
+  /**
+   * Whether the conversation pointer has finished restoring.
+   *
+   * The restore starts from `null`, so a panel that is about to reopen a
+   * conversation looks blank for a moment. Anything that treats "blank" as a
+   * user-visible state — e.g. attaching the tab to a new chat
+   * (`lib/hooks/use-tab-attach-autofill.ts`) — has to wait for this. It stays
+   * `true` once the initial read is done; it is not "a conversation is open".
+   */
+  isConversationReady: boolean;
   handleSend: (input: string, images: string[], textAttachments: TextAttachment[], getProvider: () => ProviderConfig | undefined, getModel: () => ModelConfig | undefined, selectedProviderId: string, selectedModelId: string) => Promise<void>;
   handleRetry: (getProvider: () => ProviderConfig | undefined, getModel: () => ModelConfig | undefined) => void;
   handleCompact: (getProvider: () => ProviderConfig | undefined, getModel: () => ModelConfig | undefined) => void;
@@ -659,6 +669,7 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
   return {
     conversations,
     currentConversation,
+    isConversationReady: isReady,
     isHistoryOpen,
     setIsHistoryOpen,
     isStreaming,

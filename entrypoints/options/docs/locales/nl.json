@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Handleiding",
   "title": "Handleiding",
-  "description": "Functiegidsen, integratiecontracten en de grenzen erachter.",
+  "description": "Hoe het werkt en hoe je het oplost.",
   "indexLabel": "Inhoud",
   "backLabel": "Handleiding",
   "relatedLabel": "Gerelateerd",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Bron",
+  "copyLabel": "Kopiëren",
+  "copiedLabel": "Gekopieerd",
+  "versionNotice": "Een nieuwere editie van deze handleiding wordt nog vertaald; dit is de vorige editie.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Start",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Mogelijkheden",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Grenzen",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Ontwikkelaars",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "De browser bedienen",
+      "summary": "Pagina's lezen, klikken, formulieren invullen, verzoeken inspecteren, scripts uitvoeren. Als het paneel sluit, blijft de taak doorlopen.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo-handleiding",
+              "title": "De browser bedienen",
+              "subtitle": "Pagina's lezen, klikken, formulieren invullen, verzoeken inspecteren, scripts uitvoeren. Als het paneel sluit, blijft de taak doorlopen.",
+              "actions": [
+                {
+                  "label": "Een model toevoegen",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Snelstart",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Wat het doet",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Pagina's lezen",
+                  "text": "Lees de inhoud van een pagina voor samenvattingen, vertaling en tabellen. Selecteer tekst of een afbeelding om er iets over te vragen.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Pagina's bedienen",
+                  "text": "Klik, vul formulieren in en rond taken af over meerdere tabbladen. Elke aanroep wordt in het gesprek vastgelegd.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Tools verbinden",
+                  "text": "Vijf ingebouwde toolsets voor de browser, plus externe MCP-servers, andere extensies en tools die de pagina aanbiedt.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Vaardigheden opslaan",
+                  "text": "Sla een werkwijze op als vaardigheidsbestand en voer haar opnieuw uit met één zin.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Invoer en context",
+                  "text": "Bijlagen, @-verwijzingen en slashopdrachten. Lange tekst wordt automatisch een bijlage.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Problemen oplossen",
+                  "text": "Vind de oorzaak per symptoom: aanmelding, contextoverloop, mislukte toolaanroepen, onderbroken achtergrondantwoorden.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hoe het verschilt van andere AI-zijbalken",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Het bedient de pagina.** Klik op knoppen, vul formulieren in, wijzig verzoekheaders. Elke toolaanroep, zijn argumenten en zijn resultaat verschijnen in het gesprek, en je kunt op elk moment stoppen.",
+                "**Taken lopen door als het paneel sluit.** Bij voltooiing wordt een melding gestuurd, en het pictogram in de werkbalk toont hoeveel antwoorden er lopen.",
+                "**Het verbindt met andere extensies.** Andere extensies bieden Lumo tools via de extensiedienst. [Extensiedienst](#docs/extension-service)",
+                "**Pagina's kunnen tools aanbieden.** Een WebMCP-pagina registreert haar eigen tools bij Lumo. [Tools verbinden](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Voorbeeldinstructies",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Een pagina samenvatten",
+                  "text": "Vat deze pagina samen in vijf punten en stel één actie voor."
+                },
+                {
+                  "label": "Een formulier invullen over tabbladen",
+                  "text": "Vul het aanmeldformulier in deze drie tabbladen in. Gebruik de gegevens uit mijn bestanden, vraag het me als iets onduidelijk is, en stop voordat je verzendt."
+                },
+                {
+                  "label": "Een verzoek onderzoeken",
+                  "text": "Het verzoek van net gaf 401 terug. Zoek het op, controleer de headers en cookies, en vertel me waar het misging."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Veelgestelde vragen",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Heb ik een API-sleutel nodig?",
+                  "answer": "Ja. Voeg eerst een modelprovider toe: OpenAI-compatibel, OpenAI Responses, Anthropic, Gemini of je eigen gateway."
+                },
+                {
+                  "question": "Welke browsers worden ondersteund?",
+                  "answer": "Chrome en Edge. Firefox kan uit de broncode worden gebouwd, maar een antwoord stopt als het paneel sluit."
+                },
+                {
+                  "question": "Kan het op mijn pagina misklikken?",
+                  "answer": "Elke toolaanroep, zijn argumenten en zijn resultaat worden in het gesprek getoond; je kunt op elk moment stoppen en de limiet voor toolstappen verlagen. Vraag het eerst om bevestiging bij verzenden, betalen of verwijderen."
+                },
+                {
+                  "question": "Waar worden mijn gegevens opgeslagen?",
+                  "answer": "Gesprekken, bestanden en instellingen staan in de opslag van de extensie in deze browser en kunnen worden geëxporteerd. Inhoud die naar het model gaat, loopt via de provider die je hebt ingesteld."
+                },
+                {
+                  "question": "Is er een limiet aan vaardigheden?",
+                  "answer": "Een vaardigheid neemt één indexregel in de prompt in beslag en wordt alleen bij gebruik volledig gelezen, dus het aantal vaardigheden heeft weinig invloed op de context."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Reikwijdte",
+              "text": "Het integratiecontract staat in [Extensiedienst · ontwikkeling](#docs/extension-service-dev); fouten worden behandeld in [Grenzen en probleemoplossing](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Snelstart",
+      "summary": "Installeer de extensie, voeg een model toe, verstuur het eerste bericht.",
+      "sections": [
+        {
+          "heading": "Instellen",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Installeer de extensie",
+                  "detail": "Installeer via de Chrome Web Store of Edge Add-ons en zet het pictogram vast in de werkbalk."
+                },
+                {
+                  "title": "Open het paneel",
+                  "detail": "Klik op het pictogram in de werkbalk. Standaard is er één gesprek per venster; voor een eigen gesprek per tabblad zet je “Personalisatie → Bereik van het zijpaneel” op “Tabblad”."
+                },
+                {
+                  "title": "Voeg een model toe",
+                  "detail": "Ga naar “Lumo-instellingen → Modellen → Provider toevoegen”. Kies een protocol, vul het eindpunt en de API-sleutel in en klik op “Modellen ophalen” om er een te kiezen."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Een protocol kiezen",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protocol",
+                "Wanneer je het gebruikt"
+              ],
+              "rows": [
+                [
+                  "OpenAI-compatibel (Chat)",
+                  "Relaydiensten, zelf gehoste gateways, lokale proxy's en compatibele eindpunten zoals OpenRouter of Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "De Responses API van OpenAI, met toolaanroepen en redeneren."
+                ],
+                [
+                  "Anthropic",
+                  "De officiële Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "De officiële Gemini API, met lange context en beeldinvoer."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Eén provider kan meerdere modellen bevatten, elk met een eigen contextvenster en redeneerinspanning. Het model dat in de keuzelijst is geselecteerd, wordt voor het volgende antwoord gebruikt."
+            }
+          ]
+        },
+        {
+          "heading": "Voorbeeldinstructies",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Het model oriënteren",
+                  "text": "Beschrijf wat je nu kunt: op welke pagina ik ben en welke tools beschikbaar zijn."
+                },
+                {
+                  "label": "Een taak uitvoeren",
+                  "text": "Zet de tabel op deze pagina om naar Markdown, sla haar op als data.md en meld de koppen en het aantal rijen."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Zonder model",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Als het paneel meldt dat er geen model is ingesteld, open je met de knop ernaast de modelinstellingen. Zonder model kan er niets worden verstuurd; acties uit het contextmenu schrijven hun inhoud alleen in de invoer."
+            }
+          ]
+        },
+        {
+          "heading": "Veelvoorkomende fouten",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: controleer de API-sleutel, het eindpunt en het saldo van het account.",
+                "404 of “model niet gevonden”: de model-ID komt niet overeen met de provider; kies het opnieuw met “Modellen ophalen”.",
+                "Context vol: schakel inkorten in, voer `/compact` uit of stap over op een model met een groter contextvenster.",
+                "Andere problemen worden behandeld in [Grenzen en probleemoplossing](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Gespreksfuncties",
+      "summary": "Invoer, antwoordknoppen, context en geschiedenis.",
+      "sections": [
+        {
+          "heading": "De invoer",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter verstuurt. Onder “Personalisatie → Verzendtoets” kan dit worden gewijzigd in een willekeurige modificatietoets + Enter.",
+                "Afbeeldingen: slepen, plakken of kiezen via de bijlageknop. Een model zonder beeldondersteuning gebruikt automatisch OCR.",
+                "Bestanden: sleep ze in het paneel, of typ `@` en kies een opgeslagen bestand.",
+                "Pagina's: typ `@` en kies een tabblad om die pagina als context te gebruiken.",
+                "Opdrachten: typ `/` voor ingebouwde opdrachten en eigen zinnen.",
+                "Lange tekst: alles boven de ingestelde lengte wordt een tekstbijlage en vult de invoer niet."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Antwoordknoppen",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Stop**: onderbreekt het genereren; wat al is geproduceerd blijft bewaard.",
+                "**Opnieuw**: voert dezelfde vraag nog eens uit.",
+                "**Bewerken en opnieuw versturen**: wijzig de vraag en voer opnieuw uit vanaf dat bericht.",
+                "**In de wachtrij**: verstuur terwijl een antwoord loopt. Standaard wordt het bericht ingevoegd nadat de volgende toolaanroep eindigt; het kan ook meteen onderbreken.",
+                "**Versies**: opnieuw gegenereerde antwoorden blijven allemaal bewaard en je kunt ertussen wisselen."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Context en gebruik",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "De ring boven de invoer toont het contextgebruik. Bij de limiet wordt oudere geschiedenis ingekort tot een samenvatting.",
+                "Voer `/compact` uit om meteen in te korten; een scheidingslijn markeert waar dat is gebeurd.",
+                "Tokengebruik kan worden aangezet onder “Personalisatie → Werkbalk van bericht”, met invoer, uitvoer, cachelezingen en redeneren."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Reserve en behoud voor inkorten stel je in onder “Uitvoering → Context inkorten”. Kort bij lange taken liever eerder in dan later."
+            }
+          ]
+        },
+        {
+          "heading": "Geschiedenis",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Open de geschiedenis bovenaan; die ondersteunt zoeken en verwijderen. Gesprekken die nog op de achtergrond lopen, zijn gemarkeerd.",
+                "Elk paneel houdt zijn eigen concept, dus van tabblad wisselen of het paneel opnieuw openen laat het niet verloren gaan.",
+                "Wis geschiedenis en bestanden onder “Over → Opslag”, waar ook het werkelijke gebruik wordt getoond."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Hoe lang een antwoord loopt",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Eén antwoord kan tools meerdere keren aanroepen; de limiet stel je in onder “Uitvoering → Limiet voor toolstappen”. Bij het bereiken ervan stopt het antwoord en behoudt het wat het heeft afgerond."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Een taak omvat vaak tientallen toolaanroepen. De limiet beheerst de kosten en de duur van de uitvoering."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Een pagina lezen",
+      "summary": "Lees inhoud via het contextmenu en paginareferenties.",
+      "sections": [
+        {
+          "heading": "Contextmenu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Waar je klikt",
+                "Acties"
+              ],
+              "rows": [
+                [
+                  "Leeg paginagebied",
+                  "Pagina samenvatten, pagina vertalen, kernpunten extraheren, gestructureerde gegevens extraheren, pagina uitleggen"
+                ],
+                [
+                  "Geselecteerde tekst",
+                  "Vragen over, vertalen, uitleggen of samenvatten van de selectie"
+                ],
+                [
+                  "Een afbeelding",
+                  "Vragen over de afbeelding, haar beschrijven, haar tekst extraheren"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Resultaten verschijnen in het paneel. Inhoud die direct kan worden beantwoord, wordt verstuurd; inhoud waarvoor meer van jou nodig is, wordt eerst in de invoer geschreven."
+            }
+          ]
+        },
+        {
+          "heading": "Wat het leest",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo leest de toegankelijkheidssnapshot van de pagina: knopnamen, labels van invoervelden en linkdoelen."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementen blijven vindbaar na scrollen of herschikken: een referentie wordt opnieuw aan het element gekoppeld, niet aan vaste coördinaten."
+            }
+          ]
+        },
+        {
+          "heading": "Paginareferenties",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Typ `@` en kies een tabblad om die pagina voor dit antwoord te gebruiken.",
+                "Een nieuw gesprek bevat standaard de huidige pagina; zet dit uit onder “Personalisatie → Tabblad aan invoer koppelen”.",
+                "Bestanden en afbeeldingen kunnen als context worden gesleept."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Afbeeldingen",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Een model met beeldondersteuning leest afbeeldingen direct. Zonder dat kies je onder “Beeldherkenning (OCR)” een model met beeldondersteuning en wordt de afbeelding eerst omgezet naar een tekstbeschrijving. Schermafbeeldingen, posters en gefotografeerde tabellen werken allemaal."
+            }
+          ]
+        },
+        {
+          "heading": "Pagina's die niet gelezen kunnen worden",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://`-pagina's, extensiewinkels en de ingebouwde PDF-viewer staan geen geïnjecteerde scripts toe. Inhoud in cross-origin iframes kan meestal ook niet worden gelezen. Plak de inhoud in plaats daarvan in het gesprek."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Een pagina bedienen",
+      "summary": "Klikken, formulieren en werk over tabbladen, met elke stap vastgelegd.",
+      "sections": [
+        {
+          "heading": "Ondersteunde acties",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klikken, typen, selecteren en scrollen, met wachten tot een element verschijnt voordat wordt doorgegaan.",
+                "Wissel tussen tabbladen om een proces af te ronden dat over meerdere pagina's loopt.",
+                "Netwerkverzoeken inspecteren en wijzigen: blokkeren op URL, omleidingen en verzoekheaders aanpassen.",
+                "Echte invoer simuleren, de toegankelijkheidsboom lezen, schermafbeeldingen van volledige pagina's maken, apparaat- en netwerkomstandigheden wisselen.",
+                "Downloads, bladwijzers, geschiedenis en cookies beheren."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Wat wordt vastgelegd",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Elke toolaanroep wordt met zijn argumenten, resultaat en fouten in het gesprek vastgelegd.",
+                "Stop onderbreekt de uitvoering onmiddellijk; voltooide acties worden niet teruggedraaid.",
+                "Als een element ontbreekt, de pagina is gewijzigd of toestemming ontbreekt, wordt de reden in het toolresultaat geschreven.",
+                "De limiet voor toolstappen per antwoord stel je in onder “Uitvoering”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Het resultaat verbeteren",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lees de paginastructuur voordat er wordt gehandeld.",
+                "Beschrijf de stappen in volgorde: invullen, controleren en dan verzenden, waarbij verzenden apart wordt genoemd.",
+                "Zeg welke velden het zelf mag beslissen en waarover het moet vragen.",
+                "Sla een terugkerende werkwijze op als vaardigheid."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Voorbeeldinstructies",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Een proces afronden",
+                  "text": "Deze drie tabbladen vormen een aanmeldproces. Lees wat elke pagina nodig heeft en vul het daarna in vanuit mijn bestanden. Noem alles wat onduidelijk is en vraag het me; stop voordat je verzendt."
+                },
+                {
+                  "label": "Een fout diagnosticeren",
+                  "text": "Een verzoek op deze pagina gaf 500 tijdens het laden. Leg de headers en de responsbody vast, herstel het, probeer opnieuw en vertel me wat je hebt gewijzigd."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Grenzen",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo gebruikt de bestaande aanmeldstatus van de browser en kan captcha's of botbeveiliging niet omzeilen. Bewerkingen die betalen, verwijderen of verzenden, vragen bevestiging terwijl ze lopen. `chrome://`-pagina's kunnen niet worden bediend."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools verbinden",
+      "summary": "Vijf ingebouwde toolsets, plus externe MCP-servers, andere extensies en tools die pagina's aanbieden.",
+      "sections": [
+        {
+          "heading": "Ingebouwde tools",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Toolset",
+                "Wat het omvat"
+              ],
+              "rows": [
+                [
+                  "Browserkern",
+                  "Tabbladen, vensters, bladwijzers, geschiedenis, cookies, downloads"
+                ],
+                [
+                  "Pagina-interactie",
+                  "Paginatekst, toegankelijkheidssnapshot, klikken, formulieren, schermafbeeldingen, scriptuitvoering"
+                ],
+                [
+                  "Netwerkmonitor",
+                  "Verzoeken vastleggen, blokkeren en omleiden op URL, verzoekheaders"
+                ],
+                [
+                  "Geavanceerd debuggen",
+                  "Gesimuleerde invoer, toegankelijkheidsboom, schermafbeeldingen van volledige pagina's, apparaat- en netwerkemulatie"
+                ],
+                [
+                  "Bestandsbeheer",
+                  "Bestanden van de extensie lezen, schrijven, bewerken en voorvertonen"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Externe MCP-servers",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Zowel HTTP Streamable als SSE wordt ondersteund; vul het adres van de server in om te verbinden.",
+                "Servers die aanmelding vereisen, gebruiken OAuth 2.1. Klik op “Inloggen”, rond de autorisatie af in de browser en het token wordt automatisch vernieuwd.",
+                "Een `Authorization`-header kan direct worden ingesteld; automatische aanmelding wordt dan niet gebruikt.",
+                "Hoe een tool wordt gebruikt, hangt volledig af van de beschrijving van de server."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Andere extensies",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Verbind andere extensies via de extensiedienst: over MCP kan een providerextensie haar functies aan Lumo overdragen. Voeg een provider na installatie toe onder “MCP → Extensies”. [Extensiedienst](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Tools die pagina's aanbieden",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Een pagina die WebMCP ondersteunt, registreert haar tools bij de browser. “MCP → WebMCP” toont de tools die het huidige tabblad aanbiedt. Als het tabblad sluit, worden ze verwijderd."
+            }
+          ]
+        },
+        {
+          "heading": "Te veel tools",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Zet servers uit die je niet gebruikt; minder tools verkleinen de kans dat het model de verkeerde kiest.",
+                "Met programmatische tools aan wordt de lijst teruggebracht tot één `sh` en een paar bestandstools; de schakelaar staat onder “Uitvoering”.",
+                "De limiet voor toolstappen kan ook worden verlaagd."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Vaardigheden en opdrachten",
+      "summary": "Sla een vaste werkwijze op als vaardigheid en veelgebruikte formuleringen als opdracht.",
+      "sections": [
+        {
+          "heading": "Vaardigheden",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Een vaardigheid is een map met een `SKILL.md` die de naam, het doel, het moment van gebruik en de stappen vermeldt. De prompt bevat alleen de index; de inhoud wordt gelezen wanneer de vaardigheid wordt gebruikt."
+            }
+          ]
+        },
+        {
+          "heading": "Een vaardigheid installeren",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Open de importeur",
+                  "detail": "“Bestanden → Vaardigheden → Vaardigheden importeren”."
+                },
+                {
+                  "title": "Kies een bron",
+                  "detail": "Een ZIP, een lokale map, een drop of het adres van een GitHub-repository."
+                },
+                {
+                  "title": "Beoordeel en installeer",
+                  "detail": "De importeur toont de gevonden vaardigheden, hun licentie en de validatieresultaten; selecteer ze om te installeren."
+                },
+                {
+                  "title": "Gebruik haar",
+                  "detail": "Beschrijf de taak of noem de vaardigheid met `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Opdrachten",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Ingebouwd: `/new` start een gesprek, `/compact` kort de context in, `/exit` sluit het paneel.",
+                "Eigen: stel onder “Opdrachten” een trigger en de tekst waarin die uitklapt in, zoals `/fy` voor “vertaal naar het Chinees”.",
+                "Vaardigheidsopdrachten: elke vaardigheid krijgt een opdracht `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Wanneer je een vaardigheid schrijft",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Als dezelfde stappen een tweede keer moeten worden uitgelegd, schrijf ze dan als een vaardigheid. Vermeld de invoer, de stappen en wanneer het klaar is; daarna is één zin genoeg, en één werkwijze delen is betrouwbaarder dan prompts kopiëren."
+            }
+          ]
+        },
+        {
+          "heading": "Let op",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Een vaardigheid kan het model opdracht geven om te handelen. Lees de `SKILL.md` voordat je installeert en installeer alleen bronnen die je vertrouwt. Verwijder vaardigheden die je niet meer gebruikt onder “Bestanden → Vaardigheden”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Grenzen en probleemoplossing",
+      "summary": "Vind de oorzaak en de oplossing per symptoom.",
+      "sections": [
+        {
+          "heading": "Veelvoorkomende problemen",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Symptoom",
+                "Oorzaak",
+                "Wat te doen"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Ongeldige API-sleutel, verkeerd eindpunt of geen saldo op het account",
+                  "Voer de API-sleutel opnieuw in onder “Modellen” en controleer het adres en het saldo"
+                ],
+                [
+                  "404 of “model niet gevonden”",
+                  "De model-ID komt niet overeen met de provider",
+                  "Kies het opnieuw met “Modellen ophalen”, of volg de documentatie van de provider"
+                ],
+                [
+                  "Context vol",
+                  "Het gesprek overschrijdt het contextvenster van het model",
+                  "Schakel inkorten in, voer `/compact` uit of stap over op een model met een groter venster"
+                ],
+                [
+                  "Limiet voor toolstappen bereikt",
+                  "De taak heeft te veel stappen, of het model herhaalt zichzelf",
+                  "Verhoog de limiet of splits de taak"
+                ],
+                [
+                  "Een tool blijft falen",
+                  "De pagina is gewijzigd, het element staat buiten beeld of toestemming ontbreekt",
+                  "Klap het toolresultaat open om de fout te lezen; lees de pagina voordat je handelt"
+                ],
+                [
+                  "Een afbeelding wordt niet verstuurd",
+                  "Het model heeft geen beeldondersteuning en OCR staat uit",
+                  "Kies een model met beeldondersteuning onder “Beeldherkenning (OCR)”"
+                ],
+                [
+                  "De extensie toont “autorisatie vereist”",
+                  "Lumo is niet goedgekeurd in de providerextensie",
+                  "Klik op “Autoriseren” op de kaart en rond het af in de provider"
+                ],
+                [
+                  "Een antwoord stopt als het paneel sluit",
+                  "“Uitvoering → Bij sluiten van het zijpaneel” staat op “Onderbreken”",
+                  "Zet dit op “Blijven uitvoeren”"
+                ],
+                [
+                  "Geen melding voor een achtergrondtaak",
+                  "Meldingen staan op “Nooit”, of systeemmeldingen staan uit",
+                  "Zet “Melden bij voltooiing” op “Bij afwezigheid” of “Altijd”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Wat het niet kan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://`-pagina's, extensiewinkels en de ingebouwde PDF-viewer kunnen niet worden gelezen.",
+                "Inhoud in cross-origin iframes kan meestal niet worden gelezen.",
+                "Captcha's, botbeveiliging en automatiseringsregels van een site worden niet omzeild.",
+                "Firefox kan geen werk op de achtergrond uitvoeren; een antwoord stopt als het paneel sluit.",
+                "Programmatische toolscripts draaien in het paneel; een eindeloze lus blokkeert de interface en kan niet worden gestopt."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Werk op de achtergrond vereist Chrome of Edge. Gegevens, back-ups en wissen staan onder “Over”. Het integratiecontract staat in [Extensiedienst · ontwikkeling](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Extensiedienst",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Extensiedienst · ontwikkeling",
       "summary": "Het protocolcontract achter extensiediensten: twee berichten voor lezen en handelen op L0, standaard-MCP via een runtime-Port op L1, en de regels die een provider moet naleven.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts is de eerste provider die op dit contract is gebouwd: probe, gebufferde Port-transport, een op beleid gestuurd toolaanbod, een goedkeuringswachtrij, audit en een snelheidslimiet voor schrijfacties. [Bron bekijken](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programmatische tools",
-      "summary": "Eén shell in plaats van tientallen tooldeclaraties: koppel MCP-aanroepen aan elkaar, bewaar tussenresultaten in bestanden en script de repetitieve delen.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Wat de schakelaar verandert",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Gebied",
-                "Uit (standaard)",
-                "Aan"
-              ],
-              "rows": [
-                [
-                  "Toollijst van het model",
-                  "Elke MCP-tool, één per mogelijkheid (`browser_tabs`, `page_snapshot`, …)",
-                  "Vier tools: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP-servers",
-                  "Rechtstreeks door het model aangeroepen",
-                  "Bereikbaar als shellopdrachten (`mcp call <tool>`)"
-                ],
-                [
-                  "Compositie",
-                  "Eén aanroep per keer, elk resultaat gaat terug naar het model",
-                  "Pipes, lussen en scripts draaien lokaal; alleen het resultaat komt terug"
-                ],
-                [
-                  "Geschiedenis",
-                  "Leesbaar",
-                  "In beide richtingen leesbaar; oude beurten worden ongewijzigd opnieuw afgespeeld"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "De modus uitzetten herstelt de platte lijst exact. De modus maakt deel uit van de vingerafdruk van het gesprek, dus een beurt wordt nooit hervat onder een toolaanbod waarmee hij niet is geschreven."
-            }
-          ]
-        },
-        {
-          "heading": "Wat er beter wordt",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Eén beurt kan tientallen aanroepen aan elkaar koppelen zonder voor elk daarvan een modelronde te verbruiken.",
-                "Filteren gebeurt in de shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` en `wc` houden grote payloads buiten de context.",
-                "Resultaten blijven bewaard. `mcp call … --output tmp/out.json` schrijft naar dezelfde bestandsbibliotheek die de bestandstools gebruiken, zodat de volgende opdracht of de volgende beurt het kan lezen.",
-                "Lussen, herhaalpogingen en gelijktijdigheid schrijf je in `node -e`, in plaats van ze aanroep voor aanroep te vragen.",
-                "De prompt bevat een index van mogelijkheden in plaats van tientallen toolschema's, wat meer ruimte laat voor het gesprek."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Voorbeelden",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Ontdek een tool en lees daarna alleen het schema\nmcp find tabs\nmcp describe browser_tabs\n\n# Koppel twee servers en houd alleen de titels over\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Voer onafhankelijke aanroepen parallel uit\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Schermafbeeldingen gaan naar een bestand; het model ziet de afbeelding bij de volgende lezing\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Hoe het draait",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "De shell is just-bash. `node -e` draait JavaScript in QuickJS dat naar WebAssembly is gecompileerd. Beide draaien in het zijpaneel, niet in een externe sandbox; er wordt niets geüpload."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Het bestandssysteem is de eigen bestandsbibliotheek van de extensie (IndexedDB). `/notes.md` in de shell en `notes.md` in `file_read` zijn hetzelfde bestand.",
-                "Netwerktoegang gebruikt de hostpermissie van de extensie — hetzelfde bereik als een MCP-server. Scripts kunnen `chrome.*` niet aanraken.",
-                "De interpreter is een aparte chunk, geladen bij de eerste `sh`-aanroep; de modus uit laten kost niets bij het opstarten.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, archieven en de gebruikelijke teksttools zijn beschikbaar. `TZ` volgt de tijdzone van de browser."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Grenzen",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Voordat je het inschakelt",
-              "text": "Scripts draaien in het zijpaneel. Een strakke lus blokkeert de interface, en het afbreeksignaal van de beurt kan hem niet onderbreken."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Geen sockets (`http`/`net`/`dns`), geen Python, geen SQLite, geen symlinks. Gebruik `curl` of `fetch` voor HTTP.",
-                "Uitvoer die het model ziet is beperkt tot 2000 regels / 50 KB; langere tekst wordt naar `tmp/` geschreven en het pad wordt gemeld.",
-                "`tmp/` is tijdelijk: verborgen in Bestanden, Vermeldingen, het bestandsvoorbeeld en back-ups, en items ouder dan zeven dagen worden bij het opstarten opgeruimd.",
-                "Er is geen structureel budget: afgezien van het browsergeheugen is de enige harde limiet de `timeoutMs` die je meegeeft.",
-                "Scripts zijn geïsoleerd van `chrome.*`, maar netwerktoegang is bewust onbeperkt. Behandel een script als een toolaanroep en controleer wat het doet."
-              ]
             }
           ]
         }

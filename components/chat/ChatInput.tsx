@@ -6,7 +6,9 @@ import { estimateDraftTokens, type ContextUsage } from '@/lib/ai/context-usage';
 import { LUMO_ATTACHMENT_MIME, LUMO_FILE_REF_MIME, LUMO_IMAGE_DRAG_MIME, LUMO_INPUT_CHIP_MIME } from '@/lib/shared/constants';
 import { DEFAULT_PASTE_THRESHOLD, shouldAttachPaste } from '@/lib/settings/paste-threshold';
 import { normalizeImagePayload } from '@/lib/shared/image-payload';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import { createTextAttachment } from '@/lib/conversation/text-attachment';
+import { mergePageContextAttachment } from '@/lib/conversation/page-context';
 import { setFileRefDragData, parseFileRefContent, skillRefContent } from '@/lib/conversation/file-drag';
 import type { ComposerDraftContent } from '@/lib/conversation/composer-draft';
 import { findActiveTrigger, type ActiveTrigger } from '@/lib/prompt/input-trigger';
@@ -57,17 +59,50 @@ const FALLBACK_LINE_HEIGHT = 20;
 
 export interface ChatInputHandle {
   focus: () => void;
-  addImages: (dataUrls: string[]) => void;
+  /**
+   * Adds images to the draft: a reference this composer may hold as-is
+   * (`lumo-file:`), or fresh bytes it writes into the library first.
+   */
+  addImages: (images: string[]) => void;
   addTextAttachment: (attachment: TextAttachment) => void;
   /**
-   * Whether the input holds anything the user would lose. Quick-action routing
-   * uses this to avoid landing a generated prompt on top of a draft.
+   * Whether the input holds anything at all — user content or not.
+   *
+   * Used by the payload-building paths (a queued message coming back, the send
+   * button's dual state), not by routing: for "would the user lose something",
+   * ask {@link hasUserContent}.
    */
   hasContent: () => boolean;
   /**
+   * Whether the input holds something **the user** put there.
+   *
+   * A page chip the panel seeded itself is the panel's identity, not a draft, so
+   * it does not count. This is the distinction that lets a right-click action
+   * still run on a panel whose only content is the tab it is already about —
+   * counting it as a draft is what silently turned every menu click into text
+   * typed into the box.
+   */
+  hasUserContent: () => boolean;
+  /**
+   * Adds the page identity of the tab this panel follows.
+   *
+   * Same chip as {@link addTextAttachment}, but recorded as system-seeded so it
+   * is not mistaken for a draft while it is the only thing in the input.
+   */
+  addAutoContextAttachment: (attachment: TextAttachment) => void;
+  /**
+   * Empties the composer: text, images, every chip, and the stored draft.
+   *
+   * Called when a right-click action has been sent. The click outranks the blank
+   * chat and the draft (`新对话 < 草稿 < 右键拉起`), and it carries its own page
+   * identity — so anything left in the box would be either a duplicate of what was
+   * just sent or content that silently attaches itself to the user's next message.
+   */
+  clearComposer: () => void;
+  /**
    * Writes `text` into the input. An existing draft is kept and the text is
-   * appended on a new line, so a quick action can never silently discard what
-   * the user typed.
+   * appended on a new line: this is the path a queued message takes back to the
+   * composer, which is user text joining user text.
    */
   prefill: (text: string) => void;
 }
@@ -75,17 +110,18 @@ export interface ChatInputHandle {
 interface ChatInputProps {
   isStreaming: boolean;
   /**
-   * Whether this panel can accept image inputs — `true` when the model is a
-   * vision model **or** OCR is enabled.  Controls the upload button, paste
-   * handler, and drag-and-drop acceptance.
-   */
-  canAcceptImages: boolean;
-  /**
    * Current context-window occupancy for the composer's ring. `null` (or
    * absent) hides the ring — the model has no declared window.
    */
   contextUsage?: ContextUsage | null;
-  onSend: (input: string, images: string[], textAttachments: TextAttachment[]) => void;
+  /**
+   * Hands the payload to the panel.
+   *
+   * Returns whether it was accepted: with no model selected the turn is refused,
+   * and the composer must then keep what it holds instead of clearing the box and
+   * losing the user's text.
+   */
+  onSend: (input: string, images: string[], textAttachments: TextAttachment[]) => boolean;
   onStop: () => void;
   /**
    * Messages waiting to be delivered to the running turn. They stick above the
@@ -111,6 +147,15 @@ interface ChatInputProps {
   /** Receives a re-attached `TextAttachment` drag that carried a full attachment payload. */
   onInternalAttachmentDrop?: (attachment: TextAttachment) => void;
   /**
+   * Files picked from the attach button, handed to the panel.
+   *
+   * The panel owns what happens next — store, tag with the conversation, attach
+   * inline — because that is the same path an OS drop takes, and a second
+   * implementation here is how the two would drift. Absent, the button is not
+   * rendered: a picker that led nowhere would be a control with no effect.
+   */
+  onFilesPicked?: (files: File[]) => void;
+  /**
    * A draft restored from storage, used as the composer's **initial** state.
    *
    * Read once, at mount, and never re-applied: the panel only mounts this
@@ -121,10 +166,24 @@ interface ChatInputProps {
   initialDraft?: ComposerDraftContent;
   /** Reports every change to the draft so the panel can persist it. */
   onDraftChange?: (draft: ComposerDraftContent) => void;
+  /**
+   * Writes one pasted, dropped or picked image into the shared library and
+   * returns the reference the composer should hold, or `null` when the write
+   * failed.
+   *
+   * The composer never keeps image bytes: an attachment is a library file, and
+   * the message keeps its path, so one image is one stored thing and the model
+   * is told a path it can `file_read` again. The panel owns the write because it
+   * is the only place that knows which conversation the file belongs to.
+   *
+   * Absent, the composer falls back to holding the data URL — the shape every
+   * record from before this rule has, and what a test without storage sees.
+   */
+  persistImage?: (dataUrl: string) => Promise<string | null>;
 }
 
 export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function ChatInput(
-  { isStreaming, canAcceptImages, contextUsage, onSend, onStop, queuedInputs = [], onDequeue, onCommand, isInternalDrag, onInternalFileDrop, onInternalTextDrop, onInternalAttachmentDrop, initialDraft, onDraftChange },
+  { isStreaming, contextUsage, onSend, onStop, queuedInputs = [], onDequeue, onCommand, isInternalDrag, onInternalFileDrop, onInternalTextDrop, onInternalAttachmentDrop, onFilesPicked, initialDraft, onDraftChange, persistImage },
   ref,
 ) {
   const { t } = useTranslation();
@@ -136,20 +195,47 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   /**
    * Accept only the image payloads a model can actually receive.
    *
-   * A clipboard can hand over an SVG (markup, not a raster), a broken item, or
-   * a JPEG that claims to be PNG. Accepting it here would show a thumbnail the
+   * A clipboard can hand over an SVG (markup, not a raster), a broken item, or a
+   * JPEG that claims to be PNG. Accepting it here would show a thumbnail the
    * model never sees and, once sent, reach the provider as an undecodable
-   * `image/png`. Rejecting it silently is the same policy the file drop uses:
-   * a paste that does not qualify is a mis-paste, not an error to explain.
+   * `image/png`. Rejecting such a payload silently is a mis-paste, not an error
+   * to explain.
+   *
+   * This is a *payload* rule, not a capability one: whether the model decodes an
+   * image is asked where the prompt is projected, so an image stored or attached
+   * here is never lost just because the current model cannot see it.
+   *
+   * A candidate is either a reference this composer is being handed (a dragged
+   * attachment, a restored draft) or fresh bytes that must become one — the
+   * write is async, storage is the source of all image bytes, and the entry only
+   * appears once it has a path to point at.
    */
   const acceptImages = useCallback((candidates: string[]) => {
-    const accepted = candidates
-      .map((candidate) => normalizeImagePayload(candidate))
-      .filter((image): image is NonNullable<typeof image> => image !== null)
-      .map(({ data, mimeType }) => `data:${mimeType};base64,${data}`);
-    if (accepted.length === 0) return;
-    setImages((prev) => [...prev, ...accepted]);
-  }, []);
+    const ready: string[] = [];
+    const fresh: string[] = [];
+    for (const candidate of candidates) {
+      if (parseFileRef(candidate) !== undefined) {
+        ready.push(candidate);
+        continue;
+      }
+      const normalized = normalizeImagePayload(candidate);
+      if (!normalized) continue;
+      const dataUrl = `data:${normalized.mimeType};base64,${normalized.data}`;
+      if (persistImage) fresh.push(dataUrl);
+      else ready.push(dataUrl);
+    }
+
+    if (ready.length > 0) setImages((prev) => [...prev, ...ready]);
+    if (fresh.length === 0 || !persistImage) return;
+
+    const persist = persistImage;
+    void Promise.all(fresh.map((dataUrl) => persist(dataUrl).catch(() => null))).then((refs) => {
+      const stored = refs.filter((ref): ref is string => typeof ref === 'string');
+      // A failed write is a missing thumbnail, not a broken composer: the chunk
+      // of bytes is gone either way, and the panel has already logged it.
+      if (stored.length > 0) setImages((prev) => [...prev, ...stored]);
+    });
+  }, [persistImage]);
   const [textAttachments, setTextAttachments] = useState<TextAttachment[]>(
     () => initialDraft?.textAttachments ?? [],
   );
@@ -157,6 +243,38 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   const [sendKey, setSendKey] = useState<SendKey>('enter');
   const [pasteThreshold, setPasteThreshold] = useState(DEFAULT_PASTE_THRESHOLD);
   const internalDragCounterRef = useRef(0);
+  /**
+   * The OS file dialog, kept in the DOM rather than created per click.
+   *
+   * `pickFiles` has one element to click, and a test has the same element to
+   * hand files to — the `FilesPage` pickers are wired the same way.
+   */
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  /**
+   * The one way a chip joins the strip, whichever path produced it (`@` picker,
+   * paste, quick action, drag, or the panel attaching the tab it follows).
+   *
+   * Page contexts go through `mergePageContextAttachment`, so one tab is one
+   * chip even when two of those paths fire for it in the same commit — the
+   * dedupe has to see the current state to be worth anything, which is why it
+   * lives here rather than in each caller.
+   */
+  const appendTextAttachment = useCallback((attachment: TextAttachment) => {
+    setTextAttachments((prev) => mergePageContextAttachment(prev, attachment));
+  }, []);
+  /**
+   * Ids of the chips the *panel* put here, not the user.
+   *
+   * Kept as a set of ids rather than a flag on the attachment because the
+   * attachment shape is persisted and sent to the model: what matters to routing
+   * is this document's own history, and a chip that came back from a draft is the
+   * user's (they saw it and kept it).
+   */
+  const autoContextIdsRef = useRef<Set<string>>(new Set());
+  const appendAutoContextAttachment = useCallback((attachment: TextAttachment) => {
+    autoContextIdsRef.current.add(attachment.id);
+    setTextAttachments((prev) => mergePageContextAttachment(prev, attachment));
+  }, []);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   // Re-measures the composer from outside the auto-grow effect, for the changes
   // that effect cannot observe: a font-size setting that re-scales the line
@@ -279,18 +397,43 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     focus: () => {
       textareaRef.current?.focus();
     },
-    addImages: (dataUrls: string[]) => {
-      acceptImages(dataUrls);
+    addImages: (images: string[]) => {
+      acceptImages(images);
     },
     addTextAttachment: (attachment: TextAttachment) => {
-      setTextAttachments((prev) => [...prev, attachment]);
+      appendTextAttachment(attachment);
+    },
+    addAutoContextAttachment: (attachment: TextAttachment) => {
+      appendAutoContextAttachment(attachment);
+    },
+    clearComposer: () => {
+      autoContextIdsRef.current = new Set();
+      setInput('');
+      setCaret(0);
+      setImages([]);
+      setTextAttachments([]);
+      // Reported synchronously: the debounced `onDraftChange` below would leave a
+      // window in which an unmount writes the replaced draft back to disk.
+      onDraftChange?.({ text: '', images: [], textAttachments: [] });
     },
     hasContent: () =>
       input.trim().length > 0 || images.length > 0 || textAttachments.length > 0,
+    hasUserContent: () =>
+      input.trim().length > 0 ||
+      images.length > 0 ||
+      textAttachments.some((attachment) => !autoContextIdsRef.current.has(attachment.id)),
     prefill: (text: string) => {
       setInput((prev) => (prev.trim() ? `${prev.trimEnd()}\n${text}` : text));
     },
-  }), [acceptImages, input, images, textAttachments]);
+  }), [
+    acceptImages,
+    appendTextAttachment,
+    appendAutoContextAttachment,
+    input,
+    images,
+    textAttachments,
+    onDraftChange,
+  ]);
  
   /**
    * Paste handling has two independent jobs.
@@ -307,20 +450,18 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
    */
   const handlePaste = (e: React.ClipboardEvent) => {
     let handledImage = false;
-    if (canAcceptImages) {
-      for (const item of e.clipboardData.items) {
-        if (item.type.startsWith('image/')) {
-          e.preventDefault();
-          handledImage = true;
-          const file = item.getAsFile();
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = (ev) => {
-              const base64 = ev.target?.result as string;
-              acceptImages([base64]);
-            };
-            reader.readAsDataURL(file);
-          }
+    for (const item of e.clipboardData.items) {
+      if (item.type.startsWith('image/')) {
+        e.preventDefault();
+        handledImage = true;
+        const file = item.getAsFile();
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const base64 = ev.target?.result as string;
+            acceptImages([base64]);
+          };
+          reader.readAsDataURL(file);
         }
       }
     }
@@ -329,10 +470,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     const text = e.clipboardData.getData('text/plain');
     if (!shouldAttachPaste(text, pasteThreshold)) return;
     e.preventDefault();
-    setTextAttachments((prev) => [
-      ...prev,
-      createTextAttachment(text, 'text/plain', { label: t('sidebar.pastedAttachment') }),
-    ]);
+    setTextAttachments((prev) =>
+      mergePageContextAttachment(
+        prev,
+        createTextAttachment(text, 'text/plain', { label: t('sidebar.pastedAttachment') }),
+      ),
+    );
   };
  
   const removeImage = (index: number) => {
@@ -340,22 +483,33 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   };
  
   const removeTextAttachment = (id: string) => {
+    autoContextIdsRef.current.delete(id);
     setTextAttachments((prev) => prev.filter((a) => a.id !== id));
   };
  
-  /** Hands a finished draft to the turn and clears the composer. */
+  /**
+   * Hands a finished draft to the turn and clears the composer.
+   *
+   * The clear happens only once the panel has *accepted* the payload: without a
+   * model the turn is refused, and emptying the box anyway would take the text
+   * away with nothing sent. The stored draft is cleared in the same tick for the
+   * same reason (an unmount between here and the debounced write would otherwise
+   * write the sent text back).
+   */
   const sendDraft = useCallback(
     (text: string, extraAttachments: TextAttachment[] = []) => {
       if (!text && images.length === 0 && textAttachments.length === 0 && extraAttachments.length === 0) {
         return;
       }
-      onSend(text, images, [...textAttachments, ...extraAttachments]);
+      if (!onSend(text, images, [...textAttachments, ...extraAttachments])) return;
       setInput('');
       setCaret(0);
       setImages([]);
       setTextAttachments([]);
+      autoContextIdsRef.current.clear();
+      onDraftChange?.({ text: '', images: [], textAttachments: [] });
     },
-    [images, textAttachments, onSend],
+    [images, textAttachments, onSend, onDraftChange],
   );
 
   /**
@@ -419,8 +573,8 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
 
   // ─── Mention resolver ──────────────────────────────────────────────────
   const addMentionAttachment = useCallback((attachment: TextAttachment) => {
-    setTextAttachments((prev) => [...prev, attachment]);
-  }, []);
+    appendTextAttachment(attachment);
+  }, [appendTextAttachment]);
 
   // Detect whether a `@` trigger is currently active so the resolver knows
   // when to fetch fresh data (inactive → active = new session).
@@ -607,24 +761,21 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     handleSend();
   };
  
-  const handleImageUpload = () => {
-    const inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = 'image/*';
-    inp.multiple = true;
-    inp.onchange = (e) => {
-      const files = (e.target as HTMLInputElement).files;
-      if (files) {
-        Array.from(files).forEach((file) => {
-          const reader = new FileReader();
-          reader.onload = (ev) => {
-            acceptImages([ev.target?.result as string]);
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-    };
-    inp.click();
+  /** Opens the OS file dialog. The input below is the one that has the answer. */
+  const pickFiles = () => fileInputRef.current?.click();
+
+  /**
+   * Hands what the dialog returned to the panel.
+   *
+   * The value is read into an array *before* being cleared: `files` is live, so
+   * clearing first would hand over nothing. Clearing is what makes picking the
+   * same file twice work — an unchanged value fires no `change` event, and the
+   * second pick would look like a no-op.
+   */
+  const handleFilePicked = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(e.target.files ?? []);
+    e.target.value = '';
+    if (picked.length > 0) onFilesPicked?.(picked);
   };
 
   const hasAttachments = images.length > 0 || textAttachments.length > 0;
@@ -640,10 +791,12 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
   // same one), mirroring the payloads `MessageBubble` writes so the receiving
   // `handleInputDrop` re-attaches it exactly as it was.
   const handleImageDragStart = useCallback((e: React.DragEvent, img: string) => {
+    // The entry is a reference to a library file, so the payload is that
+    // reference: the receiving composer stores what it is handed, and a target
+    // outside Lumo gets the path the model itself would type into `file_read`.
     e.dataTransfer.setData(LUMO_IMAGE_DRAG_MIME, img);
     e.dataTransfer.setData(LUMO_INPUT_CHIP_MIME, '1');
-    e.dataTransfer.setData('text/html', `<img src="${img}" />`);
-    e.dataTransfer.setData('text/plain', img);
+    e.dataTransfer.setData('text/plain', parseFileRef(img) ?? img);
     // copyMove so an input-box drop can relocate the chip (dropEffect 'move')
     // while a drop to the OS or another tab still copies.
     e.dataTransfer.effectAllowed = 'copyMove';
@@ -705,14 +858,9 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     // (a transcript card, a file-list row) stays a copy — the source survives.
     // Only chips advertise the marker, so the two coexist without the browser
     // cancelling a drop over an effectAllowed/dropEffect mismatch.
-    const types = Array.from(e.dataTransfer.types);
-    const isInputChip = types.includes(LUMO_INPUT_CHIP_MIME);
-    const hasImage = types.includes(LUMO_IMAGE_DRAG_MIME);
-    // An image can only be accepted by a vision panel; otherwise degrade to a
-    // copy so the source chip does not vanish without landing anywhere.
-    const degradeToCopy = hasImage && !canAcceptImages;
-    e.dataTransfer.dropEffect = isInputChip && !degradeToCopy ? 'move' : 'copy';
-  }, [isInternalDrag, canAcceptImages]);
+    const isInputChip = Array.from(e.dataTransfer.types).includes(LUMO_INPUT_CHIP_MIME);
+    e.dataTransfer.dropEffect = isInputChip ? 'move' : 'copy';
+  }, [isInternalDrag]);
 
   /** Removes the source chip once a move-drop has been accepted by a target. */
   const handleChipDragEnd = useCallback((e: React.DragEvent, onRemove: () => void) => {
@@ -729,9 +877,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     // Check for image drag (from chat history image attachments) first
     const imageDataUrl = e.dataTransfer.getData(LUMO_IMAGE_DRAG_MIME);
     if (imageDataUrl) {
-      if (canAcceptImages) {
-        acceptImages([imageDataUrl]);
-      }
+      acceptImages([imageDataUrl]);
       return;
     }
 
@@ -763,7 +909,7 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
     if (text?.trim() && onInternalTextDrop) {
       onInternalTextDrop(text.trim());
     }
-  }, [isInternalDrag, canAcceptImages, onInternalFileDrop, onInternalTextDrop, onInternalAttachmentDrop]);
+  }, [isInternalDrag, onInternalFileDrop, onInternalTextDrop, onInternalAttachmentDrop]);
  
   return (
     <div
@@ -841,10 +987,9 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
           />
         </div>
  
-        {/* Action row: image upload, context ring, send/stop. */}
+        {/* Action row: attach, context ring, send/stop. */}
         <ComposerFooter
-          canAcceptImages={canAcceptImages}
-          onImageUpload={handleImageUpload}
+          onPickFiles={onFilesPicked ? pickFiles : undefined}
           contextUsage={contextUsage ?? null}
           pendingTokens={estimateDraftTokens({
             text: input,
@@ -858,6 +1003,21 @@ export const ChatInput = forwardRef<ChatInputHandle, ChatInputProps>(function Ch
         />
         </div>
       </div>
+
+      {/*
+        The OS file dialog's answer. Hidden rather than created per click: the
+        attach button clicks this element, and a test can hand it files — the
+        same wiring the options page's pickers use. No `accept` on purpose: what
+        a file can become is decided when it is read, not when it is chosen, so
+        the dialog offers everything the user has.
+      */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        className="hidden"
+        onChange={handleFilePicked}
+      />
     </div>
   );
 });

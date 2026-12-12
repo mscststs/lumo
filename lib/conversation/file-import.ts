@@ -1,62 +1,83 @@
 /**
- * What a file dragged in from the operating system is allowed to become.
+ * What a file dropped from the operating system — or picked from the composer's
+ * attach button — becomes.
  *
- * Two surfaces accept such a drop — the side panel (`ChatPanel`) and the options
+ * Two surfaces accept such a file — the side panel (`ChatPanel`) and the options
  * page file manager — and they must agree on the answer, so the decision lives
  * here rather than in either of them.
  *
- * ## Only text and images
+ * ## Everything is stored
  *
- * A stored file exists to be read: by the model through `file_read`, and by the
- * user through the preview tab. Neither can do anything with a `.zip` or an
- * `.exe`, so those are refused rather than parked in IndexedDB forever. Images
- * are usable, but only inline in a conversation where a vision model can see
- * them — they are never written to storage, which keeps the file manager free of
- * binary blobs.
+ * A stored file is something the model can read through `file_read` and the user
+ * can read through the preview tab, and a file the agent produced itself is
+ * stored by `file_write`. An upload is the same kind of thing, so it is stored
+ * the same way whatever its type: a `.pdf` or a `.zip` is as storable as a
+ * `.md`, and keeps its name for a later rename, a download, or a programmatic
+ * caller that opens it as data.
  *
- * The three-way split is `getPreviewCategory`'s, not a second whitelist: that
- * function already decides what the preview tab can render, and "renderable as
- * text" is exactly "worth storing". Adding a parallel list here would let the two
- * drift, and a file that stored fine but could not be previewed is precisely the
- * confusing case.
+ * What the bytes can *become* is a read-time question, not an upload-time one:
+ * `file_read` returns text for text, an image part for an image a model can see,
+ * and a plain "binary" report otherwise; the preview tab renders what it can and
+ * offers the download when it cannot. Filtering at the drop instead is how a
+ * file ends up nowhere with no explanation — the one outcome a user cannot act
+ * on.
+ *
+ * ## Images are also message attachments
+ *
+ * An image is the one kind of file that is also *about* a message, so it is
+ * written by `lib/files/attachment.ts` as the composer takes it (pasted, dropped
+ * or picked) rather than imported here: the message then holds the path, and the
+ * bytes are read back when a turn needs them. This module still classifies them
+ * (`isDroppedImage`) so the caller can route an image down that path, and it
+ * still stores every other type itself.
+ *
+ * Whether the current model can *see* an image is decided where the prompt is
+ * projected (`lib/ai/prompt-images.ts`), which turns the image into a text
+ * placeholder for a model without vision — the path survives either way, so an
+ * upload never has to guess.
  *
  * ## Failures are silent
  *
- * A refused file simply does not appear. There is no message, because the only
- * honest one would restate what the user can already see, and a drop that lands
- * outside the accepted set is a mis-drag, not an error worth interrupting for.
+ * A file that cannot be written simply does not appear; the error is logged
+ * against its name. There is no message, because a library that is one file
+ * shorter is not something to interrupt a turn for.
  */
 import { fileStorage, getPreviewCategory, inferMimeType } from '@/lib/files/storage';
 
-/** What a dropped file may become. `'unsupported'` is dropped on the floor. */
-type DroppedFileKind = 'text' | 'image' | 'unsupported';
-
-/**
- * The MIME type to treat a dropped file as.
- *
- * The extension map wins over the browser's own `File.type`, which sounds
- * backwards until you drop a `.ts` file: Chrome reports `video/mp2t` for it, and
- * `.vue`/`.svelte` come through as an empty string. Trusting `File.type` would
- * therefore refuse ordinary source files as binary. `File.type` is still the
- * better answer for extensions the map has never heard of (`.log` arrives as
- * `text/plain`), so it is the fallback rather than the primary.
- */
 /** The only two properties classification needs; a `Blob` plus a path satisfies it. */
 interface DroppedFileLike {
   name: string;
   type: string;
 }
 
+/**
+ * The MIME type to treat a picked file as.
+ *
+ * The extension map wins over the browser's own `File.type`, which sounds
+ * backwards until you drop a `.ts` file: Chrome reports `video/mp2t` for it, and
+ * `.vue`/`.svelte` come through as an empty string. Trusting `File.type` would
+ * therefore describe ordinary source files as video. `File.type` is still the
+ * better answer for extensions the map has never heard of (`.log` arrives as
+ * `text/plain`), so it is the fallback rather than the primary.
+ */
 export function resolveDroppedMimeType(file: DroppedFileLike): string {
   const fromName = inferMimeType(file.name);
   if (fromName !== 'application/octet-stream') return fromName;
   return file.type || 'application/octet-stream';
 }
 
-/** Classifies a dropped file into the three cases described at the top. */
-export function classifyDroppedFile(file: DroppedFileLike): DroppedFileKind {
-  const category = getPreviewCategory(resolveDroppedMimeType(file));
-  return category === 'unsupported' ? 'unsupported' : category;
+/**
+ * Whether a picked file is an image.
+ *
+ * The three-way split `getPreviewCategory` makes is asked one question here:
+ * an image is the one kind of file that travels as its own message attachment
+ * (a stored file plus a path in the message), so it is the only kind whose path
+ * through this module is different. "Renderable as text" no longer decides
+ * whether a file is worth storing — that was the old policy, and it is why a
+ * `.pdf` used to vanish.
+ */
+export function isDroppedImage(file: DroppedFileLike): boolean {
+  return getPreviewCategory(resolveDroppedMimeType(file)) === 'image';
 }
 
 /** Whether a drag carries files from outside the browser. */
@@ -101,17 +122,18 @@ export async function uniqueFileName(name: string): Promise<string> {
 }
 
 /**
- * Stores every text file in `files`, skipping the rest.
+ * Stores every file in `files`.
  *
- * Returns the names actually written, in drop order, so the caller can reference
- * them — these are the deduplicated names, not the names on disk.
+ * Returns the names actually written, in the order they were picked, so the
+ * caller can reference them — these are the deduplicated names, not the names on
+ * disk.
  *
  * `conversationId` is what associates a file with the chat it was dropped into.
  * Omitting it is meaningful rather than a gap: the options page has no
  * conversation, and neither does a side panel with no chat open, and both should
  * read as "Manual / Unknown" in the source column.
  */
-export async function importTextFiles(
+export async function importFiles(
   files: FileList | File[],
   options?: { conversationId?: string },
 ): Promise<string[]> {
@@ -124,11 +146,15 @@ export async function importTextFiles(
 /**
  * Import blobs under explicit names.
  *
- * Separate from `importTextFiles` because a dropped *directory* has paths but no
+ * Separate from `importFiles` because a dropped *directory* has paths but no
  * `File` objects with those names (see `lib/skills/import/browser.ts`), and a
  * skill package has bytes whose origin path is the only name worth keeping.
  * Creating a `File` just to satisfy the type would copy nothing but would hide
  * that fact; naming the real input is honest.
+ *
+ * No type is refused: the write path already reconciles a declared MIME type
+ * with the bytes (`resolveStoredMimeType`), and an unknown type is stored as
+ * `application/octet-stream` rather than dropped.
  */
 export async function importFileEntries(
   entries: ReadonlyArray<{ name: string; file: Blob }>,
@@ -141,9 +167,7 @@ export async function importFileEntries(
   // and the second would overwrite the first.
   for (const entry of entries) {
     const file = entry.file;
-    const like: DroppedFileLike = { name: entry.name, type: file.type };
-    if (classifyDroppedFile(like) !== 'text') continue;
-    const mimeType = resolveDroppedMimeType(like);
+    const mimeType = resolveDroppedMimeType({ name: entry.name, type: file.type });
     // An entry that already carries a path keeps it (a dropped directory), a
     // bare file name gets one only if the caller supplied one.
     const name = await uniqueFileName(entry.name);
@@ -159,7 +183,7 @@ export async function importFileEntries(
       written.push(name);
     } catch (err) {
       // One unwritable file must not abandon the rest of the drop.
-      console.error('Failed to import dropped file:', entry.name, err);
+      console.error('Failed to import file:', entry.name, err);
     }
   }
 

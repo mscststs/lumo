@@ -48,7 +48,6 @@ const queuedEntry: QueuedUserInput = {
 function baseProps() {
   return {
     isStreaming: true,
-    canAcceptImages: false,
     onSend: vi.fn(),
     onStop: vi.fn(),
     queuedInputs: [queuedEntry],

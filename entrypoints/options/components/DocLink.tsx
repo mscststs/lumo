@@ -6,7 +6,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { cn } from '@/lib/shared/utils';
-import { getDoc, type DocId } from '../docs/types';
+import { findDoc, type DocId } from '../docs/types';
 import { useDocs } from '../docs/useDocs';
 
 /**
@@ -18,7 +18,12 @@ import { useDocs } from '../docs/useDocs';
  */
 export function DocLink({ docId, className }: { docId: DocId; className?: string }) {
   const docs = useDocs();
-  const label = getDoc(docs, docId).title;
+  const article = findDoc(docs, docId);
+  // A language still on the previous manual edition does not ship every article
+  // this build links to. A question mark that opens the contents page instead of
+  // the answer is worse than no question mark at all.
+  if (!article) return null;
+  const label = article.title;
 
   return (
     <TooltipProvider disableHoverableContent>

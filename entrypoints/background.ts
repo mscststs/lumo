@@ -69,16 +69,20 @@ async function openFinishedTurn(target: {
 }
 
 /**
- * ESM output, Chrome only.
+ * ES module output, Chrome only.
  *
- * The default is an IIFE that Rollup cannot code-split, so every `import()` in
- * the background graph is inlined into `background.js`. The locale loader
- * (`i18n/load-locale.ts`) uses `import.meta.glob` over 55 language bundles;
- * inlined, that put ~2 MB of translations in the service worker and made each
- * cold start parse them. As an ES module the bundles stay shared chunks the
- * worker fetches only for the active language.
+ * A module worker is what lets the worker import shared chunks instead of
+ * carrying a second copy of everything it touches; it is also the format in which
+ * Chrome accepts ESM at all. Firefox MV2 has no module background scripts, so it
+ * keeps the IIFE default.
  *
- * Firefox MV2 has no module background scripts, so it keeps the IIFE default.
+ * What a module worker does **not** give us is dynamic import: Chrome rejects
+ * `import()` on `ServiceWorkerGlobalScope` outright (w3c/ServiceWorker#1356).
+ * Anything the worker needs must therefore be a static import — which is why the
+ * right-click menu labels and notification copy are bundled statically by
+ * `lib/platform/worker-copy.ts` rather than fetched as i18next chunks, and why
+ * `npm run check:background` fails the build if a dynamic import creeps into this
+ * graph again.
  */
 export default defineBackground({
   type: { chrome: 'module' },

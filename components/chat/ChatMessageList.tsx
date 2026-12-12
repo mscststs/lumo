@@ -16,6 +16,7 @@ import {
 } from '@/components/chat/useChatScroll';
 import { useChatScrollMode } from '@/components/chat/useChatScrollMode';
 import { MAX_RETRIES } from '@/lib/ai/retry-policy';
+import { Button } from '@/components/ui/button';
 import { useMessageDisplaySettings } from '@/components/chat/useMessageDisplaySettings';
 import type { ChatErrorInfo } from '@/lib/ai/provider-error';
 import {
@@ -52,6 +53,14 @@ interface ChatMessageListProps {
   isRetrying: boolean;
   retryAttempt: number;
   hasModels: boolean;
+  /**
+   * Opens the models page from the empty state.
+   *
+   * Without a model nothing can be sent, so the empty state is the one place
+   * where a reader is definitely stuck — and a sentence telling them to go to
+   * settings is not a way out.
+   */
+  onOpenModels?: () => void;
   onRetry: () => void;
   onDeleteMessage?: (messageId: string) => void;
   onRegenerateMessage?: (messageId: string) => void;
@@ -99,6 +108,7 @@ function ChatMessageListBody({
   isRetrying,
   retryAttempt,
   hasModels,
+  onOpenModels,
   onRetry,
   onDeleteMessage,
   onRegenerateMessage,
@@ -225,8 +235,13 @@ function ChatMessageListBody({
         spacerRef={scroll.spacerRef ?? undefined}
       >
         {!hasModels && (
-          <div className="text-center text-muted-foreground text-sm py-8">
-            {t('sidebar.noModels')}
+          <div className="flex flex-col items-center gap-3 py-8 text-center">
+            <p className="text-sm text-muted-foreground">{t('sidebar.noModels')}</p>
+            {onOpenModels && (
+              <Button variant="outline" size="sm" onClick={onOpenModels}>
+                {t('options.models.addModel')}
+              </Button>
+            )}
           </div>
         )}
         {rendered.map((msg, idx) => (

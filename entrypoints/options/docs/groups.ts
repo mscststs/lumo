@@ -1,61 +1,60 @@
 /**
  * Grouping for the manual's contents page.
  *
- * The contents page used to be a flat list, which read as three unrelated
- * entries even though two of them are the same guide split in two. Grouping is
- * derived here, from `DocPage.group`, rather than hand-maintained in the
- * component: the article bundles stay the single source of truth, and adding a
- * part to a guide is one field on one article.
+ * The page is a product manual's table of contents, not a list of files: the
+ * order a reader meets the product — start here, then what it can do, then
+ * where it stops — is editorial, so it lives in the bundle's `sections` and not
+ * in a rule the component has to infer. This module turns that declaration into
+ * rows, and is the only place that decides what happens when the declaration and
+ * the article list disagree.
  *
- * Data-only like `types.ts` — no React, so the rule can be unit-tested and the
- * page component stays a mapping from groups to markup.
+ * Data-only — no React — so the degrade rules can be unit-tested and the page
+ * component stays a mapping from groups to markup.
  */
 
-import type { DocId, DocPage } from './types';
+import type { DocPage, DocsSectionRef } from './types';
 
-export interface DocGroup {
-  /**
-   * The cluster's overview article, whose `title` names the group. `null` for a
-   * standalone article: nothing to head, nothing to indent.
-   */
-  head: DocPage | null;
-  /** Rows rendered under the head, in bundle order. Never contains `head`. */
+export interface DocsContentsGroup {
+  /** The section heading, or `null` for articles no section claimed. */
+  title: string | null;
   entries: DocPage[];
 }
 
 /**
- * Turn the bundle's article list into the contents page's clusters.
+ * Turn a bundle's articles into the contents page's groups.
  *
- * Order follows the bundle: a cluster appears at the position of its overview
- * article, and clusters keep the authored order of their parts. A cluster of one
- * collapses to a standalone article, and a `group` pointing at an article this
- * bundle does not ship degrades to standalone entries instead of inventing a
- * heading — the runtime must never depend on content being well formed, even
- * though `scripts/i18n/docs-check.mjs` rejects that case at build time.
+ * A bundle from before `sections` existed (any language still on the previous
+ * manual edition) has no declaration at all; it degrades to one untitled group
+ * in bundle order, which is what that edition's page looked like.
+ *
+ * A declared id this bundle does not ship is skipped, and an article no section
+ * names is still listed — in a trailing untitled group. Both cases are content
+ * mistakes that `scripts/i18n/docs-check.mjs` rejects at build time; the runtime
+ * rule exists so a stale bundle can never hide an article from the reader.
  */
-export function groupArticles(articles: readonly DocPage[]): DocGroup[] {
-  const byId = new Map(articles.map((article) => [article.id, article]));
-  const clusters = new Map<string, DocPage[]>();
+export function groupBySections(
+  articles: readonly DocPage[],
+  sections: readonly DocsSectionRef[] | undefined,
+): DocsContentsGroup[] {
+  const listed = articles.filter((article) => !article.landing);
+  const byId = new Map(listed.map((article) => [article.id, article]));
+  const claimed = new Set<string>();
 
-  for (const article of articles) {
-    const key = article.group ?? article.id;
-    const members = clusters.get(key);
-    if (members) members.push(article);
-    else clusters.set(key, [article]);
+  const groups: DocsContentsGroup[] = [];
+  for (const section of sections ?? []) {
+    const entries: DocPage[] = [];
+    for (const docId of section.docIds) {
+      const article = byId.get(docId);
+      // First claim wins: a duplicate id in one bundle is a content bug, and
+      // rendering the same row twice is worse than dropping the second.
+      if (!article || claimed.has(docId)) continue;
+      claimed.add(docId);
+      entries.push(article);
+    }
+    if (entries.length > 0) groups.push({ title: section.title, entries });
   }
 
-  return [...clusters.entries()].map(([key, members]) => {
-    const head = byId.get(key as DocId) ?? null;
-    if (!head || members.length < 2) {
-      // Nothing to head: a guide of one is just an article, and a `group` this
-      // bundle does not ship collapses to the entries it named.
-      return { head: null, entries: members };
-    }
-    // The overview leads its own cluster even when the bundle lists a part
-    // first, so the contents page never starts a guide with part two.
-    return {
-      head,
-      entries: members.filter((member) => member.id !== head.id),
-    };
-  });
+  const unclaimed = listed.filter((article) => !claimed.has(article.id));
+  if (unclaimed.length > 0) groups.push({ title: null, entries: unclaimed });
+  return groups;
 }

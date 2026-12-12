@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Manuál",
   "title": "Manuál",
-  "description": "Sprievodcovia funkciami, integračné kontrakty a limity, ktoré za nimi stoja.",
+  "description": "Ako to funguje a ako to opraviť.",
   "indexLabel": "Obsah",
   "backLabel": "Manuál",
   "relatedLabel": "Súvisiace",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Zdroj",
+  "copyLabel": "Kopírovať",
+  "copiedLabel": "Skopírované",
+  "versionNotice": "Novšie vydanie tohto manuálu sa prekladá; toto je predchádzajúce vydanie.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Štart",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Možnosti",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Limity",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Vývojári",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Ovládanie prehliadača",
+      "summary": "Čítajte stránky, klikajte, vypĺňajte formuláre, skúmajte požiadavky, spúšťajte skripty. Po zatvorení panela úloha pokračuje.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Manuál Lumo",
+              "title": "Ovládanie prehliadača",
+              "subtitle": "Čítajte stránky, klikajte, vypĺňajte formuláre, skúmajte požiadavky, spúšťajte skripty. Po zatvorení panela úloha pokračuje.",
+              "actions": [
+                {
+                  "label": "Pridať model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Rýchly štart",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Čo robí",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Čítanie stránok",
+                  "text": "Prečítajte obsah stránky pre zhrnutia, preklad a tabuľky. Vyberte text alebo obrázok a spýtajte sa naň.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Ovládanie stránok",
+                  "text": "Klikajte, vypĺňajte formuláre a dokončite úlohy naprieč kartami. Každé volanie je zaznamenané v konverzácii.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Pripojenie nástrojov",
+                  "text": "Päť vstavaných sád nástrojov prehliadača a navyše externé servery MCP, iné rozšírenia a nástroje, ktoré poskytuje stránka.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Ukladanie zručností",
+                  "text": "Uložte postup ako súbor zručnosti a spustite ho znova jednou vetou.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Vstup a kontext",
+                  "text": "Prílohy, odkazy cez @ a lomítkové príkazy. Dlhý text sa automaticky zmení na prílohu.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Riešenie problémov",
+                  "text": "Nájdite príčinu podľa príznaku: overenie, pretečenie kontextu, zlyhané volania nástrojov, prerušené odpovede na pozadí.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Čím sa líši od iných AI panelov",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Ovláda stránku.** Kliká na tlačidlá, vypĺňa formuláre, upravuje hlavičky požiadaviek. Každé volanie nástroja, jeho argumenty a výsledok sa zobrazujú v konverzácii a kedykoľvek môžete zastaviť.",
+                "**Úlohy pokračujú po zatvorení panela.** Po dokončení príde oznámenie a ikona na paneli nástrojov ukazuje, koľko odpovedí práve beží.",
+                "**Prepája sa s inými rozšíreniami.** Iné rozšírenia poskytujú Lumu nástroje cez službu rozšírenia. [Služba rozšírenia](#docs/extension-service)",
+                "**Nástroje môžu poskytovať aj stránky.** Stránka s WebMCP registruje vlastné nástroje Lumu. [Pripojenie nástrojov](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Príklady pokynov",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Zhrnutie stránky",
+                  "text": "Zhrň túto stránku do piatich bodov a navrhni jednu akciu."
+                },
+                {
+                  "label": "Vyplnenie formulára naprieč kartami",
+                  "text": "Doplň prihlasovací formulár v týchto troch kartách. Použi údaje z mojich súborov, na nejasnosti sa ma spýtaj a pred odoslaním sa zastav."
+                },
+                {
+                  "label": "Preskúmanie požiadavky",
+                  "text": "Požiadavka práve teraz vrátila 401. Nájdi ju, skontroluj hlavičky a cookies a povedz mi, kde sa to pokazilo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Časté otázky",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Potrebujem kľúč API?",
+                  "answer": "Áno. Najprv pridajte poskytovateľa modelu: kompatibilný s OpenAI, OpenAI Responses, Anthropic, Gemini alebo vlastnú bránu."
+                },
+                {
+                  "question": "Ktoré prehliadače sú podporované?",
+                  "answer": "Chrome a Edge. Firefox sa dá zostaviť zo zdrojového kódu, ale odpoveď sa po zatvorení panela zastaví."
+                },
+                {
+                  "question": "Môže na mojej stránke kliknúť na nesprávne miesto?",
+                  "answer": "Každé volanie nástroja, jeho argumenty a výsledok sa zobrazujú v konverzácii; kedykoľvek môžete zastaviť a znížiť limit krokov nástrojov. Pri odosielaní, platbách alebo mazaní ho najprv požiadajte o potvrdenie."
+                },
+                {
+                  "question": "Kde sú moje údaje uložené?",
+                  "answer": "Konverzácie, súbory a nastavenia sú uložené v úložisku rozšírenia v tomto prehliadači a dajú sa exportovať. Obsah odoslaný modelu prechádza cez poskytovateľa, ktorého ste nastavili."
+                },
+                {
+                  "question": "Je počet zručností obmedzený?",
+                  "answer": "Zručnosť zaberá v prompte jeden riadok indexu a celá sa číta iba pri použití, takže počet zručností má na kontext len malý vplyv."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Rozsah",
+              "text": "Integračný kontrakt je v časti [Služba rozšírenia · vývoj](#docs/extension-service-dev); zlyhaniam sa venujú [Limity a riešenie problémov](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Rýchly štart",
+      "summary": "Nainštalujte rozšírenie, pridajte model a pošlite prvú správu.",
+      "sections": [
+        {
+          "heading": "Nastavenie",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Inštalácia rozšírenia",
+                  "detail": "Nainštalujte ho z Chrome Web Store alebo Edge Add-ons a pripnite ikonu na panel nástrojov."
+                },
+                {
+                  "title": "Otvorenie panela",
+                  "detail": "Kliknite na ikonu na paneli nástrojov. Predvolene je v okne jedna konverzácia; pre samostatnú konverzáciu v každej karte nastavte „Prispôsobenie → Rozsah bočného panela“ na „Karta“."
+                },
+                {
+                  "title": "Pridanie modelu",
+                  "detail": "Prejdite do časti „Nastavenia Lumo → Modely → Pridať poskytovateľa“. Zvoľte protokol, zadajte koncový bod a kľúč API a potom kliknutím na „Načítať modely“ vyberte model."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Voľba protokolu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokol",
+                "Kedy ho použiť"
+              ],
+              "rows": [
+                [
+                  "Kompatibilné s OpenAI (Chat)",
+                  "Sprostredkovateľské služby, vlastné brány, lokálne proxy a kompatibilné koncové body ako OpenRouter alebo Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "API Responses od OpenAI s volaním nástrojov a uvažovaním."
+                ],
+                [
+                  "Anthropic",
+                  "Oficiálne API Claude."
+                ],
+                [
+                  "Google Gemini",
+                  "Oficiálne API Gemini s dlhým kontextom a vstupom obrázkov."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Jeden poskytovateľ môže obsahovať niekoľko modelov, každý s vlastným oknom kontextu a úsilím uvažovania. Model zvolený v rozbaľovacom zozname sa použije pre ďalšiu odpoveď."
+            }
+          ]
+        },
+        {
+          "heading": "Príklady pokynov",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Zorientovanie modelu",
+                  "text": "Opíš, čo teraz dokážeš: na ktorej stránke som a aké nástroje máš k dispozícii."
+                },
+                {
+                  "label": "Spustenie úlohy",
+                  "text": "Premeň tabuľku na tejto stránke na Markdown, ulož ju ako data.md a oznám hlavičky a počet riadkov."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bez modelu",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Keď panel hlási „Nie sú nastavené žiadne modely“, otvorte nastavenia modelov tlačidlom vedľa. Bez modelu nemožno nič odoslať; akcie kontextovej ponuky zapíšu svoj obsah iba do vstupu."
+            }
+          ]
+        },
+        {
+          "heading": "Časté chyby",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: skontrolujte kľúč API, koncový bod a zostatok na účte.",
+                "404 alebo „model sa nenašiel“: ID modelu nezodpovedá poskytovateľovi; vyberte ho znova cez „Načítať modely“.",
+                "Kontext je plný: povoľte zhutňovanie, spustite `/compact` alebo prepnite na model s väčším oknom kontextu.",
+                "Ďalšie problémy sú popísané v časti [Limity a riešenie problémov](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Funkcie konverzácie",
+      "summary": "Vstup, ovládanie odpovede, kontext a história.",
+      "sections": [
+        {
+          "heading": "Vstup",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter odosiela. V časti „Prispôsobenie → Klávesa odoslania“ ho možno zmeniť na ľubovoľný modifikátor + Enter.",
+                "Obrázky: pretiahnite ich, vložte alebo vyberte tlačidlom prílohy. Model bez videnia použije OCR automaticky.",
+                "Súbory: pretiahnite ich do panela alebo napíšte `@` a vyberte uložený súbor.",
+                "Stránky: napíšte `@` a vyberte kartu, ktorá sa použije ako kontext.",
+                "Príkazy: napíšte `/` pre vstavané príkazy a vlastné frázy.",
+                "Dlhý text: všetko nad nastavenú dĺžku sa zmení na textovú prílohu a nezaplní vstup."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ovládanie odpovede",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Zastaviť**: preruší generovanie; to, čo už bolo vygenerované, zostane.",
+                "**Skúsiť znova**: spustí tú istú otázku znova.",
+                "**Upraviť a odoslať znova**: zmení otázku a spustí ju od tejto správy.",
+                "**Poradie**: odošlite správu, kým odpoveď beží. Predvolene sa vloží po skončení nasledujúceho volania nástroja; môže aj okamžite prerušiť.",
+                "**Varianty**: všetky znova vygenerované odpovede zostávajú a dajú sa medzi sebou prepínať."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontext a využitie",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kruhový ukazovateľ nad vstupom ukazuje využitie kontextu. Pri priblížení k limitu sa staršia história zhutní do zhrnutia.",
+                "Spustením `/compact` zhutníte kontext okamžite; oddeľovač označuje, kde sa to stalo.",
+                "Využitie tokenov možno zapnúť v časti „Prispôsobenie → Panel nástrojov správy“; zobrazuje vstup, výstup, čítanie z vyrovnávacej pamäte a uvažovanie."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezerva na zhutnenie a zachovanie nedávnych tokenov sa nastavujú v časti „Vykonávanie → Zhutnenie kontextu“. Pri dlhých úlohách zhutňujte skôr, nie neskôr."
+            }
+          ]
+        },
+        {
+          "heading": "História",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Históriu otvoríte v hornej časti; podporuje hľadanie a mazanie. Konverzácie, ktoré stále bežia na pozadí, sú označené.",
+                "Každý panel si drží vlastný koncept, takže prepnutím karty alebo opätovným otvorením panela oň neprídete.",
+                "Históriu a súbory vymažete v časti „O aplikácii → Úložisko“, ktorá ukazuje aj skutočné využitie."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ako dlho odpoveď beží",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Jedna odpoveď môže nástroje volať mnohokrát; limit sa nastavuje v časti „Vykonávanie → Limit krokov nástrojov“. Po jeho dosiahnutí sa odpoveď zastaví a ponechá si, čo dokončila."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Úloha často obsahuje desiatky volaní nástrojov. Limit riadi náklady a trvanie vykonávania."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Čítanie stránky",
+      "summary": "Čítajte obsah cez kontextovú ponuku a odkazy na stránku.",
+      "sections": [
+        {
+          "heading": "Kontextová ponuka",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kde kliknete",
+                "Akcie"
+              ],
+              "rows": [
+                [
+                  "Prázdna časť stránky",
+                  "Zhrnúť stránku, preložiť stránku, vytiahnuť kľúčové body, vytiahnuť štruktúrované údaje, vysvetliť stránku"
+                ],
+                [
+                  "Vybraný text",
+                  "Spýtať sa na výber, preložiť, vysvetliť alebo zhrnúť výber"
+                ],
+                [
+                  "Obrázok",
+                  "Spýtať sa na obrázok, opísať ho, vytiahnuť z neho text"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Výsledky sa zobrazujú v paneli. Obsah, na ktorý sa dá odpovedať priamo, sa odošle; čokoľvek, čo od vás potrebuje viac, sa najprv zapíše do vstupu."
+            }
+          ]
+        },
+        {
+          "heading": "Čo číta",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo číta snímku prístupnosti stránky: názvy tlačidiel, označenia vstupov a ciele odkazov."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Prvky zostávajú dohľadateľné aj po posúvaní alebo preformátovaní: odkaz sa naviaže na prvok, nie na pevné súradnice."
+            }
+          ]
+        },
+        {
+          "heading": "Odkazy na stránku",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Napíšte `@` a vyberte kartu, ktorá sa použije pre túto odpoveď.",
+                "Nová konverzácia predvolene obsahuje aktuálnu stránku; vypnete to v časti „Prispôsobenie → Pripojiť kartu k vstupu“.",
+                "Súbory a obrázky sa dajú pretiahnuť ako kontext."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Obrázky",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Model s videním číta obrázky priamo. Bez neho zvoľte model videnia v časti „Rozpoznávanie obrázkov (OCR)“ a obrázok sa najprv prevedie na textový opis. Fungujú snímky obrazovky, plagáty aj odfotené tabuľky."
+            }
+          ]
+        },
+        {
+          "heading": "Stránky, ktoré sa nedajú čítať",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Stránky `chrome://`, obchody s rozšíreniami a vstavaný prehliadač PDF nepovoľujú vkladanie skriptov. Obsah v iframe z inej domény sa zvyčajne tiež nedá prečítať. Vložte obsah do konverzácie."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Ovládanie stránky",
+      "summary": "Klikania, formuláre a práca naprieč kartami, pričom každý krok je zaznamenaný.",
+      "sections": [
+        {
+          "heading": "Podporované akcie",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kliknutie, písanie, výber a posúvanie s čakaním, kým sa prvok neobjaví.",
+                "Prepínanie medzi kartami na dokončenie toku, ktorý prechádza viacerými stránkami.",
+                "Skúmanie a úprava sieťových požiadaviek: blokovanie podľa URL, zmena presmerovaní a hlavičiek požiadaviek.",
+                "Simulácia skutočného vstupu, čítanie stromu prístupnosti, snímky celej stránky, prepínanie zariadení a sieťových podmienok.",
+                "Správa sťahovaní, záložiek, histórie a cookies."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Čo sa zaznamenáva",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Každé volanie nástroja sa zaznamená v konverzácii spolu s argumentmi, výsledkom a chybami.",
+                "Zastavenie preruší vykonávanie okamžite; dokončené akcie sa nevracajú späť.",
+                "Keď prvok chýba, stránka sa zmenila alebo chýba povolenie, dôvod sa zapíše do výsledku nástroja.",
+                "Limit krokov nástrojov pre jednu odpoveď sa nastavuje v časti „Vykonávanie“."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ako zlepšiť výsledok",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Pred konaním si prečítajte štruktúru stránky.",
+                "Popíšte kroky v poradí: vyplniť, skontrolovať, potom odoslať, pričom odoslanie uveďte zvlášť.",
+                "Povedzte, ktoré polia môže rozhodnúť sám a na ktoré sa musí opýtať.",
+                "Opakovaný postup uložte ako zručnosť."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Príklady pokynov",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Dokončenie toku",
+                  "text": "Tieto tri karty tvoria prihlasovací tok. Prečítaj, čo každá stránka potrebuje, a doplň to z mojich súborov. Nejasnosti vypíš a spýtaj sa ma; pred odoslaním sa zastav."
+                },
+                {
+                  "label": "Diagnostika zlyhania",
+                  "text": "Požiadavka na tejto stránke pri načítaní vrátila 500. Zachyť jej hlavičky a telo odpovede, oprav to, skús znova a povedz mi, čo si zmenil."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Limity",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo používa existujúce prihlásenie v prehliadači a nedokáže obísť captcha ani ochranu proti robotom. Operácie, ktoré platia, mažú alebo odosielajú, vyžadujú počas behu potvrdenie. Stránky `chrome://` ovládať nemožno."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Pripojenie nástrojov",
+      "summary": "Päť vstavaných sád nástrojov a navyše externé servery MCP, iné rozšírenia a nástroje, ktoré poskytujú stránky.",
+      "sections": [
+        {
+          "heading": "Vstavané nástroje",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Sada nástrojov",
+                "Čo pokrýva"
+              ],
+              "rows": [
+                [
+                  "Jadro prehliadača",
+                  "Karty, okná, záložky, história, cookies, sťahovania"
+                ],
+                [
+                  "Interakcia so stránkou",
+                  "Text stránky, snímka prístupnosti, klikania, formuláre, snímky obrazovky, spúšťanie skriptov"
+                ],
+                [
+                  "Monitor siete",
+                  "Zachytávanie požiadaviek, blokovanie a presmerovania podľa URL, hlavičky požiadaviek"
+                ],
+                [
+                  "Pokročilé ladenie",
+                  "Simulovaný vstup, strom prístupnosti, snímky celej stránky, emulácia zariadení a siete"
+                ],
+                [
+                  "Správca súborov",
+                  "Čítanie, zápis, úpravy a náhľad súborov rozšírenia"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Externé servery MCP",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Podporované sú HTTP Streamable aj SSE; na pripojenie zadajte adresu servera.",
+                "Servery vyžadujúce prihlásenie používajú OAuth 2.1. Kliknite na „Prihlásiť sa“, dokončite schválenie v prehliadači a token sa obnoví automaticky.",
+                "Hlavičku `Authorization` možno nastaviť priamo; automatické prihlásenie sa potom nepoužije.",
+                "Ako sa nástroj používa, závisí výlučne od opisu na serveri."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Iné rozšírenia",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Iné rozšírenia pripojte cez službu rozšírenia: cez MCP môže poskytovateľské rozšírenie odovzdať Lumu svoje funkcie. Po inštalácii poskytovateľa ho pridajte v časti „MCP → Rozšírenia“. [Služba rozšírenia](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Nástroje, ktoré poskytujú stránky",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Stránka podporujúca WebMCP registruje svoje nástroje v prehliadači. Časť „MCP → WebMCP“ vypisuje nástroje, ktoré poskytuje aktuálna karta. Po zatvorení karty sa odstránia."
+            }
+          ]
+        },
+        {
+          "heading": "Príliš veľa nástrojov",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vypnite servery, ktoré nepoužívate; menej nástrojov znižuje riziko, že model zvolí nesprávny nástroj.",
+                "Pri zapnutých programových nástrojoch sa zoznam zúži na jeden `sh` a niekoľko súborových nástrojov; prepínač je v časti „Vykonávanie“.",
+                "Znížiť sa dá aj limit krokov nástrojov."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Zručnosti a príkazy",
+      "summary": "Uložte pevný postup ako zručnosť a časté znenie ako príkaz.",
+      "sections": [
+        {
+          "heading": "Zručnosti",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Zručnosť je priečinok s `SKILL.md`, ktorý uvádza jej názov, účel, kedy ju použiť a aké kroky obsahuje. Prompt nesie iba index; telo sa číta pri použití zručnosti."
+            }
+          ]
+        },
+        {
+          "heading": "Inštalácia zručnosti",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Otvorenie importéra",
+                  "detail": "„Súbory → Zručnosti → Importovať zručnosti“."
+                },
+                {
+                  "title": "Voľba zdroja",
+                  "detail": "ZIP, lokálny priečinok, pretiahnutie alebo adresa repozitára na GitHube."
+                },
+                {
+                  "title": "Kontrola a inštalácia",
+                  "detail": "Importér vypíše nájdené zručnosti, ich licenciu a výsledky kontroly; vyberte tie, ktoré chcete nainštalovať."
+                },
+                {
+                  "title": "Použitie",
+                  "detail": "Opíšte úlohu alebo zručnosť zavolajte príkazom `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Príkazy",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vstavané: `/new` začína konverzáciu, `/compact` zhutní kontext, `/exit` zavrie panel.",
+                "Vlastné: v časti „Príkazy“ nastavte spúšťač a text, na ktorý sa rozbalí, napríklad `/fy` pre „preložiť do čínštiny“.",
+                "Príkazy zručností: každá zručnosť získa príkaz `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kedy napísať zručnosť",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Keď treba tie isté kroky vysvetliť druhýkrát, napíšte ich ako zručnosť. Uveďte vstup, kroky a čo sa počíta za hotové; potom stačí jedna veta a zdieľanie postupu je spoľahlivejšie než kopírovanie promptov."
+            }
+          ]
+        },
+        {
+          "heading": "Upozornenie",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Zručnosť môže modelu prikázať konať. Pred inštaláciou si prečítajte `SKILL.md` a inštalujte iba zdroje, ktorým dôverujete. Zručnosti, ktoré už nepoužívate, vymažte v časti „Súbory → Zručnosti“."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Limity a riešenie problémov",
+      "summary": "Nájdite príčinu a opravu podľa príznaku.",
+      "sections": [
+        {
+          "heading": "Časté problémy",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Príznak",
+                "Príčina",
+                "Čo urobiť"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Neplatný kľúč API, nesprávny koncový bod alebo žiadny zostatok na účte",
+                  "Zadajte kľúč API znova v časti „Modely“ a skontrolujte adresu a zostatok"
+                ],
+                [
+                  "404 alebo „model sa nenašiel“",
+                  "ID modelu nezodpovedá poskytovateľovi",
+                  "Vyberte ho znova cez „Načítať modely“ alebo postupujte podľa dokumentácie poskytovateľa"
+                ],
+                [
+                  "Kontext je plný",
+                  "Konverzácia presahuje okno kontextu modelu",
+                  "Povoľte zhutňovanie, spustite `/compact` alebo prepnite na model s väčším oknom"
+                ],
+                [
+                  "Dosažený limit krokov nástrojov",
+                  "Úloha má príliš veľa krokov alebo sa model opakuje",
+                  "Zvýšte limit alebo úlohu rozdeľte"
+                ],
+                [
+                  "Nástroj stále zlyháva",
+                  "Stránka sa zmenila, prvok je mimo obrazovky alebo chýba povolenie",
+                  "Rozbaľte výsledok nástroja a prečítajte chybu; pred konaním si prečítajte stránku"
+                ],
+                [
+                  "Obrázok sa neodošle",
+                  "Model nemá videnie a OCR je vypnuté",
+                  "Zvoľte model videnia v časti „Rozpoznávanie obrázkov (OCR)“"
+                ],
+                [
+                  "Rozšírenie hlási „vyžaduje schválenie“",
+                  "Lumo nie je schválené v poskytovateľskom rozšírení",
+                  "Kliknite na karte na tlačidlo „Povoliť“ a dokončite to u poskytovateľa"
+                ],
+                [
+                  "Odpoveď sa po zatvorení panela zastaví",
+                  "„Vykonávanie → Pri zatvorení bočného panela“ je nastavené na „Prerušiť“",
+                  "Nastavte „Pokračovať v behu“"
+                ],
+                [
+                  "Žiadne oznámenie pre úlohu na pozadí",
+                  "Oznámenia sú nastavené na „Nikdy“ alebo sú systémové oznámenia vypnuté",
+                  "Nastavte „Upozorniť po dokončení“ na „Keď som preč“ alebo „Vždy“"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Čo nedokáže",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Stránky `chrome://`, obchody s rozšíreniami a vstavaný prehliadač PDF sa nedajú čítať.",
+                "Obsah v iframe z inej domény sa zvyčajne nedá prečítať.",
+                "Captcha, ochrana proti robotom a pravidlá automatizácie nastavené stránkou sa neobchádzajú.",
+                "Firefox nedokáže pracovať na pozadí; odpoveď sa po zatvorení panela zastaví.",
+                "Skripty programových nástrojov bežia v paneli; nekonečný cyklus zablokuje rozhranie a nedá sa zastaviť."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Práca na pozadí vyžaduje Chrome alebo Edge. Údaje, zálohy a mazanie sú v časti „O aplikácii“. Integračný kontrakt je v časti [Služba rozšírenia · vývoj](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Služba rozšírenia",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Služba rozšírenia · vývoj",
       "summary": "Kontrakt prenosu, na ktorom stoja služby rozšírení: dve správy na čítanie a konanie na L0, štandardné MCP cez runtime Port na L1 a pravidlá, ktoré musí poskytovateľ dodržať.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts je prvý poskytovateľ postavený na tomto kontrakte: sonda, transport cez Port s vyrovnávacou pamäťou, sada nástrojov riadená politikou, front na schválenie, audit a limitovanie rýchlosti zápisov. [Zobraziť zdrojový kód](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programové nástroje",
-      "summary": "Jeden shell namiesto desiatok deklarácií nástrojov: spájajte volania MCP do rúr, ukladajte medzivýsledky do súborov a opakujúce sa časti skriptujte.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Čo prepínač mení",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Oblasť",
-                "Vypnuté (predvolené)",
-                "Zapnuté"
-              ],
-              "rows": [
-                [
-                  "Zoznam nástrojov modelu",
-                  "Každý nástroj MCP, jeden na schopnosť (`browser_tabs`, `page_snapshot`, …)",
-                  "Štyri nástroje: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Servery MCP",
-                  "Model ich volá priamo",
-                  "Dostupné ako príkazy shellu (`mcp call <tool>`)"
-                ],
-                [
-                  "Skladanie",
-                  "Jedno volanie naraz, každý výsledok sa vracia modelu",
-                  "Rúry, cykly a skripty bežia lokálne; vracia sa iba výsledok"
-                ],
-                [
-                  "História",
-                  "Čitateľná",
-                  "Čitateľná oboma smermi; staré kolá sa prehrajú nezmenené"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Vypnutie režimu presne obnoví plochý zoznam. Režim je súčasťou odtlačku konverzácie, takže kolo sa nikdy neobnoví pod sadou nástrojov, s ktorou nebolo napísané."
-            }
-          ]
-        },
-        {
-          "heading": "Čo sa zlepší",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Jedno kolo dokáže zreťaziť desiatky volaní bez toho, aby každé z nich vyžadovalo samostatnú cestu k modelu.",
-                "Filtrovanie prebieha v shelli: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` a `wc` udržiavajú veľké dáta mimo kontextu.",
-                "Výsledky pretrvajú. `mcp call … --output tmp/out.json` zapisuje do tej istej knižnice súborov, ktorú používajú nástroje na súbory, takže ďalší príkaz alebo ďalšie kolo si ho môže prečítať.",
-                "Cykly, opakovania a súbežnosť sa píšu v `node -e`, nie žiadajú volanie po volaní.",
-                "Prompt nesie index schopností namiesto desiatok schém nástrojov, čím zostáva viac priestoru pre konverzáciu."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Príklady",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Nájdite nástroj a prečítajte iba jeho schému\nmcp find tabs\nmcp describe browser_tabs\n\n# Zreťazte dva servery a ponechajte iba názvy\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Spustite nezávislé volania paralelne\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Snímky obrazovky idú do súboru; model uvidí obrázok pri ďalšom čítaní\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Ako to beží",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Shellom je just-bash. `node -e` spúšťa JavaScript v QuickJS skompilovanom do WebAssembly. Oboje beží v bočnom paneli, nie vo vzdialenom sandboxe; nič sa nikam neodosiela."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Systém súborov je vlastná knižnica súborov rozšírenia (IndexedDB). `/notes.md` v shelli a `notes.md` v `file_read` sú ten istý súbor.",
-                "Prístup k sieti používa povolenie hostiteľa rozšírenia — rovnaký dosah ako server MCP. Skripty nemôžu siahnuť na `chrome.*`.",
-                "Interpret je samostatný chunk, ktorý sa načíta pri prvom volaní `sh`; ak režim necháte vypnutý, pri štarte nestojí nič.",
-                "K dispozícii sú `curl`, `fetch`, `node`, `yq`, `iconv`, archívy a obvyklé textové nástroje. `TZ` sa riadi časovým pásmom prehliadača."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Limity",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Než to zapnete",
-              "text": "Skripty bežia v bočnom paneli. Tesný cyklus zablokuje rozhranie a signál prerušenia kola ho nedokáže prerušiť."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Žiadne sockety (`http`/`net`/`dns`), žiadny Python, žiadny SQLite, žiadne symbolické odkazy. Na HTTP použite `curl` alebo `fetch`.",
-                "Výstup viditeľný modelu je obmedzený na 2000 riadkov / 50 KB; dlhší text sa zapíše do `tmp/` a cesta sa oznámi.",
-                "`tmp/` je odkladací priestor: skrytý pred Súbormi, zmienkami, náhľadom a zálohami, a záznamy staršie ako sedem dní sa pri štarte odstránia.",
-                "Neexistuje štrukturálny rozpočet: okrem pamäte prehliadača je jediným pevným limitom `timeoutMs`, ktorý odovzdáte.",
-                "Skripty sú izolované od `chrome.*`, ale prístup k sieti je zámerne neobmedzený. Berte skript ako volanie nástroja a skontrolujte, čo robí."
-              ]
             }
           ]
         }

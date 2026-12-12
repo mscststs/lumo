@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Käsikirja",
   "title": "Käsikirja",
-  "description": "Ominaisuusoppaat, integraatiosopimukset ja niiden taustalla olevat rajat.",
+  "description": "Miten se toimii ja miten se korjataan.",
   "indexLabel": "Sisältö",
   "backLabel": "Käsikirja",
   "relatedLabel": "Aiheeseen liittyvät",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Lähdekoodi",
+  "copyLabel": "Kopioi",
+  "copiedLabel": "Kopioitu",
+  "versionNotice": "Tämän käsikirjan uutta painosta käännetään; tämä on edellinen painos.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Aloitus",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Valmiudet",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Rajat",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Kehittäjille",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Ohjaa selainta",
+      "summary": "Lue sivuja, napsauta, täytä lomakkeita, tutki pyyntöjä, aja skriptejä. Kun paneeli suljetaan, tehtävä jatkuu.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo-käsikirja",
+              "title": "Ohjaa selainta",
+              "subtitle": "Lue sivuja, napsauta, täytä lomakkeita, tutki pyyntöjä, aja skriptejä. Kun paneeli suljetaan, tehtävä jatkuu.",
+              "actions": [
+                {
+                  "label": "Lisää malli",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Pika-aloitus",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mitä se tekee",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Lue sivuja",
+                  "text": "Lue sivun sisältöä tiivistelmiä, käännöstä ja taulukoita varten. Valitse teksti tai kuva ja kysy siitä.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Ohjaa sivuja",
+                  "text": "Napsauta, täytä lomakkeita ja suorita tehtäviä välilehdeltä toiselle. Jokainen kutsu kirjataan keskusteluun.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Yhdistä työkaluja",
+                  "text": "Viisi sisäänrakennettua selaintyökalusarjaa sekä ulkoiset MCP-palvelimet, muut laajennukset ja sivun tarjoamat työkalut.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Tallenna taitoja",
+                  "text": "Tallenna menettely taitotiedostoksi ja aja se uudelleen yhdellä lauseella.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Syöte ja konteksti",
+                  "text": "Liitteet, @-viittaukset ja vinoviivakomennot. Pitkä teksti muuttuu automaattisesti liitteeksi.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Vianetsintä",
+                  "text": "Etsi syy oireen perusteella: todennus, kontekstin ylivuoto, epäonnistuneet työkalukutsut, keskeytyneet taustavastaukset.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Miten se eroaa muista AI-sivupaneeleista",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Se ohjaa sivua.** Napsauta painikkeita, täytä lomakkeita, muokkaa pyyntöjen otsakkeita. Jokainen työkalukutsu, sen argumentit ja tulos näkyvät keskustelussa, ja voit pysäyttää milloin tahansa.",
+                "**Tehtävät jatkuvat, kun paneeli suljetaan.** Valmistumisesta lähetetään ilmoitus, ja työkalurivin kuvake näyttää, kuinka monta vastausta on käynnissä.",
+                "**Se yhdistyy muihin laajennuksiin.** Muut laajennukset tarjoavat työkaluja Lumolle laajennuspalvelun kautta. [Laajennuspalvelu](#docs/extension-service)",
+                "**Sivut voivat tarjota työkaluja.** WebMCP-sivu rekisteröi omat työkalunsa Lumolle. [Yhdistä työkaluja](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Esimerkkiohjeet",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Tiivistä sivu",
+                  "text": "Tiivistä tämä sivu viiteen kohtaan ja ehdota yhtä toimintoa."
+                },
+                {
+                  "label": "Täytä lomake usealla välilehdellä",
+                  "text": "Täytä rekisteröitymislomake näillä kolmella välilehdellä. Käytä tiedostojeni tietoja, kysy minulta epäselvistä kohdista ja pysähdy ennen lähettämistä."
+                },
+                {
+                  "label": "Tutki pyyntö",
+                  "text": "Äskeinen pyyntö palautti 401. Etsi se, tarkista otsakkeet ja evästeet ja kerro, missä se meni pieleen."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Usein kysyttyä",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Tarvitsenko API-avainta?",
+                  "answer": "Tarvitset. Lisää ensin mallitarjoaja: OpenAI-yhteensopiva, OpenAI Responses, Anthropic, Gemini tai oma yhdyskäytävä."
+                },
+                {
+                  "question": "Mitä selaimia tuetaan?",
+                  "answer": "Chrome ja Edge. Firefoxin voi kääntää lähdekoodista, mutta vastaus pysähtyy, kun paneeli suljetaan."
+                },
+                {
+                  "question": "Voiko se napsauttaa sivullani väärää kohdetta?",
+                  "answer": "Jokainen työkalukutsu, sen argumentit ja tulos näytetään keskustelussa; voit pysäyttää milloin tahansa ja laskea työkaluvaiheiden rajaa. Pyydä siltä vahvistus ennen lähettämistä, maksamista tai poistamista."
+                },
+                {
+                  "question": "Mihin tietoni tallennetaan?",
+                  "answer": "Keskustelut, tiedostot ja asetukset tallennetaan laajennuksen tallennustilaan tässä selaimessa, ja ne voi viedä ulos. Mallille lähetettävä sisältö kulkee määrittämäsi tarjoajan kautta."
+                },
+                {
+                  "question": "Onko taitojen määrälle rajaa?",
+                  "answer": "Taito vie kehotteessa yhden hakemistorivin, ja se luetaan kokonaan vain käytettäessä, joten taitojen määrä ei juuri vaikuta kontekstiin."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Laajuus",
+              "text": "Integraatiosopimus on kohdassa [Laajennuspalvelu · kehitys](#docs/extension-service-dev); virhetilanteet käsitellään kohdassa [Rajat ja vianetsintä](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Pika-aloitus",
+      "summary": "Asenna laajennus, lisää malli, lähetä ensimmäinen viesti.",
+      "sections": [
+        {
+          "heading": "Käyttöönotto",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Asenna laajennus",
+                  "detail": "Asenna Chrome Web Storesta tai Edge Add-onsista ja kiinnitä kuvake työkaluriville."
+                },
+                {
+                  "title": "Avaa paneeli",
+                  "detail": "Napsauta työkalurivin kuvaketta. Oletuksena jokaisella ikkunalla on yksi keskustelu; jos haluat oman keskustelun joka välilehdelle, aseta \"Personointi → Sivupaneelin laajuus\" arvoon \"Välilehti\"."
+                },
+                {
+                  "title": "Lisää malli",
+                  "detail": "Siirry kohtaan \"Lumo-asetukset → Mallit → Lisää tarjoaja\". Valitse protokolla, syötä päätepiste ja API-avain ja valitse sitten malli kohdasta \"Hae mallit\"."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Protokollan valinta",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokolla",
+                "Milloin käytetään"
+              ],
+              "rows": [
+                [
+                  "OpenAI-yhteensopiva (Chat)",
+                  "Välityspalvelut, itse ylläpidetyt yhdyskäytävät, paikalliset proxy-palvelimet ja yhteensopivat päätepisteet, kuten OpenRouter tai Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI:n Responses API, jossa on työkalujen kutsunta ja päättely."
+                ],
+                [
+                  "Anthropic",
+                  "Virallinen Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "Virallinen Gemini API, jossa on pitkä konteksti ja kuvasyöte."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Yhdellä tarjoajalla voi olla useita malleja, joista jokaisella on oma konteksti-ikkunansa ja päättelyponnistuksensa. Seuraavassa vastauksessa käytetään avattavasta valikosta valittua mallia."
+            }
+          ]
+        },
+        {
+          "heading": "Esimerkkiohjeet",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Mallin orientointi",
+                  "text": "Kerro, mitä voit juuri nyt: millä sivulla olen ja mitkä työkalut ovat käytettävissä."
+                },
+                {
+                  "label": "Aja tehtävä",
+                  "text": "Muunna tämän sivun taulukko Markdowniksi, tallenna se tiedostoon data.md ja ilmoita sarakeotsikot ja rivien määrä."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ilman mallia",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kun paneeli ilmoittaa \"Malleja ei ole määritetty\", avaa malliasetukset sen vieressä olevasta painikkeesta. Ilman mallia mitään ei voi lähettää; kontekstivalikon toiminnot kirjoittavat sisältönsä vain syöttökenttään."
+            }
+          ]
+        },
+        {
+          "heading": "Yleiset virheet",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: tarkista API-avain, päätepiste ja tilin saldo.",
+                "404 tai \"mallia ei löydy\": mallin tunnus ei vastaa tarjoajaa; valitse se uudelleen kohdasta \"Hae mallit\".",
+                "Konteksti täynnä: ota tiivistäminen käyttöön, aja `/compact` tai vaihda malliin, jossa on suurempi konteksti-ikkuna.",
+                "Muut ongelmat on käsitelty kohdassa [Rajat ja vianetsintä](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Keskustelun ominaisuudet",
+      "summary": "Syöte, vastauksen toiminnot, konteksti ja historia.",
+      "sections": [
+        {
+          "heading": "Syöte",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter lähettää. Kohdassa \"Personointi → Lähetysnäppäin\" sen voi vaihtaa mihin tahansa muunnosnäppäimen ja Enterin yhdistelmään.",
+                "Kuvat: vedä sisään, liitä tai valitse liitepainikkeella. Malli ilman näköä käyttää OCR:ää automaattisesti.",
+                "Tiedostot: vedä paneeliin tai kirjoita `@` ja valitse tallennettu tiedosto.",
+                "Sivut: kirjoita `@` ja valitse välilehti, jotta sen sivu on mukana kontekstina.",
+                "Komennot: kirjoita `/` nähdäksesi sisäänrakennetut komennot ja omat lauseet.",
+                "Pitkä teksti: asetetun pituuden ylittävä osa muuttuu tekstiliitteeksi eikä täytä syöttökenttää."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Vastauksen toiminnot",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Pysäytä**: keskeyttää generoinnin; tuotettu osa säilyy.",
+                "**Yritä uudelleen**: toistaa saman kysymyksen.",
+                "**Muokkaa ja lähetä uudelleen**: muuta kysymystä ja aja se uudelleen siitä viestistä.",
+                "**Jono**: lähetä vastauksen ollessa käynnissä. Oletuksena viesti lisätään seuraavan työkalukutsun päätyttyä; se voi myös keskeyttää heti.",
+                "**Versiot**: uudelleen luodut vastaukset säilytetään kaikki, ja niiden välillä voi vaihtaa."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Konteksti ja käyttö",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Syötteen yläpuolella oleva rengas näyttää kontekstin käytön. Lähellä rajaa vanhempi historia tiivistetään yhteenvedoksi.",
+                "Aja `/compact` tiivistääksesi heti; erotinviiva merkitsee kohdan.",
+                "Tokenien käyttö voidaan kytkeä päälle kohdassa \"Personointi → Viestin työkalupalkki\"; silloin näytetään syöte, tuloste, välimuistin luku ja päättely."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tiivistämisen varaus ja säilytettävät tokenit asetetaan kohdassa \"Suoritus → Kontekstin tiivistäminen\". Pitkissä tehtävissä tiivistä mieluummin aikaisin kuin myöhään."
+            }
+          ]
+        },
+        {
+          "heading": "Historia",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Avaa historia yläreunasta; se tukee hakua ja poistamista. Taustalla yhä käynnissä olevat keskustelut on merkitty.",
+                "Jokainen paneeli pitää oman luonnoksensa, joten välilehden vaihtaminen tai paneelin avaaminen uudelleen ei kadota sitä.",
+                "Tyhjennä historia ja tiedostot kohdassa \"Tietoja → Tallennustila\", joka näyttää myös todellisen käytön."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kuinka kauan vastaus kestää",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Yksi vastaus voi kutsua työkaluja monta kertaa; raja asetetaan kohdassa \"Suoritus → Työkaluvaiheiden raja\". Kun raja saavutetaan, vastaus pysähtyy ja säilyttää valmiiksi saamansa."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Tehtävä sisältää usein kymmeniä työkalukutsuja. Raja säätelee suorituksen kustannusta ja kestoa."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Lue sivu",
+      "summary": "Lue sisältöä kontekstivalikon ja sivuviittausten avulla.",
+      "sections": [
+        {
+          "heading": "Kontekstivalikko",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Mihin napsautetaan",
+                "Toiminnot"
+              ],
+              "rows": [
+                [
+                  "Tyhjä sivu-alue",
+                  "Tiivistä tämä sivu, käännä tämä sivu, poimi pääkohdat, poimi jäsennellyt tiedot, selitä tämä sivu"
+                ],
+                [
+                  "Valittu teksti",
+                  "Kysy valinnasta, käännä, selitä tai tiivistä valinta"
+                ],
+                [
+                  "Kuva",
+                  "Kysy kuvasta, kuvaile se, poimi sen teksti"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tulokset näkyvät paneelissa. Suoraan vastattava sisältö lähetetään; kaikki, mikä tarvitsee sinulta lisätietoja, kirjoitetaan ensin syöttökenttään."
+            }
+          ]
+        },
+        {
+          "heading": "Mitä se lukee",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo lukee sivun saavutettavuuden tilannekuvan: painikkeiden nimet, syöttökenttien nimikkeet ja linkkien kohteet."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementit pysyvät paikannettavina vierityksen tai uudelleenasettelun jälkeen: viittaus sidotaan uudelleen elementtiin, ei kiinteisiin koordinaatteihin."
+            }
+          ]
+        },
+        {
+          "heading": "Sivuviittaukset",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kirjoita `@` ja valitse välilehti, jotta sen sivu on mukana tässä vastauksessa.",
+                "Uusi keskustelu sisältää nykyisen sivun oletuksena; kytke se pois kohdassa \"Personointi → Liitä välilehti syötteeseen\".",
+                "Tiedostoja ja kuvia voi vetää kontekstiksi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kuvat",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Näkökykyinen malli lukee kuvat suoraan. Ilman sitä valitaan näkömalli kohdassa \"Kuvantunnistus (OCR)\", jolloin kuva muunnetaan ensin tekstikuvaukseksi. Kuvakaappaukset, julisteet ja kuvatut taulukot toimivat kaikki."
+            }
+          ]
+        },
+        {
+          "heading": "Sivut, joita ei voi lukea",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://`-sivut, laajennuskaupat ja sisäänrakennettu PDF-katselin eivät salli injektoituja skriptejä. Myöskään cross-origin-iframejen sisältöä ei yleensä voi lukea. Liitä sisältö sen sijaan keskusteluun."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Ohjaa sivua",
+      "summary": "Napsautukset, lomakkeet ja työ usealla välilehdellä niin, että jokainen vaihe kirjataan.",
+      "sections": [
+        {
+          "heading": "Tuetut toiminnot",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Napsauta, kirjoita, valitse ja vieritä odottaen, että elementti ilmestyy ennen jatkamista.",
+                "Vaihda välilehdeltä toiselle suorittaaksesi usealle sivulle jakautuvan työnkulun.",
+                "Tarkastele ja muokkaa verkkopyyntöjä: estä URL-osoitteen mukaan, muuta uudelleenohjauksia ja pyyntöotsakkeita.",
+                "Simuloi todellista syötettä, lue saavutettavuuspuu, ota koko sivun kuvakaappauksia, vaihda laite- ja verkko-olosuhteita.",
+                "Hallinnoi latauksia, kirjanmerkkejä, historiaa ja evästeitä."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mikä kirjataan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Jokainen työkalukutsu kirjataan keskusteluun argumentteineen, tuloksineen ja virheineen.",
+                "Pysäytä keskeyttää suorituksen heti; valmiita toimintoja ei peruta.",
+                "Kun elementti puuttuu, sivu on muuttunut tai käyttöoikeus puuttuu, syy kirjoitetaan työkalun tulokseen.",
+                "Vastausta kohden sallittu työkaluvaiheiden raja asetetaan kohdassa \"Suoritus\"."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tuloksen parantaminen",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lue sivun rakenne ennen toimimista.",
+                "Kuvaile vaiheet järjestyksessä: täytä, tarkista ja lähetä, ja mainitse lähettäminen erikseen.",
+                "Kerro, mitkä kentät se saa päättää ja mistä sen on kysyttävä.",
+                "Tallenna toistuva menettely taidoksi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Esimerkkiohjeet",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Suorita työnkulku",
+                  "text": "Nämä kolme välilehteä muodostavat rekisteröitymiskulun. Lue, mitä kukin sivu tarvitsee, ja täytä se tiedostoistani. Luettele epäselvät kohdat ja kysy minulta; pysähdy ennen lähettämistä."
+                },
+                {
+                  "label": "Selvitä virhe",
+                  "text": "Tämän sivun pyyntö palautti latautuessa 500. Tallenna sen otsakkeet ja vastauksen runko, korjaa se, yritä uudelleen ja kerro, mitä muutit."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Rajat",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo käyttää selaimen nykyistä kirjautumistilaa eikä voi ohittaa captchoja tai bottisuojausta. Maksavat, poistavat ja lähettävät toiminnot vaativat vahvistuksen suorituksen aikana. `chrome://`-sivuja ei voi ohjata."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Yhdistä työkaluja",
+      "summary": "Viisi sisäänrakennettua työkalusarjaa sekä ulkoiset MCP-palvelimet, muut laajennukset ja sivujen tarjoamat työkalut.",
+      "sections": [
+        {
+          "heading": "Sisäänrakennetut työkalut",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Työkalusarja",
+                "Mitä se kattaa"
+              ],
+              "rows": [
+                [
+                  "Selaimen ydin",
+                  "Välilehdet, ikkunat, kirjanmerkit, historia, evästeet, lataukset"
+                ],
+                [
+                  "Sivun vuorovaikutus",
+                  "Sivun teksti, saavutettavuuden tilannekuva, napsautukset, lomakkeet, kuvakaappaukset, skriptien suoritus"
+                ],
+                [
+                  "Verkkoseuranta",
+                  "Pyyntöjen tallennus, estäminen ja uudelleenohjaus URL-osoitteen mukaan, pyyntöotsakkeet"
+                ],
+                [
+                  "Edistyneet DevToolsit",
+                  "Simuloitu syöte, saavutettavuuspuu, koko sivun kuvakaappaukset, laite- ja verkkoemulointi"
+                ],
+                [
+                  "Tiedostonhallinta",
+                  "Laajennuksen tiedostojen luku, kirjoitus, muokkaus ja esikatselu"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ulkoiset MCP-palvelimet",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sekä HTTP Streamable että SSE ovat tuettuja; yhdistä syöttämällä palvelimen osoite.",
+                "Kirjautumista vaativat palvelimet käyttävät OAuth 2.1:tä. Napsauta \"Kirjaudu\", viimeistele valtuutus selaimessa, ja token uusiutuu automaattisesti.",
+                "`Authorization`-otsakkeen voi asettaa suoraan; silloin automaattista kirjautumista ei käytetä.",
+                "Työkalun käyttötapa riippuu kokonaan palvelimen kuvauksesta."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Muut laajennukset",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Yhdistä muut laajennukset laajennuspalvelun kautta: MCP:n välityksellä tarjoajalaajennus voi luovuttaa toimintonsa Lumolle. Kun tarjoaja on asennettu, lisää se kohdassa \"MCP → Laajennukset\". [Laajennuspalvelu](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Sivujen tarjoamat työkalut",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "WebMCP:tä tukeva sivu rekisteröi työkalunsa selaimeen. \"MCP → WebMCP\" luettelee nykyisen välilehden tarjoamat työkalut. Kun välilehti suljetaan, ne poistetaan."
+            }
+          ]
+        },
+        {
+          "heading": "Liikaa työkaluja",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kytke pois palvelimet, joita et käytä; vähemmät työkalut pienentävät riskiä, että malli valitsee väärän.",
+                "Kun ohjelmalliset työkalut ovat päällä, luettelo kutistuu yhdeksi `sh`-työkaluksi ja muutamaksi tiedostotyökaluksi; kytkin on kohdassa \"Suoritus\".",
+                "Myös työkaluvaiheiden rajaa voi laskea."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Taidot ja komennot",
+      "summary": "Tallenna kiinteä menettely taidoksi ja usein käytetty muotoilu komennoksi.",
+      "sections": [
+        {
+          "heading": "Taidot",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Taito on kansio, joka sisältää `SKILL.md`-tiedoston; siinä kerrotaan taidon nimi, tarkoitus, milloin sitä käytetään ja vaiheet. Kehotteessa on vain hakemisto; sisältö luetaan, kun taitoa käytetään."
+            }
+          ]
+        },
+        {
+          "heading": "Taidon asentaminen",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Avaa tuonti",
+                  "detail": "\"Tiedostot → Taidot → Tuo taidot\"."
+                },
+                {
+                  "title": "Valitse lähde",
+                  "detail": "ZIP-tiedosto, paikallinen kansio, pudotus tai GitHub-repon osoite."
+                },
+                {
+                  "title": "Tarkista ja asenna",
+                  "detail": "Tuonti luettelee löydetyt taidot, niiden lisenssin ja validoinnin tulokset; valitse asennettavat."
+                },
+                {
+                  "title": "Käytä sitä",
+                  "detail": "Kuvaile tehtävä tai nimeä taito komennolla `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Komennot",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sisäänrakennetut: `/new` aloittaa keskustelun, `/compact` tiivistää kontekstin, `/exit` sulkee paneelin.",
+                "Omat: aseta kohdassa \"Komennot\" liipaisin ja teksti, joksi se laajenee, esimerkiksi `/fy`, joka laajenee tekstiksi \"käännä kiinaksi\".",
+                "Taitokomennot: jokainen taito saa komennon `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Milloin taito kannattaa kirjoittaa",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kun samat vaiheet pitää selittää toistamiseen, kirjoita ne taidoksi. Kerro syöte, vaiheet ja se, milloin työ on valmis; jälkeenpäin yksi lause riittää, ja yhden menettelyn jakaminen on luotettavampaa kuin kehotteiden kopioiminen."
+            }
+          ]
+        },
+        {
+          "heading": "Varoitus",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Taito voi kehottaa mallia toimimaan. Lue `SKILL.md` ennen asentamista ja asenna vain lähteitä, joihin luotat. Poista tarpeettomat taidot kohdassa \"Tiedostot → Taidot\"."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Rajat ja vianetsintä",
+      "summary": "Etsi syy ja korjaus oireen perusteella.",
+      "sections": [
+        {
+          "heading": "Yleiset ongelmat",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Oire",
+                "Syy",
+                "Mitä tehdä"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Virheellinen API-avain, väärä päätepiste tai tilillä ei ole saldoa",
+                  "Anna API-avain uudelleen kohdassa \"Mallit\" ja tarkista osoite ja saldo"
+                ],
+                [
+                  "404 tai \"mallia ei löydy\"",
+                  "Mallin tunnus ei vastaa tarjoajaa",
+                  "Valitse se uudelleen kohdasta \"Hae mallit\" tai seuraa tarjoajan ohjeita"
+                ],
+                [
+                  "Konteksti täynnä",
+                  "Keskustelu ylittää mallin konteksti-ikkunan",
+                  "Ota tiivistäminen käyttöön, aja `/compact` tai vaihda malliin, jossa on suurempi ikkuna"
+                ],
+                [
+                  "Työkaluvaiheiden raja saavutettu",
+                  "Tehtävässä on liian monta vaihetta tai malli toistaa itseään",
+                  "Nosta rajaa tai jaa tehtävä osiin"
+                ],
+                [
+                  "Työkalu epäonnistuu toistuvasti",
+                  "Sivu on muuttunut, elementti on näytön ulkopuolella tai käyttöoikeus puuttuu",
+                  "Avaa työkalun tulos ja lue virhe; lue sivu ennen toimimista"
+                ],
+                [
+                  "Kuvan lähetys ei onnistu",
+                  "Mallissa ei ole näköä eikä OCR ole päällä",
+                  "Valitse näkömalli kohdassa \"Kuvantunnistus (OCR)\""
+                ],
+                [
+                  "Laajennus näyttää \"valtuutus vaaditaan\"",
+                  "Lumoa ei ole hyväksytty tarjoajalaajennuksessa",
+                  "Napsauta kortilla \"Myönnä lupa\" ja viimeistele tarjoajan puolella"
+                ],
+                [
+                  "Vastaus pysähtyy, kun paneeli suljetaan",
+                  "Asetuksessa \"Suoritus → Kun sivupaneeli suljetaan\" on valittuna \"Keskeytä\"",
+                  "Aseta se arvoon \"Jatka suorittamista\""
+                ],
+                [
+                  "Taustatehtävästä ei tule ilmoitusta",
+                  "Ilmoitukset on asetettu tilaan \"Ei koskaan\" tai järjestelmäilmoitukset ovat pois päältä",
+                  "Aseta \"Ilmoita valmistumisesta\" arvoon \"Kun olen poissa\" tai \"Aina\""
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mitä se ei voi tehdä",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://`-sivuja, laajennuskauppoja ja sisäänrakennettua PDF-katselinta ei voi lukea.",
+                "Cross-origin-iframejen sisältöä ei yleensä voi lukea.",
+                "Captchoja, bottisuojausta tai sivuston asettamia automaatiosääntöjä ei ohiteta.",
+                "Firefox ei voi tehdä työtä taustalla; vastaus pysähtyy, kun paneeli suljetaan.",
+                "Ohjelmallisten työkalujen skriptit ajetaan paneelissa; ikuinen silmukka jumittaa käyttöliittymän, eikä sitä voi pysäyttää."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Taustatyö vaatii Chromen tai Edgen. Tiedot, varmuuskopiot ja tyhjentäminen ovat kohdassa \"Tietoja\". Integraatiosopimus on kohdassa [Laajennuspalvelu · kehitys](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Laajennuspalvelu",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Laajennuspalvelu · kehitys",
       "summary": "Laajennuspalvelujen taustalla oleva siirtosopimus: kaksi luku- ja toimintaviestiä L0-tasolla, tavallinen MCP runtime Portin yli L1-tasolla ja säännöt, joita tarjoajan on noudatettava.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts on ensimmäinen tälle sopimukselle rakennettu tarjoaja: koetin, puskuroitu Port-siirtokerros, käytäntöohjattu työkalupinta, hyväksyntäjono, audit ja kirjoitusten nopeuden rajoitus. [Näytä lähdekoodi](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Ohjelmalliset työkalut",
-      "summary": "Yksi komentotulkki kymmenien työkalumäärittelyjen sijaan: yhdistä MCP-kutsut putkiksi, pidä välitulokset tiedostoissa ja skriptaa toistuvat osat.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Mitä kytkin muuttaa",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Alue",
-                "Pois (oletus)",
-                "Päällä"
-              ],
-              "rows": [
-                [
-                  "Mallin työkaluluettelo",
-                  "Jokainen MCP-työkalu, yksi kutakin valmiutta kohden (`browser_tabs`, `page_snapshot`, …)",
-                  "Neljä työkalua: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP-palvelimet",
-                  "Malli kutsuu niitä suoraan",
-                  "Käytettävissä komentotulkin komentoina (`mcp call <tool>`)"
-                ],
-                [
-                  "Yhdistely",
-                  "Yksi kutsu kerrallaan, jokainen tulos palaa mallille",
-                  "Putket, silmukat ja skriptit ajetaan paikallisesti; vain tulos palaa"
-                ],
-                [
-                  "Historia",
-                  "Luettavissa",
-                  "Luettavissa molempiin suuntiin; vanhat vuorot toistuvat muuttumattomina"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Tilan kytkeminen pois päältä palauttaa litteän luettelon täsmälleen. Tila on osa keskustelun sormenjälkeä, joten vuoroa ei koskaan jatketa työkalupinnalla, jolla sitä ei kirjoitettu."
-            }
-          ]
-        },
-        {
-          "heading": "Mikä paranee",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Yksi vuoro voi ketjuttaa kymmeniä kutsuja ilman, että jokaiseen kuluu mallin edestakainen kierros.",
-                "Suodatus tapahtuu komentotulkissa: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ja `wc` pitävät suuret tietoaineistot poissa kontekstista.",
-                "Tulokset säilyvät. `mcp call … --output tmp/out.json` kirjoittaa samaan tiedostokirjastoon, jota tiedostotyökalut käyttävät, joten seuraava komento tai seuraava vuoro voi lukea sen.",
-                "Silmukat, uudelleenyritykset ja rinnakkaisuus kirjoitetaan `node -e` -kutsulla, eikä niitä pyydetä yksi kutsu kerrallaan.",
-                "Kehote sisältää valmiusluettelon kymmenien työkaluskeemojen sijaan, mikä jättää enemmän tilaa keskustelulle."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Esimerkit",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Etsi työkalu ja lue sitten vain sen skeema\nmcp find tabs\nmcp describe browser_tabs\n\n# Ketjuta kaksi palvelinta ja pidä vain otsikot\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Aja riippumattomat kutsut rinnakkain\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Kuvakaappaukset menevät tiedostoon; malli näkee kuvan seuraavalla lukukerralla\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Miten se toimii",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Komentotulkki on just-bash. `node -e` ajaa JavaScriptiä WebAssemblyksi käännetyssä QuickJS:ssä. Molemmat ajetaan sivupaneelissa, ei etähiekkalaatikossa; mitään ei ladata minnekään."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Tiedostojärjestelmä on laajennuksen oma tiedostokirjasto (IndexedDB). Komentotulkin `/notes.md` ja `file_read`-työkalun `notes.md` ovat sama tiedosto.",
-                "Verkkokäyttö käyttää laajennuksen isäntäoikeutta — samaa ulottuvuutta kuin MCP-palvelin. Skriptit eivät voi koskea `chrome.*`-rajapintaan.",
-                "Tulkki on erillinen lohko, joka ladataan ensimmäisellä `sh`-kutsulla; tilan pitäminen pois päältä ei maksa käynnistyksessä mitään.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, arkistotyökalut ja tavalliset tekstityökalut ovat käytettävissä. `TZ` seuraa selaimen aikavyöhykettä."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Rajoitukset",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Ennen kuin otat sen käyttöön",
-              "text": "Skriptit ajetaan sivupaneelissa. Tiukka silmukka estää käyttöliittymän, eikä vuoron keskeytyssignaali voi katkaista sitä."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Ei soketteja (`http`/`net`/`dns`), ei Pythonia, ei SQLiteä, ei symbolisia linkkejä. Käytä HTTP:hen `curl`- tai `fetch`-komentoa.",
-                "Mallille näkyvä tuloste on enintään 2000 riviä / 50 KB; pidempi teksti kirjoitetaan `tmp/`-hakemistoon ja polku ilmoitetaan.",
-                "`tmp/` on väliaikaistila: piilotettu Tiedostoista, maininnoista, esikatselusta ja varmuuskopioista, ja yli seitsemän päivää vanhat merkinnät siivotaan käynnistyksessä.",
-                "Rakenteellista budjettia ei ole: selaimen muistia lukuun ottamatta ainoa kova raja on antamasi `timeoutMs`.",
-                "Skriptit on eristetty `chrome.*`-rajapinnasta, mutta verkkokäyttö on tarkoituksellisesti rajoittamatonta. Kohtele skriptiä kuin työkalukutsua ja tarkista, mitä se tekee."
-              ]
             }
           ]
         }

@@ -6,9 +6,14 @@
  * *whether* to notify is pure policy and lives in
  * `lib/turn-notification.ts`; this module is only the side effect.
  *
- * The notification is created by the side panel document, which owns the
- * stream — a turn only ever completes while that document is alive. The
- * background does not show it; it only handles the click, because
+ * Two contexts show it: the side panel (which can call `chrome.notifications`
+ * itself) and the service worker, asked by the offscreen turn host, which has no
+ * notifications API. Both read their copy from `worker-copy.ts` rather than from
+ * i18next: the worker cannot switch an i18next instance (no page bootstrap, and no
+ * dynamic import to fetch a bundle), so `i18n.t()` there would answer in English
+ * for every user. One copy source keeps the two paths from disagreeing.
+ *
+ * The click is handled by the background alone, because
  * `chrome.notifications.onClicked` is registered once there rather than once per
  * panel. See `entrypoints/background.ts`.
  *
@@ -18,7 +23,11 @@
  * finished and its reply is on screen.
  */
 
-import i18n from '@/i18n';
+import {
+  formatCopy,
+  loadWorkerCopy,
+  type NotificationCopy,
+} from '@/lib/platform/worker-copy';
 import { turnNotificationId, type TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import {
   shouldNotifyTurnComplete,
@@ -65,15 +74,20 @@ function resolveIconUrl(): string | undefined {
   }
 }
 
-function bodyKey(failed: boolean, hasTitle: boolean): string {
+/**
+ * Which notification body to show.
+ *
+ * The four variants exist because a conversation title is optional: without one,
+ * "Reply ready: undefined" would be worse than "Reply ready".
+ */
+function body(copy: NotificationCopy, failed: boolean, title: string | undefined): string {
   if (failed) {
-    return hasTitle
-      ? 'notification.turnComplete.failedMessageWithTitle'
-      : 'notification.turnComplete.failedMessage';
+    return formatCopy(
+      title ? copy.failedMessageWithTitle : copy.failedMessage,
+      { title },
+    );
   }
-  return hasTitle
-    ? 'notification.turnComplete.messageWithTitle'
-    : 'notification.turnComplete.message';
+  return formatCopy(title ? copy.messageWithTitle : copy.message, { title });
 }
 
 interface TurnNotificationOptions {
@@ -121,12 +135,14 @@ export async function notifyTurnComplete(
   // nothing to draw and the call would reject anyway.
   if (!iconUrl) return;
 
+  const { copy } = await loadWorkerCopy();
+
   try {
     await notifications.create(turnNotificationId(options.target ?? null), {
       type: 'basic',
       iconUrl,
-      title: i18n.t('notification.turnComplete.title'),
-      message: i18n.t(bodyKey(options.failed === true, !!title), { title }),
+      title: copy.notification.title,
+      message: body(copy.notification, options.failed === true, title),
       priority: 1,
     });
   } catch (error) {

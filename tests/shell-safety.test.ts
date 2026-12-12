@@ -1,6 +1,6 @@
 /**
- * Safety and consistency of the shell's environment after the programmatic-mode
- * review: `--check` must not execute, archives must not overwrite silently or
+ * Safety and consistency of the shell's environment, from the review that
+ * introduced it: `--check` must not execute, archives must not overwrite silently or
  * escape their target, the VFS must notice external writes and enforce its
  * quota, and tool name resolution must refuse ambiguity.
  */

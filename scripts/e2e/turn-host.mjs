@@ -284,7 +284,7 @@ async function configure(extraUiSettings = {}) {
           throughputVisibility: 'streaming',
           messageToolbar: { copy: 'all', regenerate: 'show', delete: 'all', usage: 'show', time: 'all' },
           compaction: { enabled: false, reserve: { unit: 'tokens', value: 0 }, keepRecentTokens: 0 },
-          programmaticTools: false, shellEngine: 'just-bash',
+          shellEngine: 'just-bash',
           turnNotification: 'always', closePanelBehavior: 'continue',
           ...${JSON.stringify(extraUiSettings)}
         },
@@ -681,8 +681,8 @@ if (!stoppedAssistant?.interrupted) {
 console.log('closePanelBehavior=stop interrupted the turn as configured');
 await closeTab(afterStop);
 
-// ── Scenario 3: the programmatic shell also runs in the host ────────────────
-await configure({ programmaticTools: true, shellEngine: 'just-bash' });
+// ── Scenario 3: the shell also runs in the host ──────────────────────────────
+await configure({ shellEngine: 'just-bash' });
 const shellTurn = await startTurn('SHELL please', 'panel-shell');
 lastPanel = shellTurn.panel;
 await waitForToolRoundTrip(shellTurn.before, 'SHELL-FROM-HOST');

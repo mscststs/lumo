@@ -81,6 +81,23 @@ export function isTempPath(path: string): boolean {
   return path === 'tmp' || path.startsWith(TEMP_DIR_PREFIX);
 }
 
+/**
+ * Namespace for the images a user attached to a message.
+ *
+ * Inside `tmp/` because that is the one directory both shell engines expose at
+ * `/tmp`, so the path the model reads in the prompt (`/tmp/attach-…png`) is the
+ * path it can type back into `file_read`, `ls`, or `node -e`. It is nevertheless
+ * *not* scratch: the conversation holds a reference, not a copy, so pruning
+ * these on the scratch schedule would break every image older than a week. The
+ * retention pass skips them.
+ */
+export const ATTACHMENT_FILE_PREFIX = `${TEMP_DIR_PREFIX}attach-`;
+
+/** Whether a path is a message attachment rather than a scratch file. */
+function isAttachmentPath(path: string): boolean {
+  return path.startsWith(ATTACHMENT_FILE_PREFIX);
+}
+
 /** Directory namespace a path belongs to. */
 export type DirectoryKind = 'user' | 'system';
 
@@ -1155,7 +1172,12 @@ class FileStorage {
   async pruneTempFiles(retentionMs = TEMP_FILE_RETENTION_MS): Promise<string[]> {
     const cutoff = Date.now() - retentionMs;
     const stale = (await this.listFiles({ includeTemp: true }))
-      .filter((file) => isTempPath(file.name) && file.updatedAt < cutoff)
+      .filter(
+        (file) =>
+          isTempPath(file.name) &&
+          !isAttachmentPath(file.name) &&
+          file.updatedAt < cutoff,
+      )
       .map((file) => file.name);
 
     if (stale.length > 0) {

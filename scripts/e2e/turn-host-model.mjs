@@ -75,7 +75,7 @@ createServer((request, response) => {
         : (lastUser?.content ?? [])
             .map((part) => (typeof part?.text === 'string' ? part.text : ''))
             .join(' ');
-    // "SHELL" drives the programmatic `sh` tool, which exercises the in-process
+    // "SHELL" drives the `sh` tool, which exercises the in-process
     // interpreter inside the offscreen host (WASM + the shared file library).
     const wantsShell = /SHELL/.test(userText);
 

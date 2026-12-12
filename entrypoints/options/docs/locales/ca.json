@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Manual",
   "title": "Manual",
-  "description": "Guies de funcions, contractes d'integració i els límits que hi ha darrere.",
+  "description": "Com funciona i com solucionar-ho.",
   "indexLabel": "Continguts",
   "backLabel": "Manual",
   "relatedLabel": "Relacionat",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Codi font",
+  "copyLabel": "Copia",
+  "copiedLabel": "Copiat",
+  "versionNotice": "S'està traduint una edició més nova d'aquest manual; aquesta és l'edició anterior.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Inici",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Capacitats",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Límits",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Desenvolupadors",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Opera el navegador",
+      "summary": "Llegeix pàgines, fes clic, omple formularis, inspecciona sol·licituds i executa scripts. Quan el plafó es tanca, la tasca continua.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Manual de Lumo",
+              "title": "Opera el navegador",
+              "subtitle": "Llegeix pàgines, fes clic, omple formularis, inspecciona sol·licituds i executa scripts. Quan el plafó es tanca, la tasca continua.",
+              "actions": [
+                {
+                  "label": "Afegeix un model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Inici ràpid",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Què fa",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Llegeix pàgines",
+                  "text": "Llegeix el contingut de la pàgina per fer resums, traduccions i taules. Selecciona text o una imatge per preguntar-hi.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Opera pàgines",
+                  "text": "Fes clic, omple formularis i completa tasques entre pestanyes. Cada crida queda registrada a la conversa.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Connecta eines",
+                  "text": "Cinc conjunts d'eines del navegador incorporats, a més de servidors MCP externs, altres extensions i eines que proporciona la pàgina.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Desa habilitats",
+                  "text": "Desa un procediment com a fitxer d'habilitat i torna'l a executar amb una frase.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Entrada i context",
+                  "text": "Adjunts, referències amb @ i ordres de barra. El text llarg es converteix en un adjunt automàticament.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Resolució de problemes",
+                  "text": "Troba la causa pel símptoma: autenticació, desbordament de context, crides d'eines fallides, respostes en segon pla interrompudes.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "En què es diferencia d'altres barres laterals d'IA",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Opera la pàgina.** Fes clic a botons, omple formularis i modifica capçaleres de sol·licitud. Cada crida d'eina, els seus arguments i el seu resultat apareixen a la conversa, i pots aturar-ho en qualsevol moment.",
+                "**Les tasques continuen quan el plafó es tanca.** S'envia una notificació en acabar, i la icona de la barra d'eines mostra quantes respostes s'estan executant.",
+                "**Es connecta amb altres extensions.** Altres extensions proporcionen eines a Lumo mitjançant el servei d'extensió. [Servei d'extensió](#docs/extension-service)",
+                "**Les pàgines poden proporcionar eines.** Una pàgina amb WebMCP registra les seves pròpies eines a Lumo. [Connecta eines](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Instruccions d'exemple",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Resumeix una pàgina",
+                  "text": "Resumeix aquesta pàgina en cinc punts i proposa una acció."
+                },
+                {
+                  "label": "Omple un formulari entre pestanyes",
+                  "text": "Completa el formulari de registre en aquestes tres pestanyes. Fes servir les dades dels meus fitxers, pregunta'm el que no estigui clar i atura't abans d'enviar."
+                },
+                {
+                  "label": "Investiga una sol·licitud",
+                  "text": "La sol·licitud d'abans ha retornat 401. Troba-la, revisa les capçaleres i les galetes i digue'm on ha fallat."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Preguntes freqüents",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Cal una clau d'API?",
+                  "answer": "Sí. Primer afegeix un proveïdor de models: compatible amb OpenAI, OpenAI Responses, Anthropic, Gemini o la teva pròpia passarel·la."
+                },
+                {
+                  "question": "Quins navegadors són compatibles?",
+                  "answer": "Chrome i Edge. Firefox es pot compilar des del codi font, però la resposta s'atura quan el plafó es tanca."
+                },
+                {
+                  "question": "Pot fer clics equivocats a la meva pàgina?",
+                  "answer": "Cada crida d'eina, els seus arguments i el seu resultat es mostren a la conversa; pots aturar-ho en qualsevol moment i reduir el límit de passos d'eines. Per a enviaments, pagaments o eliminacions, demana-li que ho confirmi abans."
+                },
+                {
+                  "question": "On es desen les meves dades?",
+                  "answer": "Les converses, els fitxers i la configuració es desen a l'emmagatzematge de l'extensió en aquest navegador i es poden exportar. El contingut que s'envia al model passa pel proveïdor que has configurat."
+                },
+                {
+                  "question": "Hi ha un límit d'habilitats?",
+                  "answer": "Una habilitat ocupa una línia d'índex a la indicació i només es llegeix sencera quan s'utilitza, així que el nombre d'habilitats afecta poc el context."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Abast",
+              "text": "El contracte d'integració és a [Servei d'extensió · desenvolupament](#docs/extension-service-dev); les fallades es tracten a [Límits i resolució de problemes](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Inici ràpid",
+      "summary": "Instal·la l'extensió, afegeix un model i envia el primer missatge.",
+      "sections": [
+        {
+          "heading": "Preparació",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Instal·la l'extensió",
+                  "detail": "Instal·la-la des de Chrome Web Store o Edge Add-ons i fixa la icona a la barra d'eines."
+                },
+                {
+                  "title": "Obre el plafó",
+                  "detail": "Fes clic a la icona de la barra d'eines. Per defecte hi ha una conversa per finestra; per tenir una conversa per pestanya, posa «Personalització → Abast del plafó lateral» a «Pestanya»."
+                },
+                {
+                  "title": "Afegeix un model",
+                  "detail": "Ves a «Configuració de Lumo → Models → Afegeix un proveïdor». Tria un protocol, introdueix el punt final i la clau d'API i fes clic a «Obtén els models» per triar-ne un."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Triar un protocol",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protocol",
+                "Quan fer-lo servir"
+              ],
+              "rows": [
+                [
+                  "Compatible amb OpenAI (Chat)",
+                  "Serveis de relay, passarel·les autoallotjades, proxys locals i punts finals compatibles com OpenRouter o Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "L'API Responses d'OpenAI, amb les seves crides d'eines i el seu raonament."
+                ],
+                [
+                  "Anthropic",
+                  "L'API oficial de Claude."
+                ],
+                [
+                  "Google Gemini",
+                  "L'API oficial de Gemini, amb context llarg i entrada d'imatges."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Un proveïdor pot tenir diversos models, cadascun amb la seva finestra de context i el seu esforç de raonament. El model seleccionat al desplegable s'utilitza per a la resposta següent."
+            }
+          ]
+        },
+        {
+          "heading": "Instruccions d'exemple",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orienta el model",
+                  "text": "Descriu què pots fer ara mateix: en quina pàgina soc i quines eines tens disponibles."
+                },
+                {
+                  "label": "Executa una tasca",
+                  "text": "Converteix la taula d'aquesta pàgina en Markdown, desa-la com a data.md i indica les capçaleres i el nombre de files."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sense model",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Quan el plafó diu «no hi ha cap model configurat», fes servir el botó del costat per obrir la configuració dels models. Sense model no es pot enviar res; les accions del menú contextual només escriuen el seu contingut al camp."
+            }
+          ]
+        },
+        {
+          "heading": "Errors habituals",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: comprova la clau d'API, el punt final i el saldo del compte.",
+                "404 o «model no trobat»: l'ID del model no correspon al proveïdor; fes servir «Obtén els models» per triar-lo de nou.",
+                "Context ple: activa la compactació, executa `/compact` o canvia a un model amb una finestra de context més gran.",
+                "Altres problemes es tracten a [Límits i resolució de problemes](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Funcions de la conversa",
+      "summary": "Entrada, controls de la resposta, context i historial.",
+      "sections": [
+        {
+          "heading": "L'entrada",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Retorn envia. A «Personalització → Tecla d'enviament» es pot canviar per qualsevol modificador + Retorn.",
+                "Imatges: arrossega-les, enganxa-les o tria-les amb el botó d'adjuntar. Un model sense visió utilitza l'OCR automàticament.",
+                "Fitxers: arrossega'ls al plafó o escriu `@` i tria un fitxer desat.",
+                "Pàgines: escriu `@` i tria una pestanya per fer servir aquella pàgina com a context.",
+                "Ordres: escriu `/` per veure les ordres incorporades i les frases personalitzades.",
+                "Text llarg: tot el que supera la longitud configurada es converteix en un adjunt de text i no omple el camp."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Controls de la resposta",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Atura**: interromp la generació; el que ja s'ha produït es conserva.",
+                "**Torna-ho a provar**: executa la mateixa pregunta una altra vegada.",
+                "**Edita i reenvia**: canvia la pregunta i torna a executar des d'aquell missatge.",
+                "**Cua**: envia mentre s'està generant una resposta. Per defecte el missatge s'insereix quan acaba la crida d'eina següent; també pot interrompre immediatament.",
+                "**Versions**: es conserven totes les respostes regenerades i es pot canviar entre elles."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Context i ús",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "L'anell de sobre del camp mostra el consum de context. A prop del límit, l'historial més antic es compacta en un resum.",
+                "Executa `/compact` per compactar immediatament; un separador marca on s'ha fet.",
+                "El consum de tokens es pot activar a «Personalització → Barra d'eines dels missatges», que mostra l'entrada, la sortida, les lectures de memòria cau i el raonament."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "La reserva i la retenció de la compactació es defineixen a «Execució → Compactació del context». Per a tasques llargues, val més compactar abans que després."
+            }
+          ]
+        },
+        {
+          "heading": "Historial",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Obre l'historial a la part superior; admet la cerca i l'eliminació. Les converses que encara s'executen en segon pla estan marcades.",
+                "Cada plafó conserva el seu esborrany, així que canviar de pestanya o tornar a obrir el plafó no el perd.",
+                "Esborra l'historial i els fitxers a «Quant a → Emmagatzematge», que també mostra el consum real."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Quant dura una resposta",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Una resposta pot cridar eines moltes vegades; el límit es defineix a «Execució → Límit de passos d'eines». Quan s'assoleix, l'execució s'atura i conserva el que ha acabat."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Una tasca sovint inclou desenes de crides d'eines. El límit controla el cost i la durada de l'execució."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Llegeix una pàgina",
+      "summary": "Llegeix contingut amb el menú contextual i les referències a pàgines.",
+      "sections": [
+        {
+          "heading": "Menú contextual",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "On fas clic",
+                "Accions"
+              ],
+              "rows": [
+                [
+                  "Zona buida de la pàgina",
+                  "Resumeix la pàgina, tradueix la pàgina, extreu els punts clau, extreu dades estructurades, explica la pàgina"
+                ],
+                [
+                  "Text seleccionat",
+                  "Pregunta sobre la selecció, tradueix-la, explica-la o resumeix-la"
+                ],
+                [
+                  "Una imatge",
+                  "Pregunta sobre la imatge, descriu-la, extreu-ne el text"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Els resultats apareixen al plafó. El contingut que es pot respondre directament s'envia; el que necessita més informació teva s'escriu primer al camp."
+            }
+          ]
+        },
+        {
+          "heading": "Què llegeix",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo llegeix la instantània d'accessibilitat de la pàgina: noms de botons, etiquetes dels camps i destinacions dels enllaços."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Els elements continuen sent localitzables després de desplaçar-se o de reorganitzar-se la disposició: una referència es torna a lligar a l'element, no a coordenades fixes."
+            }
+          ]
+        },
+        {
+          "heading": "Referències a pàgines",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Escriu `@` i tria una pestanya per fer servir aquella pàgina en aquesta resposta.",
+                "Una conversa nova inclou la pàgina actual per defecte; desactiva-ho a «Personalització → Adjunta la pestanya a l'entrada».",
+                "Els fitxers i les imatges es poden arrossegar com a context."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Imatges",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Un model amb visió llegeix les imatges directament. Sense visió, tria un model de visió a «Reconeixement d'imatges (OCR)» i la imatge es converteix primer en una descripció de text. Funciona amb captures de pantalla, cartells i taules fotografiades."
+            }
+          ]
+        },
+        {
+          "heading": "Pàgines que no es poden llegir",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Les pàgines `chrome://`, les botigues d'extensions i el visor de PDF integrat no permeten scripts injectats. El contingut de les iframes d'origen creuat normalment tampoc no es pot llegir. Enganxa el contingut a la conversa."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Opera una pàgina",
+      "summary": "Clics, formularis i feina entre pestanyes, amb cada pas registrat.",
+      "sections": [
+        {
+          "heading": "Accions admeses",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Fes clic, escriu, selecciona i desplaça't, esperant que aparegui un element abans de continuar.",
+                "Canvia entre pestanyes per completar un flux que passa per diverses pàgines.",
+                "Inspecciona i modifica sol·licituds de xarxa: bloqueja per URL, canvia redireccions i capçaleres de sol·licitud.",
+                "Simula entrada real, llegeix l'arbre d'accessibilitat, fes captures de pàgina completa i canvia les condicions de dispositiu i de xarxa.",
+                "Gestiona baixades, marcadors, historial i galetes."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Què queda registrat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Cada crida d'eina queda registrada a la conversa amb els seus arguments, el seu resultat i els seus errors.",
+                "Atura interromp immediatament l'execució; les accions ja completades no es reverteixen.",
+                "Quan falta un element, la pàgina ha canviat o falta un permís, el motiu s'escriu al resultat de l'eina.",
+                "El límit de passos d'eines per resposta es defineix a «Execució»."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Millorar el resultat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Llegeix l'estructura de la pàgina abans d'actuar.",
+                "Descriu els passos en ordre: omple, revisa i després envia, indicant l'enviament a part.",
+                "Digues quins camps pot decidir i sobre quins t'ha de preguntar.",
+                "Desa un procediment repetitiu com a habilitat."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Instruccions d'exemple",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Completa un flux",
+                  "text": "Aquestes tres pestanyes són un flux de registre. Llegeix què necessita cada pàgina i omple-ho amb els meus fitxers. Llista el que no estigui clar i pregunta-m'ho; atura't abans d'enviar."
+                },
+                {
+                  "label": "Diagnostica una fallada",
+                  "text": "Una sol·licitud d'aquesta pàgina ha retornat 500 en carregar. Captura'n les capçaleres i el cos de la resposta, arregla-ho, torna-ho a provar i digue'm què has canviat."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Límits",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo utilitza la sessió que ja hi ha oberta al navegador i no pot saltar-se els captcha ni la protecció contra bots. Les operacions que paguen, eliminen o envien necessiten confirmació mentre s'executen. Les pàgines `chrome://` no es poden operar."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Connecta eines",
+      "summary": "Cinc conjunts d'eines incorporats, a més de servidors MCP externs, altres extensions i eines que proporcionen les pàgines.",
+      "sections": [
+        {
+          "heading": "Eines incorporades",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Conjunt d'eines",
+                "Què cobreix"
+              ],
+              "rows": [
+                [
+                  "Nucli del navegador",
+                  "Pestanyes, finestres, marcadors, historial, galetes, baixades"
+                ],
+                [
+                  "Interacció amb la pàgina",
+                  "Text de la pàgina, instantània d'accessibilitat, clics, formularis, captures de pantalla, execució de scripts"
+                ],
+                [
+                  "Monitor de xarxa",
+                  "Captura de sol·licituds, bloqueig i redireccions per URL, capçaleres de sol·licitud"
+                ],
+                [
+                  "Depuració avançada",
+                  "Entrada simulada, arbre d'accessibilitat, captures de pàgina completa, emulació de dispositiu i de xarxa"
+                ],
+                [
+                  "Gestor de fitxers",
+                  "Llegeix, escriu, edita i previsualitza fitxers de l'extensió"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Servidors MCP externs",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "S'admeten tant HTTP Streamable com SSE; introdueix l'adreça del servidor per connectar-t'hi.",
+                "Els servidors que requereixen iniciar sessió utilitzen OAuth 2.1. Fes clic a «Inicia sessió», completa l'autorització al navegador i el testimoni es renova automàticament.",
+                "Es pot definir directament una capçalera `Authorization`; llavors no s'utilitza l'inici de sessió automàtic.",
+                "Com s'utilitza una eina depèn completament de la descripció del servidor."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Altres extensions",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Connecta altres extensions mitjançant el servei d'extensió: a través d'MCP, una extensió proveïdora pot cedir les seves funcions a Lumo. Després d'instal·lar un proveïdor, afegeix-lo a «MCP → Extensions». [Servei d'extensió](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Eines que proporcionen les pàgines",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Una pàgina compatible amb WebMCP registra les seves eines al navegador. «MCP → WebMCP» llista les eines que proporciona la pestanya actual. Quan la pestanya es tanca, s'eliminen."
+            }
+          ]
+        },
+        {
+          "heading": "Massa eines",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Desactiva els servidors que no utilitzes; menys eines redueixen la possibilitat que el model en triï una d'incorrecta.",
+                "Amb les eines programàtiques activades, la llista es redueix a un `sh` i unes quantes eines de fitxers; l'interruptor és a «Execució».",
+                "També es pot reduir el límit de passos d'eines."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Habilitats i ordres",
+      "summary": "Desa un procediment fix com a habilitat i una formulació freqüent com a ordre.",
+      "sections": [
+        {
+          "heading": "Habilitats",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Una habilitat és una carpeta amb un `SKILL.md` que indica el nom, el propòsit, quan fer-la servir i els passos. La indicació només porta l'índex; el cos es llegeix quan s'utilitza l'habilitat."
+            }
+          ]
+        },
+        {
+          "heading": "Instal·lar una habilitat",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Obre l'importador",
+                  "detail": "«Fitxers → Habilitats → Importa habilitats»."
+                },
+                {
+                  "title": "Tria una font",
+                  "detail": "Un ZIP, una carpeta local, un arrossegament o l'adreça d'un repositori de GitHub."
+                },
+                {
+                  "title": "Revisa i instal·la",
+                  "detail": "L'importador llista les habilitats trobades, la seva llicència i els resultats de la validació; selecciona-les per instal·lar-les."
+                },
+                {
+                  "title": "Utilitza-la",
+                  "detail": "Descriu la tasca o anomena l'habilitat amb `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ordres",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Incorporades: `/new` inicia una conversa, `/compact` compacta el context i `/exit` tanca el plafó.",
+                "Personalitzades: a «Ordres», defineix un desencadenant i el text al qual s'expandeix, per exemple `/fy` per a «tradueix al xinès».",
+                "Ordres d'habilitats: cada habilitat obté una ordre `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Quan escriure una habilitat",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Quan els mateixos passos s'han d'explicar per segona vegada, escriu-los com a habilitat. Indica l'entrada, els passos i què compta com a fet; després n'hi ha prou amb una frase, i compartir un procediment és més fiable que copiar indicacions."
+            }
+          ]
+        },
+        {
+          "heading": "Precaució",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Una habilitat pot indicar al model que actuï. Llegeix el `SKILL.md` abans d'instal·lar-la i instal·la només fonts de confiança. Elimina les habilitats que ja no facis servir a «Fitxers → Habilitats»."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Límits i resolució de problemes",
+      "summary": "Troba la causa i la solució pel símptoma.",
+      "sections": [
+        {
+          "heading": "Problemes habituals",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Símptoma",
+                "Causa",
+                "Què fer"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Clau d'API no vàlida, punt final incorrecte o sense saldo al compte",
+                  "Torna a introduir la clau d'API a «Models» i comprova l'adreça i el saldo"
+                ],
+                [
+                  "404 o «model no trobat»",
+                  "L'ID del model no correspon al proveïdor",
+                  "Torna a triar-lo amb «Obtén els models» o segueix la documentació del proveïdor"
+                ],
+                [
+                  "Context ple",
+                  "La conversa supera la finestra de context del model",
+                  "Activa la compactació, executa `/compact` o canvia a un model amb una finestra més gran"
+                ],
+                [
+                  "S'ha arribat al límit de passos d'eines",
+                  "La tasca té massa passos o el model es repeteix",
+                  "Apuja el límit o divideix la tasca"
+                ],
+                [
+                  "Una eina falla una vegada i una altra",
+                  "La pàgina ha canviat, l'element és fora de la pantalla o falta un permís",
+                  "Desplega el resultat de l'eina per llegir l'error; llegeix la pàgina abans d'actuar"
+                ],
+                [
+                  "Una imatge no s'envia",
+                  "El model no té visió i l'OCR està desactivat",
+                  "Tria un model de visió a «Reconeixement d'imatges (OCR)»"
+                ],
+                [
+                  "L'extensió mostra «cal autorització»",
+                  "Lumo no s'ha aprovat a l'extensió proveïdora",
+                  "Fes clic a «Autoritza» a la targeta i acaba-ho al proveïdor"
+                ],
+                [
+                  "La resposta s'atura quan es tanca el plafó",
+                  "«Execució → En tancar el plafó lateral» està a «Interromp»",
+                  "Posa-ho a «Continua executant-se»"
+                ],
+                [
+                  "Cap notificació per a una tasca en segon pla",
+                  "Les notificacions estan a «Mai» o les notificacions del sistema estan desactivades",
+                  "Posa «Notifica quan acabi» a «Quan soc fora» o «Sempre»"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Què no pot fer",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Les pàgines `chrome://`, les botigues d'extensions i el visor de PDF integrat no es poden llegir.",
+                "El contingut de les iframes d'origen creuat normalment no es pot llegir.",
+                "Els captcha, la protecció contra bots i les regles d'automatització d'un lloc no se salten.",
+                "Firefox no pot executar feina en segon pla; la resposta s'atura quan es tanca el plafó.",
+                "Els scripts d'eines programàtiques s'executen dins del plafó; un bucle infinit bloqueja la interfície i no es pot aturar."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "La feina en segon pla necessita Chrome o Edge. Les dades, les còpies de seguretat i l'esborrat són a «Quant a». El contracte d'integració és a [Servei d'extensió · desenvolupament](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Servei d'extensió",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Servei d'extensió · desenvolupament",
       "summary": "El contracte de comunicació que hi ha darrere dels serveis d'extensió: dos missatges de lectura i acció a L0, MCP estàndard sobre un Port de runtime a L1 i les regles que un proveïdor ha de complir.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts és el primer proveïdor construït sobre aquest contracte: sonda, transport de Port amb memòria intermèdia, superfície d'eines guiada per polítiques, cua d'aprovacions, auditoria i limitació del ritme d'escriptura. [Mostra el codi font](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Eines programàtiques",
-      "summary": "Un sol shell en lloc de desenes de declaracions d'eines: encadena crides MCP, desa els resultats intermedis en fitxers i automatitza amb scripts les parts repetitives.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Què canvia l'interruptor",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Àrea",
-                "Desactivat (per defecte)",
-                "Activat"
-              ],
-              "rows": [
-                [
-                  "Llista d'eines del model",
-                  "Totes les eines MCP, una per capacitat (`browser_tabs`, `page_snapshot`, …)",
-                  "Quatre eines: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Servidors MCP",
-                  "El model els crida directament",
-                  "Disponibles com a ordres del shell (`mcp call <tool>`)"
-                ],
-                [
-                  "Composició",
-                  "Una crida cada vegada, i cada resultat torna al model",
-                  "Les canonades, els bucles i els scripts s'executen en local; només torna el resultat"
-                ],
-                [
-                  "Historial",
-                  "Es pot llegir",
-                  "Es pot llegir de les dues maneres; els torns antics es reprodueixen sense canvis"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Desactivar el mode restaura exactament la llista plana. El mode forma part de l'empremta de la conversa, de manera que un torn mai no es reprèn amb una superfície d'eines amb què no es va escriure."
-            }
-          ]
-        },
-        {
-          "heading": "Què millora",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Un sol torn pot encadenar desenes de crides sense gastar una anada i tornada al model per cadascuna.",
-                "El filtratge passa al shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` i `wc` mantenen les càrregues grans fora del context.",
-                "Els resultats persisteixen. `mcp call … --output tmp/out.json` escriu a la mateixa biblioteca de fitxers que fan servir les eines de fitxers, així que l'ordre següent o el torn següent el pot llegir.",
-                "Els bucles, els reintents i la concurrència s'escriuen amb `node -e`, no es demanen crida a crida.",
-                "Les indicacions porten un índex de capacitats en lloc de desenes d'esquemes d'eines, cosa que deixa més espai per a la conversa."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Exemples",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Descobreix una eina i després llegeix només el seu esquema\nmcp find tabs\nmcp describe browser_tabs\n\n# Encadena dos servidors i queda't només amb els títols\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Executa crides independents en paral·lel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Les captures van a un fitxer; el model veu la imatge a la lectura següent\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Com funciona",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "El shell és just-bash. `node -e` executa JavaScript a QuickJS compilat a WebAssembly. Tots dos s'executen dins del plafó lateral, no en un entorn aïllat remot; no s'envia res enlloc."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "El sistema de fitxers és la biblioteca de fitxers de la mateixa extensió (IndexedDB). `/notes.md` al shell i `notes.md` a `file_read` són el mateix fitxer.",
-                "L'accés a la xarxa fa servir el permís d'amfitrió de l'extensió: el mateix abast que un servidor MCP. Els scripts no poden tocar `chrome.*`.",
-                "L'intèrpret és un fragment separat que es carrega a la primera crida a `sh`; deixar el mode desactivat no costa res en arrencar.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, els arxius comprimits i les eines de text habituals estan disponibles. `TZ` segueix la zona horària del navegador."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Límits",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Abans d'activar-lo",
-              "text": "Els scripts s'executen al plafó lateral. Un bucle sense pauses bloqueja la interfície, i el senyal d'avortament del torn no el pot interrompre."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Sense sockets (`http`/`net`/`dns`), sense Python, sense SQLite i sense enllaços simbòlics. Fes servir `curl` o `fetch` per a HTTP.",
-                "La sortida visible per al model es limita a 2000 línies / 50 KB; el text més llarg s'escriu a `tmp/` i s'informa de la ruta.",
-                "`tmp/` és temporal: queda ocult a Fitxers, a les mencions, a la vista prèvia i a les còpies de seguretat, i les entrades de més de set dies es purguen en arrencar.",
-                "No hi ha cap pressupost estructural: tret de la memòria del navegador, l'únic límit dur és el `timeoutMs` que passis.",
-                "Els scripts estan aïllats de `chrome.*`, però l'accés a la xarxa no té restriccions per disseny. Tracta un script com una crida d'eina i revisa què fa."
-              ]
             }
           ]
         }

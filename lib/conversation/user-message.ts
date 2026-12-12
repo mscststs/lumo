@@ -10,11 +10,21 @@
  */
 
 import { serializeAttachmentForModel } from '@/lib/conversation/attachment-serialization';
+import { inferMimeType } from '@/lib/files/storage';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import type { ChatMessage, ChatMessagePart, QueuedUserInput } from '@/types';
 
-/** Media type of a data URL, defaulting to PNG for bare base64 payloads. */
-function mediaTypeOf(dataUrl: string): string {
-  return /^data:([^;,]+)[;,]/.exec(dataUrl)?.[1] ?? 'image/png';
+/**
+ * Media type of one composer image entry.
+ *
+ * An attachment is a `lumo-file:` reference to a library file, so its type comes
+ * from the name the file was written under. A record from before that rule still
+ * holds a data URL, which carries its own type; bare base64 defaults to PNG.
+ */
+function mediaTypeOf(image: string): string {
+  const path = parseFileRef(image);
+  if (path !== undefined) return inferMimeType(path);
+  return /^data:([^;,]+)[;,]/.exec(image)?.[1] ?? 'image/png';
 }
 
 /**

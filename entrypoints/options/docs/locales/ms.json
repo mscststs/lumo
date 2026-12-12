@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Panduan",
   "title": "Panduan",
-  "description": "Panduan ciri, kontrak integrasi dan had di sebaliknya.",
+  "description": "Cara ia berfungsi dan cara membetulkannya.",
   "indexLabel": "Kandungan",
   "backLabel": "Panduan",
   "relatedLabel": "Berkaitan",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Tambahan Microsoft Edge",
   "sourceLabel": "Sumber",
+  "copyLabel": "Salin",
+  "copiedLabel": "Disalin",
+  "versionNotice": "Edisi baharu panduan ini sedang diterjemah; ini edisi terdahulu.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Mula",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Keupayaan",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Had",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Pembangun",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Kendalikan pelayar",
+      "summary": "Baca halaman, klik, isi borang, periksa permintaan, jalankan skrip. Apabila panel ditutup, tugasan terus berjalan.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Panduan Lumo",
+              "title": "Kendalikan pelayar",
+              "subtitle": "Baca halaman, klik, isi borang, periksa permintaan, jalankan skrip. Apabila panel ditutup, tugasan terus berjalan.",
+              "actions": [
+                {
+                  "label": "Tambah model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Mula pantas",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Apa yang ia lakukan",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Baca halaman",
+                  "text": "Baca kandungan halaman untuk ringkasan, terjemahan dan jadual. Pilih teks atau imej untuk bertanya tentangnya.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Kendalikan halaman",
+                  "text": "Klik, isi borang dan selesaikan tugasan merentas tab. Setiap panggilan direkodkan dalam perbualan.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Sambungkan alat",
+                  "text": "Lima set alat pelayar terbina dalam, serta pelayan MCP luar, sambungan lain dan alat yang disediakan oleh halaman.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Simpan kemahiran",
+                  "text": "Simpan prosedur sebagai fail kemahiran dan jalankannya semula dengan satu ayat.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Input dan konteks",
+                  "text": "Lampiran, rujukan @ dan perintah garis miring. Teks panjang menjadi lampiran secara automatik.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Penyelesaian masalah",
+                  "text": "Cari punca mengikut gejala: pengesahan, limpahan konteks, panggilan alat yang gagal, balasan latar belakang yang terganggu.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bezanya dengan bar sisi AI lain",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Ia mengendalikan halaman.** Klik butang, isi borang, ubah pengepala permintaan. Setiap panggilan alat, argumen dan hasilnya dipaparkan dalam perbualan, dan anda boleh menghentikannya pada bila-bila masa.",
+                "**Tugasan berterusan apabila panel ditutup.** Pemberitahuan dihantar apabila selesai, dan ikon bar alat menunjukkan berapa banyak balasan sedang berjalan.",
+                "**Ia bersambung dengan sambungan lain.** Sambungan lain menyediakan alat kepada Lumo melalui perkhidmatan sambungan. [Perkhidmatan sambungan](#docs/extension-service)",
+                "**Halaman boleh menyediakan alat.** Halaman WebMCP mendaftarkan alatnya sendiri dengan Lumo. [Sambungkan alat](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Contoh arahan",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Ringkaskan halaman",
+                  "text": "Ringkaskan halaman ini dalam lima perkara dan cadangkan satu tindakan."
+                },
+                {
+                  "label": "Isi borang merentas tab",
+                  "text": "Lengkapkan borang pendaftaran dalam tiga tab ini. Gunakan butiran daripada fail saya, tanya saya jika ada yang tidak jelas, dan berhenti sebelum menghantar."
+                },
+                {
+                  "label": "Siasat permintaan",
+                  "text": "Permintaan sebentar tadi memulangkan 401. Cari permintaan itu, semak pengepala dan kuki, dan beritahu saya di mana ia tersilap."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Soalan lazim",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Adakah saya perlu kunci API?",
+                  "answer": "Ya. Tambah pembekal model dahulu: serasi OpenAI, OpenAI Responses, Anthropic, Gemini atau gerbang anda sendiri."
+                },
+                {
+                  "question": "Pelayar mana yang disokong?",
+                  "answer": "Chrome dan Edge. Firefox boleh dibina daripada sumber, tetapi balasan berhenti apabila panel ditutup."
+                },
+                {
+                  "question": "Bolehkah ia tersalah klik pada halaman saya?",
+                  "answer": "Setiap panggilan alat, argumen dan hasilnya dipaparkan dalam perbualan; anda boleh menghentikannya pada bila-bila masa dan menurunkan had langkah alat. Untuk penghantaran, pembayaran atau pemadaman, minta ia mengesahkan dahulu."
+                },
+                {
+                  "question": "Di manakah data saya disimpan?",
+                  "answer": "Perbualan, fail dan tetapan disimpan dalam storan sambungan dalam pelayar ini dan boleh dieksport. Kandungan yang dihantar kepada model melalui pembekal yang anda konfigurasikan."
+                },
+                {
+                  "question": "Adakah had untuk kemahiran?",
+                  "answer": "Satu kemahiran mengambil satu baris indeks dalam prompt dan dibaca sepenuhnya hanya apabila digunakan, jadi bilangan kemahiran tidak banyak memberi kesan pada konteks."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Skop",
+              "text": "Kontrak integrasi ada dalam [Perkhidmatan sambungan · pembangunan](#docs/extension-service-dev); kegagalan dibincangkan dalam [Had dan penyelesaian masalah](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Mula pantas",
+      "summary": "Pasang sambungan, tambah model, hantar mesej pertama.",
+      "sections": [
+        {
+          "heading": "Persediaan",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Pasang sambungan",
+                  "detail": "Pasang daripada Chrome Web Store atau Tambahan Microsoft Edge dan sematkan ikonnya pada bar alat."
+                },
+                {
+                  "title": "Buka panel",
+                  "detail": "Klik ikon bar alat. Secara lalai ada satu perbualan bagi setiap tetingkap; untuk perbualan berasingan bagi setiap tab, tetapkan “Personalisasi → Skop panel sisi” kepada “Tab”."
+                },
+                {
+                  "title": "Tambah model",
+                  "detail": "Pergi ke “Tetapan Lumo → Model → Tambah pembekal”. Pilih protokol, masukkan titik akhir dan kunci API, kemudian klik “Dapatkan model” untuk memilihnya."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Memilih protokol",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokol",
+                "Bila untuk menggunakannya"
+              ],
+              "rows": [
+                [
+                  "Serasi OpenAI (Chat)",
+                  "Perkhidmatan geganti, gerbang yang dihoskan sendiri, proksi setempat, dan titik akhir serasi seperti OpenRouter atau Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "API Responses OpenAI, dengan panggilan alat dan penaakulan."
+                ],
+                [
+                  "Anthropic",
+                  "API Claude rasmi."
+                ],
+                [
+                  "Google Gemini",
+                  "API Gemini rasmi, dengan konteks panjang dan input imej."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Satu pembekal boleh menyimpan beberapa model, masing-masing dengan tetingkap konteks dan usaha penaakulan sendiri. Model yang dipilih dalam menu lungsur digunakan untuk balasan seterusnya."
+            }
+          ]
+        },
+        {
+          "heading": "Contoh arahan",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orientasikan model",
+                  "text": "Terangkan apa yang anda boleh lakukan sekarang: halaman mana saya sedang buka dan alat apa yang tersedia."
+                },
+                {
+                  "label": "Jalankan tugasan",
+                  "text": "Tukar jadual pada halaman ini kepada Markdown, simpan sebagai data.md, dan laporkan pengepala dan bilangan baris."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tanpa model",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Apabila panel memaparkan “Tiada model dikonfigurasikan”, gunakan butang di sebelahnya untuk membuka tetapan model. Tanpa model tiada apa-apa boleh dihantar; tindakan menu konteks hanya menulis kandungannya ke dalam input."
+            }
+          ]
+        },
+        {
+          "heading": "Ralat lazim",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: semak kunci API, titik akhir dan baki akaun.",
+                "404 atau “model tidak ditemui”: ID model tidak sepadan dengan pembekal; gunakan “Dapatkan model” untuk memilihnya semula.",
+                "Konteks penuh: dayakan pemadatan, jalankan `/compact`, atau tukar kepada model dengan tetingkap konteks yang lebih besar.",
+                "Masalah lain dibincangkan dalam [Had dan penyelesaian masalah](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Ciri perbualan",
+      "summary": "Input, kawalan balasan, konteks dan sejarah.",
+      "sections": [
+        {
+          "heading": "Input",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter menghantar. Di bawah “Personalisasi → Kekunci hantar” ia boleh ditukar kepada mana-mana kekunci pengubah + Enter.",
+                "Imej: seret masuk, tampal, atau pilih melalui butang lampiran. Model tanpa penglihatan menggunakan OCR secara automatik.",
+                "Fail: seret ke dalam panel, atau taip `@` dan pilih fail yang disimpan.",
+                "Halaman: taip `@` dan pilih tab untuk menggunakan halaman itu sebagai konteks.",
+                "Perintah: taip `/` untuk perintah terbina dalam dan frasa tersuai.",
+                "Teks panjang: apa-apa yang melebihi panjang yang dikonfigurasikan menjadi lampiran teks dan tidak memenuhi input."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kawalan balasan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Hentikan**: menghentikan penjanaan; apa yang telah dihasilkan dikekalkan.",
+                "**Cuba lagi**: menjalankan semula soalan yang sama.",
+                "**Edit dan hantar semula**: ubah soalan dan jalankan semula dari mesej itu.",
+                "**Baris gilir**: hantar semasa balasan sedang berjalan. Secara lalai mesej diselitkan selepas panggilan alat seterusnya tamat; ia juga boleh mengganggu serta-merta.",
+                "**Versi**: semua balasan yang dijana semula dikekalkan dan boleh ditukar antara satu sama lain."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Konteks dan penggunaan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Gelang di atas input menunjukkan penggunaan konteks. Apabila hampir had, sejarah lama dipadatkan menjadi ringkasan.",
+                "Jalankan `/compact` untuk memadatkan serta-merta; pemisah menandakan tempat ia berlaku.",
+                "Penggunaan token boleh dihidupkan di bawah “Personalisasi → Bar alat mesej”, memaparkan input, output, bacaan cache dan penaakulan."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rizab dan pengekalan pemadatan ditetapkan di bawah “Pelaksanaan → Pemadatan konteks”. Untuk tugasan panjang, padatkan lebih awal daripada kemudian."
+            }
+          ]
+        },
+        {
+          "heading": "Sejarah",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Buka sejarah di bahagian atas; ia menyokong carian dan pemadaman. Perbualan yang masih berjalan di latar belakang ditandakan.",
+                "Setiap panel menyimpan drafnya sendiri, jadi menukar tab atau membuka semula panel tidak menghilangkannya.",
+                "Kosongkan sejarah dan fail di bawah “Perihal → Storan”, yang juga memaparkan penggunaan sebenar."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Berapa lama satu balasan berjalan",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Satu balasan boleh memanggil alat berkali-kali; hadnya ditetapkan di bawah “Pelaksanaan → Had langkah alat”. Apabila had dicapai, balasan berhenti dan mengekalkan apa yang telah selesai."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Satu tugasan selalunya merangkumi berpuluh-puluh panggilan alat. Had ini mengawal kos dan tempoh pelaksanaan."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Baca halaman",
+      "summary": "Baca kandungan melalui menu konteks dan rujukan halaman.",
+      "sections": [
+        {
+          "heading": "Menu konteks",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Di mana anda klik",
+                "Tindakan"
+              ],
+              "rows": [
+                [
+                  "Ruang kosong halaman",
+                  "Ringkaskan halaman, terjemah halaman, ekstrak perkara utama, ekstrak data berstruktur, jelaskan halaman"
+                ],
+                [
+                  "Teks dipilih",
+                  "Tanya tentang, terjemah, jelaskan atau ringkaskan pilihan"
+                ],
+                [
+                  "Imej",
+                  "Tanya tentang imej, terangkan, ekstrak teksnya"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Hasil muncul dalam panel. Kandungan yang boleh dijawab terus dihantar; apa-apa yang memerlukan lebih daripada anda ditulis ke dalam input dahulu."
+            }
+          ]
+        },
+        {
+          "heading": "Apa yang dibacanya",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo membaca petikan kebolehcapaian halaman: nama butang, label input dan sasaran pautan."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elemen kekal boleh ditemui selepas menatal atau susun semula: rujukan diikat semula kepada elemen, bukan kepada koordinat tetap."
+            }
+          ]
+        },
+        {
+          "heading": "Rujukan halaman",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Taip `@` dan pilih tab untuk menggunakan halaman itu bagi balasan ini.",
+                "Perbualan baharu menyertakan halaman semasa secara lalai; matikannya di bawah “Personalisasi → Lampirkan tab pada input”.",
+                "Fail dan imej boleh diseret masuk sebagai konteks."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Imej",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Model dengan penglihatan membaca imej secara terus. Tanpanya, pilih model penglihatan di bawah “Pengecaman imej (OCR)” dan imej ditukar kepada penerangan teks dahulu. Tangkapan skrin, poster dan jadual yang difoto kesemuanya berfungsi."
+            }
+          ]
+        },
+        {
+          "heading": "Halaman yang tidak boleh dibaca",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Halaman `chrome://`, kedai sambungan dan pemapar PDF terbina dalam tidak membenarkan skrip disuntik. Kandungan dalam iframe asal silang biasanya juga tidak boleh dibaca. Tampal kandungan itu ke dalam perbualan sebagai ganti."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Kendalikan halaman",
+      "summary": "Klik, borang dan kerja merentas tab, dengan setiap langkah direkodkan.",
+      "sections": [
+        {
+          "heading": "Tindakan yang disokong",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klik, taip, pilih dan tatal, sambil menunggu elemen muncul sebelum meneruskan.",
+                "Tukar antara tab untuk melengkapkan aliran yang merentas halaman.",
+                "Periksa dan ubah suai permintaan rangkaian: sekat mengikut URL, tukar ubah hala dan pengepala permintaan.",
+                "Simulasikan input sebenar, baca pokok kebolehcapaian, ambil tangkapan skrin halaman penuh, tukar keadaan peranti dan rangkaian.",
+                "Urus muat turun, penanda buku, sejarah dan kuki."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Apa yang direkodkan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Setiap panggilan alat direkodkan dalam perbualan bersama argumen, hasil dan ralatnya.",
+                "Hentikan menghentikan pelaksanaan serta-merta; tindakan yang telah selesai tidak dibatalkan.",
+                "Apabila elemen tiada, halaman berubah atau kebenaran tiada, puncanya ditulis ke dalam hasil alat.",
+                "Had langkah alat bagi setiap balasan ditetapkan di bawah “Pelaksanaan”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Memperbaiki hasil",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Baca struktur halaman sebelum bertindak.",
+                "Terangkan langkah mengikut urutan: isi, semak, kemudian hantar, dengan penghantaran dinyatakan secara berasingan.",
+                "Nyatakan medan mana yang boleh ia putuskan dan mana yang mesti ditanya.",
+                "Simpan prosedur berulang sebagai kemahiran."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Contoh arahan",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Lengkapkan aliran",
+                  "text": "Tiga tab ini ialah aliran pendaftaran. Baca apa yang diperlukan setiap halaman, kemudian isikannya daripada fail saya. Senaraikan apa-apa yang tidak jelas dan tanya saya; berhenti sebelum menghantar."
+                },
+                {
+                  "label": "Diagnosis kegagalan",
+                  "text": "Satu permintaan pada halaman ini memulangkan 500 semasa memuat. Rakam pengepala dan badan responsnya, betulkannya, cuba lagi, dan beritahu saya apa yang anda ubah."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Had",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo menggunakan keadaan log masuk sedia ada pelayar dan tidak boleh memintas captcha atau perlindungan bot. Operasi yang membayar, memadam atau menghantar memerlukan pengesahan semasa ia berjalan. Halaman `chrome://` tidak boleh dikendalikan."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Sambungkan alat",
+      "summary": "Lima set alat terbina dalam, serta pelayan MCP luar, sambungan lain dan alat yang disediakan oleh halaman.",
+      "sections": [
+        {
+          "heading": "Alat terbina dalam",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Set alat",
+                "Apa yang diliputi"
+              ],
+              "rows": [
+                [
+                  "Teras pelayar",
+                  "Tab, tetingkap, penanda buku, sejarah, kuki, muat turun"
+                ],
+                [
+                  "Interaksi halaman",
+                  "Teks halaman, petikan kebolehcapaian, klik, borang, tangkapan skrin, pelaksanaan skrip"
+                ],
+                [
+                  "Pemantau rangkaian",
+                  "Rakaman permintaan, penyekatan dan ubah hala mengikut URL, pengepala permintaan"
+                ],
+                [
+                  "Nyahpepijat lanjutan",
+                  "Input simulasi, pokok kebolehcapaian, tangkapan skrin halaman penuh, emulasi peranti dan rangkaian"
+                ],
+                [
+                  "Pengurus fail",
+                  "Baca, tulis, edit dan pratonton fail sambungan"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pelayan MCP luar",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "HTTP Streamable dan SSE kedua-duanya disokong; masukkan alamat pelayan untuk menyambung.",
+                "Pelayan yang memerlukan log masuk menggunakan OAuth 2.1. Klik “Log masuk”, selesaikan kebenaran dalam pelayar, dan token diperbaharui secara automatik.",
+                "Pengepala `Authorization` boleh ditetapkan secara terus; log masuk automatik kemudian tidak digunakan.",
+                "Cara sesuatu alat digunakan bergantung sepenuhnya pada penerangan pelayan."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sambungan lain",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Sambungkan sambungan lain melalui perkhidmatan sambungan: melalui MCP, sambungan pembekal boleh menyerahkan fungsinya kepada Lumo. Selepas memasang pembekal, tambahkannya di bawah “MCP → Sambungan”. [Perkhidmatan sambungan](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Alat yang disediakan oleh halaman",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Halaman yang menyokong WebMCP mendaftarkan alatnya dengan pelayar. “MCP → WebMCP” menyenaraikan alat yang disediakan oleh tab semasa. Apabila tab ditutup, alat itu dialih keluar."
+            }
+          ]
+        },
+        {
+          "heading": "Terlalu banyak alat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Matikan pelayan yang tidak anda gunakan; lebih sedikit alat mengurangkan peluang model memilih yang salah.",
+                "Apabila alat programatik didayakan, senarai dikurangkan kepada satu `sh` dan beberapa alat fail; suisnya di bawah “Pelaksanaan”.",
+                "Had langkah alat juga boleh diturunkan."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Kemahiran dan perintah",
+      "summary": "Simpan prosedur tetap sebagai kemahiran dan frasa kerap sebagai perintah.",
+      "sections": [
+        {
+          "heading": "Kemahiran",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kemahiran ialah folder yang mengandungi `SKILL.md` yang menyatakan namanya, tujuan, bila untuk menggunakannya dan langkahnya. Prompt hanya membawa indeks; badannya dibaca apabila kemahiran itu digunakan."
+            }
+          ]
+        },
+        {
+          "heading": "Memasang kemahiran",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Buka pengimport",
+                  "detail": "“Fail → Kemahiran → Import kemahiran”."
+                },
+                {
+                  "title": "Pilih sumber",
+                  "detail": "ZIP, folder setempat, seretan fail, atau alamat repositori GitHub."
+                },
+                {
+                  "title": "Semak, kemudian pasang",
+                  "detail": "Pengimport menyenaraikan kemahiran yang ditemui, lesennya dan keputusan pengesahan; pilih untuk memasang."
+                },
+                {
+                  "title": "Gunakannya",
+                  "detail": "Terangkan tugasan, atau namakan kemahiran dengan `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Perintah",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Terbina dalam: `/new` memulakan perbualan, `/compact` memadatkan konteks, `/exit` menutup panel.",
+                "Tersuai: di bawah “Perintah”, tetapkan pencetus dan teks yang dikembangkannya, seperti `/fy` untuk “terjemah ke bahasa Cina”.",
+                "Perintah kemahiran: setiap kemahiran mendapat perintah `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bila untuk menulis kemahiran",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Apabila langkah yang sama perlu diterangkan kali kedua, tuliskannya sebagai kemahiran. Nyatakan input, langkah dan apa yang dianggap selesai; selepas itu satu ayat sudah memadai, dan berkongsi satu prosedur lebih boleh diharap daripada menyalin prompt."
+            }
+          ]
+        },
+        {
+          "heading": "Awas",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Kemahiran boleh mengarahkan model untuk bertindak. Baca `SKILL.md` sebelum memasang dan pasang hanya sumber yang anda percayai. Padam kemahiran yang tidak lagi digunakan di bawah “Fail → Kemahiran”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Had dan penyelesaian masalah",
+      "summary": "Cari punca dan pembaikan mengikut gejala.",
+      "sections": [
+        {
+          "heading": "Masalah lazim",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Gejala",
+                "Punca",
+                "Apa yang perlu dibuat"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Kunci API tidak sah, titik akhir salah, atau tiada baki akaun",
+                  "Masukkan semula kunci API di bawah “Model” dan semak alamat serta baki"
+                ],
+                [
+                  "404 atau “model tidak ditemui”",
+                  "ID model tidak sepadan dengan pembekal",
+                  "Pilih semula dengan “Dapatkan model”, atau ikut dokumentasi pembekal"
+                ],
+                [
+                  "Konteks penuh",
+                  "Perbualan melebihi tetingkap konteks model",
+                  "Dayakan pemadatan, jalankan `/compact`, atau tukar kepada model dengan tetingkap yang lebih besar"
+                ],
+                [
+                  "Had langkah alat dicapai",
+                  "Tugasan mempunyai terlalu banyak langkah, atau model mengulangi dirinya",
+                  "Naikkan had, atau pecahkan tugasan"
+                ],
+                [
+                  "Alat terus gagal",
+                  "Halaman berubah, elemen berada di luar skrin, atau kebenaran tiada",
+                  "Kembangkan hasil alat untuk membaca ralat; baca halaman sebelum bertindak"
+                ],
+                [
+                  "Imej tidak dapat dihantar",
+                  "Model tiada penglihatan dan OCR dimatikan",
+                  "Pilih model penglihatan di bawah “Pengecaman imej (OCR)”"
+                ],
+                [
+                  "Sambungan memaparkan “kelulusan diperlukan”",
+                  "Lumo belum diluluskan dalam sambungan pembekal",
+                  "Klik “Benarkan” pada kad dan selesaikan dalam pembekal"
+                ],
+                [
+                  "Balasan berhenti apabila panel ditutup",
+                  "“Pelaksanaan → Apabila panel sisi ditutup” ditetapkan kepada “Ganggu”",
+                  "Tetapkan kepada “Terus berjalan”"
+                ],
+                [
+                  "Tiada pemberitahuan untuk tugasan latar belakang",
+                  "Pemberitahuan ditetapkan kepada “Tidak pernah”, atau pemberitahuan sistem dimatikan",
+                  "Tetapkan “Beritahu apabila selesai” kepada “Apabila saya pergi” atau “Sentiasa”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Apa yang tidak boleh dilakukan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Halaman `chrome://`, kedai sambungan dan pemapar PDF terbina dalam tidak boleh dibaca.",
+                "Kandungan dalam iframe asal silang biasanya tidak boleh dibaca.",
+                "Captcha, perlindungan bot dan peraturan automasi yang ditetapkan oleh laman tidak dipintas.",
+                "Firefox tidak boleh menjalankan kerja di latar belakang; balasan berhenti apabila panel ditutup.",
+                "Skrip alat programatik berjalan di dalam panel; gelung tak terhingga menyekat antara muka dan tidak boleh dihentikan."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Kerja latar belakang memerlukan Chrome atau Edge. Data, sandaran dan pembersihan berada di bawah “Perihal”. Kontrak integrasi ada dalam [Perkhidmatan sambungan · pembangunan](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Perkhidmatan sambungan",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Perkhidmatan sambungan · pembangunan",
       "summary": "Kontrak pertukaran mesej di sebalik perkhidmatan sambungan: dua mesej baca/tindak pada L0, MCP standard melalui Port runtime pada L1, dan peraturan yang mesti dipatuhi pembekal.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts ialah pembekal pertama yang dibina atas kontrak ini: kuar, pengangkutan Port berpenampan, permukaan alat dipacu polisi, baris gilir kelulusan, audit dan pengehadan kadar penulisan. [Lihat kod sumber](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Alat programatik",
-      "summary": "Satu shell menggantikan puluhan pengisytiharan alat: salurkan panggilan MCP bersama, simpan hasil perantaraan dalam fail, dan skripkan bahagian yang berulang.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Apa yang diubah oleh suis",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Kawasan",
-                "Mati (lalai)",
-                "Hidup"
-              ],
-              "rows": [
-                [
-                  "Senarai alat model",
-                  "Setiap alat MCP, satu bagi setiap keupayaan (`browser_tabs`, `page_snapshot`, …)",
-                  "Empat alat: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Pelayan MCP",
-                  "Dipanggil terus oleh model",
-                  "Boleh dicapai sebagai perintah shell (`mcp call <tool>`)"
-                ],
-                [
-                  "Komposisi",
-                  "Satu panggilan pada satu masa, setiap hasil kembali kepada model",
-                  "Paip, gelung dan skrip berjalan secara setempat; hanya hasilnya kembali"
-                ],
-                [
-                  "Sejarah",
-                  "Boleh dibaca",
-                  "Boleh dibaca kedua-dua cara; pusingan lama dimainkan semula tanpa perubahan"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Mematikan mod ini memulihkan senarai rata dengan tepat. Mod ialah sebahagian daripada cap jari perbualan, jadi sesuatu pusingan tidak pernah disambung semula di bawah permukaan alat yang tidak digunakan semasa ia ditulis."
-            }
-          ]
-        },
-        {
-          "heading": "Apa yang bertambah baik",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Satu pusingan boleh merangkaikan puluhan panggilan tanpa membelanjakan satu perjalanan pergi-balik model bagi setiap satu.",
-                "Penapisan berlaku dalam shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` dan `wc` menghalang muatan besar daripada masuk ke konteks.",
-                "Hasil kekal. `mcp call … --output tmp/out.json` menulis ke pustaka fail yang sama dengan yang digunakan oleh alat fail, jadi perintah atau pusingan seterusnya boleh membacanya.",
-                "Gelung, cubaan semula dan keserentakan ditulis dalam `node -e`, bukan diminta satu panggilan pada satu masa.",
-                "Prompt membawa indeks keupayaan dan bukannya puluhan skema alat, sekali gus meninggalkan lebih banyak ruang untuk perbualan."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Contoh",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Temui alat, kemudian baca skemanya sahaja\nmcp find tabs\nmcp describe browser_tabs\n\n# Rangkaikan dua pelayan dan simpan tajuk sahaja\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Jalankan panggilan bebas secara selari\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Tangkapan skrin masuk ke fail; model melihat imej itu pada bacaan seterusnya\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Cara ia berjalan",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Shell ini ialah just-bash. `node -e` menjalankan JavaScript dalam QuickJS yang dikompil ke WebAssembly. Kedua-duanya berjalan di dalam panel sisi, bukan dalam kotak pasir jauh; tiada apa-apa dimuat naik ke mana-mana."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Sistem fail ialah pustaka fail sambungan itu sendiri (IndexedDB). `/notes.md` dalam shell dan `notes.md` dalam `file_read` ialah fail yang sama.",
-                "Akses rangkaian menggunakan kebenaran hos sambungan — jangkauan yang sama seperti pelayan MCP. Skrip tidak boleh menyentuh `chrome.*`.",
-                "Penterjemah ialah serpihan berasingan, dimuatkan pada panggilan `sh` pertama; membiarkan mod dimatikan tidak menelan kos semasa permulaan.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, arkib dan alat teks biasa tersedia. `TZ` mengikut zon waktu pelayar."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Had",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Sebelum anda mendayakannya",
-              "text": "Skrip berjalan dalam panel sisi. Gelung yang ketat menyekat UI, dan isyarat pembatalan pusingan tidak dapat menghentikannya."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Tiada soket (`http`/`net`/`dns`), tiada Python, tiada SQLite, tiada pautan simbolik. Gunakan `curl` atau `fetch` untuk HTTP.",
-                "Output yang kelihatan kepada model dihadkan kepada 2000 baris / 50 KB; teks yang lebih panjang ditulis ke `tmp/` dan laluannya dilaporkan.",
-                "`tmp/` ialah ruang sementara: tersembunyi daripada Fail, sebutan, pratonton dan sandaran, dan entri yang lebih lama daripada tujuh hari dipangkas semasa permulaan.",
-                "Tiada belanjawan struktur: selain memori pelayar, satu-satunya had keras ialah `timeoutMs` yang anda berikan.",
-                "Skrip diasingkan daripada `chrome.*`, tetapi akses rangkaian tidak dihadkan secara reka bentuk. Anggap skrip seperti panggilan alat dan semak apa yang dilakukannya."
-              ]
             }
           ]
         }

@@ -5,8 +5,7 @@
  * `convertToModelMessages` consults exactly two things per tool: its input
  * schema and its `toModelOutput`. It never executes anything. Passing a live
  * tool set therefore forced the chat layer to build real executors just to replay
- * history — which is why `sh` used to be constructed even when programmatic mode
- * was off, and why a call to a tool from a server that is now disconnected
+ * history — which is why a call to a tool from a server that is now disconnected
  * collapsed to "tool no longer available".
  *
  * The catalogue is that dependency inverted: one cheap pass over the registry's

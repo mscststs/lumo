@@ -122,8 +122,8 @@ export function OptionsNav({ activeNav, onNavigate }: OptionsNavProps) {
 
   /**
    * The manual is the one label that does not come from the 55 locale bundles:
-   * its content is authored in English and Chinese only, so the label travels
-   * with the content (see `docs/useDocs.ts`).
+   * its content is authored edition by edition, so the label travels with the
+   * content (see `docs/useDocs.ts`).
    */
   const labelFor = (item: NavItem) =>
     item === 'docs' ? docs.navLabel : t(`options.nav.${item}`);

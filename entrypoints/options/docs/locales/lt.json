@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Vadovas",
   "title": "Vadovas",
-  "description": "Funkcijų vadovai, integracijų sutartys ir jų ribos.",
+  "description": "Kaip tai veikia ir kaip ištaisyti problemas.",
   "indexLabel": "Turinys",
   "backLabel": "Vadovas",
   "relatedLabel": "Susiję",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Šaltinis",
+  "copyLabel": "Kopijuoti",
+  "copiedLabel": "Nukopijuota",
+  "versionNotice": "Naujesnis šio vadovo leidimas dar verčiamas; tai ankstesnis leidimas.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Pradžia",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Galimybės",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Ribos",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Kūrėjams",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Valdyti naršyklę",
+      "summary": "Skaito puslapius, spustelėja, pildo formas, tikrina užklausas, vykdo skriptus. Uždarius skydelį užduotis tęsiasi.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo vadovas",
+              "title": "Valdyti naršyklę",
+              "subtitle": "Skaito puslapius, spustelėja, pildo formas, tikrina užklausas, vykdo skriptus. Uždarius skydelį užduotis tęsiasi.",
+              "actions": [
+                {
+                  "label": "Pridėti modelį",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Greita pradžia",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ką jis daro",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Skaityti puslapius",
+                  "text": "Skaito puslapio turinį santraukoms, vertimui ir lentelėms. Pažymėkite tekstą ar vaizdą, kad galėtumėte apie jį paklausti.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Valdyti puslapius",
+                  "text": "Spustelėja, pildo formas ir atlieka užduotis keliuose skirtukuose. Kiekvienas iškvietimas įrašomas pokalbyje.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Prijungti įrankius",
+                  "text": "Penki įtaisyti naršyklės įrankių rinkiniai, išoriniai MCP serveriai, kiti plėtiniai ir puslapio teikiami įrankiai.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Išsaugoti įgūdžius",
+                  "text": "Išsaugokite procedūrą kaip įgūdžio failą ir paleiskite ją dar kartą vienu sakiniu.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Įvestis ir kontekstas",
+                  "text": "Priedai, @ nuorodos ir pasvirųjų brūkšnių komandos. Ilgas tekstas automatiškai tampa priedu.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Trikčių šalinimas",
+                  "text": "Raskite priežastį pagal požymį: autentifikacija, konteksto perpildymas, nepavykę įrankių iškvietimai, nutraukti fono atsakymai.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kuo jis skiriasi nuo kitų AI šoninių skydelių",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Jis valdo puslapį.** Spusteli mygtukus, pildo formas, keičia užklausų antraštes. Kiekvienas įrankio iškvietimas, jo argumentai ir rezultatas rodomi pokalbyje, o sustabdyti galite bet kada.",
+                "**Uždarius skydelį užduotys tęsiasi.** Pasibaigus siunčiamas pranešimas, o įrankių juostos piktograma rodo, kiek atsakymų vykdoma.",
+                "**Jis jungiasi prie kitų plėtinių.** Kiti plėtiniai teikia Lumo įrankius per plėtinio paslaugą. [Plėtinio paslauga](#docs/extension-service)",
+                "**Puslapiai gali teikti įrankius.** WebMCP puslapis registruoja savo įrankius Lumo. [Prijungti įrankius](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Užklausų pavyzdžiai",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Apibendrinti puslapį",
+                  "text": "Apibendrink šį puslapį penkiais punktais ir pasiūlyk vieną veiksmą."
+                },
+                {
+                  "label": "Užpildyti formą keliuose skirtukuose",
+                  "text": "Užpildyk registracijos formą šiuose trijuose skirtukuose. Naudok duomenis iš mano failų, klausk manęs, jei kas neaišku, ir sustok prieš pateikdamas."
+                },
+                {
+                  "label": "Ištirti užklausą",
+                  "text": "Ką tik atlikta užklausa grąžino 401. Surask ją, patikrink antraštes ir slapukus ir pasakyk, kur įvyko klaida."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Dažni klausimai",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Ar man reikia API rakto?",
+                  "answer": "Taip. Pirmiausia pridėkite modelio tiekėją: suderinamą su OpenAI, OpenAI Responses, Anthropic, Gemini arba savo šliuzą."
+                },
+                {
+                  "question": "Kokios naršyklės palaikomos?",
+                  "answer": "Chrome ir Edge. Firefox galima sukurti iš šaltinio kodo, bet uždarius skydelį atsakymas sustoja."
+                },
+                {
+                  "question": "Ar jis gali netyčia spustelėti mano puslapyje?",
+                  "answer": "Kiekvienas įrankio iškvietimas, jo argumentai ir rezultatas rodomi pokalbyje; sustabdyti galite bet kada ir sumažinti įrankių žingsnių limitą. Dėl pateikimų, mokėjimų ar trynimų pirmiausia paprašykite jo patvirtinti."
+                },
+                {
+                  "question": "Kur saugomi mano duomenys?",
+                  "answer": "Pokalbiai, failai ir nuostatos saugomi plėtinio saugykloje šioje naršyklėje ir gali būti eksportuojami. Modeliui siunčiamas turinys praeina per jūsų sukonfigūruotą tiekėją."
+                },
+                {
+                  "question": "Ar yra įgūdžių limitas?",
+                  "answer": "Įgūdis užima vieną sąrašo eilutę užklausoje ir visiškai perskaitomas tik jį naudojant, todėl įgūdžių skaičius kontekstui beveik neturi įtakos."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Apimtis",
+              "text": "Integracijos sutartis aprašyta [Plėtinio paslauga · kūrimas](#docs/extension-service-dev); klaidos aptariamos [Ribos ir trikčių šalinimas](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Greita pradžia",
+      "summary": "Įdiekite plėtinį, pridėkite modelį, išsiųskite pirmą žinutę.",
+      "sections": [
+        {
+          "heading": "Sąranka",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Įdiekite plėtinį",
+                  "detail": "Įdiekite iš Chrome Web Store arba Edge Add-ons ir prisekite piktogramą prie įrankių juostos."
+                },
+                {
+                  "title": "Atidarykite skydelį",
+                  "detail": "Spustelėkite įrankių juostos piktogramą. Pagal numatytuosius nustatymus kiekvienas langas turi vieną pokalbį; norėdami atskiro pokalbio kiekvienam skirtukui, nustatykite „Personalizavimas → Šoninio skydelio apimtis“ į „Skirtukas“."
+                },
+                {
+                  "title": "Pridėkite modelį",
+                  "detail": "Eikite į „Nustatymai → Modeliai → Pridėti tiekėją“. Pasirinkite protokolą, įveskite galinį tašką ir API raktą, tada spustelėkite „Gauti modelius“ ir pasirinkite modelį."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Protokolo pasirinkimas",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokolas",
+                "Kada jį naudoti"
+              ],
+              "rows": [
+                [
+                  "Suderinamas su OpenAI (Chat)",
+                  "Persiuntimo paslaugos, savo serveriuose talpinami šliuzai, vietiniai proxy serveriai ir suderinami galiniai taškai, pavyzdžiui, OpenRouter arba Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI Responses API su įrankių kvietimu ir samprotavimu."
+                ],
+                [
+                  "Anthropic",
+                  "Oficialus Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "Oficialus Gemini API su ilgu kontekstu ir vaizdų įvestimi."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Vienas tiekėjas gali turėti kelis modelius, kiekvieną su savo konteksto langu ir samprotavimo pastangomis. Modelis, pasirinktas išskleidžiamajame sąraše, naudojamas kitam atsakymui."
+            }
+          ]
+        },
+        {
+          "heading": "Užklausų pavyzdžiai",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Supažindinti su padėtimi",
+                  "text": "Aprašyk, ką dabar gali: kuriame puslapyje esu ir kokie įrankiai prieinami."
+                },
+                {
+                  "label": "Vykdyti užduotį",
+                  "text": "Paversk šio puslapio lentelę į Markdown, išsaugok ją kaip data.md ir nurodyk antraštes bei eilučių skaičių."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Be modelio",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kai skydelyje rodoma „Nesukonfigūruotas nė vienas modelis“, naudokite šalia esantį mygtuką modelio nustatymams atidaryti. Be modelio nieko išsiųsti negalima; kontekstinio meniu veiksmai tik įrašo savo turinį į įvesties lauką."
+            }
+          ]
+        },
+        {
+          "heading": "Dažnos klaidos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: patikrinkite API raktą, galinį tašką ir paskyros lėšas.",
+                "404 arba „modelis nerastas“: modelio ID neatitinka tiekėjo; pasirinkite jį iš naujo su „Gauti modelius“.",
+                "Kontekstas pilnas: įjunkite trumpinimą, paleiskite `/compact` arba pereikite prie modelio su didesniu konteksto langu.",
+                "Kitos problemos aprašytos [Ribos ir trikčių šalinimas](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Pokalbio funkcijos",
+      "summary": "Įvestis, atsakymo valdymas, kontekstas ir istorija.",
+      "sections": [
+        {
+          "heading": "Įvesties laukas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter siunčia. Skiltyje „Personalizavimas → Siuntimo klavišas“ galima nustatyti bet kurį modifikavimo klavišą + Enter.",
+                "Vaizdai: nutempkite, įklijuokite arba pasirinkite per priedų mygtuką. Modelis be regos automatiškai naudoja OCR.",
+                "Failai: nutempkite į skydelį arba įveskite `@` ir pasirinkite išsaugotą failą.",
+                "Puslapiai: įveskite `@` ir pasirinkite skirtuką, kad tas puslapis būtų naudojamas kaip kontekstas.",
+                "Komandos: įveskite `/`, kad pasirodytų įtaisytos komandos ir pasirinktinės frazės.",
+                "Ilgas tekstas: viskas, kas viršija nustatytą ilgį, tampa teksto priedu ir neužpildo įvesties lauko."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Atsakymo valdymas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Stabdyti**: nutraukia generavimą; tai, kas jau sugeneruota, išsaugoma.",
+                "**Bandyti dar kartą**: pateikia tą patį klausimą iš naujo.",
+                "**Redaguoti ir siųsti iš naujo**: pakeiskite klausimą ir vykdykite iš naujo nuo tos žinutės.",
+                "**Eilė**: siųsti, kol atsakymas dar vykdomas. Pagal numatytuosius nustatymus žinutė įterpiama pasibaigus kitam įrankio iškvietimui; ji taip pat gali nutraukti iš karto.",
+                "**Versijos**: visi iš naujo sugeneruoti atsakymai išsaugomi ir galima tarp jų perjungti."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontekstas ir naudojimas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Žiedas virš įvesties lauko rodo konteksto panaudojimą. Artėjant prie ribos, senesnė istorija sutrumpinama į santrauką.",
+                "Paleiskite `/compact`, kad sutrumpintumėte iš karto; skiriamoji linija pažymi, kur tai įvyko.",
+                "Žetonų naudojimą galima įjungti skiltyje „Personalizavimas → Žinutės įrankių juosta“; rodoma įvestis, išvestis, talpyklos skaitymas ir samprotavimas."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Trumpinimo rezervas ir išsaugomi žetonai nustatomi skiltyje „Vykdymas → Konteksto trumpinimas“. Ilgoms užduotims trumpinkite anksčiau, o ne vėliau."
+            }
+          ]
+        },
+        {
+          "heading": "Istorija",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Istorija atidaroma viršuje; joje galima ieškoti ir trinti. Fone vis dar vykdomi pokalbiai pažymimi.",
+                "Kiekvienas skydelis turi savo juodraštį, todėl perjungus skirtuką ar vėl atidarius skydelį jis neprarandamas.",
+                "Išvalykite istoriją ir failus skiltyje „Apie → Saugykla“, kur taip pat rodomas faktinis naudojimas."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kiek trunka vienas atsakymas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Vienas atsakymas gali iškviesti įrankius daug kartų; limitas nustatomas skiltyje „Vykdymas → Įrankių žingsnių limitas“. Jį pasiekus atsakymas sustoja ir išsaugo tai, ką jau atliko."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Užduotis dažnai apima dešimtis įrankių iškvietimų. Limitas riboja vykdymo kainą ir trukmę."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Skaityti puslapį",
+      "summary": "Skaitykite turinį per kontekstinį meniu ir puslapio nuorodas.",
+      "sections": [
+        {
+          "heading": "Kontekstinis meniu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kur spustelite",
+                "Veiksmai"
+              ],
+              "rows": [
+                [
+                  "Tuščia puslapio vieta",
+                  "Apibendrinti puslapį, išversti puslapį, išgauti pagrindinius punktus, išgauti struktūruotus duomenis, paaiškinti puslapį"
+                ],
+                [
+                  "Pažymėtas tekstas",
+                  "Klausti apie pasirinkimą, išversti, paaiškinti ar apibendrinti pasirinkimą"
+                ],
+                [
+                  "Vaizdas",
+                  "Klausti apie vaizdą, aprašyti jį, išgauti jo tekstą"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezultatai rodomi skydelyje. Turinys, į kurį galima atsakyti iš karto, siunčiamas; tai, kam reikia daugiau informacijos iš jūsų, pirmiausia įrašoma į įvesties lauką."
+            }
+          ]
+        },
+        {
+          "heading": "Ką jis skaito",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo skaito puslapio prieinamumo momentinę kopiją: mygtukų pavadinimus, įvesties laukų žymes ir nuorodų tikslus."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementai lieka surandami po slinkimo ar išdėstymo pasikeitimo: nuoroda susiejama su elementu, o ne su fiksuotomis koordinatėmis."
+            }
+          ]
+        },
+        {
+          "heading": "Puslapio nuorodos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Įveskite `@` ir pasirinkite skirtuką, kad tas puslapis būtų naudojamas šiame atsakyme.",
+                "Naujas pokalbis pagal numatytuosius nustatymus apima dabartinį puslapį; išjunkite tai skiltyje „Personalizavimas → Prisegti skirtuką prie įvesties“.",
+                "Failus ir vaizdus galima įtempti kaip kontekstą."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Vaizdai",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Regą palaikantis modelis vaizdus skaito tiesiogiai. Be jo pasirinkite regos modelį skiltyje „Vaizdų atpažinimas (OCR)“, ir vaizdas pirmiausia paverčiamas tekstiniu aprašymu. Tinka ekrano kopijos, plakatai ir nufotografuotos lentelės."
+            }
+          ]
+        },
+        {
+          "heading": "Puslapiai, kurių negalima skaityti",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` puslapiai, plėtinių parduotuvės ir įtaisyta PDF peržiūra neleidžia įterptų skriptų. Kitos kilmės iframe turinio paprastai taip pat negalima perskaityti. Vietoj to įklijuokite turinį į pokalbį."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Valdyti puslapį",
+      "summary": "Spustelėjimai, formos ir darbas keliuose skirtukuose, kai kiekvienas žingsnis įrašomas.",
+      "sections": [
+        {
+          "heading": "Palaikomi veiksmai",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Spustelėti, rašyti, pasirinkti ir slinkti, palaukiant, kol elementas atsiras, ir tik tada tęsti.",
+                "Perjungti skirtukus, kad būtų atlikta kelių puslapių seka.",
+                "Tikrinti ir keisti tinklo užklausas: blokuoti pagal URL, keisti peradresavimus ir užklausų antraštes.",
+                "Imituoti realią įvestį, skaityti prieinamumo medį, daryti viso puslapio ekrano kopijas, perjungti įrenginio ir tinklo sąlygas.",
+                "Tvarkyti atsisiuntimus, žymes, istoriją ir slapukus."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kas įrašoma",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kiekvienas įrankio iškvietimas įrašomas pokalbyje kartu su argumentais, rezultatu ir klaidomis.",
+                "Stabdyti nedelsiant nutraukia vykdymą; atlikti veiksmai neatšaukiami.",
+                "Kai elementas nerastas, puslapis pasikeitė arba trūksta leidimo, priežastis įrašoma į įrankio rezultatą.",
+                "Įrankių žingsnių limitas vienam atsakymui nustatomas skiltyje „Vykdymas“."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kaip pagerinti rezultatą",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Prieš veikdami perskaitykite puslapio struktūrą.",
+                "Aprašykite žingsnius iš eilės: užpildyti, patikrinti, tada pateikti, o pateikimą nurodykite atskirai.",
+                "Nurodykite, kuriuos laukus jis gali užpildyti savarankiškai, o dėl kurių privalo paklausti.",
+                "Pasikartojančią procedūrą išsaugokite kaip įgūdį."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Užklausų pavyzdžiai",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Atlikti seką",
+                  "text": "Šie trys skirtukai sudaro registracijos seką. Perskaityk, ko reikia kiekviename puslapyje, ir užpildyk jį iš mano failų. Išvardyk, kas neaišku, ir paklausk manęs; sustok prieš pateikdamas."
+                },
+                {
+                  "label": "Diagnozuoti klaidą",
+                  "text": "Viena šio puslapio užklausa įkėlimo metu grąžino 500. Užfiksuok jos antraštes ir atsakymo turinį, ištaisyk, bandyk dar kartą ir pasakyk, ką pakeitei."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ribos",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo naudoja esamą naršyklės prisijungimo būseną ir negali apeiti CAPTCHA ar apsaugos nuo botų. Mokėjimo, trynimo ar pateikimo veiksmai vykdomi tik patvirtinus. `chrome://` puslapių valdyti negalima."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Prijungti įrankius",
+      "summary": "Penki įtaisyti įrankių rinkiniai, išoriniai MCP serveriai, kiti plėtiniai ir puslapių teikiami įrankiai.",
+      "sections": [
+        {
+          "heading": "Įtaisyti įrankiai",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Įrankių rinkinys",
+                "Ką jis apima"
+              ],
+              "rows": [
+                [
+                  "Naršyklės branduolys",
+                  "Skirtukai, langai, žymės, istorija, slapukai, atsisiuntimai"
+                ],
+                [
+                  "Sąveika su puslapiu",
+                  "Puslapio tekstas, prieinamumo momentinė kopija, paspaudimai, formos, ekrano kopijos, skriptų vykdymas"
+                ],
+                [
+                  "Tinklo stebėjimas",
+                  "Užklausų fiksavimas, blokavimas ir peradresavimai pagal URL, užklausų antraštės"
+                ],
+                [
+                  "Išplėstinis derinimas",
+                  "Imituojama įvestis, prieinamumo medis, viso puslapio ekrano kopijos, įrenginio ir tinklo emuliavimas"
+                ],
+                [
+                  "Failų tvarkyklė",
+                  "Plėtinio failų skaitymas, rašymas, redagavimas ir peržiūra"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Išoriniai MCP serveriai",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Palaikomi ir HTTP Streamable, ir SSE; prijunkite įvesdami serverio adresą.",
+                "Serveriai, kuriems reikia prisijungimo, naudoja OAuth 2.1. Spustelėkite „Prisijungti“, užbaikite autorizaciją naršyklėje, o žetonas atsinaujins automatiškai.",
+                "`Authorization` antraštę galima nustatyti tiesiogiai; tada automatinis prisijungimas nenaudojamas.",
+                "Kaip įrankis naudojamas, priklauso tik nuo serverio aprašymo."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kiti plėtiniai",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kitus plėtinius prijunkite per plėtinio paslaugą: per MCP teikėjo plėtinys gali perduoti savo funkcijas Lumo. Įdiegę teikėją, pridėkite jį skiltyje „MCP → Plėtiniai“. [Plėtinio paslauga](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Puslapių teikiami įrankiai",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "WebMCP palaikantis puslapis registruoja savo įrankius naršyklėje. Skiltyje „MCP → WebMCP“ išvardyti įrankiai, kuriuos teikia dabartinis skirtukas. Uždarius skirtuką jie pašalinami."
+            }
+          ]
+        },
+        {
+          "heading": "Per daug įrankių",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Išjunkite nenaudojamus serverius; mažiau įrankių sumažina tikimybę, kad modelis pasirinks netinkamą.",
+                "Įjungus programinius įrankius sąrašas sutraukiamas į vieną `sh` ir kelis failų įrankius; jungiklis yra skiltyje „Vykdymas“.",
+                "Įrankių žingsnių limitą taip pat galima sumažinti."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Įgūdžiai ir komandos",
+      "summary": "Išsaugokite nustatytą procedūrą kaip įgūdį, o dažnai naudojamą formuluotę – kaip komandą.",
+      "sections": [
+        {
+          "heading": "Įgūdžiai",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Įgūdis – tai aplankas su `SKILL.md`, kuriame nurodytas pavadinimas, paskirtis, kada jį naudoti ir žingsniai. Į užklausą patenka tik sąrašas; turinys perskaitomas, kai įgūdis naudojamas."
+            }
+          ]
+        },
+        {
+          "heading": "Įgūdžio diegimas",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Atidarykite importuotoją",
+                  "detail": "„Failai → Įgūdžiai → Importuoti įgūdžius“."
+                },
+                {
+                  "title": "Pasirinkite šaltinį",
+                  "detail": "ZIP failas, vietinis aplankas, nutempimas ar GitHub saugyklos adresas."
+                },
+                {
+                  "title": "Peržiūrėkite ir įdiekite",
+                  "detail": "Importuotojas išvardija rastus įgūdžius, jų licenciją ir patikros rezultatus; pažymėkite juos, kad įdiegtumėte."
+                },
+                {
+                  "title": "Naudokite jį",
+                  "detail": "Aprašykite užduotį arba nurodykite įgūdį su `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Komandos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Įtaisytos: `/new` pradeda pokalbį, `/compact` sutrumpina kontekstą, `/exit` uždaro skydelį.",
+                "Pasirinktinės: skiltyje „Komandos“ nustatykite aktyviklį ir tekstą, į kurį jis išsiskleidžia, pavyzdžiui, `/fy` komandai „išversti į kinų kalbą“.",
+                "Įgūdžių komandos: kiekvienas įgūdis gauna `/skill:<name>` komandą."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kada rašyti įgūdį",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kai tuos pačius žingsnius tenka aiškinti antrą kartą, užrašykite juos kaip įgūdį. Nurodykite įvestį, žingsnius ir tai, kas laikoma pabaiga; vėliau pakanka vieno sakinio, o vienos procedūros bendrinimas patikimesnis nei užklausų kopijavimas."
+            }
+          ]
+        },
+        {
+          "heading": "Atsargiai",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Įgūdis gali nurodyti modeliui veikti. Prieš diegdami perskaitykite `SKILL.md` ir diekite tik patikimus šaltinius. Nenaudojamus įgūdžius ištrinkite skiltyje „Failai → Įgūdžiai“."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Ribos ir trikčių šalinimas",
+      "summary": "Raskite priežastį ir sprendimą pagal požymį.",
+      "sections": [
+        {
+          "heading": "Dažnos problemos",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Požymis",
+                "Priežastis",
+                "Ką daryti"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Neteisingas API raktas, netinkamas galinis taškas arba paskyroje nėra lėšų",
+                  "Iš naujo įveskite API raktą skiltyje „Modeliai“ ir patikrinkite adresą bei lėšas"
+                ],
+                [
+                  "404 arba „modelis nerastas“",
+                  "Modelio ID neatitinka tiekėjo",
+                  "Pasirinkite jį iš naujo su „Gauti modelius“ arba vadovaukitės tiekėjo dokumentacija"
+                ],
+                [
+                  "Kontekstas pilnas",
+                  "Pokalbis viršija modelio konteksto langą",
+                  "Įjunkite trumpinimą, paleiskite `/compact` arba pereikite prie modelio su didesniu langu"
+                ],
+                [
+                  "Pasiektas įrankių žingsnių limitas",
+                  "Užduotyje per daug žingsnių arba modelis kartojasi",
+                  "Padidinkite limitą arba suskaidykite užduotį"
+                ],
+                [
+                  "Įrankis nuolat nepavyksta",
+                  "Puslapis pasikeitė, elementas yra už ekrano ribų arba trūksta leidimo",
+                  "Išskleiskite įrankio rezultatą ir perskaitykite klaidą; prieš veikdami perskaitykite puslapį"
+                ],
+                [
+                  "Vaizdas nesiunčiamas",
+                  "Modelis neturi regos, o OCR išjungtas",
+                  "Pasirinkite regos modelį skiltyje „Vaizdų atpažinimas (OCR)“"
+                ],
+                [
+                  "Plėtinys rodo „reikia patvirtinimo“",
+                  "Lumo nepatvirtintas teikėjo plėtinyje",
+                  "Spustelėkite kortelėje „Leisti“ ir užbaikite pas teikėją"
+                ],
+                [
+                  "Uždarius skydelį atsakymas sustoja",
+                  "„Vykdymas → Uždarant šoninį skydelį“ nustatyta „Nutraukti“",
+                  "Nustatykite „Tęsti vykdymą“"
+                ],
+                [
+                  "Nėra pranešimo apie fono užduotį",
+                  "Pranešimai nustatyti „Niekada“ arba sistemos pranešimai išjungti",
+                  "Nustatykite „Pranešti apie pabaigą“ į „Kai esu atsitraukęs“ arba „Visada“"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ko jis negali",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` puslapių, plėtinių parduotuvių ir įtaisytos PDF peržiūros perskaityti negalima.",
+                "Kitos kilmės iframe turinio paprastai perskaityti negalima.",
+                "CAPTCHA, apsauga nuo botų ir svetainės nustatytos automatizavimo taisyklės nėra apeinamos.",
+                "Firefox negali vykdyti darbo fone; uždarius skydelį atsakymas sustoja.",
+                "Programinių įrankių skriptai vykdomi skydelyje; begalinė kilpa užblokuoja sąsają ir jos negalima sustabdyti."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Darbui fone reikia Chrome arba Edge. Duomenys, atsarginės kopijos ir valymas yra skiltyje „Apie“. Integracijos sutartis aprašyta [Plėtinio paslauga · kūrimas](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Plėtinio paslauga",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Plėtinio paslauga · kūrimas",
       "summary": "Ryšio sutartis, kuria grindžiamos plėtinio paslaugos: du skaitymo ir veiksmo pranešimai L0 lygmenyje, standartinis MCP per vykdymo aplinkos Port L1 lygmenyje ir taisyklės, kurių teikėjas privalo laikytis.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts yra pirmasis teikėjas, sukurtas pagal šią sutartį: patikra, buferiuotas Port transportas, politika grindžiamas įrankių paviršius, patvirtinimų eilė, auditas ir rašymo dažnio ribojimas. [Peržiūrėti šaltinį](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programiniai įrankiai",
-      "summary": "Viena shell aplinka vietoj dešimčių įrankių deklaracijų: sujunkite MCP iškvietimus, laikykite tarpinius rezultatus failuose ir pasikartojančias dalis atlikite skriptais.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Ką keičia jungiklis",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Sritis",
-                "Išjungta (numatytoji)",
-                "Įjungta"
-              ],
-              "rows": [
-                [
-                  "Modelio įrankių sąrašas",
-                  "Kiekvienas MCP įrankis, po vieną kiekvienai galimybei (`browser_tabs`, `page_snapshot`, …)",
-                  "Keturi įrankiai: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP serveriai",
-                  "Modelio iškviečiami tiesiogiai",
-                  "Pasiekiami kaip shell komandos (`mcp call <tool>`)"
-                ],
-                [
-                  "Komponavimas",
-                  "Vienas iškvietimas vienu metu, kiekvienas rezultatas grįžta modeliui",
-                  "Grandinės, ciklai ir skriptai vykdomi vietoje; grįžta tik rezultatas"
-                ],
-                [
-                  "Istorija",
-                  "Skaitoma",
-                  "Skaitoma abiem kryptimis; seni ėjimai atkuriami nepakitę"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Išjungus režimą, plokščias sąrašas atkuriamas tiksliai. Režimas yra pokalbio atspaudo dalis, todėl ėjimas niekada neatnaujinamas su įrankių paviršiumi, kuriam jis nebuvo parašytas."
-            }
-          ]
-        },
-        {
-          "heading": "Kas pagerėja",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Vienas ėjimas gali sujungti dešimtis iškvietimų, neišleisdamas modelio ciklo kiekvienam iš jų.",
-                "Filtravimas vyksta shell aplinkoje: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ir `wc` neleidžia dideliems duomenų kiekiams patekti į kontekstą.",
-                "Rezultatai išlieka. `mcp call … --output tmp/out.json` rašo į tą pačią failų biblioteką, kurią naudoja failų įrankiai, todėl kitą komanda arba kitas ėjimas gali jį perskaityti.",
-                "Ciklai, pakartotiniai bandymai ir lygiagretumas rašomi `node -e`, o ne prašomi po vieną iškvietimą.",
-                "Užklausa neša galimybių indeksą, o ne dešimtis įrankių schemų, todėl pokalbiui lieka daugiau vietos."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Pavyzdžiai",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Raskite įrankį, tada perskaitykite tik jo schemą\nmcp find tabs\nmcp describe browser_tabs\n\n# Sujunkite du serverius ir palikite tik pavadinimus\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Vykdykite nepriklausomus iškvietimus lygiagrečiai\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrano kopijos įrašomos į failą; modelis pamato vaizdą per kitą skaitymą\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Kaip tai veikia",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Shell yra just-bash. `node -e` vykdo JavaScript QuickJS, sukompiliuotame į WebAssembly. Abu veikia šoniniame skydelyje, o ne nuotolinėje smėliadėžėje; niekas niekur neįkeliama."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Failų sistema yra paties plėtinio failų biblioteka (IndexedDB). `/notes.md` shell aplinkoje ir `notes.md` įrankyje `file_read` yra tas pats failas.",
-                "Tinklo prieiga naudoja plėtinio šeimininko leidimą – tokį pat pasiekiamumą kaip MCP serverio. Skriptai negali liesti `chrome.*`.",
-                "Interpretatorius yra atskiras fragmentas, įkeliamas per pirmą `sh` iškvietimą; išjungtas režimas paleidimo metu nieko nekainuoja.",
-                "Galimi `curl`, `fetch`, `node`, `yq`, `iconv`, archyvai ir įprasti teksto įrankiai. `TZ` atitinka naršyklės laiko juostą."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Ribos",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Prieš įjungdami",
-              "text": "Skriptai vykdomi šoniniame skydelyje. Įtemptas ciklas blokuoja sąsają, o ėjimo nutraukimo signalas negali jo pertraukti."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Jokių lizdų (`http`/`net`/`dns`), jokio Python, jokio SQLite, jokių simbolinių nuorodų. HTTP naudokite `curl` arba `fetch`.",
-                "Modeliui matoma išvestis ribojama iki 2000 eilučių / 50 KB; ilgesnis tekstas įrašomas į `tmp/` ir nurodomas kelias.",
-                "`tmp/` yra laikina vieta: paslėpta nuo Failų, paminėjimų, peržiūros ir atsarginių kopijų, o įrašai, senesni nei septynios dienos, pašalinami paleidimo metu.",
-                "Struktūrinės kvotos nėra: be naršyklės atminties, vienintelė kieta riba yra jūsų perduodamas `timeoutMs`.",
-                "Skriptai izoliuoti nuo `chrome.*`, bet tinklo prieiga sąmoningai neribojama. Traktuokite skriptą kaip įrankio iškvietimą ir peržiūrėkite, ką jis daro."
-              ]
             }
           ]
         }

@@ -86,7 +86,48 @@ scope to its own tab. Two rules make that safe:
 The document stays the same one for every mode: `sidepanel.html`, one bundle, and
 in tab-owned mode one instance per tab that ever opened the panel.
 
+## The page a new chat starts with
+
+`uiSettings.attachTabToInput` (`'always'`, the default, or `'never'`) decides
+whether a blank chat in a tab-scoped panel opens with its page already in the
+composer. It is the same `page-context` chip the `@` picker adds: `tabId`,
+`title` and `url`, so `page_*` / `browser_*` act on this tab instead of on
+whichever tab happens to be active when the request lands. The row is only
+rendered in tab scope, and the runtime gate is the scope itself — a
+window-scoped panel has no page of its own, so the stored value is inert there
+(`lib/settings/tab-attach.ts`).
+
+Seeding happens when a tab-scoped panel shows a **blank chat**: first mount
+(`/exit` then re-open, a new tab, a new window), `+`, and `/new`. Not when a
+conversation is opened — and not during the moment a restore is still in flight,
+which is why the decision waits for `useChatStream`'s `isConversationReady` and
+for the composer to mount (`isDraftReady`). `lib/hooks/use-tab-attach-autofill.ts`
+owns the machinery:
+
+- **One chip per tab.** The composer itself replaces an existing `page-context`
+  for the same tab (`mergePageContextAttachment`), so a quick action, a restored
+  draft and this seed converge on one chip instead of stacking three.
+- **Removing it sticks.** A blank chat is seeded once (a "new chat epoch" is
+  claimed before the tab is read), so a chip the user deleted does not come back
+  on the next render — only the next new chat earns a new seed.
+- **Unreadable tab, no chip.** A tab closed between the scope resolving and the
+  read is an ordinary race: the composer is left alone.
+- The chip is a **snapshot**, like a `@` mention. Navigating afterwards leaves the
+  old `title`/`url` on it; `tabId` still points at the right tab.
+
 ## Identity
+
+A quick action is addressed to a **panel**, not to the extension. Chrome gives
+several tab-owned documents the same `chrome.storage.session`, so the worker stores
+the action under that panel's scope key — `contextMenuPending:w12` for a
+window-scoped panel, `contextMenuPending:w12.t34` for a tab-scoped one
+(`contextMenuPendingKey` in `lib/prompt/context-menu.ts`, derived with `scopeForMode`
+from `uiSettings.panelScope` alone). Each document reads, watches and clears only its
+own key, and a payload whose own `pageContext.tabId` disagrees with the address is
+discarded: a tab id is unique only within a session, so an unconsumed action can
+outlive its tab and a later tab inherit the id. A single global key was both wrong
+addresses (the first document to react claimed it, in a background tab) and lost
+actions (a second click overwrote one not yet consumed).
 
 ```ts
 PanelScope = { windowId: number; tabId: number | null }   // null = window scope

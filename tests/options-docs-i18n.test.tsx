@@ -39,13 +39,13 @@ describe('manual language preloading', () => {
       '扩展服务',
     );
   });
-
   it('renders the interface language on the first frame', async () => {
     window.location.hash = '#docs';
     await applyLanguage('zh-CN');
     render(<DocsPage />);
 
-    screen.getByRole('heading', { name: '手册' });
+    screen.getByRole('navigation', { name: '目录' });
+    screen.getByRole('heading', { level: 1, name: '在浏览器里完成操作' });
     expect(screen.getAllByRole('link', { name: /扩展服务/ }).length).toBeGreaterThan(0);
     expect(screen.queryByRole('heading', { name: 'Manual' })).toBeNull();
   });
@@ -60,17 +60,17 @@ describe('manual language preloading', () => {
 
     window.location.hash = '#docs';
     render(<DocsPage />);
-    screen.getByRole('heading', { name: 'الدليل' });
+    screen.getByRole('navigation', { name: getDocsBundle('ar').indexLabel });
   });
 
   it('switches the manual when the interface language changes', async () => {
     window.location.hash = '#docs';
     await applyLanguage('zh-CN');
     render(<DocsPage />);
-    screen.getByRole('heading', { name: '手册' });
+    screen.getByRole('navigation', { name: '目录' });
 
     await applyLanguage('en');
-    screen.getByRole('heading', { name: 'Manual' });
-    expect(screen.queryByRole('heading', { name: '手册' })).toBeNull();
+    screen.getByRole('navigation', { name: 'Contents' });
+    expect(screen.queryByRole('navigation', { name: '目录' })).toBeNull();
   });
 });

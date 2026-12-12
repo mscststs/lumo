@@ -7,7 +7,7 @@
  *  - the model-facing path (`streamText` → `execute`) is parsed by the AI SDK, so
  *    a `.default()` is applied and a bad value becomes a tool error;
  *  - the worker/bridge path calls `tool.execute(params)` directly (see
- *    `invokeTool`), and the programmatic path does the same through
+ *    `invokeTool`), and the shell path does the same through
  *    `ToolGateway.invoke`.
  *
  * That gap is not theoretical. `page_screenshot` declares

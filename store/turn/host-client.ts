@@ -83,6 +83,31 @@ export class TurnHostClient implements TurnEngine {
    */
   private parked = false;
   private disposed = false;
+  /**
+   * User actions posted before the slot was bound, in the order they happened.
+   *
+   * A right-click action — or a message typed the instant the panel appears — can
+   * reach the engine before the port exists, or before the host has processed this
+   * view's `attach`. Both are asynchronous (the offscreen document is created on
+   * demand, and the first snapshot is the proof the slot exists), so dropping such a
+   * command loses a user action silently: the composer clears, the turn never
+   * starts, and nothing anywhere says why. These are held and replayed in order once
+   * the host has answered — the one thing here that cannot be re-derived, because it
+   * is an event rather than state.
+   */
+  private readonly held: HostCommand[] = [];
+
+  /** Commands that carry a user action, as opposed to convergent view state. */
+  private static readonly USER_ACTION: ReadonlySet<HostCommand['type']> = new Set([
+    'send',
+    'enqueue',
+    'retry',
+    'compact',
+    'regenerate',
+  ]);
+
+  /** How many held actions to keep while the host is unreachable. */
+  private static readonly MAX_HELD = 8;
 
   // -------------------------------------------------------------------------
   // Engine surface
@@ -215,6 +240,9 @@ export class TurnHostClient implements TurnEngine {
   park(): void {
     if (this.parked) return;
     this.parked = true;
+    // The column is closed: an action still waiting for the handshake belongs to a
+    // chat the user has left.
+    this.discardHeld();
     // Same ordering guarantee as `detachAndClose`: the host has to hear `park`
     // before the port disappears. A disconnect it sees first is indistinguishable
     // from a closed panel, and a `closePanelBehavior: 'stop'` policy would abort
@@ -268,6 +296,9 @@ export class TurnHostClient implements TurnEngine {
 
   dispose(): void {
     this.disposed = true;
+    // Anything still waiting was meant for a view that no longer exists: replaying
+    // it against a later attach would run an action nobody asked for any more.
+    this.discardHeld();
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     if (this.handshakeTimer) clearTimeout(this.handshakeTimer);
     this.reconnectTimer = null;
@@ -354,6 +385,12 @@ export class TurnHostClient implements TurnEngine {
   }
 
   private postCommand(command: HostCommand, requestId?: string): void {
+    // A request owns a promise that has to settle, so only a live port can answer
+    // it; an action is held instead of lost while the slot is not ready.
+    if (!requestId && TurnHostClient.USER_ACTION.has(command.type) && !this.canPost()) {
+      this.hold(command);
+      return;
+    }
     const port = this.port;
     if (!port) {
       // Not connected yet: the attach that caused this will replay state.
@@ -365,6 +402,40 @@ export class TurnHostClient implements TurnEngine {
     } catch (error) {
       if (requestId) this.rejectRequest(requestId, error as Error);
     }
+  }
+
+  /**
+   * Whether the host can accept a user action right now.
+   *
+   * The first snapshot is what proves the host processed this view's `attach`; the
+   * port alone is not enough, because a command that arrives before the slot exists
+   * is rejected there (`Cannot run "send" before attach`).
+   */
+  private canPost(): boolean {
+    return this.port !== null && this.value !== null;
+  }
+
+  private hold(command: HostCommand): void {
+    if (this.held.length >= TurnHostClient.MAX_HELD) {
+      const dropped = this.held.shift();
+      console.warn(
+        '[Lumo] Dropping a queued action: the turn host is not reachable.',
+        dropped?.type,
+      );
+    }
+    this.held.push(command);
+  }
+
+  /** Replays held actions, oldest first, once the slot is bound. */
+  private flushHeld(): void {
+    while (this.held.length > 0 && this.canPost()) {
+      this.postCommand(this.held.shift()!);
+    }
+  }
+
+  /** Forgets held actions: the view they belonged to is gone. */
+  private discardHeld(): void {
+    this.held.length = 0;
   }
 
   private request<T>(command: HostCommand): Promise<T> {
@@ -383,6 +454,9 @@ export class TurnHostClient implements TurnEngine {
     switch (event.type) {
       case 'snapshot':
         this.applySnapshot(event.snapshot);
+        // The slot is bound now (a snapshot is the answer to `attach`), so the
+        // user actions that arrived before it can finally run.
+        this.flushHeld();
         return;
       case 'notice':
         for (const listener of [...this.noticeListeners]) listener(event.notice);

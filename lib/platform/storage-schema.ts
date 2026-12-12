@@ -91,6 +91,7 @@ import {
   normalizePanelScopeMode,
 } from '@/lib/settings/panel-scope-mode';
 import { DEFAULT_CHAT_SCROLL_MODE, normalizeChatScrollMode } from '@/lib/settings/chat-scroll';
+import { DEFAULT_TAB_ATTACH_MODE, normalizeTabAttachMode } from '@/lib/settings/tab-attach';
 import {
   DEFAULT_MESSAGE_TOOLBAR,
   normalizeMessageToolbar,
@@ -240,13 +241,13 @@ export const DEFAULT_UI_SETTINGS: UISettings = {
   throughputVisibility: 'streaming',
   messageToolbar: { ...DEFAULT_MESSAGE_TOOLBAR },
   compaction: DEFAULT_COMPACTION_SETTINGS,
-  programmaticTools: false,
   shellEngine: 'just-bash',
   turnNotification: DEFAULT_TURN_NOTIFICATION,
   closePanelBehavior: DEFAULT_CLOSE_PANEL_BEHAVIOR,
   runningBadge: DEFAULT_RUNNING_BADGE,
   panelScope: DEFAULT_PANEL_SCOPE_MODE,
   panelNewTab: DEFAULT_PANEL_NEW_TAB_MODE,
+  attachTabToInput: DEFAULT_TAB_ATTACH_MODE,
 };
 
 /**
@@ -352,12 +353,10 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // copy/delete settings while seeding the timestamp with its default;
       // without it the bubble would read `undefined` as `hidden`.
       messageToolbar: normalizeMessageToolbar(raw.messageToolbar),
-      // Experimental shell mode. Only an explicit `true` enables it; an older
-      // config (or a hand-edited one) stays on the stable tool-per-capability
-      // behaviour.
-      programmaticTools: raw.programmaticTools === true,
-      // An explicit value wins; the retired boolean is only a fallback for
-      // configs written before the field existed.
+      // An explicit value wins; the retired booleans are only fallbacks for
+      // configs written before the field existed. A config that still carries
+      // `programmaticTools` simply loses it: the shell tool set is the only
+      // mode this build has.
       shellEngine: normalizeShellEngine(raw),
       // A config that predates this setting must land on `'never'`, never on a
       // mode the user did not choose.
@@ -376,6 +375,10 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // Isolation only takes effect in tab scope, so a window-scoped install
       // keeps behaving exactly as it did.
       panelNewTab: normalizePanelNewTabMode(raw.panelNewTab),
+      // A tab-scoped panel exists to talk about its page, so a config that
+      // predates this option lands on attaching it. Inert in window scope: the
+      // panel has no page of its own to attach.
+      attachTabToInput: normalizeTabAttachMode(raw.attachTabToInput),
       };
     },
   },

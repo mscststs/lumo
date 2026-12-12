@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Priročnik",
   "title": "Priročnik",
-  "description": "Vodniki po funkcijah, integracijske pogodbe in omejitve, ki stojijo za njimi.",
+  "description": "Kako deluje in kako odpraviti težave.",
   "indexLabel": "Vsebina",
   "backLabel": "Priročnik",
   "relatedLabel": "Povezano",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Vir",
+  "copyLabel": "Kopiraj",
+  "copiedLabel": "Kopirano",
+  "versionNotice": "Novejša izdaja tega priročnika se prevaja; to je prejšnja izdaja.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Začetek",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Zmogljivosti",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Omejitve",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Razvijalci",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Upravljanje brskalnika",
+      "summary": "Bere strani, klika, izpolnjuje obrazce, pregleduje zahteve, izvaja skripte. Ko se plošča zapre, se naloga izvaja naprej.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Priročnik Lumo",
+              "title": "Upravljanje brskalnika",
+              "subtitle": "Bere strani, klika, izpolnjuje obrazce, pregleduje zahteve, izvaja skripte. Ko se plošča zapre, se naloga izvaja naprej.",
+              "actions": [
+                {
+                  "label": "Dodaj model",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Hiter začetek",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kaj počne",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Bere strani",
+                  "text": "Bere vsebino strani za povzetke, prevajanje in tabele. Izberite besedilo ali sliko in vprašajte o njej.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Upravlja strani",
+                  "text": "Klika, izpolnjuje obrazce in dokonča naloge po več zavihkih. Vsak klic se zabeleži v pogovoru.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Povezuje orodja",
+                  "text": "Pet vgrajenih naborov orodij za brskalnik, poleg tega zunanji strežniki MCP, druge razširitve in orodja, ki jih ponuja stran.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Shranjuje veščine",
+                  "text": "Shrani postopek kot datoteko veščine in ga znova zažene z enim stavkom.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Vnos in kontekst",
+                  "text": "Priloge, sklici @ in ukazi s poševnico. Dolgo besedilo samodejno postane priloga.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Odpravljanje težav",
+                  "text": "Poišče vzrok po simptomu: preverjanje pristnosti, prekoračen kontekst, neuspeli klici orodij, prekinjeni odgovori v ozadju.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kako se razlikuje od drugih stranskih plošč AI",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Upravlja stran.** Klika gumbe, izpolnjuje obrazce, spreminja glave zahtev. Vsak klic orodja, njegovi argumenti in rezultat se prikažejo v pogovoru, ustavite pa ga lahko kadar koli.",
+                "**Naloge se nadaljujejo po zaprtju plošče.** Ob zaključku se pošlje obvestilo, ikona v orodni vrstici pa prikazuje, koliko odgovorov se izvaja.",
+                "**Povezuje se z drugimi razširitvami.** Druge razširitve dajejo Lumo orodja prek storitve razširitve. [Storitev razširitve](#docs/extension-service)",
+                "**Strani lahko ponudijo orodja.** Stran, ki podpira WebMCP, prijavi svoja orodja pri Lumu. [Povezovanje orodij](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Primeri navodil",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Povzemi stran",
+                  "text": "Povzemi to stran v petih točkah in predlagaj eno dejanje."
+                },
+                {
+                  "label": "Izpolni obrazec po več zavihkih",
+                  "text": "Izpolni obrazec za registracijo v teh treh zavihkih. Uporabi podatke iz mojih datotek, vprašaj me, kar ni jasno, in se ustavi pred pošiljanjem."
+                },
+                {
+                  "label": "Preveri zahtevo",
+                  "text": "Pravkaršnja zahteva je vrnila 401. Poišči jo, preveri glave in piškotke ter mi povej, kje se je zalomilo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pogosta vprašanja",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Ali potrebujem ključ API?",
+                  "answer": "Da. Najprej dodajte ponudnika modelov: združljivo z OpenAI, OpenAI Responses, Anthropic, Gemini ali svoj prehod."
+                },
+                {
+                  "question": "Kateri brskalniki so podprti?",
+                  "answer": "Chrome in Edge. Firefox je mogoče zgraditi iz izvorne kode, vendar se odgovor ustavi ob zaprtju plošče."
+                },
+                {
+                  "question": "Ali se lahko na moji strani zmoti pri kliku?",
+                  "answer": "Vsak klic orodja, njegovi argumenti in rezultat so prikazani v pogovoru; ustavite ga lahko kadar koli in znižate omejitev korakov orodij. Za pošiljanja, plačila ali brisanja zahtevajte predhodno potrditev."
+                },
+                {
+                  "question": "Kje so shranjeni moji podatki?",
+                  "answer": "Pogovori, datoteke in nastavitve so shranjeni v shrambi razširitve v tem brskalniku in jih je mogoče izvoziti. Vsebina, poslana modelu, poteka prek ponudnika, ki ste ga nastavili."
+                },
+                {
+                  "question": "Ali obstaja omejitev števila veščin?",
+                  "answer": "Veščina v pozivu zasede eno vrstico kazala, v celoti pa se prebere šele ob uporabi, zato število veščin malo vpliva na kontekst."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Obseg",
+              "text": "Integracijska pogodba je v [Storitev razširitve · razvoj](#docs/extension-service-dev); napake so opisane v [Omejitve in odpravljanje težav](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Hiter začetek",
+      "summary": "Namestite razširitev, dodajte model in pošljite prvo sporočilo.",
+      "sections": [
+        {
+          "heading": "Nastavitev",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Namestite razširitev",
+                  "detail": "Namestite jo iz trgovine Chrome Web Store ali Edge Add-ons in pripnite ikono v orodno vrstico."
+                },
+                {
+                  "title": "Odprite ploščo",
+                  "detail": "Kliknite ikono v orodni vrstici. Privzeto je en pogovor na okno; za ločen pogovor na zavihek nastavite »Prilagoditev → Obseg stranske plošče« na »Zavihek«."
+                },
+                {
+                  "title": "Dodajte model",
+                  "detail": "Odprite »Nastavitve Lumo → Modeli → Dodaj ponudnika«. Izberite protokol, vnesite končno točko in ključ API, nato kliknite »Pridobi modele« in izberite model."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Izbira protokola",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokol",
+                "Kdaj ga uporabiti"
+              ],
+              "rows": [
+                [
+                  "Združljivo z OpenAI (Chat)",
+                  "Posredniške storitve, samostojno gostovani prehodi, lokalni posredniki in združljive končne točke, kot sta OpenRouter ali Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "API Responses ponudnika OpenAI, s klicanjem orodij in sklepanjem."
+                ],
+                [
+                  "Anthropic",
+                  "Uradni API Claude."
+                ],
+                [
+                  "Google Gemini",
+                  "Uradni API Gemini z dolgim kontekstom in vnosom slik."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "En ponudnik lahko vsebuje več modelov, vsak s svojim kontekstnim oknom in naporom sklepanja. Model, izbran v spustnem seznamu, se uporabi za naslednji odgovor."
+            }
+          ]
+        },
+        {
+          "heading": "Primeri navodil",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Usmeri model",
+                  "text": "Opiši, kaj lahko zdaj počneš: na kateri strani sem in katera orodja so na voljo."
+                },
+                {
+                  "label": "Izvedi nalogo",
+                  "text": "Pretvori tabelo na tej strani v Markdown, shrani jo kot data.md in sporoči glave stolpcev in število vrstic."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Brez modela",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Ko plošča sporoči »noben model ni nastavljen«, odprite z gumbom ob njej nastavitve modelov. Brez modela ni mogoče poslati ničesar; dejanja iz kontekstnega menija svojo vsebino le vpišejo v vnosno polje."
+            }
+          ]
+        },
+        {
+          "heading": "Pogoste napake",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: preverite ključ API, končno točko in stanje na računu.",
+                "404 ali »model ni najden«: ID modela se ne ujema s ponudnikom; znova ga izberite s »Pridobi modele«.",
+                "Kontekst poln: omogočite strnjevanje, zaženite `/compact` ali preklopite na model z večjim kontekstnim oknom.",
+                "Druge težave so opisane v [Omejitve in odpravljanje težav](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Funkcije pogovora",
+      "summary": "Vnos, upravljanje odgovorov, kontekst in zgodovina.",
+      "sections": [
+        {
+          "heading": "Vnosno polje",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter pošlje. Pod »Prilagoditev → Tipka za pošiljanje« lahko to spremenite v katero koli modifikacijsko tipko + Enter.",
+                "Slike: povlecite jih noter, prilepite ali izberite z gumbom za priloge. Model brez vida samodejno uporabi OCR.",
+                "Datoteke: povlecite jih v ploščo ali vnesite `@` in izberite shranjeno datoteko.",
+                "Strani: vnesite `@` in izberite zavihek, da se ta stran uporabi kot kontekst.",
+                "Ukazi: vnesite `/` za vgrajene ukaze in fraze po meri.",
+                "Dolgo besedilo: kar presega nastavljeno dolžino, postane besedilna priloga in ne zapolni vnosnega polja."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Upravljanje odgovorov",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Ustavi**: prekine ustvarjanje; že ustvarjeno se ohrani.",
+                "**Poskusi znova**: znova izvede isto vprašanje.",
+                "**Uredi in pošlji znova**: spremenite vprašanje in ga znova zaženite od tega sporočila.",
+                "**Čakalna vrsta**: pošljite med izvajanjem odgovora. Privzeto se sporočilo vstavi po koncu naslednjega klica orodja; lahko pa odgovor tudi takoj prekine.",
+                "**Različice**: vsi znova ustvarjeni odgovori se ohranijo in med njimi lahko preklapljate."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontekst in poraba",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Obroč nad vnosnim poljem prikazuje porabo konteksta. Blizu meje se starejša zgodovina strne v povzetek.",
+                "Za takojšnje strnjevanje zaženite `/compact`; ločnica označuje, kje se je to zgodilo.",
+                "Porabo žetonov lahko vklopite pod »Prilagoditev → Orodna vrstica sporočila«; prikazuje vnos, izpis, branje predpomnilnika in sklepanje."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezerva za strnjevanje in ohranjanje nedavnih žetonov se nastavita pod »Izvajanje → Strnjevanje konteksta«. Pri dolgih nalogah strnite prej, ne pozneje."
+            }
+          ]
+        },
+        {
+          "heading": "Zgodovina",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Zgodovino odprite na vrhu; podpira iskanje in brisanje. Pogovori, ki se še izvajajo v ozadju, so označeni.",
+                "Vsaka plošča ohrani svoj osnutek, zato ga preklop zavihka ali ponovno odpiranje plošče ne izgubi.",
+                "Zgodovino in datoteke počistite pod »O aplikaciji → Shramba«, kjer je prikazana tudi dejanska poraba."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kako dolgo se izvaja odgovor",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "En odgovor lahko večkrat pokliče orodja; omejitev se nastavi pod »Izvajanje → Omejitev korakov orodij«. Ko jo doseže, se ustavi in obdrži, kar je dokončal."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Naloga pogosto vsebuje več deset klicev orodij. Omejitev nadzoruje stroške in trajanje izvajanja."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Branje strani",
+      "summary": "Branje vsebine prek kontekstnega menija in sklicev na strani.",
+      "sections": [
+        {
+          "heading": "Kontekstni meni",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kje kliknete",
+                "Dejanja"
+              ],
+              "rows": [
+                [
+                  "Prazen del strani",
+                  "Povzemi stran, prevedi stran, izvleci ključne točke, izvleci strukturirane podatke, razloži stran"
+                ],
+                [
+                  "Izbrano besedilo",
+                  "Vprašaj o izboru, prevedi, razloži ali povzemi izbor"
+                ],
+                [
+                  "Slika",
+                  "Vprašaj o sliki, opiši jo, izvleci njeno besedilo"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezultati se prikažejo v plošči. Kar je mogoče odgovoriti neposredno, se pošlje; kar potrebuje več od vas, se najprej vpiše v vnosno polje."
+            }
+          ]
+        },
+        {
+          "heading": "Kaj bere",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo bere posnetek dostopnosti strani: imena gumbov, oznake vnosnih polj in cilje povezav."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementi ostanejo najdljivi tudi po drsenju ali prelomu postavitve: sklic se znova veže na element, ne na fiksne koordinate."
+            }
+          ]
+        },
+        {
+          "heading": "Sklici na strani",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vnesite `@` in izberite zavihek, da se ta stran uporabi za ta odgovor.",
+                "Nov pogovor privzeto vključuje trenutno stran; izklopite to pod »Prilagoditev → Pripni zavihek k vnosu«.",
+                "Datoteke in slike lahko povlečete noter kot kontekst."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Slike",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Model z vidom bere slike neposredno. Brez njega izberite model vida pod »Prepoznavanje slik (OCR)« in slika se najprej pretvori v besedilni opis. Delujejo posnetki zaslona, plakati in fotografirane tabele."
+            }
+          ]
+        },
+        {
+          "heading": "Strani, ki jih ni mogoče brati",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Strani `chrome://`, trgovine z razširitvami in vgrajeni pregledovalnik PDF ne dovolijo vbrizganih skriptov. Vsebine v iframe elementih z drugega izvora običajno tudi ni mogoče brati. Vsebino raje prilepite v pogovor."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Upravljanje strani",
+      "summary": "Kliki, obrazci in delo po več zavihkih, z zabeleženim vsakim korakom.",
+      "sections": [
+        {
+          "heading": "Podprta dejanja",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klika, tipka, izbira in drsi; počaka, da se element prikaže, preden nadaljuje.",
+                "Preklaplja med zavihki za dokončanje toka, ki sega čez več strani.",
+                "Pregleduje in spreminja omrežne zahteve: blokira po URL-ju, spreminja preusmeritve in glave zahtev.",
+                "Simulira resničen vnos, bere drevo dostopnosti, zajema posnetke celotne strani, spreminja pogoje naprave in omrežja.",
+                "Upravlja prenose, zaznamke, zgodovino in piškotke."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kaj se zabeleži",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vsak klic orodja se v pogovoru zabeleži skupaj z argumenti, rezultatom in napakami.",
+                "Ustavi takoj prekine izvajanje; dokončana dejanja se ne razveljavijo.",
+                "Ko element manjka, se je stran spremenila ali manjka dovoljenje, se razlog vpiše v rezultat orodja.",
+                "Omejitev korakov orodij na odgovor se nastavi pod »Izvajanje«."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Boljši rezultat",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Preden ukrepate, preberite zgradbo strani.",
+                "Opišite korake po vrsti: izpolni, preveri, nato pošlji, pri čemer pošiljanje navedite posebej.",
+                "Povejte, o katerih poljih sme odločati sam in o katerih vas mora vprašati.",
+                "Postopek, ki se ponavlja, shranite kot veščino."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Primeri navodil",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Dokončaj tok",
+                  "text": "Ti trije zavihki so tok registracije. Preberi, kaj potrebuje vsaka stran, in to izpolni iz mojih datotek. Naštej, kar ni jasno, in vprašaj me; ustavi se pred pošiljanjem."
+                },
+                {
+                  "label": "Diagnosticiraj napako",
+                  "text": "Zahteva na tej strani je med nalaganjem vrnila 500. Zajemi njene glave in telo odgovora, jo popravi, poskusi znova in mi povej, kaj si spremenil."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Omejitve",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo uporablja obstoječe stanje prijave v brskalniku in ne more obiti captch ali zaščite pred boti. Dejanja, ki plačujejo, brišejo ali pošiljajo, med izvajanjem zahtevajo potrditev. Strani `chrome://` ni mogoče upravljati."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Povezovanje orodij",
+      "summary": "Pet vgrajenih naborov orodij, poleg tega zunanji strežniki MCP, druge razširitve in orodja, ki jih ponujajo strani.",
+      "sections": [
+        {
+          "heading": "Vgrajena orodja",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Nabor orodij",
+                "Kaj zajema"
+              ],
+              "rows": [
+                [
+                  "Jedro brskalnika",
+                  "Zavihki, okna, zaznamki, zgodovina, piškotki, prenosi"
+                ],
+                [
+                  "Interakcija s stranjo",
+                  "Besedilo strani, posnetek dostopnosti, kliki, obrazci, posnetki zaslona, izvajanje skriptov"
+                ],
+                [
+                  "Omrežni monitor",
+                  "Zajem zahtev, blokiranje in preusmeritve po URL-ju, glave zahtev"
+                ],
+                [
+                  "Napredno odpravljanje napak",
+                  "Simuliran vnos, drevo dostopnosti, posnetki celotne strani, emulacija naprav in omrežja"
+                ],
+                [
+                  "Upravitelj datotek",
+                  "Branje, pisanje, urejanje in predogled datotek razširitve"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Zunanji strežniki MCP",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Podprta sta HTTP Streamable in SSE; za povezavo vnesite naslov strežnika.",
+                "Strežniki, ki zahtevajo prijavo, uporabljajo OAuth 2.1. Kliknite »Prijava«, odobritev dokončajte v brskalniku in žeton se samodejno osveži.",
+                "Glavo `Authorization` lahko nastavite neposredno; samodejna prijava se potem ne uporabi.",
+                "Kako se orodje uporabi, je v celoti odvisno od opisa strežnika."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Druge razširitve",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Druge razširitve povežite prek storitve razširitve: ponudnik prek MCP-ja Lumo preda svoje funkcije. Ko ponudnika namestite, ga dodajte pod »MCP → Razširitve«. [Storitev razširitve](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Orodja, ki jih ponujajo strani",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Stran, ki podpira WebMCP, prijavi svoja orodja pri brskalniku. »MCP → WebMCP« prikaže orodja, ki jih ponuja trenutni zavihek. Ko se zavihek zapre, se orodja odstranijo."
+            }
+          ]
+        },
+        {
+          "heading": "Preveč orodij",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Izklopite strežnike, ki jih ne uporabljate; manj orodij zmanjša možnost, da model izbere napačno.",
+                "Ko so vklopljena programska orodja, se seznam skrči na en `sh` in nekaj orodij za datoteke; stikalo je pod »Izvajanje«.",
+                "Tudi omejitev korakov orodij lahko znižate."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Veščine in ukazi",
+      "summary": "Shranite ustaljen postopek kot veščino in pogoste fraze kot ukaz.",
+      "sections": [
+        {
+          "heading": "Veščine",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Veščina je mapa s `SKILL.md`, ki navaja ime, namen, kdaj jo uporabiti in korake. Poziv nosi samo kazalo; vsebina se prebere, ko se veščina uporabi."
+            }
+          ]
+        },
+        {
+          "heading": "Nameščanje veščine",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Odprite uvoznik",
+                  "detail": "»Datoteke → Veščine → Uvozi veščine«."
+                },
+                {
+                  "title": "Izberite vir",
+                  "detail": "ZIP, lokalna mapa, spust ali naslov repozitorija GitHub."
+                },
+                {
+                  "title": "Preglejte in namestite",
+                  "detail": "Uvoznik prikaže najdene veščine, njihove licence in izide preverjanja; izberite jih za namestitev."
+                },
+                {
+                  "title": "Uporabite jo",
+                  "detail": "Opišite nalogo ali navedite veščino z `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ukazi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Vgrajeni: `/new` začne pogovor, `/compact` strne kontekst, `/exit` zapre ploščo.",
+                "Po meri: pod »Ukazi« nastavite sprožilec in besedilo, v katero se razširi, na primer `/fy` za »prevedi v kitajščino«.",
+                "Ukazi veščin: vsaka veščina dobi ukaz `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kdaj napisati veščino",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ko je iste korake treba razložiti drugič, jih zapišite kot veščino. Navedite vnos, korake in kaj šteje kot dokončano; pozneje zadostuje en stavek, deljenje enega postopka pa je zanesljivejše od kopiranja pozivov."
+            }
+          ]
+        },
+        {
+          "heading": "Pozor",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Veščina lahko modelu naloži delovanje. Pred namestitvijo preberite `SKILL.md` in nameščajte samo vire, ki jim zaupate. Veščine, ki jih ne uporabljate več, izbrišite pod »Datoteke → Veščine«."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Omejitve in odpravljanje težav",
+      "summary": "Poiščite vzrok in rešitev po simptomu.",
+      "sections": [
+        {
+          "heading": "Pogoste težave",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Simptom",
+                "Vzrok",
+                "Kaj storiti"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Neveljaven ključ API, napačna končna točka ali ni sredstev na računu",
+                  "Znova vnesite ključ API pod »Modeli« in preverite naslov ter stanje na računu"
+                ],
+                [
+                  "404 ali »model ni najden«",
+                  "ID modela se ne ujema s ponudnikom",
+                  "Znova ga izberite s »Pridobi modele« ali upoštevajte dokumentacijo ponudnika"
+                ],
+                [
+                  "Kontekst poln",
+                  "Pogovor presega kontekstno okno modela",
+                  "Omogočite strnjevanje, zaženite `/compact` ali preklopite na model z večjim oknom"
+                ],
+                [
+                  "Dosežena omejitev korakov orodij",
+                  "Naloga ima preveč korakov ali se model ponavlja",
+                  "Zvišajte omejitev ali nalogo razdelite"
+                ],
+                [
+                  "Orodje vedno znova ne uspe",
+                  "Stran se je spremenila, element je zunaj zaslona ali manjka dovoljenje",
+                  "Razširite rezultat orodja in preberite napako; pred ukrepanjem preberite stran"
+                ],
+                [
+                  "Slike ni mogoče poslati",
+                  "Model nima vida, OCR pa je izklopljen",
+                  "Izberite model vida pod »Prepoznavanje slik (OCR)«"
+                ],
+                [
+                  "Razširitev prikazuje »Potrebna odobritev«",
+                  "Lumo ni odobren v razširitvi ponudnika",
+                  "Kliknite »Odobri« na kartici in postopek dokončajte pri ponudniku"
+                ],
+                [
+                  "Odgovor se ustavi ob zaprtju plošče",
+                  "»Izvajanje → Ko se stranska plošča zapre« je nastavljeno na »Prekini«",
+                  "Nastavite na »Nadaljuj z izvajanjem«"
+                ],
+                [
+                  "Ni obvestila za nalogo v ozadju",
+                  "Obvestila so nastavljena na »Nikoli« ali so sistemska obvestila izklopljena",
+                  "Nastavite »Obvesti ob zaključku« na »Ko sem odsoten« ali »Vedno«"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Česa ne zmore",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Strani `chrome://`, trgovine z razširitvami in vgrajenega pregledovalnika PDF ni mogoče brati.",
+                "Vsebine v iframe elementih z drugega izvora običajno ni mogoče brati.",
+                "Captche, zaščita pred boti in pravila avtomatizacije, ki jih določi stran, se ne obidejo.",
+                "Firefox ne more izvajati dela v ozadju; odgovor se ustavi ob zaprtju plošče.",
+                "Skripti programskih orodij se izvajajo v plošči; neskončna zanka blokira vmesnik in se je ne da ustaviti."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Delo v ozadju zahteva Chrome ali Edge. Podatki, varnostne kopije in čiščenje so pod »O aplikaciji«. Integracijska pogodba je v [Storitev razširitve · razvoj](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Storitev razširitve",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Storitev razširitve · razvoj",
       "summary": "Pogodba, po kateri komunicirajo storitve razširitev: dve sporočili za branje in dejanje na ravni L0, standardni MCP prek Porta izvajalnika na ravni L1 ter pravila, ki jih mora ponudnik upoštevati.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts je prvi ponudnik, zgrajen na tej pogodbi: preverjanje, transport prek Porta z medpomnilnikom, nabor orodij, voden s pravili, čakalna vrsta odobritev, revizija in omejevanje hitrosti pisanja. [Poglejte izvorno kodo](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programska orodja",
-      "summary": "Ena lupina namesto desetin deklaracij orodij: povežite klice MCP v cevi, vmesne rezultate shranite v datoteke in ponavljajoče se dele prepustite skriptom.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Kaj spremeni stikalo",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Področje",
-                "Izklopljeno (privzeto)",
-                "Vklopljeno"
-              ],
-              "rows": [
-                [
-                  "Seznam orodij modela",
-                  "Vsa orodja MCP, po eno na zmogljivost (`browser_tabs`, `page_snapshot`, …)",
-                  "Štiri orodja: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Strežniki MCP",
-                  "Model jih kliče neposredno",
-                  "Dosegljivi kot ukazi lupine (`mcp call <tool>`)"
-                ],
-                [
-                  "Sestavljanje",
-                  "En klic naenkrat, vsak rezultat se vrne modelu",
-                  "Cevi, zanke in skripti se izvajajo lokalno; vrne se le rezultat"
-                ],
-                [
-                  "Zgodovina",
-                  "Berljiva",
-                  "Berljiva v obe smeri; stari koraki se predvajajo nespremenjeni"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Izklop načina natančno obnovi ploski seznam. Način je del prstnega odtisa pogovora, zato se korak nikoli ne nadaljuje z naborom orodij, s katerim ni bil napisan."
-            }
-          ]
-        },
-        {
-          "heading": "Kaj se izboljša",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "En korak lahko poveže desetine klicev, ne da bi za vsakega porabil krog modela.",
-                "Filtriranje poteka v lupini: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` in `wc` ohranijo velike vsebine zunaj konteksta.",
-                "Rezultati ostanejo. `mcp call … --output tmp/out.json` piše v isto knjižnico datotek, ki jo uporabljajo orodja za datoteke, zato ga lahko prebere naslednji ukaz ali naslednji korak.",
-                "Zanke, ponovni poskusi in sočasnost so zapisani v `node -e`, namesto da bi jih zahtevali klic za klicem.",
-                "Poziv nosi kazalo zmogljivosti namesto desetin shem orodij, s čimer ostane več prostora za pogovor."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Primeri",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Poiščite orodje in nato preberite le njegovo shemo\nmcp find tabs\nmcp describe browser_tabs\n\n# Povežite dva strežnika in obdržite le naslove\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Izvedite neodvisne klice vzporedno\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Zaslonske slike gredo v datoteko; model sliko vidi ob naslednjem branju\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Kako deluje",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Lupina je just-bash. `node -e` izvaja JavaScript v QuickJS, prevedenem v WebAssembly. Oba tečeta v stranski plošči, ne v oddaljenem peskovniku; nič se nikamor ne pošilja."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Datotečni sistem je lastna knjižnica datotek razširitve (IndexedDB). `/notes.md` v lupini in `notes.md` v `file_read` sta ista datoteka.",
-                "Dostop do omrežja uporablja dovoljenje razširitve za gostitelje — enak doseg kot strežnik MCP. Skripti se ne morejo dotakniti `chrome.*`.",
-                "Interpretator je ločen kos kode, naložen ob prvem klicu `sh`; če način ostane izklopljen, ob zagonu ne stane nič.",
-                "Na voljo so `curl`, `fetch`, `node`, `yq`, `iconv`, arhivi in običajna besedilna orodja. `TZ` sledi časovnemu pasu brskalnika."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Omejitve",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Preden ga vklopite",
-              "text": "Skripti tečejo v stranski plošči. Tesna zanka blokira vmesnik, signal za prekinitev koraka pa je ne more prekiniti."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Brez vtičnic (`http`/`net`/`dns`), brez Pythona, brez SQLite, brez simbolnih povezav. Za HTTP uporabite `curl` ali `fetch`.",
-                "Izhod, viden modelu, je omejen na 2000 vrstic / 50 KB; daljše besedilo se zapiše v `tmp/` in pot se sporoči.",
-                "`tmp/` je začasna mapa: skrita pred Datotekami, omembami, predogledom in varnostnimi kopijami, vnose, starejše od sedmih dni, pa ob zagonu počisti.",
-                "Strukturnega proračuna ni: poleg pomnilnika brskalnika je edina trda omejitev `timeoutMs`, ki ga podate.",
-                "Skripti so izolirani od `chrome.*`, dostop do omrežja pa je po zasnovi neomejen. Skript obravnavajte kot klic orodja in preglejte, kaj počne."
-              ]
             }
           ]
         }

@@ -4,8 +4,11 @@ import {
   formatPageContext,
   formatPageContextForModel,
   isPageContextAttachment,
+  mergePageContextAttachment,
+  pageContextTabId,
   type PageContext,
 } from '@/lib/conversation/page-context';
+import type { TextAttachment } from '@/types';
 
 const CONTEXT: PageContext = {
   tabId: 42,
@@ -81,5 +84,81 @@ describe('buildPageContextAttachment', () => {
         preview: 'hello',
       }),
     ).toBe(false);
+  });
+});
+
+describe('pageContextTabId', () => {
+  it('reads the tab id back out of the rendered block', () => {
+    expect(pageContextTabId(buildPageContextAttachment('id-1', CONTEXT, 'Page'))).toBe(42);
+  });
+
+  it('answers for the persisted shape, not just for what this build builds', () => {
+    // A draft written by an older build is just the stored record; the tab id
+    // has always been the first line, so it must survive a round trip through
+    // storage rather than only exist in memory.
+    const stored: TextAttachment = {
+      id: 'id-1',
+      kind: 'page-context',
+      mediaType: 'text/plain',
+      content: 'tabId: 7\ntitle: Old\nexample\nurl: https://example.com',
+      preview: 'Old',
+    };
+    expect(pageContextTabId(stored)).toBe(7);
+  });
+
+  it('answers null for anything that is not a page context', () => {
+    const text: TextAttachment = {
+      id: 'x',
+      mediaType: 'text/plain',
+      content: 'tabId: 7',
+      preview: 'tabId: 7',
+    };
+    expect(pageContextTabId(text)).toBeNull();
+  });
+});
+
+describe('mergePageContextAttachment', () => {
+  const other = buildPageContextAttachment('id-2', { ...CONTEXT, tabId: 43 }, 'Page');
+
+  it('appends a page context nobody else names', () => {
+    const merged = mergePageContextAttachment([other], buildPageContextAttachment('a', CONTEXT, 'Page'));
+    expect(merged.map((item) => item.id)).toEqual(['id-2', 'a']);
+  });
+
+  it('replaces the chip for the same tab instead of showing the page twice', () => {
+    const older = buildPageContextAttachment('old', CONTEXT, 'Page');
+    const newer = buildPageContextAttachment(
+      'new',
+      { ...CONTEXT, url: 'https://example.com/next' },
+      'Page',
+    );
+
+    const merged = mergePageContextAttachment([older], newer);
+
+    // One page, one chip: the identity block must not appear twice in a prompt,
+    // and the newest read wins because the tab may have navigated since.
+    expect(merged).toHaveLength(1);
+    expect(merged[0]!.id).toBe('new');
+    expect(merged[0]!.content).toContain('/next');
+  });
+
+  it('keeps the position of the replaced chip and every other attachment', () => {
+    const older = buildPageContextAttachment('old', CONTEXT, 'Page');
+    const text: TextAttachment = {
+      id: 'text',
+      mediaType: 'text/plain',
+      content: 'hello',
+      preview: 'hello',
+    };
+
+    const merged = mergePageContextAttachment([older, text], buildPageContextAttachment('new', CONTEXT, 'Page'));
+
+    expect(merged.map((item) => item.id)).toEqual(['new', 'text']);
+  });
+
+  it('appends text attachments without touching page contexts', () => {
+    const page = buildPageContextAttachment('page', CONTEXT, 'Page');
+    const text: TextAttachment = { id: 't', mediaType: 'text/plain', content: 'x', preview: 'x' };
+    expect(mergePageContextAttachment([page], text).map((item) => item.id)).toEqual(['page', 't']);
   });
 });

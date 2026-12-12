@@ -26,11 +26,18 @@
  * tool image on every turn, so a model that cannot see would otherwise have every
  * old screenshot described again, forever.
  *
+ * One rule sits outside that table: a **user attachment** is a file, and the
+ * prompt always names its path (`[image: /tmp/attach-…png]`) — next to the pixels
+ * when they are sent, appended to whatever text replaces them when they are not.
+ * Every decision above may change what the model sees; none of them may make the
+ * file unreachable.
+ *
  * The mechanics of finding and rewriting images live in
  * `./prompt-image-surgery`; this module never touches an array.
  */
 
 import type { ModelMessage } from 'ai';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import type {
   ImageCapability,
   ImageDescription,
@@ -298,6 +305,43 @@ async function classifySlots(
 }
 
 /**
+ * Where an attachment's bytes really are, as the model should spell it.
+ *
+ * A user attachment is a file in the shared library, and the transcript keeps a
+ * `lumo-file:` pointer instead of a copy of the bytes. The model may therefore
+ * be handed the path even when it is *not* handed the image: it can re-read the
+ * file with `file_read`, `ls` it, or hand it to any other tool. That is the one
+ * fact that must survive every other decision here — scope, budget, capability
+ * and protocol all change what the model sees, none of them change where the
+ * file is.
+ *
+ * A tool screenshot (`lumo-blob:`) gets nothing: the path was the model's own
+ * input to the tool call, and a legacy inline data URL never had one.
+ */
+function attachmentLocation(slot: { payload: string }): string | undefined {
+  const path = parseFileRef(slot.payload);
+  return path === undefined ? undefined : `[image: ${path}]`;
+}
+
+/**
+ * Add the attachment's path to one outcome.
+ *
+ * A `file` outcome carries it as a note part (the image block itself cannot
+ * hold text); every text outcome appends it on its own line, so an omitted or
+ * undescribed image still leaves the model with something it can act on.
+ */
+function withLocation(outcome: ImageOutcome, location: string | undefined): ImageOutcome {
+  if (!location) return outcome;
+  if (outcome.kind === 'text') return { kind: 'text', text: `${outcome.text}\n${location}` };
+  if (outcome.kind === 'file') {
+    return { ...outcome, note: outcome.note ? `${location}\n${outcome.note}` : location };
+  }
+  // `keep` only survives for an inline payload that needed no rewrite, which a
+  // reference never is: resolving one always produces different bytes.
+  return outcome;
+}
+
+/**
  * Index of the first message whose tool images are still inside the window.
  *
  * Anchored on user messages because that is the only turn boundary a
@@ -350,6 +394,9 @@ export async function projectPromptImages({
 
   const resolved = await resolveSlots(slots, source);
   const outcomes = await classifySlots(resolved, limits, { describe, resize }, signal);
-  const plans: ImagePlan[] = slots.map((slot, index) => ({ slot, outcome: outcomes[index]! }));
+  const plans: ImagePlan[] = slots.map((slot, index) => ({
+    slot,
+    outcome: withLocation(outcomes[index]!, attachmentLocation(slot)),
+  }));
   return applyImageOutcomes(canonical, plans);
 }

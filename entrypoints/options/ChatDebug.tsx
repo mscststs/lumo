@@ -527,7 +527,7 @@ export function ChatDebugPage() {
   };
 
   // The request the last turn sent, from session storage. The derived sections
-  // (rules, capability index, programmatic strategy, skills, runtime context)
+  // (rules, capability index, shell strategy, skills, runtime context)
   // are never persisted, so this record is the only view of them.
   const [request, setRequest] = useState<TurnRequest | null>(null);
   useEffect(() => {

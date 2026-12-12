@@ -9,7 +9,15 @@
  * background service worker, the side panel and the tests all consume the same
  * definitions. Adding an action means adding one entry here plus the two i18n
  * keys it names — nothing else needs to change.
+ *
+ * The two key kinds live in different places because of *who reads them*: a
+ * title is rendered by the worker's context menu, so it belongs to the `menu`
+ * section the worker bundles statically (`lib/platform/worker-copy.ts`); a prompt is
+ * written into the composer by the panel, so it belongs to `sidebar` and is
+ * resolved through i18next there.
  */
+
+import type { MenuLabelKey } from '@/lib/platform/worker-copy';
 
 /**
  * Where the action draws its payload from. This maps 1:1 onto the
@@ -21,8 +29,13 @@ export interface QuickActionDefinition {
   /** Stable id. Doubles as the `chrome.contextMenus` item id. */
   id: string;
   scope: QuickActionScope;
-  /** i18n key for the menu item label, relative to `sidebar.contextMenu`. */
-  titleKey: string;
+  /**
+   * Key of the menu item label, in the top-level `menu` section.
+   *
+   * Typed off the English bundle, so a label the worker could not render is a
+   * compile error rather than an item that silently disappears from the menu.
+   */
+  titleKey: MenuLabelKey;
   /**
    * i18n key for the prompt written into the chat input, relative to
    * `sidebar.quickActionPrompt`. Omitted for actions that only open the panel
@@ -157,12 +170,12 @@ export function quickActionsForScope(scope: QuickActionScope): QuickActionDefini
   return QUICK_ACTIONS.filter((action) => action.scope === scope);
 }
 
-/** Full i18n path for an action's menu label. */
-export function quickActionTitlePath(action: QuickActionDefinition): string {
-  return `sidebar.contextMenu.${action.titleKey}`;
-}
-
-/** Full i18n path for an action's chat prompt, when it has one. */
+/**
+ * Full i18n path for an action's chat prompt, when it has one.
+ *
+ * Read by the side panel, which is why it is a path: the panel has i18next and
+ * resolves it in whatever language it is rendering.
+ */
 export function quickActionPromptPath(action: QuickActionDefinition): string | undefined {
   return action.promptKey ? `sidebar.quickActionPrompt.${action.promptKey}` : undefined;
 }

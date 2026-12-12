@@ -1,4 +1,6 @@
 import { isToolUIPart } from '@/lib/conversation/message-parts';
+import { useImageRefUrl } from '@/lib/hooks/use-image-ref-url';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import { MessageResponse } from '@/components/ai-elements/message';
 import { Tool } from '@/components/ai-elements/tool';
 import { Reasoning } from '@/components/ai-elements/reasoning';
@@ -75,21 +77,7 @@ export function MessagePartList({
 
           case 'file':
             if (!part.mediaType.startsWith('image')) return null;
-            return (
-              <img
-                key={key}
-                src={part.url}
-                alt={part.filename ?? ''}
-                // Explicit box: the CSS size alone cannot reserve space before
-                // the attachment blob decodes, so a 20-image message reflowed
-                // the transcript once per image.
-                width={80}
-                height={80}
-                loading="lazy"
-                decoding="async"
-                className="h-20 w-20 rounded object-cover"
-              />
-            );
+            return <MessageImage key={key} imageRef={part.url} filename={part.filename} />;
 
           // `step-start`, sources and data parts carry no sidebar-visible content.
           default:
@@ -97,5 +85,41 @@ export function MessagePartList({
         }
       })}
     </>
+  );
+}
+
+/**
+ * One image part of a message.
+ *
+ * The part carries a reference — `lumo-file:` for a user attachment (the bytes
+ * live in the shared library, which is what lets the model and the shell reach
+ * the same file), `lumo-blob:` for a screenshot — or, in a record from before
+ * that rule, the payload itself. All three resolve here, so the render path does
+ * not care which one it got.
+ */
+function MessageImage({ imageRef, filename }: { imageRef: string; filename?: string }) {
+  const state = useImageRefUrl(imageRef);
+  const path = parseFileRef(imageRef);
+
+  if (state.status !== 'ready') {
+    // Fixed box: the transcript must not reflow when the bytes arrive, and a
+    // file that is gone has to occupy the same slot as one that is loading.
+    return <div className="h-20 w-20 rounded bg-muted" title={path ?? filename} />;
+  }
+
+  return (
+    <img
+      src={state.url}
+      alt={filename ?? ''}
+      title={path ?? filename}
+      // Explicit box: the CSS size alone cannot reserve space before the
+      // attachment blob decodes, so a 20-image message reflowed the transcript
+      // once per image.
+      width={80}
+      height={80}
+      loading="lazy"
+      decoding="async"
+      className="h-20 w-20 rounded object-cover"
+    />
   );
 }

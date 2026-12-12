@@ -1,64 +1,44 @@
 import { describe, expect, it } from 'vitest';
-import { groupArticles } from '@/entrypoints/options/docs/groups';
-import type { DocPage } from '@/entrypoints/options/docs/types';
+import { groupBySections } from '@/entrypoints/options/docs/groups';
+import type { DocPage, DocsSectionRef } from '@/entrypoints/options/docs/types';
 
 /**
  * The contents page's grouping rule, tested away from the DOM.
  *
- * The rule is small but it decides the shape of the page, and the two cases that
- * do not occur in the shipped bundles today — a guide whose overview is not
- * listed first, and a `group` pointing at an article this bundle does not ship —
- * are exactly the ones a future content edit can introduce.
+ * `scripts/i18n/docs-check.mjs` rejects a bundle whose sections and article list
+ * disagree, so the cases below are the ones only the runtime can meet: a bundle
+ * written before sections existed, and a stale id that the build gate never saw.
  */
 
-const article = (id: string, group?: string): DocPage =>
-  ({ id, title: id, summary: `${id} summary`, group, sections: [] }) as DocPage;
+const article = (id: string, landing?: true): DocPage =>
+  ({ id, title: id, summary: `${id} summary`, landing, sections: [] }) as DocPage;
+
+const section = (id: string, docIds: string[]): DocsSectionRef =>
+  ({ id, title: id, docIds }) as DocsSectionRef;
 
 describe('grouping the manual contents', () => {
-  it('puts a guide under its overview, in bundle order', () => {
-    const groups = groupArticles([
-      article('guide'),
-      article('guide-part-2', 'guide'),
-      article('solo'),
-    ]);
+  it('lists articles under their section, in the declared order', () => {
+    const groups = groupBySections(
+      [article('overview', true), article('b'), article('a'), article('c')],
+      [section('two', ['a']), section('one', ['b', 'c'])],
+    );
 
-    expect(groups).toHaveLength(2);
-    expect(groups[0]?.head?.id).toBe('guide');
-    expect(groups[0]?.entries.map((entry) => entry.id)).toEqual(['guide-part-2']);
-    expect(groups[1]).toEqual({ head: null, entries: [article('solo')] });
+    expect(groups.map((group) => group.title)).toEqual(['two', 'one']);
+    expect(groups[1]?.entries.map((entry) => entry.id)).toEqual(['b', 'c']);
   });
 
-  it('leads with the overview even when the bundle lists a part first', () => {
-    const groups = groupArticles([article('guide-part-2', 'guide'), article('guide')]);
+  it('keeps the landing article out of the list and never heads an empty section', () => {
+    const groups = groupBySections(
+      [article('overview', true), article('a')],
+      [section('empty', []), section('real', ['a', 'missing'])],
+    );
 
-    expect(groups[0]?.head?.id).toBe('guide');
-    expect(groups[0]?.entries.map((entry) => entry.id)).toEqual(['guide-part-2']);
+    expect(groups.map((group) => group.entries.map((entry) => entry.id))).toEqual([['a']]);
   });
 
-  it('renders a single article on its own, with no heading to duplicate it', () => {
-    const groups = groupArticles([article('solo')]);
+  it('falls back to one untitled group for an edition written before sections', () => {
+    const groups = groupBySections([article('a'), article('b')], undefined);
 
-    expect(groups).toEqual([{ head: null, entries: [article('solo')] }]);
-  });
-
-  it('keeps an article standalone when its group names something unshipped', () => {
-    const groups = groupArticles([article('orphan', 'missing'), article('solo')]);
-
-    expect(groups.map((group) => group.head)).toEqual([null, null]);
-    expect(groups[0]?.entries.map((entry) => entry.id)).toEqual(['orphan']);
-  });
-
-  it('starts a guide where its first part appears, with the overview leading it', () => {
-    const groups = groupArticles([
-      article('guide-part-2', 'guide'),
-      article('solo'),
-      article('guide'),
-    ]);
-
-    expect(groups.map((group) => group.head?.id ?? group.entries[0]?.id)).toEqual([
-      'guide',
-      'solo',
-    ]);
-    expect(groups[0]?.entries.map((entry) => entry.id)).toEqual(['guide-part-2']);
+    expect(groups).toEqual([{ title: null, entries: [article('a'), article('b')] }]);
   });
 });

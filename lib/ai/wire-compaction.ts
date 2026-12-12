@@ -35,6 +35,7 @@ import {
   measureModelMessageChars,
   measureModelMessagesChars,
 } from '@/lib/prompt/size';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import type { UnifiedReasoningEffort } from '@/lib/ai/reasoning-effort';
 
 /** Thresholds and continuity state for one in-memory fold. */
@@ -87,6 +88,20 @@ function wireContentParts(message: ModelMessage): WireContentPart[] {
 }
 
 /**
+ * One wire part as summary text.
+ *
+ * An attachment's path is part of what the summarizer has to know: the prompt
+ * names it (`[image: /tmp/attach-…png]`), and a summary that drops it would leave
+ * the next turn with an image nothing can re-open.
+ */
+function wirePartText(part: WireContentPart): string {
+  if (part.type === 'text') return part.text ?? '';
+  const data = (part as { data?: unknown }).data as { type?: string; url?: unknown } | undefined;
+  const path = data?.type === 'url' ? parseFileRef(String(data.url)) : undefined;
+  return path ? `[image: ${path}]` : '[image]';
+}
+
+/**
  * Flatten wire messages to text so the summarizer continues nothing.
  * Mirrors the stored-message serializer in `lib/compaction.ts`.
  */
@@ -96,9 +111,7 @@ function serializeWireForSummary(messages: readonly ModelMessage[]): string {
     if (message.role === 'system') continue;
 
     if (message.role === 'user') {
-      const text = wireContentParts(message)
-        .map((part) => (part.type === 'text' ? part.text ?? '' : '[image]'))
-        .join('');
+      const text = wireContentParts(message).map(wirePartText).join('');
       if (text) blocks.push(`[User]: ${text}`);
       continue;
     }

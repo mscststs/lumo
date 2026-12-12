@@ -19,7 +19,7 @@
  *
  * This module is deliberately light: it owns the tool's declaration and result
  * shape, while the interpreter lives behind those dynamic imports. `lib/ai/chat.ts`
- * imports this file for the programmatic tool set, so a static import of either
+ * imports this file for the shell tool set, so a static import of either
  * runtime would put the whole interpreter in the side panel for users who never
  * enable the feature.
  */
@@ -30,7 +30,7 @@ import { mcpToModelOutput } from '@/lib/mcp/registry';
 import type { ShellResult } from './runtime/execute';
 import type { ShellEngine } from './engine';
 import {
-  PROGRAMMATIC_FILE_TOOLS,
+  SHELL_FILE_TOOLS,
   SHELL_INPUT_SCHEMA,
   shellToolDescription,
   SHELL_TOOL_NAME,
@@ -38,7 +38,7 @@ import {
 } from './descriptor';
 
 export {
-  PROGRAMMATIC_FILE_TOOLS,
+  SHELL_FILE_TOOLS,
   SHELL_INPUT_SCHEMA,
   SHELL_TOOL_DESCRIPTION,
   shellToolDescription,
@@ -62,7 +62,7 @@ export function buildProgrammaticToolSet(
   engine: ShellEngine = 'just-bash',
 ): ToolSet {
   const picked: ToolSet = {};
-  for (const name of PROGRAMMATIC_FILE_TOOLS) {
+  for (const name of SHELL_FILE_TOOLS) {
     const fileTool = allTools[name];
     if (fileTool) picked[name] = fileTool;
   }

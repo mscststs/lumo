@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Mwongozo",
   "title": "Mwongozo",
-  "description": "Miongozo ya vipengele, mikataba ya uunganishaji na mipaka iliyo nyuma yao.",
+  "description": "Jinsi inavyofanya kazi na jinsi ya kurekebisha hitilafu.",
   "indexLabel": "Yaliyomo",
   "backLabel": "Mwongozo",
   "relatedLabel": "Vinavyohusiana",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Chanzo",
+  "copyLabel": "Nakili",
+  "copiedLabel": "Imenakiliwa",
+  "versionNotice": "Toleo jipya zaidi la mwongozo huu linatafsiriwa; hili ni toleo lililotangulia.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Anza",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Uwezo",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Mipaka",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Watengenezaji",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Endesha kivinjari",
+      "summary": "Soma kurasa, bofya, jaza fomu, chunguza maombi, endesha skripti. Paneli inapofungwa, kazi huendelea.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Mwongozo wa Lumo",
+              "title": "Endesha kivinjari",
+              "subtitle": "Soma kurasa, bofya, jaza fomu, chunguza maombi, endesha skripti. Paneli inapofungwa, kazi huendelea.",
+              "actions": [
+                {
+                  "label": "Ongeza modeli",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Anza haraka",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Inachofanya",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Soma kurasa",
+                  "text": "Soma maudhui ya ukurasa kwa muhtasari, tafsiri na majedwali. Chagua maandishi au picha ili kuuliza kuhusu yake.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Endesha kurasa",
+                  "text": "Bofya, jaza fomu na kamilisha kazi kwenye vichupo mbalimbali. Kila wito hunakiliwa kwenye mazungumzo.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Unganisha zana",
+                  "text": "Seti tano za zana za kivinjari zilizojengewa ndani, pamoja na seva za MCP za nje, viendelezi vingine na zana zinazotolewa na ukurasa.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Hifadhi ujuzi",
+                  "text": "Hifadhi utaratibu kama faili ya ujuzi na uendeshe tena kwa sentensi moja.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Ingizo na muktadha",
+                  "text": "Viambatisho, marejeo ya @ na amri za mkwaju. Maandishi marefu hubadilika kuwa kiambatisho kiotomatiki.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Utatuzi",
+                  "text": "Tafuta sababu kwa dalili: uthibitishaji, muktadha kujaa, miito ya zana iliyoshindikana, majibu ya nyuma yaliyokatizwa.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tofauti na paneli za pembeni za AI nyingine",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Huendesha ukurasa.** Bofya vitufe, jaza fomu, badilisha vichwa vya maombi. Kila wito wa zana, hoja zake na matokeo yake huonekana kwenye mazungumzo, na kusimamisha kunawezekana wakati wowote.",
+                "**Kazi huendelea paneli inapofungwa.** Arifa hutumwa jibu linapokamilika, na aikoni ya upau wa zana huonyesha ni majibu mangapi yanayoendelea.",
+                "**Huunganisha viendelezi vingine.** Viendelezi vingine hutoa zana kwa Lumo kupitia huduma ya kiendelezi. [Huduma ya kiendelezi](#docs/extension-service)",
+                "**Kurasa zinaweza kutoa zana.** Ukurasa wa WebMCP husajili zana zake kwa Lumo. [Unganisha zana](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mifano ya maagizo",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Fupisha ukurasa",
+                  "text": "Fupisha ukurasa huu kwa hoja tano na upendekeze hatua moja."
+                },
+                {
+                  "label": "Jaza fomu kwenye vichupo",
+                  "text": "Kamilisha fomu ya kujisajili kwenye vichupo hivi vitatu. Tumia taarifa zilizo kwenye faili zangu, niulize kuhusu chochote kisichoeleweka, na usimame kabla ya kuwasilisha."
+                },
+                {
+                  "label": "Chunguza ombi",
+                  "text": "Ombi la sasa hivi limerudisha 401. Litafute, angalia vichwa na vidakuzi, na uniambie lilikosea wapi."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Maswali yanayoulizwa mara kwa mara",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Je, ninahitaji ufunguo wa API?",
+                  "answer": "Ndiyo. Ongeza kwanza mtoa huduma wa modeli: inayooana na OpenAI, OpenAI Responses, Anthropic, Gemini au lango lako mwenyewe."
+                },
+                {
+                  "question": "Ni vivinjari vipi vinavyoungwa mkono?",
+                  "answer": "Chrome na Edge. Firefox inaweza kujengwa kutoka msimbo chanzo, lakini jibu husimama paneli inapofungwa."
+                },
+                {
+                  "question": "Je, inaweza kubofya vibaya kwenye ukurasa wangu?",
+                  "answer": "Kila wito wa zana, hoja zake na matokeo yake huonyeshwa kwenye mazungumzo; kusimamisha kunawezekana wakati wowote na kikomo cha hatua za zana kinaweza kupunguzwa. Kwa kuwasilisha, kulipa au kufuta, omba ithibitishe kwanza."
+                },
+                {
+                  "question": "Data yangu huhifadhiwa wapi?",
+                  "answer": "Mazungumzo, faili na mipangilio huhifadhiwa kwenye hifadhi ya kiendelezi katika kivinjari hiki na yanaweza kuhamishwa. Maudhui yanayotumwa kwa modeli hupitia mtoa huduma uliyeweka."
+                },
+                {
+                  "question": "Je, kuna kikomo kwa ujuzi?",
+                  "answer": "Ujuzi huchukua mstari mmoja wa faharasa kwenye kidokezo na husomwa kikamilifu unapotumika tu, hivyo idadi ya ujuzi huathiri muktadha kidogo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Wigo",
+              "text": "Mkataba wa uunganishaji uko kwenye [Huduma ya kiendelezi · uundaji](#docs/extension-service-dev); hitilafu zimefafanuliwa kwenye [Mipaka na utatuzi](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Anza haraka",
+      "summary": "Sakinisha kiendelezi, ongeza modeli, tuma ujumbe wa kwanza.",
+      "sections": [
+        {
+          "heading": "Usanidi",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Sakinisha kiendelezi",
+                  "detail": "Sakinisha kutoka Chrome Web Store au Edge Add-ons na bandika aikoni kwenye upau wa zana."
+                },
+                {
+                  "title": "Fungua paneli",
+                  "detail": "Bofya aikoni ya upau wa zana. Kwa chaguo-msingi kuna mazungumzo moja kwa kila dirisha; kwa mazungumzo tofauti kwa kila kichupo, weka “Ubinafsishaji → Wigo wa paneli ya pembeni” kuwa “Kichupo”."
+                },
+                {
+                  "title": "Ongeza modeli",
+                  "detail": "Nenda kwenye “Mipangilio ya Lumo → Modeli → Ongeza mtoa huduma”. Chagua itifaki, weka mwisho na ufunguo wa API, kisha bofya “Leta modeli” ili kuchagua modeli."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kuchagua itifaki",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Itifaki",
+                "Wakati wa kuitumia"
+              ],
+              "rows": [
+                [
+                  "Inayooana na OpenAI (Chat)",
+                  "Huduma za upitishaji, lango zinazojihudumia, proksi za ndani, na miisho inayooana kama OpenRouter au Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "API ya Responses ya OpenAI, pamoja na wito wa zana na mawazo."
+                ],
+                [
+                  "Anthropic",
+                  "API rasmi ya Claude."
+                ],
+                [
+                  "Google Gemini",
+                  "API rasmi ya Gemini, yenye muktadha mrefu na ingizo la picha."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Mtoa huduma mmoja anaweza kuwa na modeli kadhaa, kila moja ikiwa na dirisha lake la muktadha na kiwango chake cha jitihada za kufikiri. Modeli iliyochaguliwa kwenye orodha kunjuzi hutumika kwa jibu lifuatalo."
+            }
+          ]
+        },
+        {
+          "heading": "Mifano ya maagizo",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Mwelekeze modeli",
+                  "text": "Eleza unachoweza kufanya sasa hivi: niko kwenye ukurasa upi na zana zipi zinapatikana."
+                },
+                {
+                  "label": "Endesha kazi",
+                  "text": "Badilisha jedwali la ukurasa huu kuwa Markdown, lihifadhi kama data.md, na uripoti vichwa na idadi ya safu."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bila modeli",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Paneli inaposema “hakuna modeli iliyowekwa”, tumia kitufe kilicho karibu nayo kufungua mipangilio ya modeli. Bila modeli hakuna kinachoweza kutumwa; vitendo vya menyu ya muktadha huandika maudhui yao kwenye ingizo pekee."
+            }
+          ]
+        },
+        {
+          "heading": "Hitilafu za kawaida",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: angalia ufunguo wa API, mwisho na salio la akaunti.",
+                "404 au “modeli haipatikani”: kitambulisho cha modeli hakilingani na mtoa huduma; tumia “Leta modeli” kuichagua tena.",
+                "Muktadha umejaa: washa ubanuaji, endesha `/compact`, au badilisha kwenda modeli yenye dirisha kubwa la muktadha.",
+                "Matatizo mengine yamefafanuliwa kwenye [Mipaka na utatuzi](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Vipengele vya mazungumzo",
+      "summary": "Ingizo, vidhibiti vya jibu, muktadha na historia.",
+      "sections": [
+        {
+          "heading": "Ingizo",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter hutuma. Chini ya “Ubinafsishaji → Kitufe cha kutuma” hilo linaweza kubadilishwa kuwa kitufe chochote cha kubadilisha + Enter.",
+                "Picha: buruta ndani, bandika, au chagua kupitia kitufe cha kuambatisha. Modeli isiyo na uoni hutumia OCR kiotomatiki.",
+                "Faili: buruta ndani ya paneli, au andika `@` na uchague faili iliyohifadhiwa.",
+                "Kurasa: andika `@` na uchague kichupo ili kutumia ukurasa huo kama muktadha.",
+                "Amri: andika `/` kwa amri za kudumu na misemo maalum.",
+                "Maandishi marefu: chochote kinachozidi urefu uliowekwa hubadilika kuwa kiambatisho cha maandishi na hakijazi ingizo."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Vidhibiti vya jibu",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Simamisha**: hukatiza utengenezaji; kilichotengenezwa tayari hubaki.",
+                "**Jaribu tena**: huendesha swali lile lile tena.",
+                "**Hariri na tuma tena**: badilisha swali na uendeshe tena kuanzia ujumbe huo.",
+                "**Foleni**: tuma wakati jibu linaendelea. Kwa chaguo-msingi ujumbe huingizwa baada ya wito ujao wa zana kumalizika; unaweza pia kukatiza mara moja.",
+                "**Matoleo**: majibu yaliyozalishwa upya huhifadhiwa yote na yanaweza kubadilishwa kati yao."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Muktadha na matumizi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Mduara ulio juu ya ingizo huonyesha matumizi ya muktadha. Karibu na kikomo, historia ya zamani hubanwa kuwa muhtasari.",
+                "Endesha `/compact` kubanua mara moja; kigawanyo huonyesha mahali ilipofanyika.",
+                "Matumizi ya tokeni yanaweza kuwashwa chini ya “Ubinafsishaji → Upau wa zana wa ujumbe”, yakionyesha ingizo, matokeo, kusoma akiba na mawazo."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Akiba na uhifadhi wa ubanuaji huwekwa chini ya “Utekelezaji → Ubanuaji wa muktadha”. Kwa kazi ndefu, banua mapema badala ya kuchelewa."
+            }
+          ]
+        },
+        {
+          "heading": "Historia",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Fungua historia juu; inaungwa mkono utafutaji na kufuta. Mazungumzo yanayoendelea nyuma yametiwa alama.",
+                "Kila paneli huhifadhi rasimu yake, hivyo kubadilisha vichupo au kufungua paneli tena hakupotezi rasimu.",
+                "Futa historia na faili chini ya “Kuhusu → Hifadhi”, ambayo pia huonyesha matumizi halisi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Jibu huchukua muda gani",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Jibu moja linaweza kuita zana mara nyingi; kikomo huwekwa chini ya “Utekelezaji → Kikomo cha hatua za zana”. Kinapofikiwa, jibu husimama na huhifadhi kilichokamilika."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kazi mara nyingi hujumuisha makumi ya miito ya zana. Kikomo hudhibiti gharama na muda wa utekelezaji."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Soma ukurasa",
+      "summary": "Soma maudhui kupitia menyu ya muktadha na marejeo ya ukurasa.",
+      "sections": [
+        {
+          "heading": "Menyu ya muktadha",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Mahali pa kubofya",
+                "Vitendo"
+              ],
+              "rows": [
+                [
+                  "Sehemu tupu ya ukurasa",
+                  "Fupisha ukurasa, tafsiri ukurasa, toa hoja muhimu, toa data iliyopangwa, eleza ukurasa"
+                ],
+                [
+                  "Maandishi yaliyochaguliwa",
+                  "Uliza kuhusu, tafsiri, eleza au fupisha maandishi yaliyochaguliwa"
+                ],
+                [
+                  "Picha",
+                  "Uliza kuhusu picha, eleza picha, toa maandishi yake"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Matokeo huonekana kwenye paneli. Maudhui yanayoweza kujibiwa moja kwa moja hutumwa; chochote kinachohitaji maelezo zaidi kutoka kwako huandikwa kwenye ingizo kwanza."
+            }
+          ]
+        },
+        {
+          "heading": "Inachosoma",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo husoma picha ya ufikivu ya ukurasa: majina ya vitufe, lebo za ingizo na malengo ya viungo."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Vipengele hubaki vikipatikana baada ya kusogeza au kupanga upya: rejeleo hufungwa upya kwa kipengele, si kwa viwianishi visivyobadilika."
+            }
+          ]
+        },
+        {
+          "heading": "Marejeo ya ukurasa",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Andika `@` na uchague kichupo ili kutumia ukurasa huo kwa jibu hili.",
+                "Mazungumzo mapya hujumuisha ukurasa wa sasa kwa chaguo-msingi; zima chini ya “Ubinafsishaji → Ambatisha kichupo kwenye ingizo”.",
+                "Faili na picha zinaweza kuburutwa ndani kama muktadha."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Picha",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Modeli yenye uoni husoma picha moja kwa moja. Bila hiyo, chagua modeli ya uoni chini ya “Utambuzi wa picha (OCR)” na picha hubadilishwa kuwa maelezo ya maandishi kwanza. Picha za skrini, mabango na majedwali yaliyopigwa picha vyote hufanya kazi."
+            }
+          ]
+        },
+        {
+          "heading": "Kurasa zisizoweza kusomwa",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Kurasa za `chrome://`, maduka ya viendelezi na kiona PDF kilichojengewa ndani haziruhusu skripti zinazodungwa. Maudhui yaliyo ndani ya iframe za asili tofauti kwa kawaida hayawezi kusomwa pia. Bandika maudhui kwenye mazungumzo badala yake."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Endesha ukurasa",
+      "summary": "Mibofyo, fomu na kazi kwenye vichupo mbalimbali, huku kila hatua ikinakiliwa.",
+      "sections": [
+        {
+          "heading": "Vitendo vinavyoungwa mkono",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Bofya, andika, chagua na sogeza, ukisubiri kipengele kionekane kabla ya kuendelea.",
+                "Badilisha kati ya vichupo ili kukamilisha mtiririko unaovuka kurasa.",
+                "Chunguza na ubadilishe maombi ya mtandao: zuia kwa URL, badilisha muelekeo na vichwa vya maombi.",
+                "Iga ingizo halisi, soma mti wa ufikivu, piga picha za skrini za ukurasa mzima, badilisha hali ya kifaa na mtandao.",
+                "Dhibiti vipakuliwa, alamisho, historia na vidakuzi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kinachonakiliwa",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kila wito wa zana hunakiliwa kwenye mazungumzo pamoja na hoja zake, matokeo na hitilafu.",
+                "Simamisha hukatiza utekelezaji mara moja; vitendo vilivyokamilika havirejeshwi.",
+                "Kipengele kinapokosekana, ukurasa umebadilika au ruhusa haipo, sababu huandikwa kwenye matokeo ya zana.",
+                "Kikomo cha hatua za zana kwa kila jibu huwekwa chini ya “Utekelezaji”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kuboresha matokeo",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Soma muundo wa ukurasa kabla ya kutenda.",
+                "Eleza hatua kwa mpangilio: jaza, kagua, kisha wasilisha, huku uwasilishaji ukitajwa tofauti.",
+                "Taja sehemu zipi inazoweza kuamua na zipi lazima iulize.",
+                "Hifadhi utaratibu unaorudiwa kama ujuzi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mifano ya maagizo",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Kamilisha mtiririko",
+                  "text": "Vichupo hivi vitatu ni mtiririko wa kujisajili. Soma kinachohitajika kwa kila ukurasa, kisha jaza kwa taarifa zilizo kwenye faili zangu. Orodhesha chochote kisichoeleweka na uniulize; simama kabla ya kuwasilisha."
+                },
+                {
+                  "label": "Tambua hitilafu",
+                  "text": "Ombi kwenye ukurasa huu limerudisha 500 wakati wa kupakia. Nasa vichwa vyake na mwili wa jibu, lirekebishe, lijaribu tena, na uniambie ulibadilisha nini."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mipaka",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo hutumia hali ya kuingia iliyopo ya kivinjari na haiwezi kupita captcha au ulinzi dhidi ya roboti. Vitendo vinavyolipa, kufuta au kuwasilisha huhitaji uthibitisho wakati vinaendelea. Kurasa za `chrome://` haziwezi kuendeshwa."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Unganisha zana",
+      "summary": "Seti tano za zana zilizojengewa ndani, pamoja na seva za MCP za nje, viendelezi vingine na zana zinazotolewa na kurasa.",
+      "sections": [
+        {
+          "heading": "Zana zilizojengewa ndani",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Seti ya zana",
+                "Inachojumuisha"
+              ],
+              "rows": [
+                [
+                  "Msingi wa kivinjari",
+                  "Vichupo, madirisha, alamisho, historia, vidakuzi, vipakuliwa"
+                ],
+                [
+                  "Mwingiliano wa ukurasa",
+                  "Maandishi ya ukurasa, picha ya ufikivu, mibofyo, fomu, picha za skrini, utekelezaji wa skripti"
+                ],
+                [
+                  "Kifuatiliaji cha mtandao",
+                  "Kunasa maombi, kuzuia na muelekeo kwa URL, vichwa vya maombi"
+                ],
+                [
+                  "Utatuzi wa hali ya juu",
+                  "Ingizo linaloigwa, mti wa ufikivu, picha za skrini za ukurasa mzima, uigaji wa kifaa na mtandao"
+                ],
+                [
+                  "Msimamizi wa faili",
+                  "Kusoma, kuandika, kuhariri na kuhakiki faili za kiendelezi"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Seva za MCP za nje",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "HTTP Streamable na SSE zote zinaungwa mkono; weka anwani ya seva ili kuunganisha.",
+                "Seva zinazohitaji kuingia hutumia OAuth 2.1. Bofya “Ingia”, kamilisha uidhinishaji kwenye kivinjari, na tokeni hujisasisha kiotomatiki.",
+                "Kichwa cha `Authorization` kinaweza kuwekwa moja kwa moja; kuingia kiotomatiki hakutumiki wakati huo.",
+                "Jinsi zana inavyotumika hutegemea kabisa maelezo ya seva."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Viendelezi vingine",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Unganisha viendelezi vingine kupitia huduma ya kiendelezi: kwa MCP, kiendelezi cha mtoa huduma kinaweza kukabidhi kazi zake kwa Lumo. Baada ya kusakinisha mtoa huduma, uongeze chini ya “MCP → Viendelezi”. [Huduma ya kiendelezi](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Zana zinazotolewa na kurasa",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ukurasa unaounga mkono WebMCP husajili zana zake kwa kivinjari. “MCP → WebMCP” huorodhesha zana zinazotolewa na kichupo cha sasa. Kichupo kinapofungwa, huondolewa."
+            }
+          ]
+        },
+        {
+          "heading": "Zana nyingi mno",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Zima seva ambazo hazitumiki; zana chache hupunguza uwezekano wa modeli kuchagua zana isiyofaa.",
+                "Zana za programu zinapowashwa, orodha hukunjwa kuwa `sh` moja na zana chache za faili; swichi iko chini ya “Utekelezaji”.",
+                "Kikomo cha hatua za zana kinaweza pia kupunguzwa."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Ujuzi na amri",
+      "summary": "Hifadhi utaratibu thabiti kama ujuzi na maneno yanayorudiwa kama amri.",
+      "sections": [
+        {
+          "heading": "Ujuzi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ujuzi ni folda iliyo na `SKILL.md` inayotaja jina lake, kusudi, wakati wa kuitumia na hatua. Kidokezo hubeba faharasa pekee; sehemu kuu husomwa ujuzi unapotumika."
+            }
+          ]
+        },
+        {
+          "heading": "Kusakinisha ujuzi",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Fungua kiolesura cha kuingiza",
+                  "detail": "“Faili → Ujuzi → Ingiza ujuzi”."
+                },
+                {
+                  "title": "Chagua chanzo",
+                  "detail": "ZIP, folda ya ndani, kudondosha, au anwani ya hazina ya GitHub."
+                },
+                {
+                  "title": "Kagua, kisha sakinisha",
+                  "detail": "Kiolesura cha kuingiza huorodhesha ujuzi uliopatikana, leseni yao na matokeo ya ukaguzi; chagua ili kusakinisha."
+                },
+                {
+                  "title": "Tumia",
+                  "detail": "Eleza kazi, au taja ujuzi kwa `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Amri",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Za kudumu: `/new` huanzisha mazungumzo, `/compact` hubanua muktadha, `/exit` hufunga paneli.",
+                "Maalum: chini ya “Amri”, weka kichocheo na maandishi inayopanuka kuwa, kwa mfano `/fy` kwa “tafsiri kwa Kichina”.",
+                "Amri za ujuzi: kila ujuzi hupata amri ya `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Wakati wa kuandika ujuzi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Hatua zile zile zinapohitaji kuelezwa mara ya pili, ziandike kama ujuzi. Taja ingizo, hatua na kile kinachhesabiwa kuwa kumekamilika; baada ya hapo sentensi moja inatosha, na kushiriki utaratibu mmoja ni wa kuaminika zaidi kuliko kunakili vidokezo."
+            }
+          ]
+        },
+        {
+          "heading": "Tahadhari",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Ujuzi unaweza kuelekeza modeli kutenda. Soma `SKILL.md` kabla ya kusakinisha na sakinisha vyanzo unavyoamini pekee. Futa ujuzi usioutumia tena chini ya “Faili → Ujuzi”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Mipaka na utatuzi",
+      "summary": "Tafuta sababu na suluhisho kwa dalili.",
+      "sections": [
+        {
+          "heading": "Matatizo ya kawaida",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Dalili",
+                "Sababu",
+                "Nini cha kufanya"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Ufunguo wa API si sahihi, mwisho si sahihi, au hakuna salio la akaunti",
+                  "Weka tena ufunguo wa API chini ya “Modeli” na uangalie anwani na salio"
+                ],
+                [
+                  "404 au “modeli haipatikani”",
+                  "Kitambulisho cha modeli hakilingani na mtoa huduma",
+                  "Ichague tena kwa “Leta modeli”, au fuata nyaraka za mtoa huduma"
+                ],
+                [
+                  "Muktadha umejaa",
+                  "Mazungumzo yanazidi dirisha la muktadha la modeli",
+                  "Washa ubanuaji, endesha `/compact`, au badilisha kwenda modeli yenye dirisha kubwa"
+                ],
+                [
+                  "Kikomo cha hatua za zana kimefikiwa",
+                  "Kazi ina hatua nyingi mno, au modeli hujirudia",
+                  "Pandisha kikomo, au gawanya kazi"
+                ],
+                [
+                  "Zana inaendelea kushindikana",
+                  "Ukurasa umebadilika, kipengele kiko nje ya skrini, au ruhusa haipo",
+                  "Panua matokeo ya zana ili kusoma hitilafu; soma ukurasa kabla ya kutenda"
+                ],
+                [
+                  "Picha haitumiki",
+                  "Modeli haina uoni na OCR imezimwa",
+                  "Chagua modeli ya uoni chini ya “Utambuzi wa picha (OCR)”"
+                ],
+                [
+                  "Kiendelezi huonyesha “uidhinishaji unahitajika”",
+                  "Lumo haijaidhinishwa kwenye kiendelezi cha mtoa huduma",
+                  "Bofya “Idhinisha” kwenye kadi na ukamilishe kwenye mtoa huduma"
+                ],
+                [
+                  "Jibu husimama paneli inapofungwa",
+                  "“Utekelezaji → Paneli ya pembeni inapofungwa” imewekwa kuwa “Katiza”",
+                  "Iweke kuwa “Endelea kuendesha”"
+                ],
+                [
+                  "Hakuna arifa kwa kazi ya nyuma",
+                  "Arifa zimewekwa kuwa “Kamwe”, au arifa za mfumo zimezimwa",
+                  "Weka “Arifu inapokamilika” kuwa “Nikiwa mbali” au “Kila wakati”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Visivyowezekana",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kurasa za `chrome://`, maduka ya viendelezi na kiona PDF kilichojengewa ndani haviwezi kusomwa.",
+                "Maudhui yaliyo ndani ya iframe za asili tofauti kwa kawaida hayawezi kusomwa.",
+                "Captcha, ulinzi dhidi ya roboti na kanuni za uendeshaji kiotomatiki zilizowekwa na tovuti hazipitwi.",
+                "Firefox haiwezi kuendesha kazi nyuma; jibu husimama paneli inapofungwa.",
+                "Skripti za zana za programu huendeshwa ndani ya paneli; mzunguko usio na mwisho huzuia kiolesura na hauwezi kusimamishwa."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Kazi ya nyuma inahitaji Chrome au Edge. Data, chelezo na kufuta ziko chini ya “Kuhusu”. Mkataba wa uunganishaji uko kwenye [Huduma ya kiendelezi · uundaji](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Huduma ya kiendelezi",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Huduma ya kiendelezi · uundaji",
       "summary": "Mkataba wa mawasiliano nyuma ya huduma za viendelezi: jumbe mbili za kusoma/kutenda kwenye L0, MCP ya kawaida juu ya Port ya runtime kwenye L1, na kanuni ambazo mtoa huduma lazima azishike.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts ni mtoa huduma wa kwanza uliojengwa juu ya mkataba huu: uchunguzi, usafirishaji wa Port wenye akiba, uso wa zana unaoendeshwa na sera, foleni ya idhini, ukaguzi na ukomo wa kiwango cha uandishi. [Tazama chanzo](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Zana za programu",
-      "summary": "Ganda moja badala ya makumi ya matamko ya zana: unganisha miito ya MCP kwa mabomba, weka matokeo ya kati kwenye faili, na andika kwa skripti sehemu zinazorudiwa.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Swichi hubadilisha nini",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Eneo",
-                "Imezimwa (chaguo-msingi)",
-                "Imewashwa"
-              ],
-              "rows": [
-                [
-                  "Orodha ya zana za modeli",
-                  "Kila zana ya MCP, moja kwa kila uwezo (`browser_tabs`, `page_snapshot`, …)",
-                  "Zana nne: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Seva za MCP",
-                  "Huitwa moja kwa moja na modeli",
-                  "Hufikiwa kama amri za ganda (`mcp call <tool>`)"
-                ],
-                [
-                  "Ujumuishaji",
-                  "Wito mmoja kwa wakati, kila tokeo hurudi kwa modeli",
-                  "Mabomba, vitanzi na skripti hukimbia kienyeji; tokeo pekee hurudi"
-                ],
-                [
-                  "Historia",
-                  "Inasomeka",
-                  "Inasomeka kwa njia zote mbili; mizunguko ya zamani hujirudia bila kubadilika"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Kuzima modi hurejesha orodha tambarare kwa usahihi. Modi ni sehemu ya alama ya mazungumzo, hivyo mzunguko kamwe hauendelezwi chini ya uso wa zana ambao haukuandikwa nao."
-            }
-          ]
-        },
-        {
-          "heading": "Kinachoboreshwa",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Mzunguko mmoja unaweza kuunganisha miito kadhaa bila kutumia safari ya kwenda na kurudi ya modeli kwa kila moja.",
-                "Uchujaji hufanyika kwenye ganda: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` na `wc` huweka mizigo mikubwa nje ya muktadha.",
-                "Matokeo hudumu. `mcp call … --output tmp/out.json` huandika kwenye maktaba ile ile ya faili inayotumiwa na zana za faili, hivyo amri inayofuata au mzunguko unaofuata unaweza kuisoma.",
-                "Vitanzi, majaribio upya na utendaji sambamba huandikwa kwa `node -e`, si kuombwa wito mmoja kwa wakati.",
-                "Kidokezo hubeba fahirisi ya uwezo badala ya skema kadhaa za zana, hivyo kuacha nafasi zaidi kwa mazungumzo."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Mifano",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Gundua zana, kisha soma skema yake pekee\nmcp find tabs\nmcp describe browser_tabs\n\n# Unganisha seva mbili na ubakize vichwa pekee\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Endesha miito huru kwa wakati mmoja\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Picha za skrini huenda kwenye faili; modeli huiona kwenye usomaji unaofuata\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Jinsi inavyoendeshwa",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Ganda ni just-bash. `node -e` hukimbiza JavaScript katika QuickJS iliyokusanywa kuwa WebAssembly. Vyote viwili hukimbia ndani ya paneli ya pembeni, si katika sanduku la mchanga la mbali; hakuna kinachopakiwa popote."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Mfumo wa faili ni maktaba ya faili ya kiendelezi yenyewe (IndexedDB). `/notes.md` kwenye ganda na `notes.md` kwenye `file_read` ni faili moja.",
-                "Ufikiaji wa mtandao hutumia ruhusa ya mwenyeji ya kiendelezi — ufikiaji sawa na ule wa seva ya MCP. Skripti haziwezi kugusa `chrome.*`.",
-                "Kitafsiri ni kipande tofauti, hupakiwa kwenye wito wa kwanza wa `sh`; kuacha modi ikiwa imezimwa hakugharimu chochote wakati wa kuanza.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, kumbukumbu zilizobanwa na zana za kawaida za maandishi zinapatikana. `TZ` hufuata eneo la saa la kivinjari."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Mipaka",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Kabla ya kuiwasha",
-              "text": "Skripti hukimbia kwenye paneli ya pembeni. Kitanzi kikali huzuia kiolesura, na ishara ya kusitisha ya mzunguko haiwezi kukikatiza."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Hakuna soketi (`http`/`net`/`dns`), hakuna Python, hakuna SQLite, hakuna viungo vya ishara. Tumia `curl` au `fetch` kwa HTTP.",
-                "Matokeo yanayoonekana kwa modeli yana kikomo cha mistari 2000 / KB 50; maandishi marefu huandikwa kwenye `tmp/` na njia yake huripotiwa.",
-                "`tmp/` ni ya muda: hufichwa kutoka kwa Faili, marejeo, onyesho na hifadhi rudufu, na maingizo ya zaidi ya siku saba hupunguzwa wakati wa kuanza.",
-                "Hakuna bajeti ya kimuundo: mbali na kumbukumbu ya kivinjari, kikomo pekee kigumu ni `timeoutMs` unayopitisha.",
-                "Skripti zimetengwa na `chrome.*`, lakini ufikiaji wa mtandao hauna kikomo kwa kusudi. Ichukulie skripti kama wito wa zana na ukague inachofanya."
-              ]
             }
           ]
         }

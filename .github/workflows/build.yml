@@ -56,6 +56,12 @@ jobs:
 
       - run: npm run build
 
+      # The worker's import closure must be static: Chrome rejects `import()` in a
+      # Service Worker, so a lazily loaded bundle there fails silently at runtime
+      # (that is how every locale's right-click menu became English). Only the
+      # built graph can be checked, hence the position after `build`.
+      - run: npm run check:background
+
       - uses: actions/upload-artifact@v6
         with:
           # One MV3 build feeds both store listings (Chrome Web Store and

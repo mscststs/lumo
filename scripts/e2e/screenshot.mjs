@@ -198,7 +198,7 @@ await evaluate(options, `(async () => {
       throughputVisibility: 'streaming',
       messageToolbar: { copy: 'all', regenerate: 'show', delete: 'all', usage: 'show', time: 'all' },
       compaction: { enabled: false, reserve: { unit: 'tokens', value: 0 }, keepRecentTokens: 0 },
-      programmaticTools: true, shellEngine: 'just-bash',
+      shellEngine: 'just-bash',
       turnNotification: 'never', closePanelBehavior: 'continue' },
   });
   return 'ok';

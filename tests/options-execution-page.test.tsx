@@ -81,7 +81,6 @@ const settings = {
   messageToolbar: { copy: 'all', regenerate: 'show', delete: 'all', usage: 'show', time: 'all' },
   compaction: { ...DEFAULT_COMPACTION_SETTINGS, enabled: true },
   turnNotification: DEFAULT_TURN_NOTIFICATION,
-  programmaticTools: true,
   shellEngine: 'just-bash',
   panelScope: 'window',
   panelNewTab: 'sync',
@@ -93,7 +92,6 @@ h.state = settings;
 afterEach(() => {
   cleanup();
   settings.compaction.enabled = true;
-  settings.programmaticTools = true;
   settings.panelScope = 'window';
   settings.panelNewTab = 'sync';
   h.theme = 'system';
@@ -105,7 +103,6 @@ const EXECUTION_KEYS = [
   'options.execution.compactionEnabled',
   'options.execution.compactionReserve',
   'options.execution.compactionKeepRecent',
-  'options.execution.programmaticTools',
   'options.execution.shellEngine',
 ];
 
@@ -149,21 +146,12 @@ describe('execution settings page', () => {
     expect(screen.queryByText('options.execution.runningBadge')).toBeNull();
   });
 
-  it('offers the shell backend select only while programmatic tools is on', async () => {
+  it('offers the shell backend as the only experimental row', async () => {
     render(<ExecutionSettingsPage />);
     await screen.findByRole('combobox', { name: 'options.execution.shellEngine' });
-
-    cleanup();
-    settings.programmaticTools = false;
-    render(<ExecutionSettingsPage />);
-    await screen.findByText('options.execution.programmaticTools');
-    expect(screen.queryByRole('combobox', { name: 'options.execution.shellEngine' })).toBeNull();
-  });
-
-  it('links the experimental switch to the manual', async () => {
-    render(<ExecutionSettingsPage />);
-    const link = await screen.findByRole('link', { name: 'Programmatic tools' });
-    expect(link.getAttribute('href')).toBe('#docs/programmatic-tools');
+    // The tool surface is not a switch any more: nothing to turn on, so nothing
+    // explains one.
+    expect(screen.queryByText('options.execution.programmaticTools')).toBeNull();
   });
 
   it('reads the tool step limit through the shared preset list', async () => {

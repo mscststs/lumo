@@ -2,7 +2,12 @@ import { describe, it, expect } from 'vitest';
 import { routeQuickAction, type PanelRoutingState } from '@/lib/prompt/quick-action-routing';
 
 /**
- * Terse panel builder: `p(slot, streaming, hasContent, logicalIndex?)`.
+ * Terse panel builder: `p(slot, busy, hasUserContent, logicalIndex?)`, where
+ * `busy` is the panel executing (streaming or compacting).
+ *
+ * `hasUserContent` only matters for a context-only action: a right-click action
+ * that carries a prompt runs wherever there is a panel, and never touches the
+ * composer.
  *
  * `logicalIndex` defaults to the slot, which is the layout before anything is
  * reordered — so the unreordered cases read the same as they did when routing was
@@ -11,9 +16,9 @@ import { routeQuickAction, type PanelRoutingState } from '@/lib/prompt/quick-act
 const p = (
   slot: number,
   isStreaming: boolean,
-  hasContent: boolean,
+  hasUserContent: boolean,
   logicalIndex = slot,
-): PanelRoutingState => ({ slot, logicalIndex, isStreaming, hasContent });
+): PanelRoutingState => ({ slot, logicalIndex, isBusy: isStreaming, hasUserContent });
 
 describe('routeQuickAction', () => {
   it('sends on the only panel when it is idle and empty', () => {
@@ -42,27 +47,31 @@ describe('routeQuickAction', () => {
     expect(route).toEqual({ slot: 1, delivery: 'send' });
   });
 
-  it('skips a panel holding a draft to send on an empty one', () => {
+  it('sends on the rightmost panel even though its input holds a draft', () => {
+    // The click outranks the draft, and it wins without consuming it: the send
+    // carries its own prompt, so the draft is still there afterwards.
     const route = routeQuickAction([p(0, false, true), p(1, false, false)], true);
-    expect(route).toEqual({ slot: 1, delivery: 'send' });
+    expect(route).toEqual({ slot: 0, delivery: 'send' });
   });
 
-  it('prefills the empty panel when every panel is streaming', () => {
-    // Nothing can be sent, so the empty input is the courteous landing spot even
-    // though that panel is mid-stream.
+  it('writes the click into an input when every panel is executing', () => {
+    // Nothing may be sent while a panel is running a turn, so the click waits in
+    // an input — the empty one, because the prompt then reads as the only thing
+    // there.
     const route = routeQuickAction([p(0, true, true), p(1, true, false)], true);
     expect(route).toEqual({ slot: 1, delivery: 'prefill' });
   });
 
-  it('prefills an empty input over an idle panel that holds a draft', () => {
-    // Slot 0 is idle but has a draft; slot 1 is streaming but empty. Landing on
-    // the empty one avoids merging two texts in one box.
-    const route = routeQuickAction([p(0, false, true), p(1, true, false)], true);
+  it('puts context on an empty input rather than on a draft', () => {
+    // Context-only action (no prompt): slot 0 is idle but holds a draft, slot 1 is
+    // busy but empty. Chips are additive, so landing on the empty one keeps the
+    // draft's owner from having to disentangle anything.
+    const route = routeQuickAction([p(0, false, true), p(1, true, false)], false);
     expect(route).toEqual({ slot: 1, delivery: 'prefill' });
   });
 
   it('falls back to the rightmost panel when every input holds a draft', () => {
-    const route = routeQuickAction([p(2, false, true), p(1, true, true), p(0, true, true)], true);
+    const route = routeQuickAction([p(2, false, true), p(1, true, true), p(0, true, true)], false);
     expect(route).toEqual({ slot: 0, delivery: 'prefill' });
   });
 
@@ -74,7 +83,7 @@ describe('routeQuickAction', () => {
 });
 
 describe('routeQuickAction follows position, not slot', () => {
-  it('prefers the panel the user sees on the right after a reorder', () => {
+  it('sends to the visually rightmost idle panel after a reorder', () => {
     // Slot 1 has been dragged to the right, so it is now the primary panel.
     // Routing must follow what the user is looking at: a slot-based policy would
     // wrongly prefer slot 0, which now sits on the left.
@@ -95,7 +104,7 @@ describe('routeQuickAction follows position, not slot', () => {
         p(2, true, true, 1),
         p(1, true, true, 0), // rightmost despite the low slot id
       ],
-      true,
+      false,
     );
     expect(route).toEqual({ slot: 1, delivery: 'prefill' });
   });

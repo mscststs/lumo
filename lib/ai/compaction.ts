@@ -20,6 +20,7 @@
 
 import { estimateMessageTokens } from '@/lib/ai/context-usage';
 import { formatContextTokens } from '@/lib/ai/context-window';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import {
   getToolName,
   isToolUIPart,
@@ -486,7 +487,12 @@ export function truncateForSummary(text: string, maxChars: number): string {
 
 function textOfPart(part: ChatMessagePart): string | undefined {
   if (part.type === 'text') return part.text;
-  if (part.type === 'file') return '[image]';
+  if (part.type === 'file') {
+    // The path is part of what the summarizer must keep: it is what lets a later
+    // turn re-open the attachment with `file_read`.
+    const path = parseFileRef(part.url);
+    return path === undefined ? '[image]' : `[image: ${path}]`;
+  }
   return undefined;
 }
 

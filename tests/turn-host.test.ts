@@ -190,6 +190,27 @@ describe('turn host over the port protocol', () => {
     client.dispose();
   });
 
+  it('runs a send that arrives before the slot is attached', async () => {
+    // The cold-open race a right-click action hits: the panel document mounts and
+    // the action is delivered before the handshake (`ensureOffscreenDocument` +
+    // `attach` → first snapshot) has completed. A command posted then used to be
+    // dropped on the floor — the composer cleared, no turn started, nothing logged.
+    createHost();
+    const client = new TurnHostClient();
+
+    await client.send(sendInput('summarize this page'));
+    await flush(20);
+    expect(streams).toHaveLength(0);
+
+    await attach(client);
+    await flush(60);
+
+    // The held action ran as soon as the slot existed.
+    expect(streams).toHaveLength(1);
+    expect(client.snapshot()?.isStreaming).toBe(true);
+    client.dispose();
+  });
+
   it('announces the outgoing message while the turn is still streaming', async () => {
     // The reported bug: after switching conversations, the sent message stayed
     // invisible until the turn settled, because only the end of a turn told the

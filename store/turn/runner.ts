@@ -141,7 +141,6 @@ export class TurnRunner {
   private system: string | undefined;
   private maxSteps = 0;
   private compactionSettings!: CompactionSettings;
-  private programmaticTools = false;
   private shellEngine: ShellEngine = 'just-bash';
   private turnNotification!: TurnNotificationMode;
   private ocrAvailable = false;
@@ -289,7 +288,6 @@ export class TurnRunner {
     const settings = await storage.getUISettings();
     this.maxSteps = settings.maxSteps;
     this.compactionSettings = settings.compaction;
-    this.programmaticTools = settings.programmaticTools === true;
     this.shellEngine = resolveShellEngine(settings);
     this.turnNotification = settings.turnNotification;
     this.ocrAvailable = await isOcrAvailable();
@@ -308,12 +306,11 @@ export class TurnRunner {
     // servers are skipped.
     startMcpRuntime();
 
-    // Everything derived — capabilities, programmatic rules, skills, runtime
-    // context — is rebuilt here every turn; only `base` is snapshotted into the
+    // Everything derived — capabilities, shell rules, skills, runtime context —
+    // is rebuilt here every turn; only `base` is snapshotted into the
     // conversation. See `lib/turn-prompt.ts` for the order and the reasons.
     this.system = await buildTurnSystemPrompt({
       ...(base ? { base } : {}),
-      programmatic: this.programmaticTools,
       shellEngine: this.shellEngine,
       injectCurrentTime: promptSettings.injectCurrentTime !== false,
       // A tab-scoped conversation reports *its* tab as the current page, not
@@ -356,7 +353,6 @@ export class TurnRunner {
         // transcript; the projection re-reads the ones inside its window.
         imageSource: CONVERSATION_IMAGE_SOURCE,
         maxSteps: this.maxSteps,
-        programmaticTools: this.programmaticTools,
         shellEngine: this.shellEngine,
         // Diagnostics, not state: the assembled prompt and the declared tool names
         // exist only for this request, so the debug view gets them here.
@@ -364,7 +360,6 @@ export class TurnRunner {
           void recordTurnRequest({
             conversationId: conversation.id,
             at: Date.now(),
-            programmatic: this.programmaticTools,
             system: system ?? '',
             tools,
           });
@@ -786,7 +781,6 @@ export class TurnRunner {
       model: this.input.model,
       messageCount: conversation.messages.length,
       ocrAvailable: this.ocrAvailable,
-      programmaticTools: this.programmaticTools,
       shellEngine: this.shellEngine,
       ...(conversation.compaction
         ? {

@@ -1,10 +1,10 @@
 /**
  * The shell runtime: just-bash, the browser commands and the VFS bridge.
  *
- * Kept behind a dynamic import (`lib/shell/tool.ts`) so an install that never
- * enables programmatic tools does not parse ~1.5 MB of interpreter at side-panel
- * startup. Everything here is process-local; nothing in this file may be
- * imported by `lib/ai/chat.ts`, the prompt, or history conversion.
+ * Kept behind a dynamic import (`lib/shell/tool.ts`) so the ~1.5 MB interpreter is
+ * parsed on the first `sh` call rather than at side-panel startup. Everything here
+ * is process-local; nothing in this file may be imported by `lib/ai/chat.ts`, the
+ * prompt, or history conversion.
  */
 
 import { Bash } from 'just-bash/browser';

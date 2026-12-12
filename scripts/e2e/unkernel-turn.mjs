@@ -155,7 +155,7 @@ await evaluate(options, `(async () => {
       ttftVisibility: 'streaming', throughputVisibility: 'streaming',
       messageToolbar: { copy: 'all', regenerate: 'show', delete: 'all', usage: 'show', time: 'all' },
       compaction: { enabled: false, reserve: 0, keepRecentTokens: 0 },
-      programmaticTools: true, shellEngine: 'unkernel', turnNotification: 'never' },
+      shellEngine: 'unkernel', turnNotification: 'never' },
     currentConversationId: null,
   });
   return 'ok';

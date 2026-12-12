@@ -58,7 +58,7 @@ vi.mock('@/components/chat/ChatPanel', () => ({
       // the id can be reused without inheriting this turn. The turn itself keeps
       // running (`park`), which is why nothing here is expected to remount.
       closePanel: () => { closeRequests.push(slot); },
-      getRoutingState: () => ({ isStreaming: false, hasContent: false }),
+      getRoutingState: () => ({ isBusy: false, hasUserContent: false }),
       applyQuickAction: vi.fn(),
     }));
 

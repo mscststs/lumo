@@ -1,10 +1,12 @@
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { workerCopyPlugin } from './lib/build/worker-copy-plugin';
 
 export default defineConfig({
-  // Only needed to compile the `.test.tsx` component tests.
-  plugins: [react()],
+  // `react` compiles the `.test.tsx` component tests; the worker-copy plugin is
+  // what resolves `virtual:lumo-worker-copy` outside a WXT build.
+  plugins: [react(), workerCopyPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, '.'),

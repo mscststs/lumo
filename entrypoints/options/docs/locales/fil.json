@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Manwal",
   "title": "Manwal",
-  "description": "Mga gabay sa tampok, mga kontrata ng integrasyon at ang mga hangganang nasa likod ng mga ito.",
+  "description": "Paano ito gumagana at paano ayusin.",
   "indexLabel": "Nilalaman",
   "backLabel": "Manwal",
   "relatedLabel": "Kaugnay",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Pinagmulan",
+  "copyLabel": "Kopyahin",
+  "copiedLabel": "Nakopya",
+  "versionNotice": "Kasalukuyang isinasalin ang isang mas bagong edisyon ng manwal na ito; ito ang nakaraang edisyon.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Simula",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Mga kakayahan",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Mga hangganan",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Mga developer",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Patakbuhin ang browser",
+      "summary": "Magbasa ng pahina, mag-click, magpuno ng form, magsuri ng request, magpatakbo ng script. Kapag isinara ang panel, nagpapatuloy ang gawain.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Manwal ng Lumo",
+              "title": "Patakbuhin ang browser",
+              "subtitle": "Magbasa ng pahina, mag-click, magpuno ng form, magsuri ng request, magpatakbo ng script. Kapag isinara ang panel, nagpapatuloy ang gawain.",
+              "actions": [
+                {
+                  "label": "Magdagdag ng modelo",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Mabilis na simula",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ano ang ginagawa nito",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Pagbasa ng mga pahina",
+                  "text": "Basahin ang nilalaman ng pahina para sa buod, pagsasalin at mga talahanayan. Pumili ng teksto o larawan para magtanong tungkol dito.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Pagpapatakbo ng mga pahina",
+                  "text": "Mag-click, magpuno ng form at tapusin ang mga gawain sa maraming tab. Naitala ang bawat tawag sa usapan.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Pagkonekta ng tool",
+                  "text": "Limang built-in na set ng tool sa browser, kasama ang mga panlabas na MCP server, iba pang extension at mga tool na ibinibigay ng pahina.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Pag-save ng skill",
+                  "text": "I-save ang isang pamamaraan bilang skill file at patakbuhin muli gamit ang isang pangungusap.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Input at konteksto",
+                  "text": "Mga attachment, @ reference at slash command. Awtomatikong nagiging attachment ang mahabang teksto.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Pag-ayos ng problema",
+                  "text": "Hanapin ang dahilan ayon sa sintomas: authentication, pag-umapaw ng konteksto, nabigong tawag ng tool, naantalang tugon sa background.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ano ang kaibahan nito sa iba pang AI sidebar",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Pinapatakbo nito ang pahina.** Mag-click ng button, magpuno ng form, baguhin ang request header. Lumalabas sa usapan ang bawat tawag ng tool, ang mga argumento at resulta nito, at puwede mong ihinto anumang oras.",
+                "**Nagpapatuloy ang gawain kapag isinara ang panel.** May notification kapag tapos na, at ipinapakita ng icon sa toolbar kung ilang tugon ang tumatakbo.",
+                "**Kumokonekta ito sa iba pang extension.** Nagbibigay ang iba pang extension ng tool sa Lumo sa pamamagitan ng serbisyo ng extension. [Serbisyo ng extension](#docs/extension-service)",
+                "**Maaaring magbigay ng tool ang mga pahina.** Nagrerehistro ang isang pahinang WebMCP ng sarili nitong tool sa Lumo. [Pagkonekta ng tool](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga halimbawang tagubilin",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Ibuod ang isang pahina",
+                  "text": "Ibuod ang pahinang ito sa limang punto at magmungkahi ng isang aksyon."
+                },
+                {
+                  "label": "Punan ang form sa maraming tab",
+                  "text": "Tapusin ang signup form sa tatlong tab na ito. Gamitin ang mga detalye mula sa aking mga file, itanong sa akin ang hindi malinaw, at huminto bago mag-submit."
+                },
+                {
+                  "label": "Siyasatin ang isang request",
+                  "text": "Nagbalik ng 401 ang request kanina lang. Hanapin ito, suriin ang mga header at cookie, at sabihin sa akin kung saan ito nagkamali."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga madalas itanong",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Kailangan ko ba ng API key?",
+                  "answer": "Oo. Magdagdag muna ng provider ng modelo: OpenAI-compatible, OpenAI Responses, Anthropic, Gemini o ang sarili mong gateway."
+                },
+                {
+                  "question": "Aling mga browser ang sinusuportahan?",
+                  "answer": "Chrome at Edge. Maaaring buuin ang Firefox mula sa source, ngunit humihinto ang tugon kapag isinara ang panel."
+                },
+                {
+                  "question": "Maaari ba itong mag-click nang mali sa aking pahina?",
+                  "answer": "Ipinapakita sa usapan ang bawat tawag ng tool, ang mga argumento at resulta nito; puwede mong ihinto ito anumang oras at bawasan ang limitasyon sa hakbang ng tool. Para sa pag-submit, pagbabayad o pagtanggal, utusan itong kumpirmahin muna."
+                },
+                {
+                  "question": "Saan nakaimbak ang aking data?",
+                  "answer": "Nakaimbak ang mga usapan, file at setting sa storage ng extension sa browser na ito at maaaring i-export. Dumadaan ang nilalamang ipinapadala sa modelo sa provider na kinonpigura mo."
+                },
+                {
+                  "question": "May limitasyon ba sa mga skill?",
+                  "answer": "Isang linya ng index lang ang kinukuha ng isang skill sa prompt at binabasa nang buo kapag ginamit lang, kaya kakaunti ang epekto ng bilang ng skill sa konteksto."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Saklaw",
+              "text": "Nasa [Serbisyo ng extension · development](#docs/extension-service-dev) ang kontrata ng integrasyon; saklaw ng [Mga hangganan at pag-ayos ng problema](#docs/limits) ang mga pagpalya."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Mabilis na simula",
+      "summary": "I-install ang extension, magdagdag ng modelo, ipadala ang unang mensahe.",
+      "sections": [
+        {
+          "heading": "Pag-set up",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "I-install ang extension",
+                  "detail": "I-install mula sa Chrome Web Store o Edge Add-ons at i-pin ang icon sa toolbar."
+                },
+                {
+                  "title": "Buksan ang panel",
+                  "detail": "I-click ang icon sa toolbar. Isa ang usapan sa bawat window bilang default; para sa hiwalay na usapan sa bawat tab, itakda ang “Pag-personalize → Saklaw ng side panel” sa “Tab”."
+                },
+                {
+                  "title": "Magdagdag ng modelo",
+                  "detail": "Pumunta sa “Mga setting ng Lumo → Mga modelo → Magdagdag ng provider”. Pumili ng protocol, ilagay ang endpoint at API key, pagkatapos i-click ang “Kunin ang mga modelo” para pumili."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pagpili ng protocol",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protocol",
+                "Kailan ito gagamitin"
+              ],
+              "rows": [
+                [
+                  "OpenAI-compatible (Chat)",
+                  "Mga relay service, self-hosted gateway, lokal na proxy, at compatible na endpoint tulad ng OpenRouter o Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "Ang Responses API ng OpenAI, kasama ang tool calling at reasoning nito."
+                ],
+                [
+                  "Anthropic",
+                  "Ang opisyal na Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "Ang opisyal na Gemini API, may mahabang konteksto at input ng larawan."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Maaaring maglaman ang isang provider ng ilang modelo, bawat isa may sariling context window at reasoning effort. Ang modelong pinili sa dropdown ang gagamitin sa susunod na tugon."
+            }
+          ]
+        },
+        {
+          "heading": "Mga halimbawang tagubilin",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "I-orient ang modelo",
+                  "text": "Ilarawan ang kaya mong gawin ngayon: kung aling pahina ang bukas sa akin at kung aling tool ang available."
+                },
+                {
+                  "label": "Magpatakbo ng gawain",
+                  "text": "Gawing Markdown ang talahanayan sa pahinang ito, i-save ito bilang data.md, at iulat ang mga header at bilang ng row."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kung walang modelo",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kapag sinabi ng panel na “walang naka-configure na modelo”, gamitin ang button sa tabi nito para buksan ang mga setting ng modelo. Kung walang modelo, walang maipapadala; isinusulat lang ng mga aksyon sa context menu ang nilalaman nito sa input."
+            }
+          ]
+        },
+        {
+          "heading": "Mga karaniwang error",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: suriin ang API key, ang endpoint at ang balanse ng account.",
+                "404 o “hindi mahanap ang modelo”: hindi tugma ang model ID sa provider; gamitin ang “Kunin ang mga modelo” para piliin itong muli.",
+                "Puno ang konteksto: i-enable ang pag-compress, patakbuhin ang `/compact`, o lumipat sa modelong may mas malaking context window.",
+                "Saklaw ng [Mga hangganan at pag-ayos ng problema](#docs/limits) ang iba pang problema."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Mga tampok ng usapan",
+      "summary": "Input, mga kontrol ng tugon, konteksto at kasaysayan.",
+      "sections": [
+        {
+          "heading": "Ang input",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Nagpapadala ang Enter. Sa ilalim ng “Pag-personalize → Key sa pagpapadala” maaari itong gawing anumang modifier + Enter.",
+                "Mga larawan: i-drag, i-paste, o piliin sa button ng attachment. Awtomatikong gumagamit ng OCR ang modelong walang vision.",
+                "Mga file: i-drag sa panel, o i-type ang `@` at pumili ng naka-save na file.",
+                "Mga pahina: i-type ang `@` at pumili ng tab para gamitin ang pahinang iyon bilang konteksto.",
+                "Mga command: i-type ang `/` para sa mga built-in na command at custom na parirala.",
+                "Mahabang teksto: anumang lumampas sa naka-configure na haba ay nagiging text attachment at hindi pumupuno sa input."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga kontrol ng tugon",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Ihinto**: pinuputol ang paggawa; pinapanatili ang nagawa na.",
+                "**Subukan muli**: pinapatakbo muli ang parehong tanong.",
+                "**I-edit at ipadala muli**: baguhin ang tanong at patakbuhin mula sa mensaheng iyon.",
+                "**Pila**: magpadala habang tumatakbo ang tugon. Bilang default, ipinapasok ang mensahe pagkatapos matapos ang susunod na tawag ng tool; maaari rin itong sumingit agad.",
+                "**Mga bersyon**: pinapanatili lahat ang mga muling ginawang tugon at maaaring lumipat sa pagitan nila."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Konteksto at paggamit",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Ipinapakita ng ring sa itaas ng input ang paggamit ng konteksto. Malapit sa limitasyon, ang lumang kasaysayan ay kinokompress sa isang buod.",
+                "Patakbuhin ang `/compact` para mag-compress agad; may divider na nagmamarka kung saan ito nangyari.",
+                "Maaaring i-on ang paggamit ng token sa ilalim ng “Pag-personalize → Toolbar ng mensahe”, na nagpapakita ng input, output, cache read at reasoning."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Itinakda ang compaction reserve at retention sa ilalim ng “Pagpapatupad → Pag-compress ng konteksto”. Para sa mahahabang gawain, mag-compress nang mas maaga."
+            }
+          ]
+        },
+        {
+          "heading": "Kasaysayan",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Buksan ang kasaysayan sa itaas; sinusuportahan nito ang paghahanap at pagtanggal. May marka ang mga usapang tumatakbo pa sa background.",
+                "May sariling draft ang bawat panel, kaya hindi ito nawawala kapag nagpalit ng tab o muling binuksan ang panel.",
+                "Burahin ang kasaysayan at mga file sa ilalim ng “Tungkol → Imbakan”, na nagpapakita rin ng aktwal na paggamit."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Gaano katagal tumatakbo ang isang tugon",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Maaaring tumawag ng tool nang maraming beses ang isang tugon; itinakda ang limitasyon sa ilalim ng “Pagpapatupad → Limitasyon sa hakbang ng tool”. Kapag naabot ito, humihinto ang tugon at pinapanatili ang natapos na."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kadalasang may dose-dosenang tawag ng tool ang isang gawain. Kinokontrol ng limitasyon ang gastos at tagal ng pagpapatupad."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Pagbasa ng pahina",
+      "summary": "Magbasa ng nilalaman sa pamamagitan ng context menu at mga reference sa pahina.",
+      "sections": [
+        {
+          "heading": "Context menu",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kung saan ka nag-click",
+                "Mga aksyon"
+              ],
+              "rows": [
+                [
+                  "Walang laman na bahagi ng pahina",
+                  "Ibuod ang pahina, isalin ang pahina, kunin ang mahahalagang punto, kunin ang structured data, ipaliwanag ang pahina"
+                ],
+                [
+                  "Napiling teksto",
+                  "Magtanong tungkol sa, isalin, ipaliwanag o ibuod ang pinili"
+                ],
+                [
+                  "Isang larawan",
+                  "Magtanong tungkol sa larawan, ilarawan ito, kunin ang teksto nito"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Lumalabas ang mga resulta sa panel. Ipinapadala ang nilalamang kayang sagutin nang direkta; ang nangangailangan pa ng dagdag mula sa iyo ay isinusulat muna sa input."
+            }
+          ]
+        },
+        {
+          "heading": "Ano ang binabasa nito",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Binabasa ng Lumo ang accessibility snapshot ng pahina: mga pangalan ng button, label ng input at target ng link."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Nananatiling matatagpuan ang mga elemento pagkatapos mag-scroll o mag-reflow: ang reference ay muling ikinakabit sa elemento, hindi sa nakapirming coordinate."
+            }
+          ]
+        },
+        {
+          "heading": "Mga reference sa pahina",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "I-type ang `@` at pumili ng tab para gamitin ang pahinang iyon sa tugong ito.",
+                "Bilang default, kasama sa bagong usapan ang kasalukuyang pahina; patayin ito sa ilalim ng “Pag-personalize → Iugnay ang tab sa input”.",
+                "Maaaring i-drag ang mga file at larawan bilang konteksto."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga larawan",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Direktang binabasa ng modelong may vision ang mga larawan. Kung wala ito, pumili ng vision model sa ilalim ng “Pagkilala ng larawan (OCR)” at mako-convert muna ang larawan sa text description. Gumagana ang mga screenshot, poster at litrato ng talahanayan."
+            }
+          ]
+        },
+        {
+          "heading": "Mga pahinang hindi mababasa",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Hindi pinapayagan ng mga pahina ng `chrome://`, ng mga extension store at ng built-in na PDF viewer ang injected script. Kadalasan, hindi rin mababasa ang nilalaman sa loob ng cross-origin iframe. I-paste na lang ang nilalaman sa usapan."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Pagpapatakbo ng pahina",
+      "summary": "Mga click, form at gawain sa maraming tab, na naitala ang bawat hakbang.",
+      "sections": [
+        {
+          "heading": "Mga sinusuportahang aksyon",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Mag-click, mag-type, pumili at mag-scroll, hinihintay ang elemento bago magpatuloy.",
+                "Lumipat sa pagitan ng mga tab para tapusin ang flow na sumasaklaw sa maraming pahina.",
+                "Magsuri at magbago ng network request: mag-block ayon sa URL, baguhin ang redirect at request header.",
+                "Mag-simulate ng totoong input, basahin ang accessibility tree, kumuha ng full-page screenshot, palitan ang device at kondisyon ng network.",
+                "Pamahalaan ang download, bookmark, kasaysayan at cookie."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ano ang naitala",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Naitala sa usapan ang bawat tawag ng tool kasama ang mga argumento, resulta at error nito.",
+                "Agad na pinuputol ng Ihinto ang pagpapatupad; hindi ibinabalik ang mga natapos na aksyon.",
+                "Kapag nawawala ang elemento, nagbago ang pahina o kulang ang pahintulot, isinusulat ang dahilan sa resulta ng tool.",
+                "Itinakda ang limitasyon sa hakbang ng tool sa bawat tugon sa ilalim ng “Pagpapatupad”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pagpapahusay ng resulta",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Basahin ang istruktura ng pahina bago kumilos.",
+                "Ilarawan ang mga hakbang nang sunod-sunod: punan, suriin, pagkatapos i-submit, na hiwalay na binabanggit ang pag-submit.",
+                "Sabihin kung aling field ang puwede nitong desisyunan at alin ang dapat nitong itanong.",
+                "I-save ang paulit-ulit na pamamaraan bilang skill."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga halimbawang tagubilin",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Tapusin ang isang flow",
+                  "text": "Ang tatlong tab na ito ay isang signup flow. Basahin ang kailangan ng bawat pahina, pagkatapos punan ito mula sa aking mga file. Ilahad ang hindi malinaw at itanong sa akin; huminto bago mag-submit."
+                },
+                {
+                  "label": "Diagnosin ang isang pagpalya",
+                  "text": "Nagbalik ng 500 ang isang request sa pahinang ito habang naglo-load. Kunin ang mga header at response body nito, ayusin, subukan muli, at sabihin sa akin ang binago mo."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga hangganan",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Ginagamit ng Lumo ang umiiral na login state ng browser at hindi nito nalalampasan ang captcha o bot protection. Ang mga operasyong nagbabayad, nagtatanggal o nagsu-submit ay kailangan ng kumpirmasyon habang tumatakbo. Hindi mapapatakbo ang mga pahina ng `chrome://`."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Pagkonekta ng tool",
+      "summary": "Limang built-in na set ng tool, kasama ang mga panlabas na MCP server, iba pang extension at mga tool na ibinibigay ng mga pahina.",
+      "sections": [
+        {
+          "heading": "Mga built-in na tool",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Set ng tool",
+                "Ano ang saklaw nito"
+              ],
+              "rows": [
+                [
+                  "Core ng browser",
+                  "Mga tab, window, bookmark, kasaysayan, cookie, download"
+                ],
+                [
+                  "Interaksyon sa pahina",
+                  "Teksto ng pahina, accessibility snapshot, click, form, screenshot, pagpapatakbo ng script"
+                ],
+                [
+                  "Monitor ng network",
+                  "Pagkuha ng request, pag-block at redirect ayon sa URL, request header"
+                ],
+                [
+                  "Advanced na debugging",
+                  "Simulated input, accessibility tree, full-page screenshot, emulation ng device at network"
+                ],
+                [
+                  "Tagapamahala ng file",
+                  "Bumasa, magsulat, mag-edit at mag-preview ng mga file ng extension"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga panlabas na MCP server",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sinusuportahan ang HTTP Streamable at SSE; ilagay ang address ng server para kumonekta.",
+                "Gumagamit ng OAuth 2.1 ang mga server na nangangailangan ng sign-in. I-click ang “Mag-sign in”, tapusin ang awtorisasyon sa browser, at awtomatikong nagre-refresh ang token.",
+                "Maaaring direktang itakda ang `Authorization` header; hindi na gagamitin ang awtomatikong sign-in.",
+                "Nakadepende nang buo sa paglalarawan ng server kung paano ginagamit ang isang tool."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Iba pang extension",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ikonekta ang iba pang extension sa pamamagitan ng serbisyo ng extension: sa MCP, maaaring ibigay ng provider extension ang mga function nito sa Lumo. Pagkatapos mag-install ng provider, idagdag ito sa ilalim ng “MCP → Mga extension”. [Serbisyo ng extension](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Mga tool na ibinibigay ng pahina",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang pahinang sumusuporta sa WebMCP ay nagrerehistro ng mga tool nito sa browser. Inililista ng “MCP → WebMCP” ang mga tool na ibinibigay ng kasalukuyang tab. Kapag isinara ang tab, natatanggal ang mga ito."
+            }
+          ]
+        },
+        {
+          "heading": "Sobra ang tool",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Patayin ang mga server na hindi mo ginagamit; mas kaunting tool ang nagpapababa sa tsansang mapili ng modelo ang mali.",
+                "Kapag naka-enable ang programmatic tool, nagiging isang `sh` at ilang file tool lang ang listahan; ang switch ay nasa ilalim ng “Pagpapatupad”.",
+                "Maaari ring bawasan ang limitasyon sa hakbang ng tool."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Mga skill at command",
+      "summary": "I-save ang nakapirming pamamaraan bilang skill at ang madalas na pananalita bilang command.",
+      "sections": [
+        {
+          "heading": "Mga skill",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ang skill ay isang folder na may `SKILL.md` na nagsasaad ng pangalan, layunin, kung kailan gagamitin at ang mga hakbang. Index lang ang laman ng prompt; binabasa ang body kapag ginamit ang skill."
+            }
+          ]
+        },
+        {
+          "heading": "Pag-install ng skill",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Buksan ang importer",
+                  "detail": "“Mga file → Mga skill → Mag-import ng skill”."
+                },
+                {
+                  "title": "Pumili ng pinagmulan",
+                  "detail": "Isang ZIP, lokal na folder, drop, o address ng GitHub repository."
+                },
+                {
+                  "title": "Suriin, pagkatapos i-install",
+                  "detail": "Inililista ng importer ang mga nahanap na skill, ang lisensya at resulta ng validation; piliin ang mga ito para i-install."
+                },
+                {
+                  "title": "Gamitin ito",
+                  "detail": "Ilarawan ang gawain, o pangalanan ang skill gamit ang `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mga command",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Built-in: nagsisimula ng usapan ang `/new`, nagko-compress ng konteksto ang `/compact`, nagsasara ng panel ang `/exit`.",
+                "Custom: sa ilalim ng “Mga command”, itakda ang trigger at ang tekstong pinapalitan nito, tulad ng `/fy` para sa “isalin sa Chinese”.",
+                "Mga command ng skill: may `/skill:<name>` command ang bawat skill."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kailan magsusulat ng skill",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kapag kailangan pang ipaliwanag ang parehong hakbang sa ikalawang pagkakataon, isulat ang mga ito bilang skill. Isasaad ang input, ang mga hakbang at kung ano ang itinuturing na tapos; pagkatapos, sapat na ang isang pangungusap, at mas maaasahan ang pagbabahagi ng isang pamamaraan kaysa pagkopya ng prompt."
+            }
+          ]
+        },
+        {
+          "heading": "Pag-iingat",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Maaaring mag-utos ang skill sa modelo na kumilos. Basahin ang `SKILL.md` bago mag-install at mag-install lang ng mga source na pinagkakatiwalaan mo. Tanggalin ang mga skill na hindi mo na ginagamit sa ilalim ng “Mga file → Mga skill”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Mga hangganan at pag-ayos ng problema",
+      "summary": "Hanapin ang dahilan at ang solusyon ayon sa sintomas.",
+      "sections": [
+        {
+          "heading": "Mga karaniwang problema",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Sintomas",
+                "Dahilan",
+                "Gagawin"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Di-wasto ang API key, mali ang endpoint, o walang balanse ang account",
+                  "Ilagay muli ang API key sa ilalim ng “Mga modelo” at suriin ang address at balanse"
+                ],
+                [
+                  "404 o “hindi mahanap ang modelo”",
+                  "Hindi tugma ang model ID sa provider",
+                  "Piliin itong muli gamit ang “Kunin ang mga modelo”, o sundan ang dokumentasyon ng provider"
+                ],
+                [
+                  "Puno ang konteksto",
+                  "Lumalampas ang usapan sa context window ng modelo",
+                  "I-enable ang pag-compress, patakbuhin ang `/compact`, o lumipat sa modelong may mas malaking window"
+                ],
+                [
+                  "Naabot ang limitasyon sa hakbang ng tool",
+                  "Masyadong maraming hakbang ang gawain, o inuulit ng modelo ang sarili",
+                  "Taasan ang limitasyon, o hatiin ang gawain"
+                ],
+                [
+                  "Paulit-ulit na nabibigo ang isang tool",
+                  "Nagbago ang pahina, wala sa screen ang elemento, o kulang ang pahintulot",
+                  "Palawakin ang resulta ng tool para basahin ang error; basahin ang pahina bago kumilos"
+                ],
+                [
+                  "Hindi maipadala ang isang larawan",
+                  "Walang vision ang modelo at patay ang OCR",
+                  "Pumili ng vision model sa ilalim ng “Pagkilala ng larawan (OCR)”"
+                ],
+                [
+                  "Ipinapakita ng extension ang “kailangan ng awtorisasyon”",
+                  "Hindi pa naaprubahan ang Lumo sa provider extension",
+                  "I-click ang “Payagan” sa card at tapusin sa provider"
+                ],
+                [
+                  "Humihinto ang tugon kapag isinara ang panel",
+                  "Nakatakda ang “Pagpapatupad → Kapag isinara ang side panel” sa “Ihinto”",
+                  "Itakda ito sa “Ipagpatuloy ang pagtakbo”"
+                ],
+                [
+                  "Walang notification para sa gawaing nasa background",
+                  "Nakatakda ang notification sa “Hindi kailanman”, o patay ang system notification",
+                  "Itakda ang “Abisuhan kapag tapos na” sa “Kapag wala ako” o “Palagi”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ano ang hindi nito kaya",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Hindi mababasa ang mga pahina ng `chrome://`, ang mga extension store at ang built-in na PDF viewer.",
+                "Kadalasan, hindi mababasa ang nilalaman sa loob ng cross-origin iframe.",
+                "Hindi nilalampasan ang captcha, bot protection at automation rule na itinakda ng isang site.",
+                "Hindi makapagpatakbo ng gawain ang Firefox sa background; humihinto ang tugon kapag isinara ang panel.",
+                "Tumatakbo sa loob ng panel ang mga script ng programmatic tool; hinaharangan ng infinite loop ang interface at hindi ito maaaring ihinto."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Kailangan ng Chrome o Edge ang gawaing nasa background. Nasa ilalim ng “Tungkol” ang data, backup at paglilinis. Nasa [Serbisyo ng extension · development](#docs/extension-service-dev) ang kontrata ng integrasyon."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Serbisyo ng extension",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Serbisyo ng extension · development",
       "summary": "Ang wire contract sa likod ng mga serbisyo ng extension: dalawang read/act na mensahe sa L0, karaniwang MCP sa isang runtime Port sa L1, at ang mga tuntuning dapat sundin ng isang provider.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Ang Lumo Userscripts ang unang provider na binuo sa kontratang ito: probe, buffered Port transport, tool surface na pinapatakbo ng patakaran, pila ng pag-apruba, audit at rate limiting sa pagsulat. [Tingnan ang source](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Mga programmatic na tool",
-      "summary": "Isang shell sa halip na dose-dosenang deklarasyon ng tool: pagdugtungin ang mga MCP call, itago ang mga intermediate na resulta sa mga file, at i-script ang mga paulit-ulit na bahagi.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Ano ang binabago ng switch",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Bahagi",
-                "Patay (default)",
-                "Bukas"
-              ],
-              "rows": [
-                [
-                  "Listahan ng tool ng model",
-                  "Bawat MCP tool, isa kada kakayahan (`browser_tabs`, `page_snapshot`, …)",
-                  "Apat na tool: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Mga MCP server",
-                  "Direktang tinatawag ng model",
-                  "Naabot bilang mga shell command (`mcp call <tool>`)"
-                ],
-                [
-                  "Komposisyon",
-                  "Isang call kada pagkakataon, bumabalik sa model ang bawat resulta",
-                  "Tumatakbo nang lokal ang mga pipe, loop at script; ang resulta lang ang bumabalik"
-                ],
-                [
-                  "Kasaysayan",
-                  "Nababasa",
-                  "Nababasa sa dalawang paraan; walang pagbabago ang replay ng mga lumang turn"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Ang pagpatay sa mode ay nagbabalik nang eksakto sa flat na listahan. Bahagi ng fingerprint ng usapan ang mode, kaya hindi kailanman ipinagpapatuloy ang isang turn sa ilalim ng tool surface na hindi ginamit noong isinulat ito."
-            }
-          ]
-        },
-        {
-          "heading": "Ano ang bumubuti",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Kayang idugtong ng isang turn ang dose-dosenang call nang hindi gumagastos ng model round trip sa bawat isa.",
-                "Nangyayari ang pag-filter sa shell: iniiwasan ng `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` at `wc` na makapasok sa context ang malalaking payload.",
-                "Nananatili ang mga resulta. Ang `mcp call … --output tmp/out.json` ay nagsusulat sa parehong file library na ginagamit ng mga file tool, kaya mababasa ito ng susunod na command o ng susunod na turn.",
-                "Ang mga loop, retry at concurrency ay isinusulat sa `node -e`, hindi hinihiling nang isang call kada pagkakataon.",
-                "Capability index ang dala ng prompt sa halip na dose-dosenang tool schema, na nag-iiwan ng mas maraming espasyo para sa usapan."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Mga halimbawa",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Tuklasin ang isang tool, pagkatapos basahin lamang ang schema nito\nmcp find tabs\nmcp describe browser_tabs\n\n# Idugtong ang dalawang server at itago lamang ang mga title\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Patakbuhin ang mga independiyenteng call nang parallel\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ang mga screenshot ay napupunta sa isang file; makikita ng model ang larawan sa susunod na pagbasa\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Paano ito tumatakbo",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Ang shell ay just-bash. Ang `node -e` ay nagpapatakbo ng JavaScript sa QuickJS na naka-compile sa WebAssembly. Tumatakbo ang dalawa sa loob ng side panel, hindi sa remote na sandbox; walang ina-upload kahit saan."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Ang filesystem ay ang sariling file library ng extension (IndexedDB). Ang `/notes.md` sa shell at ang `notes.md` sa `file_read` ay isang file lang.",
-                "Gumagamit ang network access ng host permission ng extension — parehong abot ng isang MCP server. Hindi maaaring hawakan ng mga script ang `chrome.*`.",
-                "Hiwalay na chunk ang interpreter, nilo-load sa unang `sh` call; walang gastos sa startup ang pagpapanatiling patay ng mode.",
-                "Available ang `curl`, `fetch`, `node`, `yq`, `iconv`, mga archive at ang karaniwang text tool. Sinusunod ng `TZ` ang time zone ng browser."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Mga hangganan",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Bago mo ito paganahin",
-              "text": "Tumatakbo ang mga script sa side panel. Hinaharangan ng masikip na loop ang UI, at hindi ito mapipigilan ng abort signal ng turn."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Walang socket (`http`/`net`/`dns`), walang Python, walang SQLite, walang symlink. Gamitin ang `curl` o `fetch` para sa HTTP.",
-                "Ang output na nakikita ng model ay may hangganan na 2000 linya / 50 KB; ang mas mahabang teksto ay isinusulat sa `tmp/` at iniuulat ang path.",
-                "Scratch ang `tmp/`: nakatago ito mula sa Files, mentions, preview at backup, at tinatanggal sa startup ang mga entry na mas luma sa pitong araw.",
-                "Walang structural budget: maliban sa memory ng browser, ang tanging hard limit ay ang `timeoutMs` na ipinapasa mo.",
-                "Hiwalay ang mga script sa `chrome.*`, ngunit ang network access ay walang restriksyon ayon sa disenyo. Ituring ang isang script na parang tool call at suriin ang ginagawa nito."
-              ]
             }
           ]
         }

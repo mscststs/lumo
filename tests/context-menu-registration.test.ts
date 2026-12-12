@@ -17,6 +17,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { en } from '@/i18n/en';
 import { zh } from '@/i18n/zh';
+import de from '@/i18n/locales/de.json';
 import { QUICK_ACTIONS, QUICK_ACTION_PARENT_IDS } from '@/lib/prompt/quick-actions';
 
 /** Every item a rebuild is expected to leave behind: one root per scope plus each action. */
@@ -38,6 +39,8 @@ interface FakeChromeOptions {
   storageDelayMs?: number;
   /** Latency of `removeAll`. */
   removeDelayMs?: number;
+  /** The browser's UI language, which is what an `'auto'` preference resolves to. */
+  uiLanguage?: string;
   /**
    * Items already present in the browser when the extension starts, plus the ids
    * the *first* `removeAll` fails to clear — i.e. a browser that still holds
@@ -47,6 +50,8 @@ interface FakeChromeOptions {
   staleItems?: string[];
   /** Makes the settings read reject, so the rebuild must fall back to English. */
   storageFails?: boolean;
+  /** Which panel a clicked action should be addressed to. */
+  panelScope?: 'window' | 'tab';
 }
 
 function installFakeChrome(options: FakeChromeOptions = {}) {
@@ -54,8 +59,17 @@ function installFakeChrome(options: FakeChromeOptions = {}) {
   // Ids the browser rejected as already taken, in creation order.
   const duplicateErrors: string[] = [];
   const changeListeners: StorageChangeListener[] = [];
+  const clickListeners: ((info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => void)[] = [];
+  /** Everything written to `storage.session`, in order. */
+  const sessionWrites: Record<string, unknown>[] = [];
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-  const settings: { language: string } = { language: 'en' };
+  const settings: { language: string; panelScope: 'window' | 'tab'; panelNewTab: 'sync' } = {
+    language: 'en',
+    panelScope: options.panelScope ?? 'window',
+    // `sync` keeps tab scope out of the per-tab registration path, which is a
+    // different feature; this suite is about where the action is addressed.
+    panelNewTab: 'sync',
+  };
 
   for (const id of options.staleItems ?? []) {
     items.set(id, { id, title: 'stale' });
@@ -81,7 +95,8 @@ function installFakeChrome(options: FakeChromeOptions = {}) {
         return lastError;
       },
     },
-    i18n: { getUILanguage: () => 'en' },
+    i18n: { getUILanguage: () => options.uiLanguage ?? 'en' },
+    sidePanel: { open: async () => {} },
     storage: {
       local: {
         get: (key: string) => {
@@ -91,12 +106,25 @@ function installFakeChrome(options: FakeChromeOptions = {}) {
           });
         },
       },
+      session: {
+        get: async () => ({}),
+        set: (items: Record<string, unknown>) =>
+          new Promise<void>((resolve) => {
+            later(() => {
+              sessionWrites.push(items);
+              resolve();
+            }, 0);
+          }),
+      },
       onChanged: {
         addListener: (listener: StorageChangeListener) => changeListeners.push(listener),
       },
     },
     contextMenus: {
-      onClicked: { addListener: () => {} },
+      onClicked: {
+        addListener: (listener: (info: chrome.contextMenus.OnClickData, tab?: chrome.tabs.Tab) => void) =>
+          clickListeners.push(listener),
+      },
       removeAll: (callback: () => void) => {
         removeAllCalls += 1;
         const survivors = removeAllCalls === 1 ? (options.staleItems ?? []) : [];
@@ -125,6 +153,22 @@ function installFakeChrome(options: FakeChromeOptions = {}) {
           }
         }, 0);
       },
+      update: (id: string | number, properties: { title?: string }, callback?: () => void) => {
+        later(() => {
+          const item = items.get(String(id));
+          if (!item) {
+            lastError = { message: `Cannot find menu item with id ${id}` };
+          } else {
+            if (properties.title !== undefined) item.title = properties.title;
+            lastError = undefined;
+          }
+          try {
+            callback?.();
+          } finally {
+            lastError = undefined;
+          }
+        }, 0);
+      },
     },
   };
 
@@ -148,6 +192,23 @@ function installFakeChrome(options: FakeChromeOptions = {}) {
         if (inFlight === 0) return;
       }
       throw new Error('the fake chrome never settled');
+    },
+
+    /** Fires a right-click on `tab` as Chrome would. */
+    click(tab: { id: number; windowId: number; title: string; url: string }) {
+      for (const listener of clickListeners) {
+        const info = {
+          menuItemId: 'lumo-page-ask',
+          pageUrl: tab.url,
+          editable: false,
+        } as chrome.contextMenus.OnClickData;
+        listener(info, tab as chrome.tabs.Tab);
+      }
+    },
+
+    /** The keys of everything written to `storage.session`. */
+    get pendingKeys(): string[] {
+      return sessionWrites.flatMap((write) => Object.keys(write));
     },
 
     /** Simulates the language field of `uiSettings` changing in another context. */
@@ -235,15 +296,17 @@ describe('context menu registration', () => {
     expect(browser.warn).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to English when the stored language cannot be read', async () => {
-    const browser = installFakeChrome({ storageFails: true });
+  it('falls back to the browser language when the stored language cannot be read', async () => {
+    // The labels are bundled statically, so an unreadable preference degrades to
+    // "auto" — the browser's own language — not to a hard-coded English menu.
+    const browser = installFakeChrome({ storageFails: true, uiLanguage: 'de' });
     const { registerContextMenus } = await loadSubject();
 
     registerContextMenus();
     await browser.settle();
 
     expect(browser.items.size).toBe(EXPECTED_ITEM_COUNT);
-    expect(browser.items.get('lumo-root-page')?.title).toBe(en.sidebar.contextMenu.root);
+    expect(browser.items.get('lumo-page-ask')?.title).toBe(de.menu.ask);
   });
 
   it('retitles the menu in place when the language changes', async () => {
@@ -252,13 +315,42 @@ describe('context menu registration', () => {
 
     registerContextMenus();
     await browser.settle();
-    expect(browser.items.get('lumo-root-page')?.title).toBe(en.sidebar.contextMenu.root);
+    // The root label is "Lumo" in every bundle, so it cannot witness a relabel;
+    // the action label is what actually changes.
+    expect(browser.items.get('lumo-page-ask')?.title).toBe(en.menu.ask);
 
     browser.setLanguage('zh');
     await browser.settle();
 
     expect(browser.duplicateErrors).toEqual([]);
     expect(browser.items.size).toBe(EXPECTED_ITEM_COUNT);
-    expect(browser.items.get('lumo-root-page')?.title).toBe(zh.sidebar.contextMenu.root);
+    expect(browser.items.get('lumo-page-ask')?.title).toBe(zh.menu.ask);
+    // Relabelled, not rebuilt: a teardown here is what made the menu vanish for
+    // a round trip and swallows a click aimed at an item that was just drawn.
+    expect(browser.removeAllCalls).toBe(1);
+  });
+});
+
+describe('context menu action addressing', () => {
+  /**
+   * A click is addressed to one panel, because `chrome.storage.session` is shared
+   * by every panel document and tab mode keeps one document per tab alive. The
+   * write names the panel `uiSettings.panelScope` resolves for the clicked tab
+   * (`w3.t7` here); the panel reads only its own key, so a single global key would
+   * be claimed by whichever document reacted first.
+   */
+  it.each([
+    ['window', ['contextMenuPending:w3']],
+    ['tab', ['contextMenuPending:w3.t7']],
+  ] as const)('addresses a %s-scoped panel under its own key', async (panelScope, expected) => {
+    const browser = installFakeChrome({ panelScope });
+    const { registerContextMenus } = await loadSubject();
+    registerContextMenus();
+    await browser.settle();
+
+    browser.click({ id: 7, windowId: 3, title: 'T', url: 'https://example.com' });
+    await browser.settle();
+
+    expect(browser.pendingKeys).toEqual(expected);
   });
 });

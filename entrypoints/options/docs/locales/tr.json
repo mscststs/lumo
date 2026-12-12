@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Kılavuz",
   "title": "Kılavuz",
-  "description": "Özellik kılavuzları, entegrasyon sözleşmeleri ve bunların arkasındaki sınırlar.",
+  "description": "Nasıl çalıştığı ve nasıl düzeltileceği.",
   "indexLabel": "İçindekiler",
   "backLabel": "Kılavuz",
   "relatedLabel": "İlgili",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Kaynak",
+  "copyLabel": "Kopyala",
+  "copiedLabel": "Kopyalandı",
+  "versionNotice": "Bu kılavuzun daha yeni bir baskısı çevriliyor; bu, önceki baskı.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Başlangıç",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Yetenekler",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Sınırlar",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Geliştiriciler",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Tarayıcıyı yönetmek",
+      "summary": "Sayfaları okur, tıklar, formları doldurur, istekleri inceler, betik çalıştırır. Panel kapatıldığında görev çalışmaya devam eder.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo kılavuzu",
+              "title": "Tarayıcıyı yönetmek",
+              "subtitle": "Sayfaları okur, tıklar, formları doldurur, istekleri inceler, betik çalıştırır. Panel kapatıldığında görev çalışmaya devam eder.",
+              "actions": [
+                {
+                  "label": "Model ekle",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Hızlı başlangıç",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Neler yapar",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Sayfaları okur",
+                  "text": "Özet, çeviri ve tablolar için sayfa içeriğini okur. Hakkında soru sormak için metin veya görsel seçin.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Sayfaları yönetir",
+                  "text": "Tıklar, formları doldurur ve görevleri sekmeler arasında tamamlar. Her çağrı sohbete kaydedilir.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Araçları bağlar",
+                  "text": "Beş yerleşik tarayıcı araç kümesi, ayrıca harici MCP sunucuları, diğer uzantılar ve sayfanın sunduğu araçlar.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Becerileri kaydeder",
+                  "text": "Bir prosedürü beceri dosyası olarak kaydeder ve tek cümleyle yeniden çalıştırır.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Girdi ve bağlam",
+                  "text": "Ekler, @ başvuruları ve eğik çizgi komutları. Uzun metin otomatik olarak eke dönüşür.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Sorun giderme",
+                  "text": "Nedeni belirtiye göre bulun: kimlik doğrulama, bağlam taşması, başarısız araç çağrıları, arka planda kesilen yanıtlar.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Diğer yapay zekâ kenar panellerinden farkı",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Sayfayı yönetir.** Düğmelere tıklar, formları doldurur, istek başlıklarını değiştirir. Her araç çağrısı, bağımsız değişkenleri ve sonucuyla sohbette görünür; istediğiniz an durdurabilirsiniz.",
+                "**Panel kapatıldığında görevler sürer.** Tamamlandığında bildirim gönderilir ve araç çubuğu simgesi kaç yanıtın sürdüğünü gösterir.",
+                "**Diğer uzantılara bağlanır.** Diğer uzantılar Lumo'ya uzantı hizmeti üzerinden araç sunar. [Uzantı hizmeti](#docs/extension-service)",
+                "**Sayfalar araç sunabilir.** WebMCP destekli bir sayfa kendi araçlarını Lumo'ya kaydeder. [Araçları bağlamak](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Örnek talimatlar",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Bir sayfayı özetle",
+                  "text": "Bu sayfayı beş maddede özetle ve bir eylem öner."
+                },
+                {
+                  "label": "Sekmeler arasında form doldur",
+                  "text": "Bu üç sekmedeki kayıt formunu doldur. Bilgileri dosyalarımdan kullan, belirsiz olanı bana sor ve göndermeden önce dur."
+                },
+                {
+                  "label": "Bir isteği incele",
+                  "text": "Az önceki istek 401 döndürdü. Onu bul, başlıkları ve çerezleri kontrol et ve nerede ters gittiğini söyle."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sık sorulan sorular",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "API anahtarı gerekiyor mu?",
+                  "answer": "Evet. Önce bir model sağlayıcısı ekleyin: OpenAI uyumlu, OpenAI Responses, Anthropic, Gemini veya kendi ağ geçidiniz."
+                },
+                {
+                  "question": "Hangi tarayıcılar destekleniyor?",
+                  "answer": "Chrome ve Edge. Firefox kaynak koddan derlenebilir, ancak panel kapatıldığında yanıt durur."
+                },
+                {
+                  "question": "Sayfamda yanlış yere tıklayabilir mi?",
+                  "answer": "Her araç çağrısı, bağımsız değişkenleri ve sonucuyla sohbette gösterilir; istediğiniz an durdurabilir ve araç adımı sınırını düşürebilirsiniz. Gönderim, ödeme veya silme işlemleri için önce onay isteyin."
+                },
+                {
+                  "question": "Verilerim nerede saklanıyor?",
+                  "answer": "Sohbetler, dosyalar ve ayarlar bu tarayıcıdaki uzantı depolamasında saklanır ve dışa aktarılabilir. Modele gönderilen içerik, yapılandırdığınız sağlayıcı üzerinden geçer."
+                },
+                {
+                  "question": "Beceri sayısında bir sınır var mı?",
+                  "answer": "Bir beceri istemde tek bir dizin satırı tutar ve yalnızca kullanıldığında tümüyle okunur, bu yüzden beceri sayısının bağlam üzerindeki etkisi azdır."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Kapsam",
+              "text": "Entegrasyon sözleşmesi [Uzantı hizmeti · geliştirme](#docs/extension-service-dev) sayfasında; hatalar [Sınırlar ve sorun giderme](#docs/limits) sayfasında ele alınır."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Hızlı başlangıç",
+      "summary": "Uzantıyı yükleyin, bir model ekleyin, ilk mesajı gönderin.",
+      "sections": [
+        {
+          "heading": "Kurulum",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Uzantıyı yükleyin",
+                  "detail": "Chrome Web Store veya Edge Add-ons üzerinden yükleyin ve simgeyi araç çubuğuna sabitleyin."
+                },
+                {
+                  "title": "Paneli açın",
+                  "detail": "Araç çubuğu simgesine tıklayın. Varsayılan olarak pencere başına tek sohbet vardır; sekme başına ayrı sohbet için “Kişiselleştirme → Kenar paneli kapsamı” ayarını “Sekme” yapın."
+                },
+                {
+                  "title": "Bir model ekleyin",
+                  "detail": "“Lumo Ayarları → Modeller → Sağlayıcı ekle” yolunu izleyin. Bir protokol seçin, uç noktayı ve API anahtarını girin, ardından model seçmek için “Modelleri getir”e tıklayın."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Protokol seçimi",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokol",
+                "Ne zaman kullanılır"
+              ],
+              "rows": [
+                [
+                  "OpenAI uyumlu (Chat)",
+                  "Aktarma hizmetleri, kendi barındırdığınız ağ geçitleri, yerel proxy'ler ve OpenRouter veya Azure gibi uyumlu uç noktalar."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI'ın Responses API'si; araç çağırma ve akıl yürütmeyi içerir."
+                ],
+                [
+                  "Anthropic",
+                  "Resmî Claude API'si."
+                ],
+                [
+                  "Google Gemini",
+                  "Resmî Gemini API'si; uzun bağlam ve görsel girdisi sunar."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Bir sağlayıcı birden çok model barındırabilir; her modelin kendi bağlam penceresi ve akıl yürütme çabası vardır. Açılır listede seçilen model bir sonraki yanıtta kullanılır."
+            }
+          ]
+        },
+        {
+          "heading": "Örnek talimatlar",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Modele yön ver",
+                  "text": "Şu anda neler yapabildiğini anlat: hangi sayfadayım ve hangi araçlar kullanılabilir."
+                },
+                {
+                  "label": "Bir görev çalıştır",
+                  "text": "Bu sayfadaki tabloyu Markdown'a dönüştür, data.md olarak kaydet ve başlıkları ve satır sayısını bildir."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Model olmadan",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Panel “yapılandırılmış model yok” dediğinde, yanındaki düğmeyle model ayarlarını açın. Model olmadan hiçbir şey gönderilemez; bağlam menüsü eylemleri yalnızca içeriklerini girişe yazar."
+            }
+          ]
+        },
+        {
+          "heading": "Sık karşılaşılan hatalar",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: API anahtarını, uç noktayı ve hesap bakiyesini kontrol edin.",
+                "404 veya “model bulunamadı”: model kimliği sağlayıcıyla eşleşmiyor; seçmek için “Modelleri getir”i kullanın.",
+                "Bağlam dolu: sıkıştırmayı açın, `/compact` çalıştırın veya daha büyük bağlam penceresi olan bir modele geçin.",
+                "Diğer sorunlar [Sınırlar ve sorun giderme](#docs/limits) sayfasında ele alınır."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Sohbet özellikleri",
+      "summary": "Girdi, yanıt denetimleri, bağlam ve geçmiş.",
+      "sections": [
+        {
+          "heading": "Girdi",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter gönderir. “Kişiselleştirme → Gönderme tuşu” altında herhangi bir değiştirici tuş + Enter olarak değiştirilebilir.",
+                "Görseller: sürükleyin, yapıştırın veya ekleme düğmesinden seçin. Görsel desteklemeyen bir model otomatik olarak OCR'yi kullanır.",
+                "Dosyalar: panele sürükleyin veya `@` yazıp kaydedilmiş bir dosya seçin.",
+                "Sayfalar: `@` yazıp bir sekme seçerek o sayfayı bağlam olarak kullanın.",
+                "Komutlar: yerleşik komutlar ve özel ifadeler için `/` yazın.",
+                "Uzun metin: yapılandırılan uzunluğu aşan her şey metin ekine dönüşür ve girişi doldurmaz."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Yanıt denetimleri",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Durdur**: üretimi keser; üretilen kısım korunur.",
+                "**Yeniden oluştur**: aynı soruyu yeniden çalıştırır.",
+                "**Düzenle ve yeniden gönder**: soruyu değiştirip o mesajdan yeniden çalıştırın.",
+                "**Kuyruk**: bir yanıt sürerken gönderin. Varsayılan olarak mesaj bir sonraki araç çağrısı bitince eklenir; hemen kesmesi de sağlanabilir.",
+                "**Varyantlar**: yeniden oluşturulan yanıtların tümü saklanır ve aralarında geçiş yapılabilir."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bağlam ve kullanım",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Girdinin üstündeki halka bağlam kullanımını gösterir. Sınıra yaklaşınca eski geçmiş bir özete sıkıştırılır.",
+                "Hemen sıkıştırmak için `/compact` çalıştırın; nerede olduğunu bir ayırıcı gösterir.",
+                "Token kullanımı “Kişiselleştirme → Mesaj araç çubuğu” altında açılabilir; girdi, çıktı, önbellek okumaları ve akıl yürütmeyi gösterir."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Sıkıştırma rezervi ve korunan son tokenlar “Yürütme → Bağlam sıkıştırma” altında ayarlanır. Uzun görevler için daha erken sıkıştırın."
+            }
+          ]
+        },
+        {
+          "heading": "Geçmiş",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Geçmişi üstten açın; arama ve silmeyi destekler. Arka planda hâlâ süren sohbetler işaretlenir.",
+                "Her panel kendi taslağını korur; bu yüzden sekme değiştirmek veya paneli yeniden açmak taslağı kaybettirmez.",
+                "Geçmişi ve dosyaları “Hakkında → Depolama” altında temizleyin; gerçek kullanım da orada gösterilir."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bir yanıt ne kadar sürer",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Bir yanıt araçları birçok kez çağırabilir; sınır “Yürütme → Araç adımı sınırı” altında ayarlanır. Sınıra ulaşıldığında yanıt durur ve tamamladıklarını korur."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Bir görev genellikle düzinelerce araç çağrısı içerir. Sınır, yürütme maliyetini ve süresini denetler."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Sayfa okumak",
+      "summary": "İçeriği bağlam menüsü ve sayfa başvuruları üzerinden okuyun.",
+      "sections": [
+        {
+          "heading": "Bağlam menüsü",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Tıkladığınız yer",
+                "Eylemler"
+              ],
+              "rows": [
+                [
+                  "Boş sayfa alanı",
+                  "Sayfayı özetle, sayfayı çevir, önemli noktaları çıkar, yapılandırılmış verileri çıkar, sayfayı açıkla"
+                ],
+                [
+                  "Seçili metin",
+                  "Seçim hakkında sor, seçimi çevir, açıkla veya özetle"
+                ],
+                [
+                  "Bir görsel",
+                  "Görsel hakkında sor, görseli betimle, metnini çıkar"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Sonuçlar panelde görünür. Doğrudan yanıtlanabilen içerik gönderilir; sizden daha fazlasını gerektiren her şey önce girişe yazılır."
+            }
+          ]
+        },
+        {
+          "heading": "Neyi okur",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo sayfanın erişilebilirlik anlık görüntüsünü okur: düğme adları, girdi etiketleri ve bağlantı hedefleri."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Öğeler kaydırma veya yeniden düzenlemeden sonra da bulunabilir kalır: başvuru sabit koordinatlara değil, öğenin kendisine yeniden bağlanır."
+            }
+          ]
+        },
+        {
+          "heading": "Sayfa başvuruları",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Bu yanıt için o sayfayı kullanmak üzere `@` yazıp bir sekme seçin.",
+                "Yeni bir sohbet varsayılan olarak geçerli sayfayı içerir; bunu “Kişiselleştirme → Sekmeyi girişe ekle” altında kapatın.",
+                "Dosyalar ve görseller bağlam olarak sürüklenebilir."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Görseller",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Görsel destekleyen bir model görselleri doğrudan okur. Desteklemeyen modelde “Görsel tanıma (OCR)” altından bir görsel model seçin; görsel önce metin açıklamasına dönüştürülür. Ekran görüntüleri, afişler ve fotoğraflanan tablolar da çalışır."
+            }
+          ]
+        },
+        {
+          "heading": "Okunamayan sayfalar",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` sayfaları, uzantı mağazaları ve yerleşik PDF görüntüleyici betik enjeksiyonuna izin vermez. Kökeni farklı iframe'lerin içeriği de genellikle okunamaz. İçeriği bunun yerine sohbete yapıştırın."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Sayfayı yönetmek",
+      "summary": "Tıklamalar, formlar ve sekmeler arası çalışma; her adım kaydedilir.",
+      "sections": [
+        {
+          "heading": "Desteklenen eylemler",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Tıklar, yazar, seçer ve kaydırır; devam etmeden önce bir öğenin görünmesini bekler.",
+                "Sayfalar arası bir akışı tamamlamak için sekmeler arasında geçiş yapar.",
+                "Ağ isteklerini inceler ve değiştirir: URL'ye göre engelleme, yönlendirmeleri ve istek başlıklarını değiştirme.",
+                "Gerçek girdiyi benzetir, erişilebilirlik ağacını okur, tam sayfa ekran görüntüsü alır, cihaz ve ağ koşullarını değiştirir.",
+                "İndirmeleri, yer imlerini, geçmişi ve çerezleri yönetir."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Neler kaydedilir",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Her araç çağrısı bağımsız değişkenleri, sonucu ve hatalarıyla sohbete kaydedilir.",
+                "Durdur yürütmeyi hemen keser; tamamlanan eylemler geri alınmaz.",
+                "Bir öğe eksikse, sayfa değiştiyse veya izin yoksa nedeni araç sonucuna yazılır.",
+                "Yanıt başına araç adımı sınırı “Yürütme” altında ayarlanır."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sonucu iyileştirmek",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Eylemden önce sayfa yapısını okuyun.",
+                "Adımları sırayla yazın: doldur, kontrol et, sonra gönder; göndermeyi ayrıca belirtin.",
+                "Hangi alanlara kendi karar verebileceğini, hangilerinde sorması gerektiğini söyleyin.",
+                "Tekrarlanan bir prosedürü beceri olarak kaydedin."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Örnek talimatlar",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Bir akışı tamamla",
+                  "text": "Bu üç sekme bir kayıt akışı. Her sayfanın neye ihtiyacı olduğunu oku, sonra dosyalarımdan doldur. Belirsiz olanları listele ve bana sor; göndermeden önce dur."
+                },
+                {
+                  "label": "Bir hatayı teşhis et",
+                  "text": "Bu sayfadaki bir istek yüklenirken 500 döndürdü. Başlıklarını ve yanıt gövdesini yakala, düzelt, yeniden dene ve neyi değiştirdiğini söyle."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sınırlar",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo tarayıcının var olan oturum açma durumunu kullanır; captcha'ları veya bot korumasını aşamaz. Ödeme yapan, silen veya gönderen işlemler çalışırken onay gerektirir. `chrome://` sayfaları yönetilemez."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Araçları bağlamak",
+      "summary": "Beş yerleşik araç kümesi, ayrıca harici MCP sunucuları, diğer uzantılar ve sayfaların sunduğu araçlar.",
+      "sections": [
+        {
+          "heading": "Yerleşik araçlar",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Araç kümesi",
+                "Neyi kapsar"
+              ],
+              "rows": [
+                [
+                  "Tarayıcı çekirdeği",
+                  "Sekmeler, pencereler, yer imleri, geçmiş, çerezler, indirmeler"
+                ],
+                [
+                  "Sayfa etkileşimi",
+                  "Sayfa metni, erişilebilirlik anlık görüntüsü, tıklamalar, formlar, ekran görüntüleri, betik yürütme"
+                ],
+                [
+                  "Ağ izleyicisi",
+                  "İstek yakalama, URL'ye göre engelleme ve yönlendirme, istek başlıkları"
+                ],
+                [
+                  "Gelişmiş hata ayıklama",
+                  "Girdi simülasyonu, erişilebilirlik ağacı, tam sayfa ekran görüntüleri, cihaz ve ağ öykünmesi"
+                ],
+                [
+                  "Dosya yöneticisi",
+                  "Uzantı dosyalarını okuma, yazma, düzenleme ve önizleme"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Harici MCP sunucuları",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "HTTP Streamable ve SSE desteklenir; bağlanmak için sunucu adresini girin.",
+                "Oturum açma gerektiren sunucular OAuth 2.1 kullanır. “Oturum aç”a tıklayın, yetkilendirmeyi tarayıcıda tamamlayın; token otomatik olarak yenilenir.",
+                "Bir `Authorization` başlığı doğrudan ayarlanabilir; bu durumda otomatik oturum açma kullanılmaz.",
+                "Bir aracın nasıl kullanılacağı tümüyle sunucunun açıklamasına bağlıdır."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Diğer uzantılar",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Diğer uzantılara uzantı hizmeti üzerinden bağlanın: MCP üzerinden bir sağlayıcı uzantı işlevlerini Lumo'ya devredebilir. Bir sağlayıcı kurduktan sonra onu “MCP → Uzantılar” altında ekleyin. [Uzantı hizmeti](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Sayfaların sunduğu araçlar",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "WebMCP destekleyen bir sayfa araçlarını tarayıcıya kaydeder. “MCP → WebMCP” geçerli sekmenin sunduğu araçları listeler. Sekme kapandığında bu araçlar kaldırılır."
+            }
+          ]
+        },
+        {
+          "heading": "Çok fazla araç",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Kullanmadığınız sunucuları kapatın; daha az araç modelin yanlış aracı seçme olasılığını azaltır.",
+                "Programatik araçlar açıkken liste tek bir `sh` ve birkaç dosya aracına indirgenir; anahtar “Yürütme” altında.",
+                "Araç adımı sınırı da düşürülebilir."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Beceriler ve komutlar",
+      "summary": "Sabit bir prosedürü beceri, sık kullanılan bir ifadeyi komut olarak kaydedin.",
+      "sections": [
+        {
+          "heading": "Beceriler",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Bir beceri, adını, amacını, ne zaman kullanılacağını ve adımları belirten bir `SKILL.md` içeren klasördür. İstem yalnızca dizini taşır; gövde beceri kullanıldığında okunur."
+            }
+          ]
+        },
+        {
+          "heading": "Beceri yüklemek",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "İçe aktarıcıyı açın",
+                  "detail": "“Dosyalar → Beceriler → Becerileri içe aktar”."
+                },
+                {
+                  "title": "Bir kaynak seçin",
+                  "detail": "Bir ZIP, yerel bir klasör, sürükleme veya bir GitHub depo adresi."
+                },
+                {
+                  "title": "Gözden geçirin, sonra yükleyin",
+                  "detail": "İçe aktarıcı bulunan becerileri, lisanslarını ve doğrulama sonuçlarını listeler; yüklemek için seçin."
+                },
+                {
+                  "title": "Kullanın",
+                  "detail": "Görevi betimleyin veya beceriyi `/skill:<name>` ile adlandırın."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Komutlar",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Yerleşik: `/new` bir sohbet başlatır, `/compact` bağlamı sıkıştırır, `/exit` paneli kapatır.",
+                "Özel: “Komutlar” altında bir tetikleyici ve genişleyeceği metni ayarlayın; örneğin “Çinceye çevir” için `/fy`.",
+                "Beceri komutları: her beceri bir `/skill:<name>` komutu alır."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Beceri ne zaman yazılır",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Aynı adımların ikinci kez anlatılması gerektiğinde bunları beceri olarak yazın. Girdiyi, adımları ve neyin tamamlanmış sayılacağını belirtin; sonrasında tek cümle yeterlidir ve bir prosedürü paylaşmak istemleri kopyalamaktan daha güvenilirdir."
+            }
+          ]
+        },
+        {
+          "heading": "Dikkat",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Bir beceri modele eylem talimatı verebilir. Yüklemeden önce `SKILL.md` dosyasını okuyun ve yalnızca güvendiğiniz kaynakları yükleyin. Artık kullanmadığınız becerileri “Dosyalar → Beceriler” altında silin."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Sınırlar ve sorun giderme",
+      "summary": "Belirtiye göre nedeni ve çözümü bulun.",
+      "sections": [
+        {
+          "heading": "Sık karşılaşılan sorunlar",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Belirti",
+                "Neden",
+                "Ne yapmalı"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Geçersiz API anahtarı, yanlış uç nokta veya hesapta bakiye yok",
+                  "API anahtarını “Modeller” altında yeniden girin, adresi ve bakiyeyi kontrol edin"
+                ],
+                [
+                  "404 veya “model bulunamadı”",
+                  "Model kimliği sağlayıcıyla eşleşmiyor",
+                  "“Modelleri getir” ile yeniden seçin veya sağlayıcının belgelerini izleyin"
+                ],
+                [
+                  "Bağlam dolu",
+                  "Sohbet modelin bağlam penceresini aşıyor",
+                  "Sıkıştırmayı açın, `/compact` çalıştırın veya daha büyük penceresi olan bir modele geçin"
+                ],
+                [
+                  "Araç adımı sınırına ulaşıldı",
+                  "Görevin adımları çok fazla veya model kendini yineliyor",
+                  "Sınırı yükseltin veya görevi bölün"
+                ],
+                [
+                  "Bir araç sürekli başarısız oluyor",
+                  "Sayfa değişti, öğe ekran dışında veya izin yok",
+                  "Hatayı okumak için araç sonucunu genişletin; eylemden önce sayfayı okuyun"
+                ],
+                [
+                  "Bir görsel gönderilemiyor",
+                  "Model görsel desteklemiyor ve OCR kapalı",
+                  "“Görsel tanıma (OCR)” altında görsel bir model seçin"
+                ],
+                [
+                  "Uzantı “yetkilendirme gerekli” gösteriyor",
+                  "Lumo sağlayıcı uzantıda onaylanmamış",
+                  "Karttaki “Yetkilendir”e tıklayın ve sağlayıcıda tamamlayın"
+                ],
+                [
+                  "Panel kapatılınca yanıt duruyor",
+                  "“Yürütme → Kenar paneli kapatıldığında” “Kes” olarak ayarlı",
+                  "“Çalışmaya devam et” olarak ayarlayın"
+                ],
+                [
+                  "Arka plan görevi için bildirim gelmiyor",
+                  "Bildirimler “Asla” olarak ayarlı veya sistem bildirimleri kapalı",
+                  "“Bitince bildir” ayarını “Uzaktayken” veya “Her zaman” yapın"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Yapamadıkları",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` sayfaları, uzantı mağazaları ve yerleşik PDF görüntüleyici okunamaz.",
+                "Kökeni farklı iframe'lerin içeriği genellikle okunamaz.",
+                "Captcha'lar, bot koruması ve bir sitenin koyduğu otomasyon kuralları aşılmaz.",
+                "Firefox arka planda iş çalıştıramaz; panel kapatıldığında yanıt durur.",
+                "Programatik araç betikleri panel içinde çalışır; sonsuz bir döngü arayüzü kilitler ve durdurulamaz."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Arka plan işi Chrome veya Edge gerektirir. Veriler, yedekler ve temizleme “Hakkında” altındadır. Entegrasyon sözleşmesi [Uzantı hizmeti · geliştirme](#docs/extension-service-dev) sayfasındadır."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Uzantı hizmeti",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Uzantı hizmeti · geliştirme",
       "summary": "Uzantı hizmetlerinin arkasındaki kablo sözleşmesi: L0 üzerinde iki oku/uygula iletisi, L1 üzerinde çalışma zamanı Port'u üzerinden standart MCP ve sağlayıcının uyması gereken kurallar.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts bu sözleşme üzerine kurulmuş ilk sağlayıcıdır: yoklama, tamponlu Port taşıması, ilke güdümlü araç yüzeyi, onay kuyruğu, denetim ve yazma hız sınırlaması. [Kaynağı görüntüle](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programatik araçlar",
-      "summary": "Düzinelerce araç tanımı yerine tek bir kabuk: MCP çağrılarını birbirine bağlayın, ara sonuçları dosyalarda tutun ve yineleyen kısımları betikleştirin.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Anahtarın değiştirdikleri",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Alan",
-                "Kapalı (varsayılan)",
-                "Açık"
-              ],
-              "rows": [
-                [
-                  "Model araç listesi",
-                  "Her MCP aracı, yetenek başına bir tane (`browser_tabs`, `page_snapshot`, …)",
-                  "Dört araç: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP sunucuları",
-                  "Model tarafından doğrudan çağrılır",
-                  "Kabuk komutları olarak erişilebilir (`mcp call <tool>`)"
-                ],
-                [
-                  "Birleştirme",
-                  "Her seferinde tek çağrı, her sonuç modele döner",
-                  "Borular, döngüler ve betikler yerelde çalışır; yalnızca sonuç döner"
-                ],
-                [
-                  "Geçmiş",
-                  "Okunabilir",
-                  "İki yönde de okunabilir; eski turlar değişmeden yeniden oynatılır"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Modu kapatmak düz listeyi aynen geri getirir. Mod, sohbet parmak izinin bir parçasıdır; böylece bir tur, yazıldığı araç yüzeyinden farklı bir yüzey altında asla sürdürülmez."
-            }
-          ]
-        },
-        {
-          "heading": "Neler iyileşir",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Bir tur, her çağrı için bir model gidiş-dönüşü harcamadan düzinelerce çağrıyı zincirleyebilir.",
-                "Filtreleme kabukta yapılır: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ve `wc` büyük yükleri bağlamın dışında tutar.",
-                "Sonuçlar kalıcıdır. `mcp call … --output tmp/out.json` dosya araçlarının kullandığı aynı dosya kitaplığına yazar; böylece sonraki komut ya da sonraki tur onu okuyabilir.",
-                "Döngüler, yeniden denemeler ve eşzamanlılık `node -e` içinde yazılır, çağrılar tek tek istenmez.",
-                "İstem, düzinelerce araç şeması yerine bir yetenek dizini taşır ve sohbete daha fazla yer bırakır."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Örnekler",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Bir aracı keşfedin, sonra yalnızca şemasını okuyun\nmcp find tabs\nmcp describe browser_tabs\n\n# İki sunucuyu zincirleyin ve yalnızca başlıkları koruyun\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Bağımsız çağrıları paralel çalıştırın\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekran görüntüleri dosyaya gider; model görüntüyü sonraki okumada görür\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Nasıl çalışır",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Kabuk just-bash'tir. `node -e` JavaScript'i WebAssembly'ye derlenmiş QuickJS içinde çalıştırır. İkisi de uzak bir korumalı alanda değil, yan panelin içinde çalışır; hiçbir şey hiçbir yere yüklenmez."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Dosya sistemi uzantının kendi dosya kitaplığıdır (IndexedDB). Kabuktaki `/notes.md` ile `file_read` içindeki `notes.md` aynı dosyadır.",
-                "Ağ erişimi uzantının ana makine iznini kullanır — bir MCP sunucusuyla aynı erişim. Betikler `chrome.*` nesnesine dokunamaz.",
-                "Yorumlayıcı ayrı bir parçadır ve ilk `sh` çağrısında yüklenir; mod kapalıyken açılışta hiçbir maliyeti yoktur.",
-                "`curl`, `fetch`, `node`, `yq`, `iconv`, arşivler ve olağan metin araçları kullanılabilir. `TZ` tarayıcının saat dilimini izler."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Sınırlar",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Etkinleştirmeden önce",
-              "text": "Betikler yan panelde çalışır. Sıkı bir döngü arayüzü bloke eder ve turun iptal sinyali onu kesemez."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Soket yok (`http`/`net`/`dns`), Python yok, SQLite yok, sembolik bağ yok. HTTP için `curl` veya `fetch` kullanın.",
-                "Modelin görebildiği çıktı 2000 satır / 50 KB ile sınırlıdır; daha uzun metin `tmp/` altına yazılır ve yol bildirilir.",
-                "`tmp/` geçici alandır: Dosyalar, bahsetmeler, önizleme ve yedeklerden gizlenir; yedi günden eski girdiler açılışta temizlenir.",
-                "Yapısal bir bütçe yoktur: tarayıcı belleği dışında tek kesin sınır, verdiğiniz `timeoutMs` değeridir.",
-                "Betikler `chrome.*` nesnesinden yalıtılmıştır, ancak ağ erişimi tasarım gereği sınırsızdır. Bir betiği araç çağrısı gibi değerlendirin ve ne yaptığını inceleyin."
-              ]
             }
           ]
         }

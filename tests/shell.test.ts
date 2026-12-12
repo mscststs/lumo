@@ -669,7 +669,7 @@ describe('sh tool', () => {
   });
 });
 
-describe('programmatic tool set', () => {
+describe('the shell tool set', () => {
   it('exposes exactly the three file tools plus sh', () => {
     const allTools = {
       file_read: { description: 'read' },

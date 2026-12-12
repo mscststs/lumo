@@ -63,7 +63,6 @@ export function resumeFingerprint({
   model,
   messageCount,
   ocrAvailable = false,
-  programmaticTools = false,
   shellEngine = 'just-bash',
   compaction,
 }: {
@@ -80,12 +79,10 @@ export function resumeFingerprint({
    */
   ocrAvailable?: boolean;
   /**
-   * Whether the turn was started in programmatic mode. It replaces the whole
-   * advertised tool list, so a checkpoint taken under one mode must not be
-   * resumed under the other.
+   * Which backend executes `sh`. Part of the identity: the tool surface is the
+   * same either way, but a call issued to one interpreter must not be replayed
+   * into the other.
    */
-  programmaticTools?: boolean;
-  /** Which backend executes `sh`; part of the identity for the same reason. */
   shellEngine?: ShellEngine;
   /**
    * Durable compaction boundary, if one exists. A checkpoint's `modelMessages`
@@ -115,9 +112,8 @@ export function resumeFingerprint({
     // OCR availability changes which tools are exposed, so a checkpoint taken
     // under one OCR state must not be replayed under another.
     ocrAvailable ? 'ocr1' : 'ocr0',
-    // Same reasoning: the mode decides the entire tool surface, and the
-    // backend decides what that surface actually runs on.
-    programmaticTools ? `shell1:${shellEngine}` : 'shell0',
+    // Same reasoning: the backend decides what `sh` calls actually run on.
+    `shell:${shellEngine}`,
     messageCount,
     compaction ? `c:${compaction.firstKeptMessageId}:${compaction.createdAt}` : 'c:none',
   ].join('\u0000');
@@ -192,13 +188,8 @@ export interface ChatStreamOptions {
    */
   maxSteps?: number;
   /**
-   * Experimental shell mode: expose `file_read`, `file_write`, `file_edit` and
-   * `sh`, with every MCP server reachable through the `mcp` shell command.
-   */
-  programmaticTools?: boolean;
-  /**
-   * Which backend executes `sh` (programmatic mode only). Defaults to the
-   * shipped in-process interpreter.
+   * Which backend executes `sh`. Defaults to the shipped in-process
+   * interpreter; the VM answers only where this context can host it.
    */
   shellEngine?: ShellEngine;
   /**
@@ -282,7 +273,6 @@ export async function chatStream({
   conversationId,
   tabId,
   maxSteps = DEFAULT_MAX_STEPS,
-  programmaticTools = false,
   shellEngine = 'just-bash',
   resume,
   onStepComplete,
@@ -359,9 +349,9 @@ export async function chatStream({
       : {};
     const canViewImages = canConsumeImages(support.capability);
 
-    // Programmatic mode replaces the flat tool list with four tools.
-    const programmatic = programmaticTools && enableTools;
-    const tools: ToolSet = programmatic
+    // The shell is the tool surface: four tools instead of one per capability,
+    // with every MCP server reachable through `mcp` inside `sh`.
+    const tools: ToolSet = enableTools
       ? buildProgrammaticToolSet(
           allTools,
           {
@@ -371,12 +361,11 @@ export async function chatStream({
           },
           shellEngine,
         )
-      : allTools;
+      : {};
 
     // History conversion is a different dependency: it needs every tool's
-    // declaration so a call written under one mode (or by a server that is now
-    // disconnected) still converts instead of collapsing to "tool no longer
-    // available". Descriptors carry no executor, so this neither loads the shell
+    // declaration so a call written by a server that is now disconnected still
+    // converts instead of collapsing to "tool no longer available". Descriptors carry no executor, so this neither loads the shell
     // runtime nor advertises a tool to the model.
     const conversionTools: ToolSet = buildConversionToolSet();
     const trimmedSystem = system?.trim();

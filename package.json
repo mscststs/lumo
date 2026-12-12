@@ -33,6 +33,7 @@
     "check:complexity": "node scripts/check-complexity.mjs",
     "check:dead-exports": "node scripts/check-dead-exports.mjs",
     "check:code": "npm run check:complexity && npm run check:dead-exports && npm run check:design && npm run check:tests",
+    "check:background": "node scripts/check-background-imports.mjs",
     "check:design": "node scripts/check-design.mjs",
     "check:tests": "node scripts/check-tests.mjs"
   },

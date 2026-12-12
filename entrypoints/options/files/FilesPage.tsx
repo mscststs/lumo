@@ -20,7 +20,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { fileStorage, type FileMetadata } from '@/lib/mcp';
-import { hasOsFiles, importFileEntries, importTextFiles } from '@/lib/conversation/file-import';
+import { hasOsFiles, importFileEntries, importFiles } from '@/lib/conversation/file-import';
 import { useSidePanelPresence } from '@/lib/platform/side-panel-presence';
 import { useEvent } from '@/lib/platform/event-bus';
 import { listConversationMeta, type ConversationMeta } from '@/lib/conversation/store';
@@ -302,7 +302,7 @@ export function FilesPage() {
 
   const handleUpload = useCallback(async (picked: File[]) => {
     if (picked.length === 0) return;
-    const written = await importTextFiles(picked);
+    const written = await importFiles(picked);
     setNotice(
       written.length > 0 ? { kind: 'uploaded', count: written.length } : { kind: 'uploadRejected' },
     );

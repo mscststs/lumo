@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Käsiraamat",
   "title": "Käsiraamat",
-  "description": "Funktsioonide juhendid, integreerimislepingud ja nende taga olevad piirid.",
+  "description": "Kuidas see töötab ja kuidas seda parandada.",
   "indexLabel": "Sisukord",
   "backLabel": "Käsiraamat",
   "relatedLabel": "Seotud",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Lähtekood",
+  "copyLabel": "Kopeeri",
+  "copiedLabel": "Kopeeritud",
+  "versionNotice": "Selle käsiraamatu uuemat versiooni alles tõlgitakse; see on eelmine versioon.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Alustamine",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Võimalused",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Piirid",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Arendajad",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Brauseri juhtimine",
+      "summary": "Lugege lehti, klõpsake, täitke vorme, uurige päringuid, käivitage skripte. Paneeli sulgemisel jätkab ülesanne töötamist.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo käsiraamat",
+              "title": "Brauseri juhtimine",
+              "subtitle": "Lugege lehti, klõpsake, täitke vorme, uurige päringuid, käivitage skripte. Paneeli sulgemisel jätkab ülesanne töötamist.",
+              "actions": [
+                {
+                  "label": "Lisage mudel",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Kiirstart",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mida see teeb",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Lehtede lugemine",
+                  "text": "Lugege lehe sisu kokkuvõtete, tõlkimise ja tabelite jaoks. Valige tekst või pilt, et selle kohta küsida.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Lehtedega toimimine",
+                  "text": "Klõpsake, täitke vorme ja lõpetage ülesandeid vahelehtede vahel. Iga kutse salvestatakse vestlusesse.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Tööriistade ühendamine",
+                  "text": "Viis sisseehitatud brauseritööriistade kogumit, lisaks välised MCP serverid, teised laiendused ja lehe pakutavad tööriistad.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Oskuste salvestamine",
+                  "text": "Salvestage protseduur oskusefailina ja käivitage see uuesti ühe lausega.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Sisend ja kontekst",
+                  "text": "Manused, @ viited ja kaldkriipsukäsud. Pikk tekst muutub automaatselt manuseks.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Tõrkeotsing",
+                  "text": "Leidke põhjus sümptomi järgi: autentimine, konteksti ületäitumine, ebaõnnestunud tööriistakutsed, katkenud taustavoorud.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mille poolest see erineb teistest AI külgpaneelidest",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**See juhib lehte.** Klõpsake nuppe, täitke vorme, muutke päringu päiseid. Iga tööriistakutse, selle argumendid ja tulemus ilmuvad vestlusesse ning peatada saab igal hetkel.",
+                "**Ülesanded jätkuvad paneeli sulgemisel.** Valmimisel saadetakse teavitus ja tööriistariba ikoon näitab, kui mitu vooru töötab.",
+                "**See ühendub teiste laiendustega.** Teised laiendused pakuvad Lumole tööriistu laiendusteenuse kaudu. [Laiendusteenus](#docs/extension-service)",
+                "**Lehed võivad pakkuda tööriistu.** WebMCP leht registreerib oma tööriistad Lumos. [Tööriistade ühendamine](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Näidisjuhised",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Võtke leht kokku",
+                  "text": "Võtke see leht kokku viie punktina ja soovitage üks toiming."
+                },
+                {
+                  "label": "Täitke vorm vahelehtede vahel",
+                  "text": "Täitke registreerimisvorm nendel kolmel vahelehel. Kasutage andmeid minu failidest, küsige ebaselge kohta ja peatuge enne esitamist."
+                },
+                {
+                  "label": "Uurige päringut",
+                  "text": "Äsja tehtud päring tagastas 401. Leidke see, kontrollige päiseid ja küpsiseid ning öelge, kus läks valesti."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Korduma kippuvad küsimused",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Kas mul on API võtit vaja?",
+                  "answer": "Jah. Lisage esmalt mudelipakkuja: OpenAI-ga ühilduv, OpenAI Responses, Anthropic, Gemini või oma lüüs."
+                },
+                {
+                  "question": "Milliseid brausereid toetatakse?",
+                  "answer": "Chrome ja Edge. Firefoxi saab lähtekoodist ehitada, kuid vastus peatub paneeli sulgemisel."
+                },
+                {
+                  "question": "Kas see võib minu lehel valesti klõpsata?",
+                  "answer": "Iga tööriistakutse, selle argumendid ja tulemus kuvatakse vestluses; peatada saab igal hetkel ja tööriistade sammupiirangut saab langetada. Esitamiste, maksete või kustutamiste puhul paluge sellel enne kinnitada."
+                },
+                {
+                  "question": "Kus minu andmed asuvad?",
+                  "answer": "Vestlused, failid ja seaded salvestatakse laienduse salvestusruumi selles brauseris ja neid saab eksportida. Mudelile saadetav sisu läbib teie seadistatud pakkuja."
+                },
+                {
+                  "question": "Kas oskustele on piirang?",
+                  "answer": "Oskus võtab promptis ühe indeksirea ja loetakse täielikult ainult kasutamisel, seega oskuste arv mõjutab konteksti vähe."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Ulatus",
+              "text": "Integreerimisleping on jaotises [Laiendusteenus · arendus](#docs/extension-service-dev); tõrkeid käsitleb [Piirid ja tõrkeotsing](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Kiirstart",
+      "summary": "Paigaldage laiendus, lisage mudel, saatke esimene sõnum.",
+      "sections": [
+        {
+          "heading": "Seadistamine",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Paigaldage laiendus",
+                  "detail": "Paigaldage Chrome Web Store'ist või Edge Add-onsist ja kinnitage ikoon tööriistaribale."
+                },
+                {
+                  "title": "Avage paneel",
+                  "detail": "Klõpsake tööriistariba ikoonil. Vaikimisi on üks vestlus akna kohta; eraldi vestluse jaoks iga vahelehe kohta seadke „Isikupärastamine → Külgpaneeli ulatus” väärtusele „Vaheleht”."
+                },
+                {
+                  "title": "Lisage mudel",
+                  "detail": "Minge jaotisse „Lumo seaded → Mudelid → Lisa pakkuja”. Valige protokoll, sisestage lõpp-punkt ja API võti, seejärel klõpsake mudeli valimiseks „Hangi mudelid”."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Protokolli valimine",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokoll",
+                "Millal seda kasutada"
+              ],
+              "rows": [
+                [
+                  "OpenAI-ga ühilduv (Chat)",
+                  "Vahendusteenused, isemajutatud lüüsid, kohalikud puhverserverid ja ühilduvad lõpp-punktid, näiteks OpenRouter või Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI Responses API koos tööriistakutsete ja arutlemisega."
+                ],
+                [
+                  "Anthropic",
+                  "Ametlik Claude'i API."
+                ],
+                [
+                  "Google Gemini",
+                  "Ametlik Gemini API, pika konteksti ja pildisisendiga."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Üks pakkuja võib sisaldada mitut mudelit, igaühel oma kontekstiaken ja arutlemise pingutus. Rippmenüüs valitud mudelit kasutatakse järgmises voorus."
+            }
+          ]
+        },
+        {
+          "heading": "Näidisjuhised",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orienteerige mudelit",
+                  "text": "Kirjeldage, mida saate praegu teha: millisel lehel ma olen ja millised tööriistad on saadaval."
+                },
+                {
+                  "label": "Käivitage ülesanne",
+                  "text": "Teisendage selle lehe tabel Markdowniks, salvestage see failina data.md ja teatage päiste ja ridade arv."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ilma mudelita",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kui paneel näitab „mudeleid pole seadistatud”, avage selle kõrval oleva nupuga mudeliseaded. Ilma mudelita ei saa midagi saata; kontekstimenüü toimingud kirjutavad oma sisu ainult sisendisse."
+            }
+          ]
+        },
+        {
+          "heading": "Levinud vead",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: kontrollige API võtit, lõpp-punkti ja konto jääki.",
+                "404 või „mudelit ei leitud”: mudeli ID ei vasta pakkujale; valige see uuesti „Hangi mudelid” abil.",
+                "Kontekst täis: lubage tihendamine, käivitage `/compact` või vahetage suurema kontekstiaknaga mudelile.",
+                "Muud probleemid on käsitletud jaotises [Piirid ja tõrkeotsing](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Vestlusfunktsioonid",
+      "summary": "Sisend, vastuse juhtimine, kontekst ja ajalugu.",
+      "sections": [
+        {
+          "heading": "Sisend",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter saadab. Jaotises „Isikupärastamine → Saatmisklahv” saab selle muuta mis tahes muuteklahv + Enter kombinatsiooniks.",
+                "Pildid: lohistage sisse, kleepige või valige manuse nupu kaudu. Nägemiseta mudel kasutab OCR-i automaatselt.",
+                "Failid: lohistage paneeli või tippige `@` ja valige salvestatud fail.",
+                "Lehed: tippige `@` ja valige vaheleht, et kasutada seda lehte kontekstina.",
+                "Käsud: tippige `/` sisseehitatud käskude ja kohandatud fraaside jaoks.",
+                "Pikk tekst: seadistatud pikkusest pikem sisu muutub tekstimanuseks ega täida sisendit."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Vastuse juhtimine",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Peata**: katkestab genereerimise; juba loodud sisu jääb alles.",
+                "**Proovi uuesti**: esitab sama küsimuse uuesti.",
+                "**Muuda ja saada uuesti**: muutke küsimust ja käivitage uuesti sellest sõnumist.",
+                "**Järjekord**: saatke vastuse töötamise ajal. Vaikimisi lisatakse sõnum pärast järgmise tööriistakutse lõppu; see võib ka kohe sekkuda.",
+                "**Versioonid**: kõik uuesti genereeritud vastused jäävad alles ja nende vahel saab vahetada."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kontekst ja kasutus",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sisendi kohal olev ring näitab konteksti kasutust. Piiri lähedal tihendatakse vanem ajalugu kokkuvõtteks.",
+                "Käivitage `/compact`, et tihendada kohe; eraldaja märgib, kus see juhtus.",
+                "Žetoonide kasutuse saab sisse lülitada jaotises „Isikupärastamine → Sõnumi tööriistariba”; see näitab sisendit, väljundit, vahemälu lugemisi ja arutlemist."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tihendamise reserv ja säilitamine seadistatakse jaotises „Käivitamine → Konteksti tihendamine”. Pikkade ülesannete puhul tihendage pigem varem kui hiljem."
+            }
+          ]
+        },
+        {
+          "heading": "Ajalugu",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Ajalugu avatakse ülaosas; see toetab otsimist ja kustutamist. Taustal veel töötavad vestlused on märgitud.",
+                "Iga paneel hoiab oma mustandit, seega vahelehe vahetamine või paneeli uuesti avamine ei kaota seda.",
+                "Ajaloo ja failide kustutamine on jaotises „Teave → Salvestusruum”, mis näitab ka tegelikku kasutust."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kui kaua voor kestab",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Üks voor võib tööriistu kutsuda mitu korda; piirang on seatud jaotises „Käivitamine → Tööriistade sammupiirang”. Piiri saabumisel voor peatub ja hoiab alles selle, mis on juba lõpetatud."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Ülesanne sisaldab sageli kümneid tööriistakutseid. Piirang juhib käivitamise kulu ja kestust."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Lehe lugemine",
+      "summary": "Lugege sisu kontekstimenüü ja leheviidete kaudu.",
+      "sections": [
+        {
+          "heading": "Kontekstimenüü",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kus klõpsate",
+                "Toimingud"
+              ],
+              "rows": [
+                [
+                  "Lehe tühi ala",
+                  "Võtke leht kokku, tõlkige leht, tõmmake välja põhipunktid, tõmmake välja struktuurandmed, selgitage lehte"
+                ],
+                [
+                  "Valitud tekst",
+                  "Küsige valiku kohta, tõlkige, selgitage või võtke see kokku"
+                ],
+                [
+                  "Pilt",
+                  "Küsige pildi kohta, kirjeldage seda, tõmmake välja selle tekst"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Tulemused ilmuvad paneeli. Sisu, millele saab otse vastata, saadetakse; mis vajab teilt lisateavet, kirjutatakse esmalt sisendisse."
+            }
+          ]
+        },
+        {
+          "heading": "Mida see loeb",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo loeb lehe juurdepääsetavuse hetktõmmist: nuppude nimed, sisendite sildid ja linkide sihtmärgid."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elemendid jäävad kerimise või ümberpaigutumise järel leitavaks: viide seotakse uuesti elemendiga, mitte fikseeritud koordinaatidega."
+            }
+          ]
+        },
+        {
+          "heading": "Leheviited",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Tippige `@` ja valige vaheleht, et kasutada seda lehte selles voorus.",
+                "Uus vestlus sisaldab vaikimisi praegust lehte; lülitage see välja jaotises „Isikupärastamine → Lisa vaheleht sisendile”.",
+                "Faile ja pilte saab kontekstina sisse lohistada."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Pildid",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Nägemist toetav mudel loeb pilte otse. Ilma selleta valige nägemismudel jaotises „Pildituvastus (OCR)” ja pilt teisendatakse esmalt tekstikirjelduseks. Ekraanipildid, plakatid ja pildistatud tabelid töötavad kõik."
+            }
+          ]
+        },
+        {
+          "heading": "Lehed, mida ei saa lugeda",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` lehed, laienduste poed ja sisseehitatud PDF-vaatur ei luba süstitud skripte. Ristpäritolu iframe'ide sisu ei saa samuti tavaliselt lugeda. Kleepige sisu hoopis vestlusesse."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Lehel toimimine",
+      "summary": "Klõpsud, vormid ja töö vahelehtede vahel, iga samm salvestatuna.",
+      "sections": [
+        {
+          "heading": "Toetatud toimingud",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klõpsake, tippige, valige ja kerige, oodates enne jätkamist elemendi ilmumist.",
+                "Vahetage vahelehti, et lõpetada mitme lehe vahel kulgev voog.",
+                "Uurige ja muutke võrgupäringuid: blokeerige URL-i järgi, muutke ümbersuunamisi ja päringu päiseid.",
+                "Simuleerige reaalset sisendit, lugege juurdepääsetavuse puud, tehke täislehe ekraanipilte, vahetage seadme ja võrgu tingimusi.",
+                "Hallake allalaadimisi, järjehoidjaid, ajalugu ja küpsiseid."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mida salvestatakse",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Iga tööriistakutse salvestatakse vestlusesse koos argumentide, tulemuse ja vigadega.",
+                "Peatamine katkestab täitmise kohe; lõpetatud toiminguid ei võeta tagasi.",
+                "Kui element puudub, leht muutus või luba puudub, kirjutatakse põhjus tööriista tulemusesse.",
+                "Tööriistade sammupiirang vooru kohta seatakse jaotises „Käivitamine”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Tulemuse parandamine",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lugege enne tegutsemist lehe struktuuri.",
+                "Kirjeldage sammud järjest: täitmine, kontrollimine ja seejärel esitamine, kusjuures esitamine on eraldi välja toodud.",
+                "Öelge, millised väljad see võib ise otsustada ja mille kohta peab küsima.",
+                "Salvestage korduv protseduur oskusena."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Näidisjuhised",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Lõpetage voog",
+                  "text": "Need kolm vahelehte on registreerimisvoog. Lugege, mida iga leht vajab, ja täitke see minu failidest. Loetlege ebaselged asjad ja küsige minult; peatuge enne esitamist."
+                },
+                {
+                  "label": "Diagnoosige tõrge",
+                  "text": "Selle lehe üks päring tagastas laadimisel 500. Jäädvustage selle päised ja vastuse keha, parandage see, proovige uuesti ja öelge, mida muutsite."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Piirid",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo kasutab brauseri olemasolevat sisselogimise olekut ega saa captcha'st ega botikaitsest mööda minna. Maksvad, kustutavad või esitavad toimingud vajavad töötamise ajal kinnitust. `chrome://` lehtedel ei saa toimida."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tööriistade ühendamine",
+      "summary": "Viis sisseehitatud tööriistakogumit, lisaks välised MCP serverid, teised laiendused ja lehtede pakutavad tööriistad.",
+      "sections": [
+        {
+          "heading": "Sisseehitatud tööriistad",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Tööriistakogum",
+                "Mida see hõlmab"
+              ],
+              "rows": [
+                [
+                  "Brauseri tuum",
+                  "Vahelehed, aknad, järjehoidjad, ajalugu, küpsised, allalaadimised"
+                ],
+                [
+                  "Lehega suhtlemine",
+                  "Lehe tekst, juurdepääsetavuse hetktõmmis, klõpsud, vormid, ekraanipildid, skriptide käivitamine"
+                ],
+                [
+                  "Võrgumonitor",
+                  "Päringute jäädvustamine, URL-i järgi blokeerimine ja ümbersuunamine, päringu päised"
+                ],
+                [
+                  "Täpsemad DevTools",
+                  "Simuleeritud sisend, juurdepääsetavuse puu, täislehe ekraanipildid, seadme ja võrgu emuleerimine"
+                ],
+                [
+                  "Failihaldur",
+                  "Laienduse failide lugemine, kirjutamine, muutmine ja eelvaade"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Välised MCP serverid",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Toetatud on nii HTTP Streamable kui ka SSE; ühendamiseks sisestage serveri aadress.",
+                "Sisselogimist nõudvad serverid kasutavad OAuth 2.1. Klõpsake „Logi sisse”, lõpetage autoriseerimine brauseris ja token uuendatakse automaatselt.",
+                "Päise `Authorization` saab määrata otse; sel juhul automaatset sisselogimist ei kasutata.",
+                "Kuidas tööriista kasutada, sõltub täielikult serveri kirjeldusest."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Teised laiendused",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Ühendage teisi laiendusi laiendusteenuse kaudu: MCP kaudu saab pakkujalaiendus anda oma funktsioonid Lumole üle. Pärast pakkuja paigaldamist lisage see jaotises „MCP → Laajendid”. [Laiendusteenus](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Lehtede pakutavad tööriistad",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "WebMCP-d toetav leht registreerib oma tööriistad brauseris. „MCP → WebMCP” loetleb tööriistad, mida praegune vaheleht pakub. Vahelehe sulgemisel need eemaldatakse."
+            }
+          ]
+        },
+        {
+          "heading": "Liiga palju tööriistu",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Lülitage välja serverid, mida te ei kasuta; vähem tööriistu vähendab tõenäosust, et mudel valib vale.",
+                "Programmeerimistööriistade sisselülitamisel jäävad alles vaid `sh` ja mõned failitööriistad; lüliti on jaotises „Käivitamine”.",
+                "Ka tööriistade sammupiirangut saab langetada."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Oskused ja käsud",
+      "summary": "Salvestage kindel protseduur oskusena ja korduv sõnastus käsuna.",
+      "sections": [
+        {
+          "heading": "Oskused",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Oskus on kaust, mis sisaldab faili `SKILL.md`, kus on kirjas selle nimi, otstarve, millal seda kasutada ja sammud. Prompt sisaldab ainult indeksit; sisu loetakse oskuse kasutamisel."
+            }
+          ]
+        },
+        {
+          "heading": "Oskuse paigaldamine",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Avage importija",
+                  "detail": "„Failid → Oskused → Impordi oskused”."
+                },
+                {
+                  "title": "Valige allikas",
+                  "detail": "ZIP, kohalik kaust, lohistatud fail või GitHubi hoidla aadress."
+                },
+                {
+                  "title": "Vaadake üle ja paigaldage",
+                  "detail": "Importija loetleb leitud oskused, nende litsentsi ja valideerimise tulemused; paigaldamiseks valige need."
+                },
+                {
+                  "title": "Kasutage seda",
+                  "detail": "Kirjeldage ülesannet või nimetage oskus käsuga `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Käsud",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Sisseehitatud: `/new` alustab vestlust, `/compact` tihendab konteksti, `/exit` sulgeb paneeli.",
+                "Kohandatud: jaotises „Käsud” seadke päästik ja tekst, milleks see laieneb, näiteks `/fy` fraasi „tõlgi hiina keelde” jaoks.",
+                "Oskusekäsud: iga oskus saab käsu `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Millal oskus kirjutada",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kui samu samme tuleb teist korda selgitada, kirjutage need oskusena. Märkige sisend, sammud ja see, mida loetakse valmis olevaks; hiljem piisab ühest lausest ja ühe protseduuri jagamine on töökindlam kui promptide kopeerimine."
+            }
+          ]
+        },
+        {
+          "heading": "Ettevaatust",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Oskus võib anda mudelile tegutsemisjuhised. Lugege enne paigaldamist faili `SKILL.md` ja paigaldage ainult usaldusväärseid allikaid. Kustutage oskused, mida te enam ei kasuta, jaotises „Failid → Oskused”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Piirid ja tõrkeotsing",
+      "summary": "Leidke sümptomi järgi põhjus ja lahendus.",
+      "sections": [
+        {
+          "heading": "Levinud probleemid",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Sümptom",
+                "Põhjus",
+                "Mida teha"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Vigane API võti, vale lõpp-punkt või kontol pole jääki",
+                  "Sisestage API võti uuesti jaotises „Mudelid” ning kontrollige aadressi ja jääki"
+                ],
+                [
+                  "404 või „mudelit ei leitud”",
+                  "Mudeli ID ei vasta pakkujale",
+                  "Valige see uuesti „Hangi mudelid” abil või järgige pakkuja dokumentatsiooni"
+                ],
+                [
+                  "Kontekst täis",
+                  "Vestlus ületab mudeli kontekstiakent",
+                  "Lubage tihendamine, käivitage `/compact` või vahetage suurema aknaga mudelile"
+                ],
+                [
+                  "Tööriistade sammupiirang on täis",
+                  "Ülesandel on liiga palju samme või mudel kordab end",
+                  "Tõstke piirangut või jagage ülesanne"
+                ],
+                [
+                  "Tööriist ebaõnnestub korduvalt",
+                  "Leht muutus, element on ekraanilt väljas või luba puudub",
+                  "Avage tööriista tulemus vea lugemiseks; lugege lehte enne tegutsemist"
+                ],
+                [
+                  "Pilti ei saa saata",
+                  "Mudelil pole nägemist ja OCR on väljas",
+                  "Valige nägemismudel jaotises „Pildituvastus (OCR)”"
+                ],
+                [
+                  "Laiendus näitab „vajab autoriseerimist”",
+                  "Lumo pole pakkujalaienduses kinnitatud",
+                  "Klõpsake kaardil „Anna luba” ja lõpetage pakkuja juures"
+                ],
+                [
+                  "Vastus peatub paneeli sulgemisel",
+                  "„Käivitamine → Kui külgpaneel suletakse” on seatud väärtusele „Katkesta”",
+                  "Seadke see väärtusele „Jätka töötamist”"
+                ],
+                [
+                  "Taustaülesande kohta teavitust ei tule",
+                  "Teavitused on seatud väärtusele „Mitte kunagi” või süsteemiteavitused on väljas",
+                  "Seadke „Teata valmimisest” väärtusele „Kui olen eemal” või „Alati”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mida see ei suuda",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` lehti, laienduste poode ja sisseehitatud PDF-vaaturit ei saa lugeda.",
+                "Ristpäritolu iframe'ide sisu ei saa tavaliselt lugeda.",
+                "Captcha'st, botikaitsest ja saidi seatud automatiseerimisreeglitest ei minda mööda.",
+                "Firefox ei saa tööd taustal käitada; vastus peatub paneeli sulgemisel.",
+                "Programmeerimistööriistade skriptid töötavad paneeli sees; lõputu tsükkel blokeerib liidese ja seda ei saa peatada."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Taustatöö nõuab Chrome'i või Edge'i. Andmed, varukoopiad ja kustutamine on jaotises „Teave”. Integreerimisleping on jaotises [Laiendusteenus · arendus](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Laiendusteenus",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Laiendusteenus · arendus",
       "summary": "Laiendusteenuste taga olev ülekandeleping: kaks lugemis-/toimimissõnumit L0-s, standardne MCP käitusaegse Porti kaudu L1-s ja reeglid, mida pakkuja peab järgima.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts on esimene selle lepingu järgi ehitatud pakkuja: sond, puhverdatud Porti edastus, poliitikast juhitud tööriistade komplekt, kinnituste järjekord, audit ja kirjutuste sageduse piiramine. [Vaadake lähtekoodi](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programmeerimistööriistad",
-      "summary": "Üks kest kümnete tööriistadeklaratsioonide asemel: ühendage MCP kutsed torudesse, hoidke vahetulemused failides ja kirjutage korduvad osad skriptiks.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Mida lüliti muudab",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Valdkond",
-                "Väljas (vaikimisi)",
-                "Sees"
-              ],
-              "rows": [
-                [
-                  "Mudeli tööriistade loend",
-                  "Iga MCP tööriist, üks võimaluse kohta (`browser_tabs`, `page_snapshot`, …)",
-                  "Neli tööriista: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP serverid",
-                  "Mudel kutsub otse",
-                  "Kättesaadavad kestakäskudena (`mcp call <tool>`)"
-                ],
-                [
-                  "Koostamine",
-                  "Üks kutse korraga, iga tulemus läheb mudelile tagasi",
-                  "Torud, tsüklid ja skriptid töötavad kohapeal; tagasi läheb ainult tulemus"
-                ],
-                [
-                  "Ajalugu",
-                  "Loetav",
-                  "Loetav mõlemas režiimis; vanad voorud korduvad muutumatuna"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Režiimi väljalülitamine taastab tasase loendi täpselt. Režiim on osa vestluse sõrmejäljest, seega vooru ei jätkata kunagi tööriistade komplektiga, millega seda ei kirjutatud."
-            }
-          ]
-        },
-        {
-          "heading": "Mis paraneb",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Üks voor võib aheldada kümneid kutseid, kulutamata igaühe peale eraldi mudeli ringkäiku.",
-                "Filtreerimine toimub kestas: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` ja `wc` hoiavad suured andmekoormad kontekstist väljas.",
-                "Tulemused püsivad. `mcp call … --output tmp/out.json` kirjutab samasse failikogusse, mida kasutavad failitööriistad, seega järgmine käsk või järgmine voor saab seda lugeda.",
-                "Tsüklid, korduskatsed ja paralleelsus kirjutatakse `node -e`-ga, mitte ei küsita üks kutse korraga.",
-                "Prompt sisaldab võimaluste loendit kümnete tööriistaskeemide asemel, jättes vestlusele rohkem ruumi."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Näited",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Avastage tööriist ja lugege seejärel ainult selle skeemi\nmcp find tabs\nmcp describe browser_tabs\n\n# Aheldage kaks serverit ja jätke alles ainult pealkirjad\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Käivitage sõltumatud kutsed paralleelselt\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekraanipildid lähevad faili; mudel näeb pilti järgmisel lugemisel\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Kuidas see töötab",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Kest on just-bash. `node -e` käivitab JavaScripti QuickJS-is, mis on kompileeritud WebAssemblyks. Mõlemad töötavad külgpaneelis, mitte kauges liivakastis; midagi ei laadita kuhugi üles."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Failisüsteem on laienduse enda failikogu (IndexedDB). `/notes.md` kestas ja `notes.md` tööriistas `file_read` on sama fail.",
-                "Võrguühendus kasutab laienduse hostiõigust — sama ulatus nagu MCP serveril. Skriptid ei pääse `chrome.*` juurde.",
-                "Tõlk on eraldi tükk, mis laaditakse esimesel `sh` kutsel; režiimi väljas hoidmine ei maksa käivitamisel midagi.",
-                "Saadaval on `curl`, `fetch`, `node`, `yq`, `iconv`, arhiivid ja tavalised tekstiriistad. `TZ` järgib brauseri ajavööndit."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Piirid",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Enne sisselülitamist",
-              "text": "Skriptid töötavad külgpaneelis. Tihe tsükkel blokeerib liidese ja vooru katkestussignaal ei suuda seda katkestada."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Sokleid (`http`/`net`/`dns`), Pythonit, SQLite'i ega sümboolselinke pole. HTTP jaoks kasutage `curl`-i või `fetch`-i.",
-                "Mudelile nähtav väljund on piiratud 2000 rea / 50 KB-ga; pikem tekst kirjutatakse kausta `tmp/` ja teavitatakse selle teed.",
-                "`tmp/` on ajutine ala: peidetud jaotises Failid, mainimistes, eelvaates ja varukoopiates, ning käivitamisel eemaldatakse seitsmest päevast vanemad kirjed.",
-                "Struktuurset eelarvet pole: peale brauseri mälu on ainus kõva piir teie antud `timeoutMs`.",
-                "Skriptid on `chrome.*`-st isoleeritud, kuid võrguühendus on tahtlikult piiramata. Käsitlege skripti nagu tööriistakutset ja vaadake üle, mida see teeb."
-              ]
             }
           ]
         }

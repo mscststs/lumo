@@ -1,20 +1,20 @@
 // @vitest-environment jsdom
 /**
- * Dropping a file in from the operating system.
+ * A file arriving from the operating system: dragged in, or picked from the
+ * composer's attach button.
  *
- * `options.html#files` describes itself as managing files "uploaded manually",
- * but until now nothing could put one there: the side panel's drop handler read
- * `dataTransfer.files` only in its image branch, so a dropped `.md` fell through
- * to the text/HTML classification — which is empty for an OS drag — and silently
- * did nothing, and the options page had no drop handler at all.
+ * Both triggers, because they must not disagree: the panel routes them through
+ * one function so the answer never depends on how the file got here — stored
+ * under the conversation's tag, an image also attached inline, every other type
+ * referenced by a chip.
  *
  * What the two surfaces must agree on is asserted here rather than in
- * `file-import.test.ts`, because the interesting part is the wiring: which drop
- * stores, which conversation it is tagged with, and what the input ends up
- * holding. The classification itself is unit-tested separately.
+ * `file-import.test.ts`, because the interesting part is the wiring: which
+ * arrival stores, which conversation it is tagged with, and what the input ends
+ * up holding. The type rules themselves are unit-tested separately.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act, screen, cleanup, fireEvent } from '@testing-library/react';
+import { render, act, screen, cleanup, fireEvent, waitFor } from '@testing-library/react';
 import { WindowIdContext } from '@/lib/platform/window-id';
 import type { FileMetadata } from '@/lib/files/storage';
 import { LUMO_FILE_REF_MIME } from '@/lib/shared/constants';
@@ -28,6 +28,9 @@ interface Write {
 
 /** Every `writeFile` this test's components performed, in order. */
 let writes: Write[] = [];
+
+/** What those writes stored, so reads resolve the way they do in the app. */
+const stored = new Map<string, Blob>();
 
 /** Whether the selected model claims vision support. */
 let isVision = true;
@@ -50,14 +53,19 @@ vi.mock('@/lib/files/storage', async () => {
   return {
     inferMimeType: actual.inferMimeType,
     getPreviewCategory: actual.getPreviewCategory,
+    ATTACHMENT_FILE_PREFIX: actual.ATTACHMENT_FILE_PREFIX,
     fileStorage: {
       listFiles: async (): Promise<FileMetadata[]> => [],
       getFilesByConversation: async (): Promise<FileMetadata[]> => [],
-      readFileAsBlob: async () => null,
+      // The store keeps what was written, so a reference can be resolved back:
+      // that round trip is what an attachment *is* now, and a mock that always
+      // returned `null` would assert the thumbnail never appears.
+      readFileAsBlob: async (name: string) => stored.get(actual.normalizeFilePath(name) ?? name) ?? null,
       deleteFile: async () => true,
       exists: async () => false,
-      writeFile: async (name: string, _content: Blob, options?: Omit<Write, 'name'>) => {
+      writeFile: async (name: string, content: Blob, options?: Omit<Write, 'name'>) => {
         writes.push({ name, ...options });
+        stored.set(name, content);
         return { name };
       },
     },
@@ -144,7 +152,7 @@ async function settle() {
 }
 
 function renderPanel() {
-  render(
+  return render(
     // A panel only exists inside a side panel document, which is where its
     // window id — and therefore its composer draft — comes from.
     <WindowIdContext.Provider value={1}>
@@ -161,6 +169,7 @@ function renderPanel() {
 
 beforeEach(() => {
   writes = [];
+  stored.clear();
   isVision = true;
   currentConversation = { id: 'c1', title: 'T', messages: [] };
   vi.stubGlobal('chrome', {
@@ -233,7 +242,7 @@ describe('side panel receiving files from the OS', () => {
     expect(writes).toEqual([{ name: 'notes.md', mimeType: 'text/markdown', conversationId: undefined }]);
   });
 
-  it('keeps an image inline and out of storage', async () => {
+  it('writes an image once, under a path the model can read', async () => {
     renderPanel();
     await settle();
 
@@ -244,12 +253,20 @@ describe('side panel receiving files from the OS', () => {
     });
     await settle();
 
-    // The whole point of the constraint: the file manager never sees a binary.
-    expect(writes).toEqual([]);
-    expect(document.querySelector('img')).toBeTruthy();
+    // One copy, in the shared library, at a path both the shell and `file_read`
+    // resolve — not a second set of bytes inside the transcript.
+    expect(writes).toHaveLength(1);
+    expect(writes[0]).toMatchObject({ mimeType: 'image/png', conversationId: 'c1' });
+    expect(writes[0]!.name).toMatch(/^tmp\/attach-.+\.png$/);
+
+    // The composer shows the file it wrote: the thumbnail is *resolved from the
+    // reference*, which is the round trip an attachment has to make.
+    await waitFor(() => expect(document.querySelector('img')?.getAttribute('src')).toMatch(/^blob:/));
+    // One file, one row in the composer: the thumbnail is its representation.
+    expect(screen.queryByText('sidebar.files.file')).toBeNull();
   });
 
-  it('ignores an image the model cannot read rather than storing it', async () => {
+  it('attaches an image even when the model cannot see it', async () => {
     isVision = false;
     renderPanel();
     await settle();
@@ -261,11 +278,15 @@ describe('side panel receiving files from the OS', () => {
     });
     await settle();
 
-    expect(writes).toEqual([]);
-    expect(document.querySelector('img')).toBeNull();
+    // An upload is not where capability is judged: the prompt projection
+    // replaces the image with a placeholder for a text-only model, and refusing
+    // at the drop would have thrown the user's file away instead.
+    expect(writes).toHaveLength(1);
+    expect(writes[0]!.name).toMatch(/^tmp\/attach-/);
+    await waitFor(() => expect(document.querySelector('img')).toBeTruthy());
   });
 
-  it('refuses other binaries silently', async () => {
+  it('stores a binary and references it instead of refusing it', async () => {
     renderPanel();
     await settle();
 
@@ -279,12 +300,15 @@ describe('side panel receiving files from the OS', () => {
     });
     await settle();
 
-    expect(writes).toEqual([]);
-    // No attachment chip, and no message: a mis-drag is not an error to report.
-    expect(screen.queryByText('sidebar.files.file')).toBeNull();
+    expect(writes).toEqual([
+      { name: 'bundle.zip', mimeType: 'application/zip', conversationId: 'c1' },
+      { name: 'paper.pdf', mimeType: 'application/pdf', conversationId: 'c1' },
+    ]);
+    screen.getByText('bundle.zip');
+    screen.getByText('paper.pdf');
   });
 
-  it('splits a mixed drop: text stored, image inline', async () => {
+  it('splits a mixed drop: image inline, text referenced', async () => {
     renderPanel();
     await settle();
 
@@ -298,8 +322,14 @@ describe('side panel receiving files from the OS', () => {
     });
     await settle();
 
-    expect(writes.map((w) => w.name)).toEqual(['notes.md']);
-    expect(document.querySelector('img')).toBeTruthy();
+    // The image becomes a library file and the text file is imported: one write
+    // each, and the two are independent (the image's path is timestamped, so it
+    // can never collide with an imported name).
+    expect(writes.filter((w) => w.name === 'notes.md')).toHaveLength(1);
+    expect(writes.filter((w) => w.name.startsWith('tmp/attach-'))).toHaveLength(1);
+    await waitFor(() => expect(document.querySelector('img')).toBeTruthy());
+    screen.getByText('notes.md');
+    expect(screen.queryByText(/tmp\/attach-/)).toBeNull();
   });
 
   it('does not fall back to text classification for an OS drop', async () => {
@@ -320,6 +350,44 @@ describe('side panel receiving files from the OS', () => {
 
     expect(screen.queryByText('file:///home/user/bundle.zip')).toBeNull();
   });
+});
+
+describe('side panel receiving files from the composer', () => {
+  /** The hidden picker the attach button clicks. */
+  function picker(container: HTMLElement): HTMLInputElement {
+    return container.querySelector<HTMLInputElement>('input[type="file"]')!;
+  }
+
+  it('imports what the dialog returned, exactly as a drop would', async () => {
+    const { container } = renderPanel();
+    await settle();
+
+    fireEvent.click(screen.getByRole('button', { name: 'sidebar.attachFiles' }));
+
+    await act(async () => {
+      fireEvent.change(picker(container), {
+        target: { files: [droppedFile('notes.md', 'text/markdown')] },
+      });
+    });
+    await settle();
+
+    expect(writes).toEqual([
+      { name: 'notes.md', mimeType: 'text/markdown', conversationId: 'c1' },
+    ]);
+    screen.getByText('notes.md');
+  });
+
+  it('offers every type, because the reader decides what it can use', async () => {
+    const { container } = renderPanel();
+    await settle();
+
+    const input = picker(container);
+    // The dialog is not narrowed: an upload-time type filter is the judgement
+    // this composer deliberately leaves to `file_read` and the prompt.
+    expect(input.accept).toBe('');
+    expect(input.multiple).toBe(true);
+  });
+
 });
 
 describe('options file manager receiving files from the OS', () => {

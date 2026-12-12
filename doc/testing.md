@@ -22,7 +22,9 @@
    测试里只留一条 gate 调用它（`tests/design-contract.test.ts`、
    `tests/architecture.test.ts`、`tests/code-health.test.ts`）。
 3. **语言包/手册的完整性** → `scripts/i18n/check.mjs`、`docs-check.mjs`，
-   由 `tests/i18n-contract.test.ts` 门禁。
+   由 `tests/i18n-contract.test.ts` 门禁。手册按 **内容版本**（`DocsBundle.version`）
+   分组校验：每组只和同一版本的参照包比对，因为一次重写不可能让 55 种语言同一天切换。
+   版本落后的语言在手册页顶部显示提示，而不是静默回退英文。
 4. **规模与成本** → `scripts/check-tests.mjs` 棘轮，基线在 `scripts/test-budget.json`。
 
 一个用例的保留判据（不满足就不要写）：

@@ -1,15 +1,15 @@
 // @vitest-environment jsdom
 /**
  * The manual is a hash sub-view, so the behaviour worth pinning is navigation:
- * the contents page, a deep link from a setting's question mark, back/forward,
- * and the two language bundles. Layout is not asserted — that belongs to the
- * visual review, and a DOM snapshot would fail for reasons unrelated to intent.
+ * the landing page and its contents, a deep link from a setting's question mark,
+ * back/forward, and what an edition written before this rewrite still shows.
+ * Layout is not asserted — that belongs to the visual review.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { CATALOG_PROVIDERS } from '@/lib/mcp/extension-catalog';
 
-const language = vi.hoisted(() => ({ value: 'en' }));
+const language = vi.hoisted(() => ({ value: 'zh-CN' }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
@@ -25,85 +25,62 @@ function setHash(hash: string) {
   fireEvent(window, new HashChangeEvent('hashchange'));
 }
 
+beforeAll(async () => {
+  // A direct component test has to do the preloading the options entrypoint does.
+  await loadDocsBundle('zh-CN');
+});
+
 afterEach(() => {
   cleanup();
-  language.value = 'en';
+  language.value = 'zh-CN';
   window.location.hash = '';
 });
 
 describe('manual page', () => {
-  it('lists every article on the contents page', () => {
+  it('opens with the landing page, then lists every article under a section', () => {
     window.location.hash = '#docs';
     render(<DocsPage />);
 
-    screen.getByRole('heading', { name: 'Manual' });
+    screen.getByRole('heading', { level: 1, name: '在浏览器里完成操作' });
+    const contents = within(screen.getByRole('navigation', { name: '目录' }));
 
     // Derived from the bundle that ships: an article the nav forgets, or a row
     // that opens the wrong id, fails without the article list existing twice.
-    const links = screen.getAllByRole('link');
-    for (const article of getDocsBundle('en').articles) {
+    const links = contents.getAllByRole('link');
+    for (const article of getDocsBundle('zh-CN').articles) {
       const link = links.find((node) => node.getAttribute('href') === `#docs/${article.id}`);
+      if (article.landing) {
+        expect(link, 'the landing article must not be a row').toBeUndefined();
+        continue;
+      }
       expect(link, `no contents row for ${article.id}`).toBeDefined();
       expect(link!.textContent).toContain(article.title);
     }
-  });
 
-  it('groups the second part of a guide under it, without a card per article', () => {
-    window.location.hash = '#docs';
-    render(<DocsPage />);
-
-    const overview = screen.getByRole('link', { name: /Let Lumo call capabilities/ });
-    const partTwo = screen.getByRole('link', { name: /The wire contract behind/ });
-    const standalone = screen.getByRole('link', { name: /One shell instead of dozens/ });
-
-    // The part is nested in a list that belongs to the overview's own block.
-    expect(partTwo.closest('ul')?.contains(overview)).toBe(false);
-    expect(partTwo.closest('ul')?.parentElement).toBe(overview.parentElement);
-
-    // An article with no group keeps its own block.
-    expect(standalone.closest('ul')?.parentElement).not.toBe(overview.parentElement);
-
-    // The visible "Contents" label is gone; the string is still the nav's name.
-    expect(screen.queryByRole('heading', { name: 'Contents' })).toBeNull();
-    screen.getByRole('navigation', { name: 'Contents' });
+    for (const section of getDocsBundle('zh-CN').sections ?? []) {
+      contents.getByRole('heading', { name: section.title });
+    }
   });
 
   it('opens a deep-linked article and follows in-page hash navigation', () => {
-    window.location.hash = '#docs/programmatic-tools';
+    window.location.hash = '#docs/tools';
     render(<DocsPage />);
 
-    screen.getByRole('heading', { name: 'Programmatic tools' });
+    screen.getByRole('heading', { name: '接入工具' });
     // Breadcrumb back to the contents.
-    expect(screen.getByRole('link', { name: 'Manual' }).getAttribute('href')).toBe('#docs');
+    expect(screen.getByRole('link', { name: '手册' }).getAttribute('href')).toBe('#docs');
 
-    setHash('#docs/extension-service');
-    screen.getByRole('heading', { name: 'Extension service' });
-    expect(screen.queryByRole('heading', { name: 'Programmatic tools' })).toBeNull();
+    setHash('#docs/quick-start');
+    screen.getByRole('heading', { name: '快速开始' });
+    expect(screen.queryByRole('heading', { name: '接入工具' })).toBeNull();
   });
 
   it('falls back to the contents page for an unknown article', () => {
     window.location.hash = '#docs/not-an-article';
     render(<DocsPage />);
 
-    screen.getByRole('heading', { name: 'Manual' });
-    screen.getByRole('link', { name: /Programmatic tools/ });
-  });
-
-  it('reads Chinese for any zh locale and English otherwise', async () => {
-    // The options entrypoint preloads the active manual before the first frame;
-    // a direct component test has to do that one step itself.
-    await loadDocsBundle('zh-CN');
-
-    language.value = 'zh-CN';
-    window.location.hash = '#docs';
-    render(<DocsPage />);
-    screen.getByRole('heading', { name: '手册' });
-    cleanup();
-
-    language.value = 'ja';
-    window.location.hash = '#docs';
-    render(<DocsPage />);
-    screen.getByRole('heading', { name: 'Manual' });
+    const contents = within(screen.getByRole('navigation', { name: '目录' }));
+    contents.getByRole('link', { name: /接入工具/ });
   });
 
   it('renders catalog provider links from the catalog, never hard-coded ids', () => {
@@ -115,14 +92,13 @@ describe('manual page', () => {
     const edge = provider.listings.find((listing) => listing.store === 'edge')!;
     const local = provider.listings.find((listing) => listing.store === 'local');
 
-    const chromeLink = screen.getByRole('link', { name: 'Install — Chrome Web Store' });
-    const edgeLink = screen.getByRole('link', { name: 'Install — Edge Add-ons' });
-    expect(chromeLink.getAttribute('href')).toContain(chrome.id);
-    expect(edgeLink.getAttribute('href')).toContain(edge.id);
+    const links = screen.getAllByRole('link');
+    expect(links.some((link) => link.getAttribute('href')?.includes(chrome.id))).toBe(true);
+    expect(links.some((link) => link.getAttribute('href')?.includes(edge.id))).toBe(true);
 
     // A development build's listing only exists on the machine that built it.
     if (local) {
-      expect(document.querySelector(`a[href*="${local.id}"]`)).toBeNull();
+      expect(links.some((link) => link.getAttribute('href')?.includes(local.id))).toBe(false);
     }
   });
 
@@ -137,7 +113,7 @@ describe('manual page', () => {
     render(<DocsPage />);
     scrollTo.mockClear();
 
-    setHash('#docs/extension-service');
+    setHash('#docs/tools');
     expect(scrollTo).toHaveBeenCalledWith({ top: 0 });
 
     main.remove();

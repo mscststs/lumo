@@ -1,7 +1,8 @@
 {
+  "version": 2,
   "navLabel": "Manual",
   "title": "Manual",
-  "description": "Guías de funciones, contratos de integración y los límites que hay detrás.",
+  "description": "Cómo funciona y cómo solucionar los fallos.",
   "indexLabel": "Índice",
   "backLabel": "Manual",
   "relatedLabel": "Relacionado",
@@ -10,7 +11,812 @@
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Código fuente",
+  "copyLabel": "Copiar",
+  "copiedLabel": "Copiado",
+  "versionNotice": "Se está traduciendo una edición más reciente de este manual; esta es la edición anterior.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Inicio",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Capacidades",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Límites",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Desarrolladores",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Operar el navegador",
+      "summary": "Lee páginas, haz clic, rellena formularios, inspecciona solicitudes y ejecuta scripts. Al cerrar el panel, la tarea sigue en marcha.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Manual de Lumo",
+              "title": "Operar el navegador",
+              "subtitle": "Lee páginas, haz clic, rellena formularios, inspecciona solicitudes y ejecuta scripts. Al cerrar el panel, la tarea sigue en marcha.",
+              "actions": [
+                {
+                  "label": "Añadir un modelo",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Inicio rápido",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Qué hace",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Leer páginas",
+                  "text": "Lee el contenido de la página para resúmenes, traducción y tablas. Selecciona texto o una imagen para preguntar sobre ello.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Operar páginas",
+                  "text": "Haz clic, rellena formularios y completa tareas entre pestañas. Cada llamada queda registrada en la conversación.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Conectar herramientas",
+                  "text": "Cinco conjuntos de herramientas integrados del navegador, además de servidores MCP externos, otras extensiones y herramientas que proporciona la página.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Guardar habilidades",
+                  "text": "Guarda un procedimiento como archivo de habilidad y vuelve a ejecutarlo con una frase.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Entrada y contexto",
+                  "text": "Adjuntos, referencias con @ y comandos con barra. El texto largo se convierte automáticamente en un adjunto.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Solución de problemas",
+                  "text": "Encuentra la causa por el síntoma: autenticación, desbordamiento de contexto, llamadas a herramientas fallidas, respuestas en segundo plano interrumpidas.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "En qué se diferencia de otras barras laterales de IA",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Opera la página.** Pulsa botones, rellena formularios, modifica cabeceras de solicitud. Cada llamada a herramienta, sus argumentos y su resultado aparecen en la conversación, y puedes detenerte en cualquier momento.",
+                "**Las tareas continúan al cerrar el panel.** Se envía una notificación al terminar y el icono de la barra de herramientas muestra cuántas respuestas están en marcha.",
+                "**Se conecta con otras extensiones.** Otras extensiones proporcionan herramientas a Lumo mediante el servicio de extensión. [Servicio de extensión](#docs/extension-service)",
+                "**Las páginas pueden proporcionar herramientas.** Una página WebMCP registra sus propias herramientas en Lumo. [Conectar herramientas](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Instrucciones de ejemplo",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Resumir una página",
+                  "text": "Resume esta página en cinco puntos y sugiere una acción."
+                },
+                {
+                  "label": "Rellenar un formulario entre pestañas",
+                  "text": "Completa el formulario de registro en estas tres pestañas. Usa los datos de mis archivos, pregúntame lo que no esté claro y detente antes de enviar."
+                },
+                {
+                  "label": "Investigar una solicitud",
+                  "text": "La solicitud de ahora mismo devolvió 401. Búscala, revisa las cabeceras y las cookies y dime dónde falló."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Preguntas frecuentes",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "¿Necesito una clave API?",
+                  "answer": "Sí. Añade primero un proveedor de modelos: compatible con OpenAI, OpenAI Responses, Anthropic, Gemini o tu propia pasarela."
+                },
+                {
+                  "question": "¿Qué navegadores son compatibles?",
+                  "answer": "Chrome y Edge. Firefox se puede compilar desde el código fuente, pero una respuesta se detiene al cerrar el panel."
+                },
+                {
+                  "question": "¿Puede pulsar donde no debe en mi página?",
+                  "answer": "Cada llamada a herramienta, sus argumentos y su resultado se muestran en la conversación; puedes detenerte en cualquier momento y bajar el límite de pasos de herramientas. Para envíos, pagos o borrados, pídele que confirme antes."
+                },
+                {
+                  "question": "¿Dónde se guardan mis datos?",
+                  "answer": "Las conversaciones, los archivos y los ajustes se guardan en el almacenamiento de la extensión en este navegador y se pueden exportar. El contenido que se envía al modelo pasa por el proveedor que hayas configurado."
+                },
+                {
+                  "question": "¿Hay un límite de habilidades?",
+                  "answer": "Una habilidad ocupa una línea del índice en la indicación y solo se lee entera cuando se usa, así que el número de habilidades apenas afecta al contexto."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Alcance",
+              "text": "El contrato de integración está en [Servicio de extensión · desarrollo](#docs/extension-service-dev); los fallos se tratan en [Límites y solución de problemas](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Inicio rápido",
+      "summary": "Instala la extensión, añade un modelo y envía el primer mensaje.",
+      "sections": [
+        {
+          "heading": "Configuración",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Instala la extensión",
+                  "detail": "Instálala desde Chrome Web Store o Edge Add-ons y fija el icono en la barra de herramientas."
+                },
+                {
+                  "title": "Abre el panel",
+                  "detail": "Pulsa el icono de la barra de herramientas. Por defecto hay una conversación por ventana; para tener una conversación por pestaña, pon «Personalización → Ámbito del panel lateral» en «Pestaña»."
+                },
+                {
+                  "title": "Añade un modelo",
+                  "detail": "Ve a «Ajustes de Lumo → Modelos → Añadir proveedor». Elige un protocolo, introduce el endpoint y la clave API y luego pulsa «Obtener modelos» para elegir uno."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Elegir un protocolo",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protocolo",
+                "Cuándo usarlo"
+              ],
+              "rows": [
+                [
+                  "Compatible con OpenAI (Chat)",
+                  "Servicios de retransmisión, pasarelas propias, proxies locales y endpoints compatibles como OpenRouter o Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "La API Responses de OpenAI, con sus llamadas a herramientas y su razonamiento."
+                ],
+                [
+                  "Anthropic",
+                  "La API oficial de Claude."
+                ],
+                [
+                  "Google Gemini",
+                  "La API oficial de Gemini, con contexto largo y entrada de imágenes."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Un proveedor puede tener varios modelos, cada uno con su propia ventana de contexto y esfuerzo de razonamiento. El modelo elegido en el desplegable se usa para la siguiente respuesta."
+            }
+          ]
+        },
+        {
+          "heading": "Instrucciones de ejemplo",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orientar al modelo",
+                  "text": "Describe qué puedes hacer ahora mismo: en qué página estoy y qué herramientas hay disponibles."
+                },
+                {
+                  "label": "Ejecutar una tarea",
+                  "text": "Convierte la tabla de esta página en Markdown, guárdala como data.md e indica las cabeceras y el número de filas."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sin modelo",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Cuando el panel dice «no hay modelos configurados», usa el botón de al lado para abrir los ajustes de modelos. Sin modelo no se puede enviar nada; las acciones del menú contextual solo escriben su contenido en la entrada."
+            }
+          ]
+        },
+        {
+          "heading": "Errores habituales",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: revisa la clave API, el endpoint y el saldo de la cuenta.",
+                "404 o «modelo no encontrado»: el ID del modelo no coincide con el proveedor; usa «Obtener modelos» para elegirlo de nuevo.",
+                "Contexto lleno: activa la compactación, ejecuta `/compact` o cambia a un modelo con una ventana de contexto mayor.",
+                "Los demás problemas se tratan en [Límites y solución de problemas](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Funciones de la conversación",
+      "summary": "Entrada, controles de respuesta, contexto e historial.",
+      "sections": [
+        {
+          "heading": "La entrada",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Intro envía. En «Personalización → Tecla de envío» se puede cambiar a cualquier modificador + Intro.",
+                "Imágenes: arrástralas, pégalas o elígelas con el botón de adjuntar. Un modelo sin visión usa OCR automáticamente.",
+                "Archivos: arrástralos al panel o escribe `@` y elige un archivo guardado.",
+                "Páginas: escribe `@` y elige una pestaña para usar esa página como contexto.",
+                "Comandos: escribe `/` para los comandos integrados y las frases personalizadas.",
+                "Texto largo: lo que supera la longitud configurada se convierte en un adjunto de texto y no ocupa la entrada."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Controles de respuesta",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Detener**: interrumpe la generación; se conserva lo ya producido.",
+                "**Reintentar**: vuelve a ejecutar la misma pregunta.",
+                "**Editar y reenviar**: cambia la pregunta y vuelve a ejecutar desde ese mensaje.",
+                "**Cola**: envía mientras hay una respuesta en marcha. Por defecto el mensaje se inserta cuando termina la siguiente llamada a herramienta; también puede interrumpir de inmediato.",
+                "**Versiones**: las respuestas regeneradas se conservan todas y se puede cambiar entre ellas."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Contexto y uso",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "El anillo sobre la entrada muestra el uso del contexto. Cerca del límite, el historial antiguo se compacta en un resumen.",
+                "Ejecuta `/compact` para compactar de inmediato; un separador marca dónde ocurrió.",
+                "El uso de tokens se puede activar en «Personalización → Barra de herramientas del mensaje», que muestra entrada, salida, lecturas de caché y razonamiento."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "La reserva y la retención de la compactación se ajustan en «Ejecución → Compactación de contexto». En tareas largas, compacta antes y no después."
+            }
+          ]
+        },
+        {
+          "heading": "Historial",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Abre el historial en la parte superior; admite búsqueda y borrado. Las conversaciones que siguen en marcha en segundo plano van marcadas.",
+                "Cada panel guarda su propio borrador, así que cambiar de pestaña o volver a abrir el panel no lo pierde.",
+                "Borra el historial y los archivos en «Acerca de → Almacenamiento», que también muestra el uso real."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Cuánto dura una respuesta",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Una respuesta puede llamar a herramientas muchas veces; el límite se ajusta en «Ejecución → Límite de pasos de herramientas». Al alcanzarlo, la respuesta se detiene y conserva lo que ha terminado."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Una tarea suele incluir decenas de llamadas a herramientas. El límite controla el coste y la duración de la ejecución."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Leer una página",
+      "summary": "Lee contenido con el menú contextual y las referencias a páginas.",
+      "sections": [
+        {
+          "heading": "Menú contextual",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Dónde pulsas",
+                "Acciones"
+              ],
+              "rows": [
+                [
+                  "Zona vacía de la página",
+                  "Resumir esta página, traducir esta página, extraer puntos clave, extraer datos estructurados, explicar esta página"
+                ],
+                [
+                  "Texto seleccionado",
+                  "Preguntar sobre la selección, traducirla, explicarla o resumirla"
+                ],
+                [
+                  "Una imagen",
+                  "Preguntar sobre la imagen, describirla, extraer su texto"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Los resultados aparecen en el panel. El contenido que se puede responder directamente se envía; lo que necesita algo más de ti se escribe antes en la entrada."
+            }
+          ]
+        },
+        {
+          "heading": "Qué lee",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo lee la instantánea de accesibilidad de la página: nombres de botones, etiquetas de campos y destinos de los enlaces."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Los elementos siguen siendo localizables tras desplazarse o reajustarse el diseño: la referencia se vuelve a vincular al elemento, no a coordenadas fijas."
+            }
+          ]
+        },
+        {
+          "heading": "Referencias a páginas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Escribe `@` y elige una pestaña para usar esa página en esta respuesta.",
+                "Una conversación nueva incluye la página actual por defecto; desactívalo en «Personalización → Adjuntar pestaña a la entrada».",
+                "Los archivos y las imágenes se pueden arrastrar como contexto."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Imágenes",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Un modelo con visión lee las imágenes directamente. Sin visión, elige un modelo de visión en «Reconocimiento de imágenes (OCR)» y la imagen se convierte antes en una descripción de texto. Funciona con capturas de pantalla, carteles y tablas fotografiadas."
+            }
+          ]
+        },
+        {
+          "heading": "Páginas que no se pueden leer",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Las páginas `chrome://`, las tiendas de extensiones y el visor de PDF integrado no permiten inyectar scripts. El contenido dentro de iframes de otro origen tampoco se suele poder leer. Pega el contenido en la conversación en su lugar."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Operar una página",
+      "summary": "Clics, formularios y trabajo entre pestañas, con cada paso registrado.",
+      "sections": [
+        {
+          "heading": "Acciones compatibles",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Hacer clic, escribir, seleccionar y desplazarse, esperando a que aparezca un elemento antes de continuar.",
+                "Cambiar de pestaña para completar un flujo que abarca varias páginas.",
+                "Inspeccionar y modificar solicitudes de red: bloquear por URL, cambiar redirecciones y cabeceras de solicitud.",
+                "Simular entrada real, leer el árbol de accesibilidad, hacer capturas de página completa y cambiar las condiciones de dispositivo y de red.",
+                "Gestionar descargas, marcadores, historial y cookies."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Qué queda registrado",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Cada llamada a herramienta queda registrada en la conversación con sus argumentos, su resultado y sus errores.",
+                "Detener interrumpe la ejecución de inmediato; las acciones ya completadas no se revierten.",
+                "Cuando falta un elemento, la página ha cambiado o falta un permiso, el motivo se escribe en el resultado de la herramienta.",
+                "El límite de pasos de herramientas por respuesta se ajusta en «Ejecución»."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Mejorar el resultado",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Leer la estructura de la página antes de actuar.",
+                "Describir los pasos en orden: rellenar, comprobar y luego enviar, indicando el envío aparte.",
+                "Indicar qué campos puede decidir y sobre cuáles debe preguntar.",
+                "Guardar un procedimiento repetido como habilidad."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Instrucciones de ejemplo",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Completar un flujo",
+                  "text": "Estas tres pestañas son un flujo de registro. Lee lo que necesita cada página y rellénalo con mis archivos. Enumera lo que no esté claro y pregúntame; detente antes de enviar."
+                },
+                {
+                  "label": "Diagnosticar un fallo",
+                  "text": "Una solicitud de esta página devolvió 500 al cargar. Captura sus cabeceras y el cuerpo de la respuesta, corrígela, vuelve a intentarlo y dime qué has cambiado."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Límites",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo usa el estado de sesión que ya tiene el navegador y no puede saltarse captchas ni protecciones contra bots. Las operaciones que pagan, borran o envían necesitan confirmación mientras se ejecutan. Las páginas `chrome://` no se pueden operar."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Conectar herramientas",
+      "summary": "Cinco conjuntos de herramientas integrados, además de servidores MCP externos, otras extensiones y herramientas que proporcionan las páginas.",
+      "sections": [
+        {
+          "heading": "Herramientas integradas",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Conjunto de herramientas",
+                "Qué cubre"
+              ],
+              "rows": [
+                [
+                  "Núcleo del navegador",
+                  "Pestañas, ventanas, marcadores, historial, cookies, descargas"
+                ],
+                [
+                  "Interacción con la página",
+                  "Texto de la página, instantánea de accesibilidad, clics, formularios, capturas de pantalla, ejecución de scripts"
+                ],
+                [
+                  "Monitor de red",
+                  "Captura de solicitudes, bloqueo y redirecciones por URL, cabeceras de solicitud"
+                ],
+                [
+                  "Depuración avanzada",
+                  "Entrada simulada, árbol de accesibilidad, capturas de página completa, emulación de dispositivo y de red"
+                ],
+                [
+                  "Gestor de archivos",
+                  "Leer, escribir, editar y previsualizar archivos de la extensión"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Servidores MCP externos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "HTTP Streamable y SSE son compatibles; introduce la dirección del servidor para conectarte.",
+                "Los servidores que requieren iniciar sesión usan OAuth 2.1. Pulsa «Iniciar sesión», completa la autorización en el navegador y el token se renueva automáticamente.",
+                "Se puede definir directamente una cabecera `Authorization`; en ese caso no se usa el inicio de sesión automático.",
+                "El uso de una herramienta depende por completo de la descripción del servidor."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Otras extensiones",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Conecta otras extensiones mediante el servicio de extensión: a través de MCP, una extensión proveedora puede ceder sus funciones a Lumo. Después de instalar un proveedor, añádelo en «MCP → Extensiones». [Servicio de extensión](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Herramientas que proporcionan las páginas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Una página compatible con WebMCP registra sus herramientas en el navegador. «MCP → WebMCP» lista las herramientas que proporciona la pestaña actual. Al cerrar la pestaña, desaparecen."
+            }
+          ]
+        },
+        {
+          "heading": "Demasiadas herramientas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Desactiva los servidores que no uses; menos herramientas reducen la probabilidad de que el modelo elija la equivocada.",
+                "Con las herramientas programáticas activadas, la lista se reduce a un `sh` y unas pocas herramientas de archivo; el interruptor está en «Ejecución».",
+                "El límite de pasos de herramientas también se puede bajar."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Habilidades y comandos",
+      "summary": "Guarda un procedimiento fijo como habilidad y una formulación frecuente como comando.",
+      "sections": [
+        {
+          "heading": "Habilidades",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Una habilidad es una carpeta con un `SKILL.md` que indica su nombre, su propósito, cuándo usarla y los pasos. La indicación solo lleva el índice; el cuerpo se lee cuando se usa la habilidad."
+            }
+          ]
+        },
+        {
+          "heading": "Instalar una habilidad",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Abre el importador",
+                  "detail": "«Archivos → Habilidades → Importar habilidades»."
+                },
+                {
+                  "title": "Elige un origen",
+                  "detail": "Un ZIP, una carpeta local, un arrastre o la dirección de un repositorio de GitHub."
+                },
+                {
+                  "title": "Revisa e instala",
+                  "detail": "El importador lista las habilidades encontradas, su licencia y los resultados de validación; selecciónalas para instalarlas."
+                },
+                {
+                  "title": "Úsala",
+                  "detail": "Describe la tarea o nombra la habilidad con `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Comandos",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Integrados: `/new` inicia una conversación, `/compact` compacta el contexto y `/exit` cierra el panel.",
+                "Personalizados: en «Comandos», define un disparador y el texto al que se expande, por ejemplo `/fy` para «traducir al chino».",
+                "Comandos de habilidades: cada habilidad recibe un comando `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Cuándo escribir una habilidad",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Cuando los mismos pasos hay que explicarlos por segunda vez, escríbelos como habilidad. Indica la entrada, los pasos y qué cuenta como terminado; después basta una frase, y compartir un procedimiento es más fiable que copiar indicaciones."
+            }
+          ]
+        },
+        {
+          "heading": "Precaución",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Una habilidad puede indicar al modelo que actúe. Lee el `SKILL.md` antes de instalarla e instala solo orígenes de confianza. Elimina las habilidades que ya no uses en «Archivos → Habilidades»."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Límites y solución de problemas",
+      "summary": "Encuentra la causa y la solución por el síntoma.",
+      "sections": [
+        {
+          "heading": "Problemas habituales",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Síntoma",
+                "Causa",
+                "Qué hacer"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Clave API no válida, endpoint equivocado o cuenta sin saldo",
+                  "Vuelve a introducir la clave API en «Modelos» y revisa la dirección y el saldo"
+                ],
+                [
+                  "404 o «modelo no encontrado»",
+                  "El ID del modelo no coincide con el proveedor",
+                  "Elige el modelo otra vez con «Obtener modelos» o sigue la documentación del proveedor"
+                ],
+                [
+                  "Contexto lleno",
+                  "La conversación supera la ventana de contexto del modelo",
+                  "Activa la compactación, ejecuta `/compact` o cambia a un modelo con una ventana mayor"
+                ],
+                [
+                  "Límite de pasos de herramientas alcanzado",
+                  "La tarea tiene demasiados pasos o el modelo se repite",
+                  "Sube el límite o divide la tarea"
+                ],
+                [
+                  "Una herramienta falla una y otra vez",
+                  "La página ha cambiado, el elemento está fuera de pantalla o falta un permiso",
+                  "Expande el resultado de la herramienta para leer el error; lee la página antes de actuar"
+                ],
+                [
+                  "Una imagen no se envía",
+                  "El modelo no tiene visión y el OCR está desactivado",
+                  "Elige un modelo de visión en «Reconocimiento de imágenes (OCR)»"
+                ],
+                [
+                  "La extensión muestra «se necesita aprobación»",
+                  "Lumo no ha sido aprobado en la extensión proveedora",
+                  "Pulsa «Autorizar» en la tarjeta y termina en el proveedor"
+                ],
+                [
+                  "Una respuesta se detiene al cerrar el panel",
+                  "«Ejecución → Al cerrar el panel lateral» está en «Interrumpir»",
+                  "Ponlo en «Seguir en segundo plano»"
+                ],
+                [
+                  "No hay notificación de una tarea en segundo plano",
+                  "Las notificaciones están en «Nunca» o las notificaciones del sistema están desactivadas",
+                  "Pon «Notificar al terminar» en «Cuando estés ausente» o «Siempre»"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Qué no puede hacer",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Las páginas `chrome://`, las tiendas de extensiones y el visor de PDF integrado no se pueden leer.",
+                "El contenido dentro de iframes de otro origen no se suele poder leer.",
+                "No se saltan captchas, protecciones contra bots ni reglas de automatización de un sitio.",
+                "Firefox no puede ejecutar trabajo en segundo plano; una respuesta se detiene al cerrar el panel.",
+                "Los scripts de herramientas programáticas se ejecutan dentro del panel; un bucle infinito bloquea la interfaz y no se puede detener."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "El trabajo en segundo plano necesita Chrome o Edge. Los datos, las copias de seguridad y el borrado están en «Acerca de». El contrato de integración está en [Servicio de extensión · desarrollo](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Servicio de extensión",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Servicio de extensión · desarrollo",
       "summary": "El contrato de comunicación que hay detrás de los servicios de extensión: dos mensajes de lectura y acción en L0, MCP estándar sobre un Port del runtime en L1 y las reglas que un proveedor debe cumplir.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts es el primer proveedor construido sobre este contrato: sondeo, transporte Port con búfer, superficie de herramientas guiada por políticas, cola de aprobaciones, auditoría y limitación de la tasa de escritura. [Ver el código](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Herramientas programáticas",
-      "summary": "Un shell en lugar de docenas de declaraciones de herramientas: encadena llamadas MCP con tuberías, guarda los resultados intermedios en archivos y automatiza con scripts las partes repetitivas.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Qué cambia el interruptor",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Área",
-                "Desactivado (por defecto)",
-                "Activado"
-              ],
-              "rows": [
-                [
-                  "Lista de herramientas del modelo",
-                  "Todas las herramientas MCP, una por capacidad (`browser_tabs`, `page_snapshot`, …)",
-                  "Cuatro herramientas: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "Servidores MCP",
-                  "El modelo los llama directamente",
-                  "Accesibles como comandos del shell (`mcp call <tool>`)"
-                ],
-                [
-                  "Composición",
-                  "Una llamada cada vez, cada resultado vuelve al modelo",
-                  "Las tuberías, los bucles y los scripts se ejecutan en local; solo vuelve el resultado"
-                ],
-                [
-                  "Historial",
-                  "Legible",
-                  "Legible en ambos modos; los turnos antiguos se reproducen sin cambios"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Desactivar el modo restaura la lista plana exactamente. El modo forma parte de la huella de la conversación, así que un turno nunca se reanuda con una superficie de herramientas con la que no se escribió."
-            }
-          ]
-        },
-        {
-          "heading": "Qué mejora",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Un turno puede encadenar docenas de llamadas sin gastar un viaje de ida y vuelta al modelo en cada una.",
-                "El filtrado ocurre en el shell: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` y `wc` mantienen las cargas grandes fuera del contexto.",
-                "Los resultados persisten. `mcp call … --output tmp/out.json` escribe en la misma biblioteca de archivos que usan las herramientas de archivos, así que el siguiente comando o el siguiente turno puede leerlo.",
-                "Los bucles, los reintentos y la concurrencia se escriben en `node -e`, no se piden llamada a llamada.",
-                "El prompt lleva un índice de capacidades en lugar de docenas de esquemas de herramientas, lo que deja más espacio para la conversación."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Ejemplos",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Descubre una herramienta y lee solo su esquema\nmcp find tabs\nmcp describe browser_tabs\n\n# Encadena dos servidores y conserva solo los títulos\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Ejecuta llamadas independientes en paralelo\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Las capturas van a un archivo; el modelo ve la imagen en la siguiente lectura\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Cómo se ejecuta",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "El shell es just-bash. `node -e` ejecuta JavaScript en QuickJS compilado a WebAssembly. Ambos se ejecutan dentro del panel lateral, no en un sandbox remoto; no se sube nada a ninguna parte."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "El sistema de archivos es la biblioteca de archivos de la propia extensión (IndexedDB). `/notes.md` en el shell y `notes.md` en `file_read` son el mismo archivo.",
-                "El acceso a la red usa el permiso de host de la extensión, el mismo alcance que un servidor MCP. Los scripts no pueden tocar `chrome.*`.",
-                "El intérprete es un chunk aparte que se carga en la primera llamada a `sh`; dejar el modo desactivado no cuesta nada al arrancar.",
-                "Hay disponibles `curl`, `fetch`, `node`, `yq`, `iconv`, archivos comprimidos y las herramientas de texto habituales. `TZ` sigue la zona horaria del navegador."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Límites",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Antes de activarlo",
-              "text": "Los scripts se ejecutan en el panel lateral. Un bucle muy ajustado bloquea la interfaz y la señal de aborto del turno no puede interrumpirlo."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "No hay sockets (`http`/`net`/`dns`), ni Python, ni SQLite, ni enlaces simbólicos. Usa `curl` o `fetch` para HTTP.",
-                "La salida visible para el modelo se limita a 2000 líneas / 50 KB; el texto más largo se escribe en `tmp/` y se indica la ruta.",
-                "`tmp/` es temporal: queda oculto en Archivos, en las menciones, en la vista previa y en las copias de seguridad, y las entradas de más de siete días se eliminan al arrancar.",
-                "No hay un presupuesto estructural: aparte de la memoria del navegador, el único límite estricto es el `timeoutMs` que pasas.",
-                "Los scripts están aislados de `chrome.*`, pero el acceso a la red es ilimitado por diseño. Trata un script como una llamada a una herramienta y revisa lo que hace."
-              ]
             }
           ]
         }

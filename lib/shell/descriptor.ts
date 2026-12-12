@@ -30,11 +30,11 @@ export interface ShellToolContext {
 }
 
 /**
- * The file tools the model keeps in programmatic mode.
+ * The file tools the model keeps alongside `sh`.
  *
- * Everything else the flat list used to expose is reachable from `sh` instead.
+ * Everything the flat list used to expose is reachable from `sh` instead.
  */
-export const PROGRAMMATIC_FILE_TOOLS = ['file_read', 'file_write', 'file_edit'] as const;
+export const SHELL_FILE_TOOLS = ['file_read', 'file_write', 'file_edit'] as const;
 
 export const SHELL_INPUT_SCHEMA = z.object({
   command: z.string().describe('Bash script to execute'),
@@ -52,7 +52,7 @@ export const SHELL_INPUT_SCHEMA = z.object({
  * The `sh` description: syntax and environment limits, in that order.
  *
  * It stops there on purpose. Strategy (pipeline before program) lives in the
- * programmatic-mode system prompt, and the capability map lives in
+ * shell section of the system prompt, and the capability map lives in
  * `lib/mcp/capability-index.ts`; duplicating either here only spends tokens
  * twice and pushes the model toward whichever copy is longest.
  *

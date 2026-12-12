@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
 import { Copy, FileText, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, Globe, CircleSlash, Trash2, RefreshCw, Sparkles } from 'lucide-react';
 import { attachmentLabel } from '@/lib/conversation/attachment-display';
+import { useImageRefUrl } from '@/lib/hooks/use-image-ref-url';
+import { parseFileRef } from '@/lib/platform/file-ref';
 import { LUMO_ATTACHMENT_MIME, LUMO_IMAGE_DRAG_MIME } from '@/lib/shared/constants';
 import { parseFileRefContent, setFileRefDragData, skillRefContent } from '@/lib/conversation/file-drag';
 import {
@@ -388,13 +390,17 @@ function UserTextBubble({ parts, textAttachments }: { parts: ChatMessagePart[]; 
 function ImageAttachmentCard({ image }: { image: Extract<ChatMessagePart, { type: 'file' }> }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const state = useImageRefUrl(image.url);
+  // A user attachment is a file the model was told about, so the card carries the
+  // path it lives at — the same one `file_read` and the shell use.
+  const path = parseFileRef(image.url);
+  const label = image.filename ?? path ?? t('sidebar.imageAttachment');
 
   const handleDragStart = (e: React.DragEvent) => {
-    // Set the image URL as draggable HTML (img tag) so the global drop handler
-    // can detect it as an image drag, same as dragging from a web page.
+    // The drag payload is the reference, not a copy of the bytes: the receiving
+    // composer stores what it is handed, and a path is what the transcript keeps.
     e.dataTransfer.setData(LUMO_IMAGE_DRAG_MIME, image.url);
-    e.dataTransfer.setData('text/html', `<img src="${image.url}" />`);
-    e.dataTransfer.setData('text/plain', image.url);
+    e.dataTransfer.setData('text/plain', path ?? image.url);
     e.dataTransfer.effectAllowed = 'copy';
   };
 
@@ -409,16 +415,28 @@ function ImageAttachmentCard({ image }: { image: Extract<ChatMessagePart, { type
         onClick={() => setExpanded(true)}
         draggable
         onDragStart={handleDragStart}
-        aria-label={image.filename ?? t('sidebar.imageAttachment')}
+        aria-label={label}
       >
-        <img
-          src={image.url}
-          width={80}
-          height={80}
-          decoding="async"
-          className="h-20 w-20 object-cover"
-          alt={image.filename ?? ''}
-        />
+        {state.status === 'ready' ? (
+          <img
+            src={state.url}
+            width={80}
+            height={80}
+            decoding="async"
+            className="h-20 w-20 object-cover"
+            alt={image.filename ?? ''}
+          />
+        ) : (
+          // The file behind the reference is gone (deleted, renamed, pruned):
+          // the same box, so the bubble keeps its shape, with the path as the
+          // one thing still worth knowing.
+          <div
+            className="flex h-20 w-20 items-center justify-center bg-muted px-1 text-center text-[0.625rem] break-all text-muted-foreground"
+            title={state.status === 'loading' ? undefined : label}
+          >
+            {state.status === 'loading' ? null : label}
+          </div>
+        )}
         {/* Hover affordance painted over the user's own image pixels, not over a
             themed surface — so this stays a fixed dark wash rather than using
             `bg-overlay`, and the icon keeps a literal `text-white`. Tying it to
@@ -444,9 +462,9 @@ function ImageAttachmentCard({ image }: { image: Extract<ChatMessagePart, { type
               initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.8 }}
-              src={image.url}
+              src={state.status === 'ready' ? state.url : undefined}
               className="max-w-full max-h-full rounded-lg shadow-lg object-contain"
-              alt={image.filename ?? t('sidebar.imageAttachment')}
+              alt={label}
             />
           </motion.div>
         )}

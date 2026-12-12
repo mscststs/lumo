@@ -123,6 +123,8 @@ export interface ChatStreamStub {
   queuedInputs: unknown[];
   appendedMessages: unknown[];
   streamConversationId: string | null;
+  /** The conversation pointer has finished restoring (not "a chat is open"). */
+  isConversationReady: boolean;
   handleSend: (...args: unknown[]) => unknown;
   handleRetry: () => void;
   handleCompact: () => void;
@@ -166,6 +168,7 @@ export function chatStreamHookMock(
     queuedInputs: [],
     appendedMessages: [],
     streamConversationId: null,
+    isConversationReady: true,
     handleSend: vi.fn(),
     handleRetry: vi.fn(),
     handleCompact: vi.fn(),

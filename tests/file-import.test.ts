@@ -1,12 +1,13 @@
 /**
- * What a file dragged in from the operating system is allowed to become.
+ * What a file handed to the composer or the file manager becomes.
  *
- * The classification is the whole feature: it is what keeps binaries out of the
- * file manager, and it is the part that fails invisibly. Two traps in particular
- * are asserted here because they are not guessable from the code:
+ * Nothing is refused any more: a stored file is what `file_read`, the preview tab
+ * and a programmatic caller reach, and whether the model can *use* it is a
+ * read-time question. What is asserted here is the part that fails invisibly:
  *
  * - Chrome reports `.ts` as `video/mp2t` and `.vue` as an empty string, so a
- *   classifier that trusted `File.type` would refuse ordinary source files.
+ *   classifier that trusted `File.type` would describe ordinary source files as
+ *   video.
  * - `fileStorage.writeFile` is a keyed `put`, so an import that reused a name
  *   would silently replace an agent-generated file of the same name.
  */
@@ -41,7 +42,7 @@ vi.mock('@/lib/files/storage', async () => {
   };
 });
 
-const { classifyDroppedFile, importTextFiles, resolveDroppedMimeType, uniqueFileName } =
+const { importFiles, isDroppedImage, resolveDroppedMimeType, uniqueFileName } =
   await import('@/lib/conversation/file-import');
 
 /** A dropped file, with the MIME type the browser would have reported. */
@@ -69,22 +70,19 @@ describe('resolveDroppedMimeType', () => {
   });
 });
 
-describe('classifyDroppedFile', () => {
-  it('accepts text and code as storable', () => {
-    expect(classifyDroppedFile(droppedFile('notes.md', 'text/markdown'))).toBe('text');
-    expect(classifyDroppedFile(droppedFile('a.ts', 'video/mp2t'))).toBe('text');
-    expect(classifyDroppedFile(droppedFile('data.json', 'application/json'))).toBe('text');
-    expect(classifyDroppedFile(droppedFile('server.log', 'text/plain'))).toBe('text');
+describe('isDroppedImage', () => {
+  it('is true for an image, by extension or by the browser’s own type', () => {
+    expect(isDroppedImage(droppedFile('shot.png', 'image/png', ''))).toBe(true);
+    // The extension map has never heard of HEIC; the browser's type is the only
+    // signal, and it is what makes the file an inline attachment.
+    expect(isDroppedImage(droppedFile('IMG_1.heic', 'image/heic', ''))).toBe(true);
   });
 
-  it('classifies images separately, since they are never stored', () => {
-    expect(classifyDroppedFile(droppedFile('shot.png', 'image/png'))).toBe('image');
-  });
-
-  it('refuses every other binary', () => {
-    expect(classifyDroppedFile(droppedFile('paper.pdf', 'application/pdf'))).toBe('unsupported');
-    expect(classifyDroppedFile(droppedFile('bundle.zip', 'application/zip'))).toBe('unsupported');
-    expect(classifyDroppedFile(droppedFile('setup.exe', ''))).toBe('unsupported');
+  it('is false for text, code and every other binary', () => {
+    expect(isDroppedImage(droppedFile('notes.md', 'text/markdown'))).toBe(false);
+    expect(isDroppedImage(droppedFile('a.ts', 'video/mp2t'))).toBe(false);
+    expect(isDroppedImage(droppedFile('paper.pdf', 'application/pdf'))).toBe(false);
+    expect(isDroppedImage(droppedFile('setup.exe', ''))).toBe(false);
   });
 });
 
@@ -110,9 +108,9 @@ describe('uniqueFileName', () => {
   });
 });
 
-describe('importTextFiles', () => {
+describe('importFiles', () => {
   it('stores text files and reports the names it wrote', async () => {
-    const written = await importTextFiles([droppedFile('notes.md', 'text/markdown', 'hello')], {
+    const written = await importFiles([droppedFile('notes.md', 'text/markdown', 'hello')], {
       conversationId: 'c1',
     });
 
@@ -124,33 +122,29 @@ describe('importTextFiles', () => {
   });
 
   it('omits the conversation when there is none, so the row reads as manual', async () => {
-    await importTextFiles([droppedFile('notes.md', 'text/markdown')]);
+    await importFiles([droppedFile('notes.md', 'text/markdown')]);
     expect(stored.get('notes.md')?.options?.conversationId).toBeUndefined();
   });
 
-  it('stores neither images nor other binaries', async () => {
-    const written = await importTextFiles([
-      droppedFile('shot.png', 'image/png'),
+  it('stores binaries and images too, under their own types', async () => {
+    const written = await importFiles([
+      droppedFile('paper.pdf', 'application/pdf'),
       droppedFile('bundle.zip', 'application/zip'),
-    ]);
-
-    expect(written).toEqual([]);
-    expect(stored.size).toBe(0);
-  });
-
-  it('picks the text out of a mixed drop', async () => {
-    const written = await importTextFiles([
       droppedFile('shot.png', 'image/png'),
-      droppedFile('notes.md', 'text/markdown'),
     ]);
 
-    expect(written).toEqual(['notes.md']);
+    // A refusal here used to be the behaviour: the file vanished, and the model
+    // never got the chance to be the one that decides it cannot use it.
+    expect(written).toEqual(['paper.pdf', 'bundle.zip', 'shot.png']);
+    expect(stored.get('paper.pdf')?.options?.mimeType).toBe('application/pdf');
+    expect(stored.get('bundle.zip')?.options?.mimeType).toBe('application/zip');
+    expect(stored.get('shot.png')?.options?.mimeType).toBe('image/png');
   });
 
   it('never overwrites an existing file', async () => {
     stored.set('report.md', { blob: new Blob(['generated']) });
 
-    const written = await importTextFiles([droppedFile('report.md', 'text/markdown', 'dropped')]);
+    const written = await importFiles([droppedFile('report.md', 'text/markdown', 'dropped')]);
 
     expect(written).toEqual(['report (1).md']);
     expect(await stored.get('report.md')!.blob.text()).toBe('generated');
@@ -160,7 +154,7 @@ describe('importTextFiles', () => {
   it('renames within a single drop, not just against storage', async () => {
     // Two files of the same name in one drop: the second must not land on the
     // free name the first was already given.
-    const written = await importTextFiles([
+    const written = await importFiles([
       droppedFile('notes.md', 'text/markdown', 'first'),
       droppedFile('notes.md', 'text/markdown', 'second'),
     ]);
@@ -169,7 +163,7 @@ describe('importTextFiles', () => {
   });
 
   it('stores the blob under the resolved type, not the browser mistype', async () => {
-    await importTextFiles([droppedFile('main.ts', 'video/mp2t')]);
+    await importFiles([droppedFile('main.ts', 'video/mp2t')]);
     expect(stored.get('main.ts')?.blob.type).toBe('text/typescript');
   });
 });

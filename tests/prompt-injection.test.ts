@@ -6,7 +6,7 @@
  * index, a section duplicated in two modules doubles its weight in the model's
  * decision. These tests pin the three properties that matter — the index matches
  * the live servers, the assembled prompt keeps its section order, and the
- * programmatic payload stays inside its budget.
+ * shell payload stays inside its budget.
  */
 
 import 'fake-indexeddb/auto';
@@ -19,7 +19,7 @@ import { DevToolsAdvancedMcpServer } from '@/lib/mcp/servers/devtools-advanced';
 import { formatCapabilityIndex, CAPABILITY_INDEX_SKELETON, BUILTIN_SKELETON_TOOLS } from '@/lib/mcp/capability-index';
 import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
 import type { McpServerState } from '@/lib/mcp/types';
-import { PROGRAMMATIC_TOOLS_PROMPT } from '@/lib/shell/prompt';
+import { SHELL_STRATEGY_PROMPT } from '@/lib/shell/prompt';
 import { SHELL_TOOL_DESCRIPTION } from '@/lib/shell/descriptor';
 import {
   composeSystemPrompt,
@@ -39,11 +39,11 @@ import { findToolAcrossServers } from '@/lib/tools/resolve';
  *
  * A ceiling, not a target: it exists so a future paragraph is a decision instead
  * of an accident. The page-tool preference rule lives in the `## Rules` section
- * and the `node` advert in the programmatic section, so neither is duplicated
+ * and the `node` advert in the shell section, so neither is duplicated
  * here. The dynamic inventory is unbounded by design because a silently
  * truncated server list is worse than a longer one.
  *
- * The programmatic ceiling moved 1100 → 1200 for one addition: a tool's output
+ * The shell ceiling moved 1100 → 1200 for one addition: a tool's output
  * is its own text, read with `jq`, and `--json` is the only form that wraps it.
  * That sentence is the second half of the `7eb7130` lesson — the first half was
  * the calling convention — so it is grounding, not filler.
@@ -54,7 +54,7 @@ import { findToolAcrossServers } from '@/lib/tools/resolve';
  * longer place a tool name. The convention sentence in `renderBuiltinSection`
  * and the resolvability test below are the two halves of that lesson.
  */
-const PROGRAMMATIC_PROMPT_BUDGET = 3400;
+const SHELL_PROMPT_BUDGET = 3400;
 
 function state(
   overrides: Partial<McpServerState> & { id: string },
@@ -241,7 +241,6 @@ describe('system prompt assembly', () => {
   it('orders the derived sections and keeps the volatile part last', async () => {
     const text = await buildTurnSystemPrompt({
       base: 'BASE',
-      programmatic: true,
       injectCurrentTime: true,
       now: new Date(2026, 0, 2, 3, 4, 5),
       readTab: async () => ({ id: 7, title: 'Docs', url: 'https://example.com' }),
@@ -250,41 +249,29 @@ describe('system prompt assembly', () => {
     expect(text).toBeDefined();
     expect(text!.startsWith('BASE')).toBe(true);
     expect(text).toMatch(
-      /## Rules[\s\S]*## Capabilities[\s\S]*## Programmatic mode[\s\S]*## Runtime context\n- CurrentTime: 2026-01-02 03:04:05/,
+      /## Rules[\s\S]*## Capabilities[\s\S]*## Shell[\s\S]*## Runtime context\n- CurrentTime: 2026-01-02 03:04:05/,
     );
-    expect(text!.indexOf('## Runtime context')).toBeGreaterThan(text!.indexOf('## Programmatic mode'));
+    expect(text!.indexOf('## Runtime context')).toBeGreaterThan(text!.indexOf('## Shell'));
   });
 
-  it('sends the rules even when the mode is off and the user prompt is empty', async () => {
+  it('keeps the rules and the tool surface when the user clears their prompt', async () => {
     const text = await buildTurnSystemPrompt({
-      base: 'BASE',
-      programmatic: false,
       injectCurrentTime: false,
       readTab: async () => undefined,
     });
 
-    expect(text).toContain('BASE');
+    // Nothing about the prompt is a mode: with no user prompt there is still a
+    // shell to drive, so the derived sections are what the rules arrive with.
     expect(text).toContain('## Rules');
     expect(text).toContain('Never fabricate');
-    expect(text).not.toContain('## Capabilities');
-  });
-
-  it('keeps the rules when the user clears their prompt', async () => {
-    const text = await buildTurnSystemPrompt({
-      programmatic: false,
-      injectCurrentTime: false,
-      readTab: async () => undefined,
-    });
-
-    expect(text).toContain('## Rules');
-    expect(text).toContain('Never fabricate');
+    expect(text).toContain('## Capabilities');
   });
 
   it('renders the section registry in order', () => {
     expect(PROMPT_SECTIONS.map((section) => section.id)).toEqual([
       'rules',
       'capabilities',
-      'programmatic',
+      'shell',
       'skills',
       'runtime',
     ]);
@@ -298,7 +285,7 @@ describe('system prompt assembly', () => {
     expect(DEFAULT_SYSTEM_PROMPT.length).toBeLessThan(300);
     expect(CORE_RULES_PROMPT.length).toBeLessThan(700);
     expect(CAPABILITY_INDEX_SKELETON.length).toBeLessThan(1300);
-    expect(PROGRAMMATIC_TOOLS_PROMPT.length).toBeLessThan(1200);
+    expect(SHELL_STRATEGY_PROMPT.length).toBeLessThan(1200);
     expect(SHELL_TOOL_DESCRIPTION.length).toBeLessThan(900);
   });
 
@@ -332,20 +319,20 @@ describe('system prompt assembly', () => {
     expect(prompt).not.toContain('CurrentTime');
   });
 
-  it('stays inside the programmatic budget', () => {
+  it('stays inside the shell budget', () => {
     const payload = [
       formatCapabilityIndex([]),
-      PROGRAMMATIC_TOOLS_PROMPT,
+      SHELL_STRATEGY_PROMPT,
       SHELL_TOOL_DESCRIPTION,
     ].join('\n\n');
-    expect(payload.length).toBeLessThan(PROGRAMMATIC_PROMPT_BUDGET);
+    expect(payload.length).toBeLessThan(SHELL_PROMPT_BUDGET);
   });
 
   it('recommends a pipeline before a node program', () => {
     // The regression this guards: node was described in eight lines and a
     // pipeline in none, so the model wrote JavaScript for jq-shaped work.
-    expect(PROGRAMMATIC_TOOLS_PROMPT).toMatch(/pipeline before writing a program/i);
-    expect(PROGRAMMATIC_TOOLS_PROMPT).toMatch(/node is the fallback/i);
+    expect(SHELL_STRATEGY_PROMPT).toMatch(/pipeline before writing a program/i);
+    expect(SHELL_STRATEGY_PROMPT).toMatch(/node is the fallback/i);
     expect(SHELL_TOOL_DESCRIPTION).toMatch(/node -e/);
   });
 

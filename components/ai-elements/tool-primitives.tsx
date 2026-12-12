@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/shared/utils';
-import { useBlobImageUrl } from '@/lib/hooks/use-blob-image-url';
+import { useImageRefUrl } from '@/lib/hooks/use-image-ref-url';
 
 /**
  * Small display primitives shared by the generic tool card and the specialised
@@ -76,7 +76,7 @@ export function ToolBlobImage({
   caption?: string;
 }) {
   const { t } = useTranslation();
-  const state = useBlobImageUrl(blobReference);
+  const state = useImageRefUrl(blobReference);
 
   return (
     <div className="flex flex-col gap-1 min-w-0">

@@ -15,8 +15,14 @@
  *
  * Nothing here knows about i18next: this module answers "what are the strings
  * for this tag?" and `i18n/backend.ts` is the i18next adapter around it. That
- * split is what lets the service worker (`lib/context-menu.ts`) translate its
- * menu labels without pulling the UI stack in.
+ * split is what keeps the UI stack (i18next, React) out of every non-UI caller.
+ *
+ * **Not for the service worker.** A Chrome service worker cannot `import()` — it
+ * is rejected on `ServiceWorkerGlobalScope` by the HTML specification — so a lazy
+ * chunk can never arrive there. The right-click menu labels therefore live in
+ * `lib/platform/worker-copy.ts`, which bundles its own (much smaller) table
+ * statically, and `npm run check:background` fails the build if anything in the
+ * worker's import closure reintroduces a dynamic import.
  */
 
 import en from './locales/en.json';
@@ -32,7 +38,7 @@ export type LocaleBundle = typeof en;
  * and got English" is indistinguishable from success at the type level: the
  * previous `return en` shape is what let a failed chunk load render an English
  * UI while the settings picker still claimed 简体中文. Callers that can live with
- * English (`lib/context-menu.ts`) say so explicitly.
+ * English say so explicitly, and log it.
  */
 export class LocaleLoadError extends Error {
   /** The tag that could not be loaded. */

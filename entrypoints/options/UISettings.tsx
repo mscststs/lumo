@@ -36,6 +36,12 @@ import {
   type ChatScrollMode,
 } from '@/lib/settings/chat-scroll';
 import {
+  DEFAULT_TAB_ATTACH_MODE,
+  TAB_ATTACH_MODES,
+  normalizeTabAttachMode,
+  type TabAttachMode,
+} from '@/lib/settings/tab-attach';
+import {
   DEFAULT_RUNNING_BADGE,
   RUNNING_BADGE_MODES,
   normalizeRunningBadge,
@@ -73,6 +79,9 @@ export function UISettingsPage() {
   const [runningBadge, setRunningBadge] = useState<RunningBadgeMode>(DEFAULT_RUNNING_BADGE);
   const [panelScope, setPanelScope] = useState<PanelScopeMode>(DEFAULT_PANEL_SCOPE_MODE);
   const [panelNewTab, setPanelNewTab] = useState<PanelNewTabMode>(DEFAULT_PANEL_NEW_TAB_MODE);
+  const [attachTabToInput, setAttachTabToInput] = useState<TabAttachMode>(
+    DEFAULT_TAB_ATTACH_MODE,
+  );
   /**
    * Whether this browser session is already running tab-owned panels; `null`
    * until the session record has been read.
@@ -114,6 +123,7 @@ export function UISettingsPage() {
       setRunningBadge(normalizeRunningBadge(settings.runningBadge));
       setPanelScope(settings.panelScope ?? DEFAULT_PANEL_SCOPE_MODE);
       setPanelNewTab(settings.panelNewTab ?? DEFAULT_PANEL_NEW_TAB_MODE);
+      setAttachTabToInput(normalizeTabAttachMode(settings.attachTabToInput));
       setSendKey(settings.sendKey ?? 'enter');
       setBusySend(settings.busySend ?? DEFAULT_BUSY_SEND);
       setChatScrollMode(normalizeChatScrollMode(settings.chatScrollMode));
@@ -210,6 +220,13 @@ export function UISettingsPage() {
       panelScope,
       panelNewTab: normalizePanelNewTabMode(val),
     });
+  };
+
+  const handleAttachTabToInputChange = async (val: string) => {
+    const mode = normalizeTabAttachMode(val);
+    setAttachTabToInput(mode);
+    const settings = await storage.getUISettings();
+    await storage.setUISettings({ ...settings, attachTabToInput: mode });
   };
 
   const handleSendKeyChange = async (val: string) => {
@@ -377,6 +394,9 @@ export function UISettingsPage() {
             "which tab owns it" has no meaning, and the control would be dead
             weight. The stored value survives the switch, so coming back to tab
             scope restores the user's choice.
+
+            Both tab-only rows share one reveal: they are one precondition, and
+            two reveals would animate as two separate blocks.
           */}
           <SettingsReveal show={panelScope === 'tab'}>
             <SettingRow
@@ -395,6 +415,27 @@ export function UISettingsPage() {
                   {PANEL_NEW_TAB_MODES.map((mode) => (
                     <SelectItem key={mode} value={mode}>
                       {t(`options.ui.panelNewTab_${mode}`)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </SettingRow>
+
+            <SettingRow
+              label={t('options.ui.attachTabToInput')}
+              description={t('options.ui.attachTabToInputDesc')}
+            >
+              <Select value={attachTabToInput} onValueChange={handleAttachTabToInputChange}>
+                <SelectTrigger
+                  className="w-40"
+                  aria-label={t('options.ui.attachTabToInput')}
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TAB_ATTACH_MODES.map((mode) => (
+                    <SelectItem key={mode} value={mode}>
+                      {t(`options.ui.attachTabToInput_${mode}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>

@@ -38,7 +38,6 @@ vi.mock('@/lib/platform/use-storage-watch', () => ({
 
 const baseProps = {
   isStreaming: false,
-  canAcceptImages: false,
   onSend: vi.fn(),
   onStop: vi.fn(),
   isInternalDrag: false,
@@ -120,7 +119,7 @@ describe('paste as attachment', () => {
       getAsFile: () => null,
     } as unknown as DataTransferItem;
 
-    const { textarea, container } = await renderInput({ canAcceptImages: true });
+    const { textarea, container } = await renderInput();
 
     fireEvent.paste(textarea, pasteEvent('some alt text', [imageItem]));
 

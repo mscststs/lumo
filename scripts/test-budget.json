@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 47997,
-    "files": 253,
-    "cases": 2563
+    "lines": 49173,
+    "files": 256,
+    "cases": 2605
   },
   "files": {
     "about-page.test.tsx": {
@@ -66,23 +66,23 @@
       "cases": 4
     },
     "chat-input-autogrow.test.tsx": {
-      "lines": 134,
+      "lines": 133,
       "cases": 5
     },
     "chat-input-commands.test.tsx": {
-      "lines": 414,
+      "lines": 415,
       "cases": 19
     },
     "chat-input-draft.test.tsx": {
-      "lines": 156,
-      "cases": 5
+      "lines": 243,
+      "cases": 8
     },
     "chat-input-paste.test.tsx": {
-      "lines": 130,
+      "lines": 129,
       "cases": 5
     },
     "chat-input-queue.test.tsx": {
-      "lines": 144,
+      "lines": 143,
       "cases": 5
     },
     "chat-message-list.test.tsx": {
@@ -90,8 +90,8 @@
       "cases": 5
     },
     "chat-panel-draft.test.tsx": {
-      "lines": 197,
-      "cases": 4
+      "lines": 324,
+      "cases": 7
     },
     "chat-queue-drain.test.tsx": {
       "lines": 306,
@@ -158,7 +158,7 @@
       "cases": 23
     },
     "composer-aria.test.tsx": {
-      "lines": 115,
+      "lines": 114,
       "cases": 3
     },
     "composer-draft-hook.test.tsx": {
@@ -170,8 +170,8 @@
       "cases": 15
     },
     "context-menu-registration.test.ts": {
-      "lines": 264,
-      "cases": 5
+      "lines": 356,
+      "cases": 6
     },
     "context-usage-ring.test.tsx": {
       "lines": 103,
@@ -278,8 +278,8 @@
       "cases": 6
     },
     "file-drop-from-os.test.tsx": {
-      "lines": 360,
-      "cases": 9
+      "lines": 428,
+      "cases": 11
     },
     "file-edit-tools.test.ts": {
       "lines": 223,
@@ -294,8 +294,8 @@
       "cases": 12
     },
     "file-import.test.ts": {
-      "lines": 175,
-      "cases": 17
+      "lines": 169,
+      "cases": 15
     },
     "file-list-live-update.test.tsx": {
       "lines": 204,
@@ -498,7 +498,7 @@
       "cases": 8
     },
     "mention-window-scope.test.tsx": {
-      "lines": 142,
+      "lines": 141,
       "cases": 2
     },
     "message-display-settings.test.ts": {
@@ -598,8 +598,8 @@
       "cases": 44
     },
     "page-context.test.ts": {
-      "lines": 85,
-      "cases": 8
+      "lines": 164,
+      "cases": 15
     },
     "page-evaluate-cdp-detach.test.ts": {
       "lines": 99,
@@ -678,8 +678,8 @@
       "cases": 22
     },
     "panel-scope.test.ts": {
-      "lines": 314,
-      "cases": 19
+      "lines": 324,
+      "cases": 20
     },
     "panel-storage.test.ts": {
       "lines": 244,
@@ -704,6 +704,10 @@
     "preview-skill-frontmatter.test.tsx": {
       "lines": 115,
       "cases": 2
+    },
+    "prompt-image-attachments.test.ts": {
+      "lines": 207,
+      "cases": 7
     },
     "prompt-images.test.ts": {
       "lines": 660,
@@ -730,20 +734,20 @@
       "cases": 37
     },
     "quick-action-cold-open.test.tsx": {
-      "lines": 207,
+      "lines": 215,
       "cases": 3
     },
     "quick-action-dispatch.test.tsx": {
-      "lines": 197,
-      "cases": 4
+      "lines": 349,
+      "cases": 9
     },
     "quick-action-routing.test.ts": {
-      "lines": 123,
+      "lines": 132,
       "cases": 13
     },
     "quick-actions.test.ts": {
-      "lines": 44,
-      "cases": 5
+      "lines": 59,
+      "cases": 6
     },
     "reasoning-auto-collapse.test.tsx": {
       "lines": 109,
@@ -889,6 +893,10 @@
       "lines": 156,
       "cases": 3
     },
+    "tab-attach-autofill.test.tsx": {
+      "lines": 206,
+      "cases": 8
+    },
     "temp-files.test.ts": {
       "lines": 70,
       "cases": 3
@@ -938,8 +946,8 @@
       "cases": 6
     },
     "turn-host.test.ts": {
-      "lines": 990,
-      "cases": 25
+      "lines": 1011,
+      "cases": 26
     },
     "turn-notification.test.ts": {
       "lines": 194,
@@ -1016,11 +1024,15 @@
     "wire-image-placement.test.ts": {
       "lines": 183,
       "cases": 4
+    },
+    "worker-copy.test.ts": {
+      "lines": 105,
+      "cases": 5
     }
   },
   "patterns": {
     "hand-rolled i18n mock": 17,
-    "hand-rolled chrome stub": 48,
+    "hand-rolled chrome stub": 49,
     "source text read from a test": 15,
     "fixed sleep in a test": 58
   }

@@ -1,16 +1,822 @@
 {
+  "version": 2,
   "navLabel": "Rokasgrāmata",
   "title": "Rokasgrāmata",
-  "description": "Funkciju ceļveži, integrācijas līgumi un aiz tiem esošie ierobežojumi.",
+  "description": "Kā tas darbojas un kā novērst problēmas.",
   "indexLabel": "Saturs",
   "backLabel": "Rokasgrāmata",
-  "relatedLabel": "Saistītais",
+  "relatedLabel": "Saistītie",
   "capabilitiesLabel": "Iespējas",
   "installLabel": "Instalēt",
   "storeChrome": "Chrome Web Store",
   "storeEdge": "Edge Add-ons",
   "sourceLabel": "Avots",
+  "copyLabel": "Kopēt",
+  "copiedLabel": "Kopēts",
+  "versionNotice": "Šai rokasgrāmatai tiek tulkots jaunāks izdevums; šis ir iepriekšējais izdevums.",
+  "sections": [
+    {
+      "id": "start",
+      "title": "Sākums",
+      "docIds": [
+        "quick-start",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "capabilities",
+      "title": "Iespējas",
+      "docIds": [
+        "read-the-page",
+        "drive-the-browser",
+        "tools",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "boundaries",
+      "title": "Ierobežojumi",
+      "docIds": [
+        "limits"
+      ]
+    },
+    {
+      "id": "developers",
+      "title": "Izstrādātājiem",
+      "docIds": [
+        "extension-service",
+        "extension-service-dev"
+      ]
+    }
+  ],
   "articles": [
+    {
+      "id": "overview",
+      "title": "Pārvaldīt pārlūku",
+      "summary": "Lasiet lapas, klikšķiniet, aizpildiet veidlapas, pārbaudiet pieprasījumus, izpildiet skriptus. Kad panelis aizveras, uzdevums turpina darboties.",
+      "landing": true,
+      "sections": [
+        {
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Lumo rokasgrāmata",
+              "title": "Pārvaldīt pārlūku",
+              "subtitle": "Lasiet lapas, klikšķiniet, aizpildiet veidlapas, pārbaudiet pieprasījumus, izpildiet skriptus. Kad panelis aizveras, uzdevums turpina darboties.",
+              "actions": [
+                {
+                  "label": "Pievienot modeli",
+                  "href": "#models",
+                  "primary": true
+                },
+                {
+                  "label": "Ātrā sākšana",
+                  "href": "#docs/quick-start"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ko tas dara",
+          "blocks": [
+            {
+              "kind": "features",
+              "items": [
+                {
+                  "title": "Lasīt lapas",
+                  "text": "Lasa lapas saturu kopsavilkumiem, tulkošanai un tabulām. Atlasiet tekstu vai attēlu, lai par to jautātu.",
+                  "docId": "read-the-page"
+                },
+                {
+                  "title": "Pārvaldīt lapas",
+                  "text": "Klikšķiniet, aizpildiet veidlapas un veiciet uzdevumus vairākās cilnēs. Katrs izsaukums tiek ierakstīts sarunā.",
+                  "docId": "drive-the-browser"
+                },
+                {
+                  "title": "Savienot rīkus",
+                  "text": "Pieci iebūvēti pārlūka rīku kopumi, kā arī ārēji MCP serveri, citi paplašinājumi un lapas nodrošinātie rīki.",
+                  "docId": "tools"
+                },
+                {
+                  "title": "Saglabāt prasmes",
+                  "text": "Saglabājiet procedūru kā prasmes failu un palaidiet to vēlreiz ar vienu teikumu.",
+                  "docId": "skills-and-commands"
+                },
+                {
+                  "title": "Ievade un konteksts",
+                  "text": "Pielikumi, @ atsauces un slīpsvītras komandas. Garš teksts automātiski kļūst par pielikumu.",
+                  "docId": "daily-flow"
+                },
+                {
+                  "title": "Problēmu novēršana",
+                  "text": "Atrodiet cēloni pēc simptoma: autentifikācija, konteksta pārpilde, neizdevušies rīku izsaukumi, pārtrauktas atbildes fonā.",
+                  "docId": "limits"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kā tas atšķiras no citiem AI sānu paneļiem",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Tas pārvalda lapu.** Klikšķina pogas, aizpilda veidlapas, maina pieprasījumu galvenes. Katrs rīka izsaukums, tā argumenti un rezultāts parādās sarunā, un jebkurā brīdī varat apstāties.",
+                "**Uzdevumi turpinās, kad panelis aizveras.** Par pabeigšanu tiek nosūtīts paziņojums, un rīkjoslas ikona rāda, cik atbilžu darbojas.",
+                "**Tas savienojas ar citiem paplašinājumiem.** Citi paplašinājumi nodrošina Lumo rīkus, izmantojot paplašinājuma pakalpojumu. [Paplašinājuma pakalpojums](#docs/extension-service)",
+                "**Lapas var nodrošināt rīkus.** WebMCP lapa reģistrē Lumo savus rīkus. [Savienot rīkus](#docs/tools)"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Piemēru instrukcijas",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Apkopot lapu",
+                  "text": "Apkopo šo lapu piecos punktos un ierosini vienu darbību."
+                },
+                {
+                  "label": "Aizpildīt veidlapu vairākās cilnēs",
+                  "text": "Aizpildi reģistrācijas veidlapu šajās trijās cilnēs. Izmanto datus no maniem failiem, jautā man par visu neskaidro un apstājies pirms iesniegšanas."
+                },
+                {
+                  "label": "Izpētīt pieprasījumu",
+                  "text": "Tikko veiktais pieprasījums atgrieza 401. Atrodi to, pārbaudi galvenes un sīkfailus un pasaki, kur radās kļūda."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Biežāk uzdotie jautājumi",
+          "blocks": [
+            {
+              "kind": "faq",
+              "items": [
+                {
+                  "question": "Vai man vajag API atslēgu?",
+                  "answer": "Jā. Vispirms pievienojiet modeļa piegādātāju: saderīgu ar OpenAI, OpenAI Responses, Anthropic, Gemini vai savu vārteju."
+                },
+                {
+                  "question": "Kuri pārlūki tiek atbalstīti?",
+                  "answer": "Chrome un Edge. Firefox var būvēt no pirmkoda, bet atbilde apstājas, kad panelis aizveras."
+                },
+                {
+                  "question": "Vai tas var nepareizi noklikšķināt manā lapā?",
+                  "answer": "Katrs rīka izsaukums, tā argumenti un rezultāts tiek rādīts sarunā; jebkurā brīdī varat apstāties un samazināt rīku soļu limitu. Pirms iesniegšanas, maksājumiem vai dzēšanas palūdziet tam vispirms apstiprināt."
+                },
+                {
+                  "question": "Kur tiek glabāti mani dati?",
+                  "answer": "Sarunas, faili un iestatījumi tiek glabāti paplašinājuma krātuvē šajā pārlūkā, un tos var eksportēt. Modelim nosūtītais saturs iet caur jūsu konfigurēto piegādātāju."
+                },
+                {
+                  "question": "Vai prasmēm ir limits?",
+                  "answer": "Prasme uzvednē aizņem vienu indeksa rindu un tiek nolasīta pilnībā tikai tad, kad to izmanto, tāpēc prasmju skaits kontekstu ietekmē maz."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "title": "Apjoms",
+              "text": "Integrācijas līgums ir [Paplašinājuma pakalpojums · izstrāde](#docs/extension-service-dev); kļūdas aplūkotas [Ierobežojumi un problēmu novēršana](#docs/limits)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick-start",
+      "title": "Ātrā sākšana",
+      "summary": "Instalējiet paplašinājumu, pievienojiet modeli, nosūtiet pirmo ziņojumu.",
+      "sections": [
+        {
+          "heading": "Iestatīšana",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Instalējiet paplašinājumu",
+                  "detail": "Instalējiet no Chrome Web Store vai Edge Add-ons un piespraudiet ikonu rīkjoslai."
+                },
+                {
+                  "title": "Atveriet paneli",
+                  "detail": "Noklikšķiniet uz rīkjoslas ikonas. Pēc noklusējuma katram logam ir viena saruna; lai katrai cilnei būtu atsevišķa saruna, iestatiet “Personalizācija → Sānu paneļa tvērums” uz “Cilne”."
+                },
+                {
+                  "title": "Pievienojiet modeli",
+                  "detail": "Atveriet “Iestatījumi → Modeļi → Pievienot piegādātāju”. Izvēlieties protokolu, ievadiet galapunktu un API atslēgu, pēc tam noklikšķiniet uz “Iegūt modeļus” un izvēlieties modeli."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Protokola izvēle",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Protokols",
+                "Kad to izmantot"
+              ],
+              "rows": [
+                [
+                  "Saderīgs ar OpenAI (Chat)",
+                  "Starpniecības pakalpojumi, pašu mitinātas vārtejas, lokāli starpniekserveri un saderīgi galapunkti, piemēram, OpenRouter vai Azure."
+                ],
+                [
+                  "OpenAI Responses",
+                  "OpenAI Responses API ar rīku izsaukšanu un spriešanu."
+                ],
+                [
+                  "Anthropic",
+                  "Oficiālais Claude API."
+                ],
+                [
+                  "Google Gemini",
+                  "Oficiālais Gemini API ar garu kontekstu un attēlu ievadi."
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Viens piegādātājs var saturēt vairākus modeļus, un katram ir savs konteksta logs un spriešanas piepūle. Nākamajai atbildei tiek izmantots nolaižamajā sarakstā izvēlētais modelis."
+            }
+          ]
+        },
+        {
+          "heading": "Piemēru instrukcijas",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Orientēt modeli",
+                  "text": "Apraksti, ko tagad vari darīt: kurā lapā esmu un kādi rīki ir pieejami."
+                },
+                {
+                  "label": "Izpildīt uzdevumu",
+                  "text": "Pārvērs šīs lapas tabulu Markdown formātā, saglabā to kā data.md un norādi galveņu un rindu skaitu."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Bez modeļa",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Kad panelis rāda “nav konfigurēts neviens modelis”, izmantojiet blakus esošo pogu, lai atvērtu modeļu iestatījumus. Bez modeļa neko nevar nosūtīt; kontekstizvēlnes darbības tikai ieraksta savu saturu ievades laukā."
+            }
+          ]
+        },
+        {
+          "heading": "Biežākās kļūdas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "401 / 403: pārbaudiet API atslēgu, galapunktu un konta atlikumu.",
+                "404 vai “modelis nav atrasts”: modeļa ID neatbilst piegādātājam; izvēlieties to vēlreiz ar “Iegūt modeļus”.",
+                "Konteksts pilns: iespējojiet saspiešanu, palaidiet `/compact` vai pārslēdzieties uz modeli ar lielāku konteksta logu.",
+                "Citas problēmas aplūkotas [Ierobežojumi un problēmu novēršana](#docs/limits)."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "daily-flow",
+        "limits"
+      ]
+    },
+    {
+      "id": "daily-flow",
+      "title": "Sarunas iespējas",
+      "summary": "Ievade, atbildes vadība, konteksts un vēsture.",
+      "sections": [
+        {
+          "heading": "Ievade",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Enter nosūta. Sadaļā “Personalizācija → Sūtīšanas taustiņš” var izvēlēties jebkuru modificējošo taustiņu + Enter.",
+                "Attēli: velciet iekšā, ielīmējiet vai izvēlieties ar pielikuma pogu. Modelis bez redzes automātiski izmanto OCR.",
+                "Faili: velciet uz paneli vai ierakstiet `@` un izvēlieties saglabātu failu.",
+                "Lapas: ierakstiet `@` un izvēlieties cilni, lai izmantotu šo lapu kā kontekstu.",
+                "Komandas: ierakstiet `/`, lai piekļūtu iebūvētām komandām un pielāgotām frāzēm.",
+                "Garš teksts: viss, kas pārsniedz iestatīto garumu, kļūst par teksta pielikumu un neaizpilda ievades lauku."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Atbildes vadība",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "**Apturēt**: pārtrauc ģenerēšanu; jau izveidotais tiek saglabāts.",
+                "**Mēģināt vēlreiz**: uzdod to pašu jautājumu vēlreiz.",
+                "**Rediģēt un nosūtīt vēlreiz**: mainiet jautājumu un palaidiet no jauna no šī ziņojuma.",
+                "**Rinda**: nosūtīt atbildes laikā. Pēc noklusējuma ziņojums tiek iestarpināts pēc nākamā rīka izsaukuma beigām; tas var arī uzreiz pārtraukt atbildi.",
+                "**Versijas**: visas ģenerētās atbildes tiek saglabātas, un starp tām var pārslēgties."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Konteksts un lietojums",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Gredzens virs ievades rāda konteksta lietojumu. Tuvojoties limitam, vecāka vēsture tiek saspiesta kopsavilkumā.",
+                "Palaidiet `/compact`, lai saspiestu uzreiz; atdalītājs iezīmē vietu, kur tas notika.",
+                "Žetonu lietojumu var ieslēgt sadaļā “Personalizācija → Ziņojuma rīkjosla”; tas rāda ievadi, izvadi, kešatmiņas lasīšanu un spriešanu."
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Saspiešanas rezerve un saglabājamie žetoni tiek iestatīti sadaļā “Izpilde → Konteksta saspiešana”. Gariem uzdevumiem labāk saspiest agrāk, nevis vēlāk."
+            }
+          ]
+        },
+        {
+          "heading": "Vēsture",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Atveriet vēsturi augšpusē; tā atbalsta meklēšanu un dzēšanu. Sarunas, kas vēl darbojas fonā, tiek atzīmētas.",
+                "Katrs panelis saglabā savu melnrakstu, tāpēc cilņu maiņa vai paneļa atvēršana no jauna to nezaudē.",
+                "Notīriet vēsturi un failus sadaļā “Par → Krātuve”, kur redzams arī faktiskais lietojums."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Cik ilgi atbilde darbojas",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Viena atbilde var izsaukt rīkus daudzas reizes; limits tiek iestatīts sadaļā “Izpilde → Rīku soļu limits”. Kad tas tiek sasniegts, atbilde apstājas un saglabā paveikto."
+            },
+            {
+              "kind": "note",
+              "tone": "info",
+              "text": "Uzdevums bieži ietver desmitiem rīku izsaukumu. Limits ierobežo izpildes izmaksas un ilgumu."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "drive-the-browser"
+      ]
+    },
+    {
+      "id": "read-the-page",
+      "title": "Lasīt lapu",
+      "summary": "Lasiet saturu, izmantojot kontekstizvēlni un lapas atsauces.",
+      "sections": [
+        {
+          "heading": "Kontekstizvēlne",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Kur klikšķināt",
+                "Darbības"
+              ],
+              "rows": [
+                [
+                  "Tukša lapas vieta",
+                  "Apkopot lapu, tulkot lapu, iegūt galvenos punktus, iegūt strukturētus datus, paskaidrot lapu"
+                ],
+                [
+                  "Atlasīts teksts",
+                  "Jautāt par atlasi, tulkot, paskaidrot vai apkopot atlasi"
+                ],
+                [
+                  "Attēls",
+                  "Jautāt par attēlu, aprakstīt to, iegūt tā tekstu"
+                ]
+              ]
+            },
+            {
+              "kind": "paragraph",
+              "text": "Rezultāti parādās panelī. Saturs, uz ko var atbildēt tieši, tiek nosūtīts; viss, kam no jums nepieciešams vairāk, vispirms tiek ierakstīts ievades laukā."
+            }
+          ]
+        },
+        {
+          "heading": "Ko tas lasa",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lumo nolasa lapas pieejamības momentuzņēmumu: pogu nosaukumus, ievades lauku apzīmējumus un saišu mērķus."
+            },
+            {
+              "kind": "paragraph",
+              "text": "Elementi paliek atrodami pēc ritināšanas vai izkārtojuma maiņas: atsauce tiek piesaistīta elementam, nevis fiksētām koordinātēm."
+            }
+          ]
+        },
+        {
+          "heading": "Lapas atsauces",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Ierakstiet `@` un izvēlieties cilni, lai šai atbildei izmantotu šo lapu.",
+                "Jauna saruna pēc noklusējuma iekļauj pašreizējo lapu; izslēdziet to sadaļā “Personalizācija → Pievienot cilni ievadei”.",
+                "Failus un attēlus var ievilkt kā kontekstu."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Attēli",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Modelis ar redzi lasa attēlus tieši. Bez tā sadaļā “Attēlu atpazīšana (OCR)” izvēlieties redzes modeli, un attēls vispirms tiek pārveidots teksta aprakstā. Darbojas ekrānuzņēmumi, plakāti un nofotografētas tabulas."
+            }
+          ]
+        },
+        {
+          "heading": "Lapas, ko nevar nolasīt",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "`chrome://` lapas, paplašinājumu veikali un iebūvētais PDF skatītājs neļauj ievadīt skriptus. Arī saturs citas izcelsmes iframe parasti nav nolasāms. Tā vietā ielīmējiet saturu sarunā."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "drive-the-browser",
+        "tools"
+      ]
+    },
+    {
+      "id": "drive-the-browser",
+      "title": "Pārvaldīt lapu",
+      "summary": "Klikšķi, veidlapas un darbs vairākās cilnēs, katrs solis tiek ierakstīts.",
+      "sections": [
+        {
+          "heading": "Atbalstītās darbības",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Klikšķināt, rakstīt, atlasīt un ritināt, pirms turpināšanas nogaidot, līdz elements parādās.",
+                "Pārslēgties starp cilnēm, lai pabeigtu plūsmu, kas aptver vairākas lapas.",
+                "Pārbaudīt un mainīt tīkla pieprasījumus: bloķēt pēc URL, mainīt novirzīšanu un pieprasījumu galvenes.",
+                "Simulēt reālu ievadi, lasīt pieejamības koku, veidot visas lapas ekrānuzņēmumus, mainīt ierīces un tīkla apstākļus.",
+                "Pārvaldīt lejupielādes, grāmatzīmes, vēsturi un sīkfailus."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kas tiek ierakstīts",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Katrs rīka izsaukums tiek ierakstīts sarunā kopā ar argumentiem, rezultātu un kļūdām.",
+                "Apturēšana nekavējoties pārtrauc izpildi; pabeigtās darbības netiek atgrieztas.",
+                "Ja elements nav atrasts, lapa ir mainījusies vai trūkst atļaujas, iemesls tiek ierakstīts rīka rezultātā.",
+                "Rīku soļu limits vienai atbildei tiek iestatīts sadaļā “Izpilde”."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Rezultāta uzlabošana",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Pirms darbības nolasiet lapas struktūru.",
+                "Aprakstiet soļus kārtībā: aizpildīt, pārbaudīt, pēc tam iesniegt, iesniegšanu norādot atsevišķi.",
+                "Norādiet, kurus laukus tas drīkst izlemt pats un par kuriem tam jājautā.",
+                "Saglabājiet atkārtotu procedūru kā prasmi."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Piemēru instrukcijas",
+          "blocks": [
+            {
+              "kind": "prompts",
+              "items": [
+                {
+                  "label": "Pabeigt plūsmu",
+                  "text": "Šīs trīs cilnes ir reģistrācijas plūsma. Izlasi, ko katra lapa prasa, un pēc tam aizpildi to no maniem failiem. Uzskaiti visu neskaidro un pajautā man; apstājies pirms iesniegšanas."
+                },
+                {
+                  "label": "Diagnosticēt kļūdu",
+                  "text": "Kāds šīs lapas pieprasījums ielādes laikā atgrieza 500. Tver tā galvenes un atbildes pamattekstu, izlabo, mēģini vēlreiz un pasaki, ko mainīji."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ierobežojumi",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Lumo izmanto pārlūkā esošo pieteikšanās stāvokli un nevar apiet captcha vai botu aizsardzību. Darbības, kas maksā, dzēš vai iesniedz, izpildes laikā pieprasa apstiprinājumu. `chrome://` lapas nevar pārvaldīt."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "read-the-page",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Savienot rīkus",
+      "summary": "Pieci iebūvēti rīku kopumi, kā arī ārēji MCP serveri, citi paplašinājumi un lapu nodrošinātie rīki.",
+      "sections": [
+        {
+          "heading": "Iebūvētie rīki",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Rīku kopums",
+                "Ko tas aptver"
+              ],
+              "rows": [
+                [
+                  "Pārlūka kodols",
+                  "Cilnes, logi, grāmatzīmes, vēsture, sīkfaili, lejupielādes"
+                ],
+                [
+                  "Mijiedarbība ar lapu",
+                  "Lapas teksts, pieejamības momentuzņēmums, klikšķi, veidlapas, ekrānuzņēmumi, skriptu izpilde"
+                ],
+                [
+                  "Tīkla monitors",
+                  "Pieprasījumu tveršana, bloķēšana un novirzīšana pēc URL, pieprasījumu galvenes"
+                ],
+                [
+                  "Papildu atkļūdošana",
+                  "Simulēta ievade, pieejamības koks, visas lapas ekrānuzņēmumi, ierīču un tīkla emulācija"
+                ],
+                [
+                  "Failu pārvaldnieks",
+                  "Lasīt, rakstīt, rediģēt un priekšskatīt paplašinājuma failus"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ārējie MCP serveri",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Tiek atbalstīti gan HTTP Streamable, gan SSE; lai pievienotos, ievadiet servera adresi.",
+                "Serveri, kam nepieciešama pieteikšanās, izmanto OAuth 2.1. Noklikšķiniet uz “Pieteikties”, pabeidziet autorizāciju pārlūkā, un tokens tiek atjaunināts automātiski.",
+                "`Authorization` galveni var iestatīt tieši; tad automātiskā pieteikšanās netiek izmantota.",
+                "Kā rīks tiek lietots, pilnībā nosaka servera apraksts."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Citi paplašinājumi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Savienojiet citus paplašinājumus, izmantojot paplašinājuma pakalpojumu: pa MCP nodrošinātāja paplašinājums var nodot savas funkcijas Lumo. Pēc nodrošinātāja instalēšanas pievienojiet to sadaļā “MCP → Paplašinājumi”. [Paplašinājuma pakalpojums](#docs/extension-service)"
+            }
+          ]
+        },
+        {
+          "heading": "Lapu nodrošinātie rīki",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Lapa, kas atbalsta WebMCP, reģistrē savus rīkus pārlūkā. Sadaļā “MCP → WebMCP” redzami rīki, ko nodrošina pašreizējā cilne. Kad cilne aizveras, tie tiek noņemti."
+            }
+          ]
+        },
+        {
+          "heading": "Pārāk daudz rīku",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Izslēdziet serverus, ko neizmantojat; mazāk rīku samazina iespēju, ka modelis izvēlēsies nepareizo.",
+                "Kad programmatiskie rīki ir iespējoti, saraksts saplūst vienā `sh` un dažos failu rīkos; slēdzis atrodas sadaļā “Izpilde”.",
+                "Arī rīku soļu limitu var samazināt."
+              ]
+            }
+          ]
+        }
+      ],
+      "related": [
+        "extension-service",
+        "skills-and-commands"
+      ]
+    },
+    {
+      "id": "skills-and-commands",
+      "title": "Prasmes un komandas",
+      "summary": "Saglabājiet noteiktu procedūru kā prasmi un bieži lietotu formulējumu kā komandu.",
+      "sections": [
+        {
+          "heading": "Prasmes",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Prasme ir mape ar `SKILL.md`, kurā norādīts tās nosaukums, mērķis, kad to izmantot un soļi. Uzvednē tiek iekļauts tikai indekss; pamatteksts tiek nolasīts, kad prasme tiek izmantota."
+            }
+          ]
+        },
+        {
+          "heading": "Prasmes instalēšana",
+          "blocks": [
+            {
+              "kind": "steps",
+              "items": [
+                {
+                  "title": "Atveriet importētāju",
+                  "detail": "“Faili → Prasmes → Importēt prasmes”."
+                },
+                {
+                  "title": "Izvēlieties avotu",
+                  "detail": "ZIP, lokāla mape, nomešana vai GitHub repozitorija adrese."
+                },
+                {
+                  "title": "Pārskatiet un instalējiet",
+                  "detail": "Importētājs uzskaita atrastās prasmes, to licenci un validācijas rezultātus; atlasiet tās, ko instalēt."
+                },
+                {
+                  "title": "Izmantojiet to",
+                  "detail": "Aprakstiet uzdevumu vai nosauciet prasmi ar `/skill:<name>`."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Komandas",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "Iebūvētās: `/new` sāk sarunu, `/compact` saspiež kontekstu, `/exit` aizver paneli.",
+                "Pielāgotās: sadaļā “Komandas” iestatiet aktivizatoru un tekstu, par ko tas izvēršas, piemēram, `/fy` vietā “tulkot ķīniešu valodā”.",
+                "Prasmju komandas: katra prasme iegūst komandu `/skill:<name>`."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Kad rakstīt prasmi",
+          "blocks": [
+            {
+              "kind": "paragraph",
+              "text": "Kad tie paši soļi jāpaskaidro otro reizi, ierakstiet tos kā prasmi. Norādiet ievadi, soļus un to, kas uzskatāms par pabeigtu; pēc tam pietiek ar vienu teikumu, un vienas procedūras kopīgošana ir uzticamāka par uzvedņu kopēšanu."
+            }
+          ]
+        },
+        {
+          "heading": "Uzmanību",
+          "blocks": [
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Prasme var likt modelim rīkoties. Pirms instalēšanas izlasiet `SKILL.md` un instalējiet tikai uzticamus avotus. Prasmes, ko vairs neizmantojat, dzēsiet sadaļā “Faili → Prasmes”."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "tools",
+        "daily-flow"
+      ]
+    },
+    {
+      "id": "limits",
+      "title": "Ierobežojumi un problēmu novēršana",
+      "summary": "Atrodiet cēloni un risinājumu pēc simptoma.",
+      "sections": [
+        {
+          "heading": "Biežākās problēmas",
+          "blocks": [
+            {
+              "kind": "table",
+              "head": [
+                "Simptoms",
+                "Cēlonis",
+                "Ko darīt"
+              ],
+              "rows": [
+                [
+                  "401 / 403",
+                  "Nederīga API atslēga, nepareizs galapunkts vai tukšs konta atlikums",
+                  "Ievadiet API atslēgu vēlreiz sadaļā “Modeļi” un pārbaudiet adresi un atlikumu"
+                ],
+                [
+                  "404 vai “modelis nav atrasts”",
+                  "Modeļa ID neatbilst piegādātājam",
+                  "Izvēlieties to vēlreiz ar “Iegūt modeļus” vai ievērojiet piegādātāja dokumentāciju"
+                ],
+                [
+                  "Konteksts pilns",
+                  "Saruna pārsniedz modeļa konteksta logu",
+                  "Iespējojiet saspiešanu, palaidiet `/compact` vai pārslēdzieties uz modeli ar lielāku logu"
+                ],
+                [
+                  "Sasniegts rīku soļu limits",
+                  "Uzdevumam ir pārāk daudz soļu vai modelis atkārtojas",
+                  "Palieliniet limitu vai sadaliet uzdevumu"
+                ],
+                [
+                  "Rīks pastāvīgi neizdodas",
+                  "Lapa ir mainījusies, elements ir ārpus ekrāna vai trūkst atļaujas",
+                  "Izvērsiet rīka rezultātu, lai izlasītu kļūdu; pirms darbības nolasiet lapu"
+                ],
+                [
+                  "Attēlu nevar nosūtīt",
+                  "Modelim nav redzes, un OCR ir izslēgts",
+                  "Izvēlieties redzes modeli sadaļā “Attēlu atpazīšana (OCR)”"
+                ],
+                [
+                  "Paplašinājums rāda “nepieciešams apstiprinājums”",
+                  "Lumo nav apstiprināts nodrošinātāja paplašinājumā",
+                  "Noklikšķiniet uz “Atļaut” kartītē un pabeidziet nodrošinātājā"
+                ],
+                [
+                  "Atbilde apstājas, kad panelis aizveras",
+                  "“Izpilde → Kad sānu panelis tiek aizvērts” ir iestatīts uz “Pārtraukt”",
+                  "Iestatiet to uz “Turpināt darbību”"
+                ],
+                [
+                  "Nav paziņojuma par uzdevumu fonā",
+                  "Paziņojumi ir iestatīti uz “Nekad”, vai sistēmas paziņojumi ir izslēgti",
+                  "Iestatiet “Paziņot pēc pabeigšanas” uz “Kad esmu prom” vai “Vienmēr”"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ko tas nevar izdarīt",
+          "blocks": [
+            {
+              "kind": "list",
+              "items": [
+                "`chrome://` lapas, paplašinājumu veikalus un iebūvēto PDF skatītāju nevar nolasīt.",
+                "Saturs citas izcelsmes iframe parasti nav nolasāms.",
+                "Captcha, botu aizsardzība un vietnes noteiktie automatizācijas noteikumi netiek apieti.",
+                "Firefox nevar veikt darbu fonā; atbilde apstājas, kad panelis aizveras.",
+                "Programmatisko rīku skripti darbojas paneļa iekšienē; bezgalīgs cikls bloķē saskarni, un to nevar apturēt."
+              ]
+            },
+            {
+              "kind": "note",
+              "tone": "warn",
+              "text": "Darbs fonā ir iespējams tikai ar Chrome vai Edge. Dati, dublējumi un notīrīšana atrodas sadaļā “Par”. Integrācijas līgums ir [Paplašinājuma pakalpojums · izstrāde](#docs/extension-service-dev)."
+            }
+          ]
+        }
+      ],
+      "related": [
+        "quick-start",
+        "tools"
+      ]
+    },
     {
       "id": "extension-service",
       "title": "Paplašinājuma pakalpojums",
@@ -150,7 +956,6 @@
       "id": "extension-service-dev",
       "title": "Paplašinājuma pakalpojums · izstrāde",
       "summary": "Paplašinājuma pakalpojumu pamatā esošais pārvades līgums: divi lasīšanas un darbības ziņojumi L0 līmenī, standarta MCP pār izpildlaika Portu L1 līmenī un noteikumi, kas nodrošinātājam jāievēro.",
-      "group": "extension-service",
       "related": [
         "extension-service"
       ],
@@ -336,118 +1141,6 @@
             {
               "kind": "paragraph",
               "text": "Lumo Userscripts ir pirmais nodrošinātājs, kas veidots uz šī līguma: zondējums, buferēta Porta pārvade, politikas noteikta rīku kopa, apstiprinājumu rinda, audits un rakstīšanas ātruma ierobežošana. [Skatīt avotu](https://github.com/mscststs/lumo-userscript-manager)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "programmatic-tools",
-      "title": "Programmatiskie rīki",
-      "summary": "Viena čaula desmitiem rīku deklarāciju vietā: savienojiet MCP izsaukumus caurulēs, glabājiet starprezultātus failos un skriptējiet atkārtotos posmus.",
-      "related": [
-        "extension-service"
-      ],
-      "sections": [
-        {
-          "heading": "Ko maina slēdzis",
-          "blocks": [
-            {
-              "kind": "table",
-              "head": [
-                "Joma",
-                "Izslēgts (noklusējums)",
-                "Ieslēgts"
-              ],
-              "rows": [
-                [
-                  "Modeļa rīku saraksts",
-                  "Katrs MCP rīks, pa vienam katrai iespējai (`browser_tabs`, `page_snapshot`, …)",
-                  "Četri rīki: `file_read`, `file_write`, `file_edit`, `sh`"
-                ],
-                [
-                  "MCP serveri",
-                  "Modelis tos izsauc tieši",
-                  "Pieejami kā čaulas komandas (`mcp call <tool>`)"
-                ],
-                [
-                  "Kompozīcija",
-                  "Pa vienam izsaukumam, katrs rezultāts atgriežas pie modeļa",
-                  "Caurules, cikli un skripti izpildās lokāli; atgriežas tikai rezultāts"
-                ],
-                [
-                  "Vēsture",
-                  "Lasāma",
-                  "Lasāma abos virzienos; vecie gājieni atkārtojas nemainīti"
-                ]
-              ]
-            },
-            {
-              "kind": "paragraph",
-              "text": "Izslēdzot režīmu, plakanais saraksts tiek atjaunots precīzi. Režīms ir daļa no sarunas nospieduma, tāpēc gājiens nekad netiek atsākts ar rīku kopu, ar kādu tas nav rakstīts."
-            }
-          ]
-        },
-        {
-          "heading": "Kas uzlabojas",
-          "blocks": [
-            {
-              "kind": "list",
-              "items": [
-                "Viens gājiens var saslēgt ķēdē desmitiem izsaukumu, netērējot modeļa apli katram no tiem.",
-                "Filtrēšana notiek čaulā: `jq`, `grep`, `sed`, `awk`, `sort`, `uniq`, `head` un `wc` neļauj lieliem datu apjomiem nonākt kontekstā.",
-                "Rezultāti saglabājas. `mcp call … --output tmp/out.json` raksta tajā pašā failu bibliotēkā, ko izmanto failu rīki, tāpēc nākamā komanda vai nākamais gājiens to var nolasīt.",
-                "Cikli, atkārtoti mēģinājumi un paralēlisms tiek rakstīti `node -e`, nevis pieprasīti pa vienam izsaukumam.",
-                "Uzvednē ir iekļauts iespēju katalogs desmitiem rīku shēmu vietā, tāpēc sarunai paliek vairāk vietas."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Piemēri",
-          "blocks": [
-            {
-              "kind": "code",
-              "code": "# Atrodiet rīku un pēc tam nolasiet tikai tā shēmu\nmcp find tabs\nmcp describe browser_tabs\n\n# Saslēdziet divus serverus ķēdē un paturiet tikai nosaukumus\nmcp call browser_tabs '{}' --json \\\n  | jq -r '.content[0].text | fromjson[] | .title'\n\n# Palaidiet neatkarīgus izsaukumus paralēli\nprintf '%s\\n' \\\n  '{\"target\":\"browser_tabs\",\"params\":{}}' \\\n  '{\"target\":\"network-monitor.network_requests\",\"params\":{}}' \\\n  | mcp batch\n\n# Ekrānuzņēmumi nonāk failā; modelis attēlu ierauga nākamajā nolasīšanas reizē\nmcp call page_screenshot '{\"scope\":\"viewport\"}' --output tmp/shot.png --quiet"
-            }
-          ]
-        },
-        {
-          "heading": "Kā tas darbojas",
-          "blocks": [
-            {
-              "kind": "paragraph",
-              "text": "Čaula ir just-bash. `node -e` izpilda JavaScript QuickJS, kas kompilēts uz WebAssembly. Abi darbojas sānu panelī, nevis attālinātā smilškastē; nekas netiek nekur augšupielādēts."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Failu sistēma ir paplašinājuma paša failu bibliotēka (IndexedDB). `/notes.md` čaulā un `notes.md` rīkā `file_read` ir viens un tas pats fails.",
-                "Tīkla piekļuve izmanto paplašinājuma hosta atļauju — tādu pašu sasniedzamību kā MCP serverim. Skripti nevar piekļūt `chrome.*`.",
-                "Interpretētājs ir atsevišķs fragments, kas tiek ielādēts pirmajā `sh` izsaukumā; ja režīms ir izslēgts, palaišana neko neizmaksā.",
-                "Pieejami `curl`, `fetch`, `node`, `yq`, `iconv`, arhīvi un ierastie teksta rīki. `TZ` seko pārlūka laika joslai."
-              ]
-            }
-          ]
-        },
-        {
-          "heading": "Ierobežojumi",
-          "blocks": [
-            {
-              "kind": "note",
-              "tone": "warn",
-              "title": "Pirms iespējojat",
-              "text": "Skripti darbojas sānu panelī. Blīvs cikls bloķē saskarni, un gājiena pārtraukšanas signāls to nevar pārtraukt."
-            },
-            {
-              "kind": "list",
-              "items": [
-                "Nav ligzdu (`http`/`net`/`dns`), nav Python, nav SQLite, nav simbolisko saišu. HTTP izmantojiet `curl` vai `fetch`.",
-                "Modelim redzamā izvade ir ierobežota līdz 2000 rindām / 50 KB; garāks teksts tiek ierakstīts `tmp/` un tiek norādīts ceļš.",
-                "`tmp/` ir pagaidu vieta: tā ir paslēpta no sadaļas Faili, pieminējumiem, priekšskatījuma un dublējumiem, un ieraksti, kas vecāki par septiņām dienām, palaišanas laikā tiek iztīrīti.",
-                "Nav strukturāla budžeta: neskaitot pārlūka atmiņu, vienīgais stingrais ierobežojums ir jūsu norādītais `timeoutMs`.",
-                "Skripti ir izolēti no `chrome.*`, taču tīkla piekļuve pēc projekta ir neierobežota. Izskatiet skriptu tāpat kā rīka izsaukumu un pārbaudiet, ko tas dara."
-              ]
             }
           ]
         }

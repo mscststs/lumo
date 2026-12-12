@@ -10,6 +10,7 @@ import { ConversationFiles } from '@/components/chat/ConversationFiles';
 import { ConversationHistory } from '@/components/chat/ConversationHistory';
 import { useBackgroundTurns, useHeldConversations } from '@/lib/hooks/use-background-turns';
 import { usePanelScope } from '@/lib/hooks/use-panel-scope';
+import { useTabAttachAutofill } from '@/lib/hooks/use-tab-attach-autofill';
 import { focusTab, focusWindow } from '@/lib/platform/focus-tab';
 import {
   heldElsewhere,
@@ -21,11 +22,13 @@ import { useComposerDraft } from '@/store/useComposerDraft';
 import { LUMO_FILE_REF_MIME } from '@/lib/shared/constants';
 import { classifyDroppedContent } from '@/lib/conversation/drop-content';
 import { fileRefContent } from '@/lib/conversation/file-drag';
-import { classifyDroppedFile, importTextFiles } from '@/lib/conversation/file-import';
+import { importFiles, isDroppedImage } from '@/lib/conversation/file-import';
+import { storeAttachedImage } from '@/lib/files/attachment';
 import { buildPageContextAttachment } from '@/lib/conversation/page-context';
 import { createTextAttachment } from '@/lib/conversation/text-attachment';
 import { computeConversationContextUsage } from '@/lib/ai/context-usage';
 import type { QuickActionDelivery } from '@/lib/prompt/quick-action-routing';
+import { findQuickAction, quickActionPromptPath } from '@/lib/prompt/quick-actions';
 import type { BuiltinCommandAction } from '@/lib/prompt/slash-commands';
 import type { TextAttachment, QueuedUserInput } from '@/types';
 import type { ContextMenuPendingData } from '@/lib/prompt/context-menu';
@@ -82,13 +85,17 @@ export interface ChatPanelHandle {
    */
   closePanel: () => void;
   /**
-   * Routing state for quick actions: whether this panel is mid-stream and
-   * whether its input already holds something the user would lose.
+   * Routing state for quick actions: whether this panel is executing (so a click
+   * must go into the input), and whether the input holds user content (which only
+   * decides where a prefill lands).
    */
-  getRoutingState: () => { isStreaming: boolean; hasContent: boolean };
+  getRoutingState: () => { isBusy: boolean; hasUserContent: boolean };
   /**
-   * Applies a quick action from the right-click menu. `delivery` decides whether
-   * the request fires immediately or the prompt is left in the input to edit.
+   * Applies a quick action from the right-click menu.
+   *
+   * `delivery === 'send'` runs it immediately; `'prefill'` hands it to the
+   * composer, which never overwrites a draft: a prompt is parked as an action,
+   * context becomes a chip.
    */
   applyQuickAction: (pending: ContextMenuPendingData, delivery: QuickActionDelivery) => void;
 }
@@ -115,6 +122,24 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   const chatInputRef = useRef<ChatInputHandle>(null);
   const [isDragOver, setIsDragOver] = useState(false);
   const [isInternalDrag, setIsInternalDrag] = useState(false);
+  /**
+   * Which blank chat this panel is showing, for
+   * `useTabAttachAutofill`: `+` and `/new` start a new one, so each gets its own
+   * seed even when the previous blank chat never sent anything.
+   */
+  const [newChatEpoch, setNewChatEpoch] = useState(0);
+
+  /**
+   * The blank chat a right-click action has already been sent into.
+   *
+   * A blank chat stops being blank when its turn writes its conversation, but that
+   * write is asynchronous — and so is the `chrome.tabs` read behind the page chip.
+   * Either can land after the action has sent and emptied the composer, which left
+   * a page chip in the input of the chat that had just been summarised. Keying on
+   * the epoch makes the two mutually exclusive by state rather than by timing.
+   */
+  const [consumedEpoch, setConsumedEpoch] = useState<number | null>(null);
+  const consumedEpochRef = useRef<number | null>(null);
   const dragCounterRef = useRef(0);
 
   const {
@@ -148,6 +173,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     queuedInputs,
     appendedMessages,
     streamConversationId,
+    isConversationReady,
     handleSend,
     handleRetry,
     handleCompact,
@@ -328,16 +354,37 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     // so messages queued behind it still belong to that turn (`+` is a switch, not
     // a cancel). Only Stop, a withdrawn entry and a released panel hand text back.
     void handleNewChat();
+    // A fresh blank chat, so a tab-scoped panel attaches its page again even if
+    // the user removed the chip from the previous one.
+    setNewChatEpoch((epoch) => epoch + 1);
     requestAnimationFrame(() => {
       chatInputRef.current?.focus();
     });
   };
 
+  /**
+   * Hands a payload to the turn.
+   *
+   * Returns `false` when nothing can accept it, so the caller keeps what it holds
+   * (composer text, a parked action) instead of dropping the user's input.
+   */
   const onSend = useCallback(
-    (input: string, images: string[], textAttachments: TextAttachment[]) => {
+    (input: string, images: string[], textAttachments: TextAttachment[]): boolean => {
+      if (!Boolean(getSelectedProvider() && getSelectedModel()) && !isStreaming && !isCompacting) {
+        return false;
+      }
       void handleSend(input, images, textAttachments, getSelectedProvider, getSelectedModel, selectedProviderId, selectedModelId);
+      return true;
     },
-    [handleSend, getSelectedProvider, getSelectedModel, selectedProviderId, selectedModelId],
+    [
+      handleSend,
+      getSelectedProvider,
+      getSelectedModel,
+      selectedProviderId,
+      selectedModelId,
+      isStreaming,
+      isCompacting,
+    ],
   );
 
   /**
@@ -428,9 +475,37 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   );
 
   /**
-   * Resolves the action's image into a data URL, or falls back to a text
-   * attachment holding the URL when the fetch is blocked by CORS or the model
-   * cannot see images.
+   * Writes one image's bytes into the shared library and returns the reference.
+   *
+   * The one write path for every image that enters a message — pasted, dropped,
+   * picked, or attached by a right-click action — so the composer, the
+   * transcript and the prompt all hold the same thing: a path.
+   *
+   * The file is written under this panel's conversation when there is one, so it
+   * belongs to the chat that attached it; with no chat open the write is still
+   * worth doing, it just carries no tag. A write that fails returns `null` and
+   * costs the user one attachment, which is the same outcome as the paste never
+   * happening — not a reason to fail a turn.
+   */
+  const persistImage = useCallback(
+    async (dataUrl: string): Promise<string | null> => {
+      try {
+        const stored = await storeAttachedImage(dataUrl, {
+          conversationId: currentConversation?.id,
+        });
+        return stored?.ref ?? null;
+      } catch (error) {
+        console.error('[lumo] failed to store an attached image:', error);
+        return null;
+      }
+    },
+    [currentConversation?.id],
+  );
+
+  /**
+   * Resolves the action's image into a stored attachment, or falls back to a
+   * text attachment holding the URL when the fetch is blocked by CORS or the
+   * model cannot see images.
    */
   const resolveQuickActionImage = useCallback(
     async (
@@ -438,7 +513,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     ): Promise<{ images: string[]; textAttachments: TextAttachment[] }> => {
       if (canAcceptImages()) {
         const dataUrl = await resolveImageSrc(imageUrl);
-        if (dataUrl) return { images: [dataUrl], textAttachments: [] };
+        const ref = dataUrl ? await persistImage(dataUrl) : null;
+        if (ref) return { images: [ref], textAttachments: [] };
       }
       // Degrade to the URL as text rather than dropping the payload: the model
       // may still be able to reason about it, and the user sees what happened.
@@ -447,12 +523,39 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         textAttachments: [createTextAttachment(imageUrl, 'text/plain')],
       };
     },
-    [canAcceptImages, resolveImageSrc],
+    [canAcceptImages, persistImage, resolveImageSrc],
   );
 
+  /**
+   * Delivers a right-click action to this panel.
+   *
+   * Exactly two outcomes, decided by routing (`delivery`) and by whether a turn
+   * can be started at all:
+   *
+   * - **Send.** The prompt, the page identity and the selected text go to the turn
+   *   as one message, then the composer is emptied — text, images, every chip,
+   *   and the stored draft. A click outranks the blank chat and the draft
+   *   (`新对话 < 草稿 < 右键拉起`), and leaving anything behind would attach it to
+   *   the user's next message as though it were still pending; the seeded page
+   *   chip in particular would be a second copy of the identity just sent.
+   * - **Prefill.** The panel is executing (or the action carries no question, or
+   *   nothing can accept a turn yet): everything is written into the composer
+   *   instead, where the user can see it and send it when the panel is free.
+   *
+   * `prefill` is *never* a silent drop and never a merge behind the user's back:
+   * if the send is refused because no model is selected, the click falls back to
+   * the composer so it still has a visible result.
+   *
+   * The prompt is localised here rather than in the worker (a service worker
+   * cannot load a translation bundle, see `lib/platform/worker-copy.ts`), so the
+   * text follows the language the user is reading now.
+   */
   const runQuickAction = useCallback(
     (pending: ContextMenuPendingData, delivery: QuickActionDelivery) => {
       void (async () => {
+        const action = findQuickAction(pending.actionId);
+        const promptPath = action ? quickActionPromptPath(action) : undefined;
+
         const attachments = buildQuickActionAttachments(pending);
         let images: string[] = [];
 
@@ -462,38 +565,63 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
           attachments.push(...resolved.textAttachments);
         }
 
-        /**
-         * `delivery` was decided earlier, from `hasContent()` read through the
-         * panel handle. On a cold open that read can happen before the composer
-         * has mounted with its restored draft, so the decision is re-validated
-         * here: landing a *send* on top of a draft is the one outcome the
-         * routing policy exists to prevent. The action is then a prefill, and
-         * the user's own draft stays in the box for them to merge or discard.
-         */
-        const effectiveDelivery: QuickActionDelivery =
-          delivery === 'send' && chatInputRef.current?.hasContent() ? 'prefill' : delivery;
+        /** Everything this click carries, written into the composer. */
+        const prefill = (prompt?: string) => {
+          if (images.length > 0) chatInputRef.current?.addImages(images);
+          for (const attachment of attachments) {
+            chatInputRef.current?.addTextAttachment(attachment);
+          }
+          if (prompt) chatInputRef.current?.prefill(prompt);
+          chatInputRef.current?.focus();
+        };
 
-        if (effectiveDelivery === 'send' && pending.prompt) {
-          // Routing only picks `send` for an idle panel with an empty input, so
-          // there is no draft to merge and `handleSend`'s own guards cover the
-          // race where a stream started in between.
-          onSend(pending.prompt, images, attachments);
+        // No prompt: "Ask about this page" is context, not an instruction. The
+        // only thing it can do is hand over the identity.
+        if (!promptPath) {
+          prefill();
           return;
         }
 
-        if (images.length > 0) chatInputRef.current?.addImages(images);
-        for (const attachment of attachments) {
-          chatInputRef.current?.addTextAttachment(attachment);
+        const prompt = t(promptPath);
+
+        // The panel may have started a turn between the routing decision and this
+        // delivery (it is asynchronous: an image has to be fetched). The rule is
+        // about the panel's state *now*, so it is re-checked here rather than
+        // trusted from the caller.
+        if (delivery !== 'send' || isStreaming || isCompacting) {
+          prefill(prompt);
+          return;
         }
-        if (pending.prompt) chatInputRef.current?.prefill(pending.prompt);
-        chatInputRef.current?.focus();
+
+        // Nothing can accept a turn (no model selected). The click must still
+        // have a visible result, so it lands in the composer — the panel's own
+        // empty state explains what is missing (`sidebar.noModels`).
+        if (!onSend(prompt, images, attachments)) {
+          prefill(prompt);
+          return;
+        }
+
+        // Sent: the composer goes with it, and this blank chat has now been
+        // consumed — no page chip belongs in the input of a chat the action just
+        // filled (`+` starts a new epoch and earns one again).
+        consumedEpochRef.current = newChatEpoch;
+        setConsumedEpoch(newChatEpoch);
+        chatInputRef.current?.clearComposer();
       })();
     },
-    [buildQuickActionAttachments, resolveQuickActionImage, onSend],
+    [
+      buildQuickActionAttachments,
+      resolveQuickActionImage,
+      onSend,
+      isStreaming,
+      isCompacting,
+      newChatEpoch,
+      t,
+    ],
   );
 
   /**
-   * A quick action that arrived before the panel's model selection had loaded.
+   * A quick action that arrived before the panel could apply it.
    *
    * On a cold open the side panel mounts and dispatches the action while its
    * providers are still being read from `chrome.storage`. Acting immediately
@@ -502,20 +630,20 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
    * closed only opened the panel. It would also misread `isVisionModel()` as
    * false and downgrade images to plain URLs.
    *
-   * So the action is parked here and replayed once the model is known.
+   * Also holds the action until the composer has read its stored draft, because a
+   * context-only delivery writes chips into it.
    */
-  const deferredQuickActionRef = useRef<
+  const deferredActionRef = useRef<
     { pending: ContextMenuPendingData; delivery: QuickActionDelivery } | null
   >(null);
 
   const applyQuickAction = useCallback(
     (pending: ContextMenuPendingData, delivery: QuickActionDelivery) => {
-      // The composer is the target of both deliveries, so it has to exist before
-      // the action can land: prefilled text written through a null ref would be
-      // silently dropped. `isDraftReady` is what mounts it.
+      // The composer is the target of the delivery, so it has to exist before the
+      // action can land. `isDraftReady` is what mounts it.
       if (!isModelLoaded || !isDraftReady) {
-        // Last one wins: a newer action supersedes a stale parked one.
-        deferredQuickActionRef.current = { pending, delivery };
+        // Last one wins: a newer action supersedes a stale one.
+        deferredActionRef.current = { pending, delivery };
         return;
       }
       runQuickAction(pending, delivery);
@@ -525,9 +653,9 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
 
   useEffect(() => {
     if (!isModelLoaded || !isDraftReady) return;
-    const deferred = deferredQuickActionRef.current;
+    const deferred = deferredActionRef.current;
     if (!deferred) return;
-    deferredQuickActionRef.current = null;
+    deferredActionRef.current = null;
     runQuickAction(deferred.pending, deferred.delivery);
   }, [isModelLoaded, isDraftReady, runQuickAction]);
 
@@ -544,15 +672,23 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
       handleClosePanel();
     },
     getRoutingState: () => ({
-      isStreaming,
+      // Compacting is executing too: starting another turn on top of a summary
+      // rebuild is the same mistake as typing into a streaming panel.
+      isBusy: isStreaming || isCompacting,
       // Before the composer mounts there is no live state to ask, so the
       // persisted draft answers instead of a blanket `false` — otherwise a
-      // cold-open route would treat a panel that is about to restore a draft as
-      // an empty target. (`applyQuickAction` re-validates the delivery too.)
-      hasContent: chatInputRef.current?.hasContent() ?? composerHasDraft(),
+      // prefill would treat a panel that is about to restore a draft as empty.
+      hasUserContent: chatInputRef.current?.hasUserContent() ?? composerHasDraft(),
     }),
     applyQuickAction,
-  }), [currentConversation?.id, isStreaming, applyQuickAction, composerHasDraft, handleClosePanel]);
+  }), [
+    currentConversation?.id,
+    isStreaming,
+    isCompacting,
+    applyQuickAction,
+    composerHasDraft,
+    handleClosePanel,
+  ]);
 
   const onRetry = () => {
     handleRetry(getSelectedProvider, getSelectedModel);
@@ -577,6 +713,46 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   /** Conversations another panel holds — opening one here would be a second writer. */
   const heldConversations = useHeldConversations();
   const scope = usePanelScope();
+
+  /**
+   * Deleting the open conversation (or clearing them all) leaves the panel on a
+   * blank chat, which is a new chat for the same purpose as `+`: it earns a
+   * seed, so the page is attached there too.
+   */
+  const previousConversationIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = currentConversation?.id ?? null;
+    if (previousConversationIdRef.current !== null && id === null) {
+      setNewChatEpoch((epoch) => epoch + 1);
+    }
+    previousConversationIdRef.current = id;
+  }, [currentConversation?.id]);
+
+  /**
+   * A tab-scoped panel starts a blank chat with its own page attached.
+   *
+   * `isConversationReady` is part of the test because the restore starts from
+   * `null`: without it a panel that is about to reopen a conversation would look
+   * blank and the chip would land in someone else's chat.
+   */
+  useTabAttachAutofill({
+    scope,
+    isNewChat: isConversationReady && currentConversation === null,
+    composerReady: isDraftReady,
+    newChatEpoch,
+    // Seeding is the lowest-priority writer of the composer: a restored draft
+    // outranks it, and so does a right-click action that has already sent into this
+    // blank chat (see `shouldAutoAttachTab`).
+    composerHasDraft: restoredDraft !== null,
+    blankChatConsumed: consumedEpoch === newChatEpoch,
+    attach: (attachment) => {
+      // A read that was already in flight when the action sent would otherwise add
+      // the chip to a chat that is no longer blank.
+      if (consumedEpochRef.current === newChatEpoch) return;
+      chatInputRef.current?.addAutoContextAttachment(attachment);
+    },
+  });
+
   const runningIds = useMemo(
     () => new Set(backgroundTurns.map((turn) => turn.conversationId)),
     [backgroundTurns],
@@ -704,35 +880,42 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
   };
 
   /**
-   * A drop of files from outside the browser (a file manager, the desktop).
+   * Every file that arrives from outside the browser: the desktop, a file
+   * manager, or the composer's attach button.
    *
-   * Text files are stored and referenced: the file lands in the same storage the
-   * agent's own `file_write` uses, tagged with this panel's conversation so it
-   * joins the conversation file list, and the input gets the reference chip. With
-   * no chat open the tag is simply absent — the file is still stored, it just
-   * reads as "Manual / Unknown", which is the honest answer and better than
-   * fabricating a conversation for a dropped file.
+   * One path for all of them, because the answer must not depend on how the file
+   * got here. Each file lands in the same storage the agent's own `file_write`
+   * uses, tagged with this panel's conversation so it joins the conversation
+   * file list. With no chat open the tag is simply absent — the file is still
+   * stored, it just reads as "Manual / Unknown", which is the honest answer and
+   * better than fabricating a conversation for it.
    *
-   * Images stay inline and are never stored: a vision model can read them
-   * directly from the message, and storage is for things `file_read` can return.
-   * Anything else is refused silently — see `lib/file-import.ts`.
+   * An image is the one kind of file that is also *about* a message, so it is
+   * written by `persistImage` as the composer takes it rather than imported here;
+   * the message then carries its path. Whether the model can *see* it is decided
+   * at send time (`lib/ai/prompt-images.ts`), where a model without vision gets a
+   * text placeholder instead of the bytes — and the path either way.
+   *
+   * Images get no reference chip: the thumbnail already stands for them in the
+   * composer, and two rows for one file would be a duplicate to remove twice.
    */
-  const handleOsFileDrop = useCallback((files: FileList) => {
-    const dropped = Array.from(files);
+  const addFiles = useCallback((files: File[]) => {
+    const images = files.filter(isDroppedImage);
+    const others = files.filter((file) => !isDroppedImage(file));
 
-    if (canAcceptImages()) {
-      const images = dropped.filter((file) => classifyDroppedFile(file) === 'image');
-      if (images.length > 0) {
-        addImagesFromFiles(images);
-      }
+    if (images.length > 0) {
+      addImagesFromFiles(images);
     }
 
-    void importTextFiles(dropped, { conversationId: currentConversation?.id }).then((names) => {
-      for (const name of names) {
-        addFileReference(name);
-      }
+    // Images are not imported here: the composer writes each one into the library
+    // itself (`persistImage`), so one attachment is one file and the message can
+    // point at it. Importing here as well is what used to store every dropped
+    // image twice.
+    if (others.length === 0) return;
+    void importFiles(others, { conversationId: currentConversation?.id }).then((names) => {
+      for (const name of names) addFileReference(name);
     });
-  }, [canAcceptImages, currentConversation?.id, addFileReference]);
+  }, [currentConversation?.id, addFileReference]);
 
   const handlePanelDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -742,7 +925,6 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     if (isInternalDrag) return;
 
     const dataTransfer = e.dataTransfer;
-    const imageAccepted = canAcceptImages();
 
     /**
      * A file row dragged out of the options page (`options.html#files`) lands
@@ -758,13 +940,12 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
     }
 
     /**
-     * Files from the OS. Returned from unconditionally, even when every file was
-     * refused: such a drop carries no `text/html` and no `text/plain`, so falling
-     * through to the classification below could only produce an empty or
-     * nonsensical attachment.
+     * Files from the OS. Returned from unconditionally: such a drop carries no
+     * `text/html` and no `text/plain`, so falling through to the classification
+     * below could only produce an empty or nonsensical attachment.
      */
     if (dataTransfer.files.length > 0) {
-      handleOsFileDrop(dataTransfer.files);
+      addFiles(Array.from(dataTransfer.files));
       return;
     }
 
@@ -789,8 +970,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
 
       case 'image': {
         // Pure image selection: extract all image sources.
-        if (!imageAccepted || !classified.images?.length) {
-          // Vision disabled: fall back to an HTML attachment to avoid data loss.
+        if (!classified.images?.length) {
+          // Nothing resolvable: keep the HTML so the content is not lost.
           if (classified.html?.trim()) {
             addTextAttachmentFromDrop(classified.html, 'text/html');
           }
@@ -808,7 +989,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         return;
       }
     }
-  }, [canAcceptImages, isInternalDrag, resolveImageSrc, addFileReference, handleOsFileDrop]);
+  }, [isInternalDrag, resolveImageSrc, addFileReference, addFiles]);
 
   // ─── Internal drops (transcript chip → input) ─────────────────────────────
 
@@ -893,6 +1074,7 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
         isRetrying={isRetrying}
         retryAttempt={retryAttempt}
         hasModels={allModels.length > 0}
+        onOpenModels={handleOpenSettings}
         onRetry={onRetry}
         onDeleteMessage={handleDeleteMessage}
         onRegenerateMessage={onRegenerate}
@@ -921,7 +1103,6 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
           initialDraft={initialDraft}
           onDraftChange={saveDraft}
           isStreaming={isStreaming || isCompacting}
-          canAcceptImages={canAcceptImages()}
           contextUsage={contextUsage}
           onSend={onSend}
           onStop={onStop}
@@ -932,6 +1113,8 @@ export const ChatPanel = forwardRef<ChatPanelHandle, ChatPanelProps>(function Ch
           onInternalFileDrop={addFileReference}
           onInternalTextDrop={addInternalTextDrop}
           onInternalAttachmentDrop={addInternalAttachmentDrop}
+          onFilesPicked={addFiles}
+          persistImage={persistImage}
         />
       )}
     </div>

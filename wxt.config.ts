@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import { themePreloadPlugin } from './lib/build/theme-preload-plugin';
 import { utf8CharsetPlugin } from './lib/build/utf8-charset-plugin';
+import { workerCopyPlugin } from './lib/build/worker-copy-plugin';
 import { SIDE_PANEL_PATH } from './lib/shared/constants';
 
 // See https://wxt.dev/api/config.html
@@ -78,7 +79,7 @@ export default defineConfig({
     },
   },
   vite: () => ({
-    plugins: [tailwindcss(), themePreloadPlugin(), utf8CharsetPlugin()],
+    plugins: [tailwindcss(), themePreloadPlugin(), utf8CharsetPlugin(), workerCopyPlugin()],
     build: {
       // Chrome 拒绝复用跨 script world 的 chrome-extension:// 预加载资源
       // (Resource::CanReuse -> kCrossWorldExtensionResourceMismatch)，导致

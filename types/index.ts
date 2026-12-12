@@ -7,6 +7,7 @@ import type { ChatScrollMode } from '@/lib/settings/chat-scroll';
 import type { ClosePanelBehavior } from '@/lib/settings/close-panel';
 import type { RunningBadgeMode } from '@/lib/settings/running-badge';
 import type { PanelNewTabMode, PanelScopeMode } from '@/lib/settings/panel-scope-mode';
+import type { TabAttachMode } from '@/lib/settings/tab-attach';
 
 /**
  * Which wire protocol to talk to the provider with.
@@ -315,16 +316,10 @@ export interface UISettings {
   /** Automatic context compaction. See `lib/compaction.ts`. */
   compaction: CompactionSettings;
   /**
-   * Experimental: expose four tools (`file_read`, `file_write`, `file_edit`,
-   * `sh`) and route every MCP server through the shell's `mcp` command.
-   * Off keeps the historical one-tool-per-capability mode.
-   */
-  programmaticTools: boolean;
-  /**
    * Which backend executes `sh`: the shipped in-process interpreter
-   * (`just-bash`) or the experimental shared Linux VM (`unkernel`). Only
-   * meaningful with `programmaticTools`, and `unkernel` needs chrome.offscreen
-   * + JSPI. See `doc/shell-unkernel.md`.
+   * (`just-bash`) or the shared Linux VM (`unkernel`). `unkernel` needs
+   * chrome.offscreen + JSPI and falls back to `just-bash` without them. See
+   * `doc/shell-unkernel.md`.
    */
   shellEngine: ShellEngine;
   /**
@@ -357,6 +352,13 @@ export interface UISettings {
    * `lib/platform/panel-ownership.ts`.
    */
   panelNewTab: PanelNewTabMode;
+  /**
+   * Whether a blank chat in a tab-scoped panel starts with the page it follows
+   * already attached (`'always'`, the default) or empty (`'never'`). Only
+   * meaningful with `panelScope: 'tab'`; the chip is the same `page-context`
+   * block the `@` picker adds. See `lib/settings/tab-attach.ts`.
+   */
+  attachTabToInput: TabAttachMode;
 }
 
 // Slash-command settings live in `lib/slash-commands.ts` and are re-exported
@@ -376,6 +378,10 @@ export type { TurnNotificationMode } from '@/lib/settings/turn-notification';
 
 // Busy-send behaviour, shared by storage, options and the streaming hook.
 export type { BusySendBehavior } from '@/lib/settings/busy-send';
+
+// Whether a new chat starts with its tab attached, shared by storage, options
+// and the sidebar.
+export type { TabAttachMode } from '@/lib/settings/tab-attach';
 
 // Transcript scroll mode, shared by storage, options and the chat list.
 export type { ChatScrollMode } from '@/lib/settings/chat-scroll';

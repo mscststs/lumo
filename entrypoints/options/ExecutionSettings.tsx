@@ -55,7 +55,6 @@ export function ExecutionSettingsPage() {
     DEFAULT_CLOSE_PANEL_BEHAVIOR,
   );
   const [compaction, setCompaction] = useState<CompactionSettings>(DEFAULT_COMPACTION_SETTINGS);
-  const [programmaticTools, setProgrammaticTools] = useState(false);
   const [shellEngine, setShellEngine] = useState<ShellEngine>('just-bash');
   const [unkernelAvailable] = useState(() => isUnkernelSupported());
 
@@ -65,7 +64,6 @@ export function ExecutionSettingsPage() {
       setTurnNotification(settings.turnNotification ?? DEFAULT_TURN_NOTIFICATION);
       setClosePanelBehavior(settings.closePanelBehavior ?? DEFAULT_CLOSE_PANEL_BEHAVIOR);
       setCompaction(settings.compaction ?? DEFAULT_COMPACTION_SETTINGS);
-      setProgrammaticTools(settings.programmaticTools === true);
       setShellEngine(settings.shellEngine);
     });
   }, []);
@@ -88,12 +86,6 @@ export function ExecutionSettingsPage() {
     setClosePanelBehavior(behavior);
     const settings = await storage.getUISettings();
     await storage.setUISettings({ ...settings, closePanelBehavior: behavior });
-  };
-
-  const handleProgrammaticToolsChange = async (checked: boolean) => {
-    setProgrammaticTools(checked);
-    const settings = await storage.getUISettings();
-    await storage.setUISettings({ ...settings, programmaticTools: checked });
   };
 
   const handleShellEngineChange = async (value: string) => {
@@ -209,23 +201,14 @@ export function ExecutionSettingsPage() {
           </SettingsReveal>
         </SettingsGroup>
 
-        {/* Experimental shell mode. */}
-        <SettingsGroup title={t('options.execution.groupExperimental')}>
-          <SettingRow
-            label={t('options.execution.programmaticTools')}
-            doc="programmatic-tools"
-          >
-            <Switch
-              checked={programmaticTools}
-              onCheckedChange={(checked) => void handleProgrammaticToolsChange(checked)}
-              aria-label={t('options.execution.programmaticTools')}
-            />
-          </SettingRow>
-          {/* The engine only exists while programmatic tools owns the `sh`
-              tool, and only where the host can run the VM (offscreen + JSPI).
-              Hiding the row is honest: a disabled control would advertise a
-              capability this browser — or this mode — does not have. */}
-          <SettingsReveal show={unkernelAvailable && programmaticTools}>
+        {/*
+          The shell backend. It is a setting, not a mode: `sh` is the tool
+          surface on every turn, so there is nothing to turn on. The row appears
+          only where the host can run the VM (offscreen + JSPI) — a disabled
+          control would advertise a capability this browser does not have.
+        */}
+        {unkernelAvailable && (
+          <SettingsGroup title={t('options.execution.groupExperimental')}>
             <SettingRow
               label={t('options.execution.shellEngine')}
               description={t('options.execution.shellEngineDesc')}
@@ -246,8 +229,8 @@ export function ExecutionSettingsPage() {
                 </SelectContent>
               </Select>
             </SettingRow>
-          </SettingsReveal>
-        </SettingsGroup>
+          </SettingsGroup>
+        )}
       </div>
     </div>
   );
