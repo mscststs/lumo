@@ -8,7 +8,7 @@
  *
  * The announcement lives in the storage layer rather than in the MCP tools
  * precisely so this test can be about *all* writers. `file_write`, `file_edit`
- * and `file_patch` are three of them; the options page deletes files too.
+ * and the shell's redirection are three of them; the options page deletes too.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { onEvent, resetEventBusForTests, type LumoEventMap } from '@/lib/platform/event-bus';

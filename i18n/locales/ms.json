@@ -570,7 +570,7 @@
         "networkMonitor": "Pemantau rangkaian",
         "networkMonitorDesc": "Memantau permintaan rangkaian, menyekat URL, ubah hala dan pengubahsuaian pengepala",
         "devtoolsAdvanced": "DevTools lanjutan",
-        "devtoolsAdvancedDesc": "Simulasi input sebenar, pokok kebolehcapaian, tangkapan skrin halaman penuh, emulasi peranti",
+        "devtoolsAdvancedDesc": "Simulasi input sebenar, emulasi peranti, mesej konsol",
         "file": "Pengurus fail",
         "fileDesc": "Membaca, menulis, mengedit dan pratonton fail yang disimpan dalam sambungan"
       },

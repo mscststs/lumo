@@ -574,7 +574,7 @@
         "networkMonitor": "Tinklo stebėjimas",
         "networkMonitorDesc": "Tinklo užklausų stebėjimas, URL blokavimas, peradresavimai ir antraščių keitimas",
         "devtoolsAdvanced": "Išplėstiniai DevTools",
-        "devtoolsAdvancedDesc": "Realaus įvesties imitavimas, prieinamumo medis, viso puslapio ekrano kopijos, įrenginių emuliavimas",
+        "devtoolsAdvancedDesc": "Realaus įvesties imitavimas, įrenginių emuliavimas, konsolės pranešimai",
         "file": "Failų tvarkyklė",
         "fileDesc": "Skaitlyti, rašyti, redaguoti ir peržiūrėti plėtinyje saugomus failus"
       },

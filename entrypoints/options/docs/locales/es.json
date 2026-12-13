@@ -587,7 +587,7 @@
                 ],
                 [
                   "Depuración avanzada",
-                  "Entrada simulada, árbol de accesibilidad, capturas de página completa, emulación de dispositivo y de red"
+                  "Entrada simulada, emulación de dispositivo y de red, mensajes de la consola"
                 ],
                 [
                   "Gestor de archivos",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Desactiva los servidores que no uses; menos herramientas reducen la probabilidad de que el modelo elija la equivocada.",
-                "Con las herramientas programáticas activadas, la lista se reduce a un `sh` y unas pocas herramientas de archivo; el interruptor está en «Ejecución».",
+                "El modelo recibe siempre un `sh` y tres herramientas de archivo; cada herramienta de servidor se invoca como una orden dentro del script (`mcp call <tool>`).",
                 "El límite de pasos de herramientas también se puede bajar."
               ]
             }

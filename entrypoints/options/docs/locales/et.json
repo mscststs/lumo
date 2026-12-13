@@ -587,7 +587,7 @@
                 ],
                 [
                   "Täpsemad DevTools",
-                  "Simuleeritud sisend, juurdepääsetavuse puu, täislehe ekraanipildid, seadme ja võrgu emuleerimine"
+                  "Simuleeritud sisend, seadme ja võrgu emuleerimine, konsooli teated"
                 ],
                 [
                   "Failihaldur",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Lülitage välja serverid, mida te ei kasuta; vähem tööriistu vähendab tõenäosust, et mudel valib vale.",
-                "Programmeerimistööriistade sisselülitamisel jäävad alles vaid `sh` ja mõned failitööriistad; lüliti on jaotises „Käivitamine”.",
+                "Mudel saab alati ühe `sh` ja kolm failitööriista; iga serveri tööriist kutsutakse skripti sees käsuna (`mcp call <tool>`).",
                 "Ka tööriistade sammupiirangut saab langetada."
               ]
             }

@@ -208,8 +208,8 @@ const SKILL_PATH = /^skills\/([^/]+)\/(.+)$/;
 const SKILL_MANIFEST = 'SKILL.md';
 
 export function describeToolCall(name: string, input: unknown): ToolCallDescription | undefined {
-  // Only `file_read` gets a semantic label. `file_list` already names a
-  // directory, which reads fine next to its argument.
+  // Only `file_read` gets a semantic label: it is the one tool whose argument
+  // is a path whose meaning depends on where it points (a skill, a resource).
   if (name !== 'file_read') return undefined;
   if (!input || typeof input !== 'object') return undefined;
   const raw = (input as Record<string, unknown>).name;

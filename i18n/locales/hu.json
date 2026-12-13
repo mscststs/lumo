@@ -570,7 +570,7 @@
         "networkMonitor": "Hálózatfigyelő",
         "networkMonitorDesc": "Hálózati kérések figyelése, URL-blokkolás, átirányítások és fejlécmódosítás",
         "devtoolsAdvanced": "Fejlett DevTools",
-        "devtoolsAdvancedDesc": "Valós bemenetszimuláció, kisegítő fa, teljes oldalas képernyőképek, eszköz-emuláció",
+        "devtoolsAdvancedDesc": "Valós bemenetszimuláció, eszköz-emuláció, konzolüzenetek",
         "file": "Fájlkezelő",
         "fileDesc": "A bővítményben tárolt fájlok olvasása, írása, szerkesztése és előnézete"
       },

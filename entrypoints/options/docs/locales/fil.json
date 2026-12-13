@@ -587,7 +587,7 @@
                 ],
                 [
                   "Advanced na debugging",
-                  "Simulated input, accessibility tree, full-page screenshot, emulation ng device at network"
+                  "Simulated input, emulation ng device at network, mga mensahe ng console"
                 ],
                 [
                   "Tagapamahala ng file",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Patayin ang mga server na hindi mo ginagamit; mas kaunting tool ang nagpapababa sa tsansang mapili ng modelo ang mali.",
-                "Kapag naka-enable ang programmatic tool, nagiging isang `sh` at ilang file tool lang ang listahan; ang switch ay nasa ilalim ng “Pagpapatupad”.",
+                "Palaging nakakakuha ang modelo ng isang `sh` at tatlong file tool; ang bawat tool ng server ay tinatawag na command sa loob ng script (`mcp call <tool>`).",
                 "Maaari ring bawasan ang limitasyon sa hakbang ng tool."
               ]
             }

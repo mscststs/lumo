@@ -587,7 +587,7 @@
                 ],
                 [
                   "Edistyneet DevToolsit",
-                  "Simuloitu syöte, saavutettavuuspuu, koko sivun kuvakaappaukset, laite- ja verkkoemulointi"
+                  "Simuloitu syöte, laite- ja verkkoemulointi, konsolin viestit"
                 ],
                 [
                   "Tiedostonhallinta",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Kytke pois palvelimet, joita et käytä; vähemmät työkalut pienentävät riskiä, että malli valitsee väärän.",
-                "Kun ohjelmalliset työkalut ovat päällä, luettelo kutistuu yhdeksi `sh`-työkaluksi ja muutamaksi tiedostotyökaluksi; kytkin on kohdassa \"Suoritus\".",
+                "Malli saa aina yhden `sh`-työkalun ja kolme tiedostotyökalua; jokainen palvelimen työkalu kutsutaan komentona skriptin sisällä (`mcp call <tool>`).",
                 "Myös työkaluvaiheiden rajaa voi laskea."
               ]
             }

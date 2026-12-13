@@ -587,7 +587,7 @@
                 ],
                 [
                   "DevTools avanzati",
-                  "Input simulato, albero di accessibilità, screenshot a pagina intera, emulazione di dispositivi e di rete"
+                  "Input simulato, emulazione di dispositivi e di rete, messaggi della console"
                 ],
                 [
                   "Gestore file",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Disattiva i server che non usi; meno strumenti riducono il rischio che il modello scelga quello sbagliato.",
-                "Con gli strumenti programmatici attivi l’elenco si riduce a un solo `sh` e a pochi strumenti di file; l’interruttore è in «Esecuzione».",
+                "Il modello riceve sempre un `sh` e tre strumenti di file; ogni strumento di un server si richiama come comando dentro lo script (`mcp call <tool>`).",
                 "Si può anche abbassare il limite di passaggi degli strumenti."
               ]
             }

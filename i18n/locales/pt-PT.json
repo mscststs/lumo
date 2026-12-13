@@ -572,7 +572,7 @@
         "networkMonitor": "Monitor de rede",
         "networkMonitorDesc": "Monitoramento de pedidos de rede, bloqueio de URLs, redirecionamentos e modificação de cabeçalhos",
         "devtoolsAdvanced": "DevTools avançado",
-        "devtoolsAdvancedDesc": "Simulação de entrada real, árvore de acessibilidade, capturas de página inteira, emulação de dispositivos",
+        "devtoolsAdvancedDesc": "Simulação de entrada real, emulação de dispositivos, mensagens do console",
         "file": "Gestor de ficheiros",
         "fileDesc": "Ler, gravar, editar e visualizar ficheiros armazenados na extensão"
       },

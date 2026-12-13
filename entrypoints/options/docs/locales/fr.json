@@ -587,7 +587,7 @@
                 ],
                 [
                   "Débogage avancé",
-                  "Saisie simulée, arbre d’accessibilité, captures pleine page, émulation d’appareil et de réseau"
+                  "Saisie simulée, émulation d’appareil et de réseau, messages de la console"
                 ],
                 [
                   "Gestionnaire de fichiers",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Désactivez les serveurs que vous n’utilisez pas ; moins d’outils réduisent le risque que le modèle choisisse le mauvais.",
-                "Quand les outils programmatiques sont activés, la liste se réduit à un `sh` et à quelques outils de fichiers ; l’interrupteur se trouve sous « Exécution ».",
+                "Le modèle reçoit toujours un `sh` et trois outils de fichiers ; chaque outil de serveur s’appelle comme une commande dans le script (`mcp call <tool>`).",
                 "La limite d’étapes d’outils peut aussi être abaissée."
               ]
             }

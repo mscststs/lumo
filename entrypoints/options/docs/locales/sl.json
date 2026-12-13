@@ -587,7 +587,7 @@
                 ],
                 [
                   "Napredno odpravljanje napak",
-                  "Simuliran vnos, drevo dostopnosti, posnetki celotne strani, emulacija naprav in omrežja"
+                  "Simuliran vnos, emulacija naprav in omrežja, sporočila konzole"
                 ],
                 [
                   "Upravitelj datotek",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Izklopite strežnike, ki jih ne uporabljate; manj orodij zmanjša možnost, da model izbere napačno.",
-                "Ko so vklopljena programska orodja, se seznam skrči na en `sh` in nekaj orodij za datoteke; stikalo je pod »Izvajanje«.",
+                "Model vedno dobi en `sh` in tri orodja za datoteke; vsako strežnikovo orodje se kliče kot ukaz v skripti (`mcp call <tool>`).",
                 "Tudi omejitev korakov orodij lahko znižate."
               ]
             }

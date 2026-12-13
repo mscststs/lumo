@@ -572,7 +572,7 @@
         "networkMonitor": "Monitor de xarxa",
         "networkMonitorDesc": "Seguiment de sol·licituds de xarxa, bloqueig d'URL, redireccions i edició de capçaleres",
         "devtoolsAdvanced": "DevTools avançades",
-        "devtoolsAdvancedDesc": "Simulació d'entrada real, arbre d'accessibilitat, captura de pàgina sencera, emulació de dispositiu",
+        "devtoolsAdvancedDesc": "Simulació d'entrada real, emulació de dispositiu, missatges de la consola",
         "file": "Gestor de fitxers",
         "fileDesc": "Llegeix, escriu, edita i previsualitza fitxers desats a l'extensió"
       },

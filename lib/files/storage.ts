@@ -627,9 +627,9 @@ class FileStorage {
     await done;
 
     // Announced here rather than in the MCP tools because this is the only
-    // path every writer shares: `file_write`, `file_edit` and `file_patch`
-    // all land here, and so would any future caller that would otherwise
-    // have to remember to announce itself.
+    // path every writer shares: `file_write`, `file_edit` and the shell's own
+    // redirections all land here, and so would any future caller that would
+    // otherwise have to remember to announce itself.
     emitEvent('files:changed', { names: [path], reason: 'write' });
     return metadata;
   }
@@ -1203,7 +1203,7 @@ class FileStorage {
    *
    * A directory record is created by `mkdir` (the image spill needs one), but
    * deleting its files does not delete it. Left alone, an empty `tmp/` keeps
-   * showing up in `file_list` and in the shell's `ls /`.
+   * showing up in the shell's `ls /`.
    */
   private async dropEmptyTempDirectories(): Promise<void> {
     const tempDirs = (await this.listDirectories())

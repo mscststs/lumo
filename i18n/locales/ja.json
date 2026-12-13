@@ -570,7 +570,7 @@
         "networkMonitor": "ネットワーク監視",
         "networkMonitorDesc": "ネットワークリクエストの監視、URL のブロック、リダイレクト、ヘッダーの変更",
         "devtoolsAdvanced": "DevTools 拡張",
-        "devtoolsAdvancedDesc": "実際の入力シミュレーション、アクセシビリティツリー、全ページスクリーンショット、デバイスエミュレーション",
+        "devtoolsAdvancedDesc": "実際の入力シミュレーション、デバイスエミュレーション、コンソールメッセージ",
         "file": "ファイルマネージャー",
         "fileDesc": "拡張機能に保存されたファイルの読み取り、書き込み、編集、プレビュー"
       },

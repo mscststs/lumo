@@ -574,7 +574,7 @@
         "networkMonitor": "Monitor sítě",
         "networkMonitorDesc": "Sledování síťových požadavků, blokování URL, přesměrování a úpravy hlaviček",
         "devtoolsAdvanced": "Pokročilé DevTools",
-        "devtoolsAdvancedDesc": "Simulace skutečného vstupu, strom přístupnosti, snímky celé stránky, emulace zařízení",
+        "devtoolsAdvancedDesc": "Simulace skutečného vstupu, emulace zařízení, zprávy z konzoly",
         "file": "Správce souborů",
         "fileDesc": "Čtení, zápis, úpravy a náhled souborů uložených v rozšíření"
       },

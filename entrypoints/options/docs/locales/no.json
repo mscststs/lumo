@@ -587,7 +587,7 @@
                 ],
                 [
                   "Avansert feilsøking",
-                  "Simulert inndata, tilgjengelighetstre, skjermbilder av hele sider, enhets- og nettverksemulering"
+                  "Simulert inndata, enhets- og nettverksemulering, konsollmeldinger"
                 ],
                 [
                   "Filbehandler",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Slå av servere du ikke bruker; færre verktøy reduserer sjansen for at modellen velger feil.",
-                "Når programmatiske verktøy er slått på, komprimeres listen til én `sh` og noen få filverktøy; bryteren ligger under «Utførelse».",
+                "Modellen får alltid én `sh` og tre filverktøy; hvert serververktøy kalles som en kommando i skriptet (`mcp call <tool>`).",
                 "Grensen for verktøytrinn kan også senkes."
               ]
             }

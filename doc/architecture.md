@@ -50,7 +50,7 @@ shared → platform → { settings, files } → { ai, conversation, prompt, mcp,
 | `lib/ai` | providers and the turn pipeline | `chat` (entry), `agent-loop`, `compaction-summary`, `provider-*` (including `provider-endpoints`, the brand catalogue — provider → protocols → addresses, see [`provider-catalog.md`](provider-catalog.md) — that the provider form and the model-list lookup all read from), `ocr*`, `image-support`, `image-capability`, `image-resize`, `wire-profile`, `prompt-images`, `prompt-image-surgery` |
 | `lib/conversation` | transcripts, drafts, what a dropped file becomes | `store`, `message-*`, `draft-store`, `file-import`, `drop-content` |
 | `lib/prompt` | what the model is told, and the composer's vocabulary | `system-prompt`, `sections`, `rules`, `size`, `turn-prompt`, `slash-commands`, `quick-actions`, `context-menu` (the worker's half: it renders the right-click menu from the statically bundled labels and hands the panel an action id, never copy) |
-| `lib/mcp` | the MCP feature: registry, transports, servers | `registry`, `register`, `connect`, `broker-state`, `execution-owner`, `servers/`, `transports/`, `oauth/` |
+| `lib/mcp` | the MCP feature: registry, transports, servers | `registry`, `register`, `connect`, `broker-state`, `execution-owner`, `builtin-catalog`（内置服务器的 id、工具名、返回形状与 i18n 键的唯一清单）, `servers/`, `transports/`, `oauth/` |
 | `lib/shell` | the shell tool: one `sh` over the MCP surface | `descriptor`, `vfs`, `mcp-cli`, `engine`, `unkernel/` |
 | `lib/tools` | the tool-access port used by the shell and history conversion | `gateway`, `resolve`, `catalog` |
 | `lib/hooks` | the only React-dependent layer under `lib` | `use-now`, `use-media-query`, `use-mention-resolver`, … |

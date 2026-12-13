@@ -2,23 +2,9 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, WebMcpTabState, McpToolExecutionContext } from '@/lib/mcp/types';
 import { describeTools } from '@/lib/mcp/tool-descriptors';
+import { builtinToolReturns } from '@/lib/mcp/builtin-catalog';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { WEBMCP_SESSION_KEY } from '@/lib/mcp/webmcp-messages';
-
-/**
- * What each tool returns, one line each — printed by `mcp describe <tool>`.
- *
- * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
- */
-const TOOL_RETURNS = {
-  browser_tabs: 'json tabs[] (list), a tab, or {success, closedTabId}',
-  browser_windows: 'json windows[] (list), a window, or {success, closedWindowId}',
-  browser_navigate: 'json {url, title, status} (goto) or {success, tabId, url, title} (back/forward)',
-  browser_bookmarks: 'json bookmarks[] or {success, deletedId}',
-  browser_history: 'json items[] or {success, deletedUrl}',
-  browser_cookies: 'json cookies[] or {success, name}',
-  browser_downloads: 'json downloads[] or {success, downloadId}',
-} as const;
 
 /**
  * Built-in Browser Core MCP Server
@@ -132,7 +118,7 @@ export class BrowserMcpServer implements IMcpServer {
   }
 
   getTools(): McpToolDefinition[] {
-    return describeTools(this.getAITools(), TOOL_RETURNS);
+    return describeTools(this.getAITools(), builtinToolReturns('browser'));
   }
 
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {

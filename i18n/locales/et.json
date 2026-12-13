@@ -570,7 +570,7 @@
         "networkMonitor": "Võrgumonitor",
         "networkMonitorDesc": "Võrgupäringute jälgimine, URL-ide blokeerimine, ümbersuunamised ja päiste muutmine",
         "devtoolsAdvanced": "Täpsemad DevTools",
-        "devtoolsAdvancedDesc": "Reaalse sisendi simuleerimine, juurdepääsetavuse puu, täislehe ekraanipildid, seadme emuleerimine",
+        "devtoolsAdvancedDesc": "Reaalse sisendi simuleerimine, seadme emuleerimine, konsooli teated",
         "file": "Failihaldur",
         "fileDesc": "Laajendis salvestatud failide lugemine, kirjutamine, muutmine ja eelvaade"
       },

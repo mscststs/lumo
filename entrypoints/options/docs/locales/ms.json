@@ -587,7 +587,7 @@
                 ],
                 [
                   "Nyahpepijat lanjutan",
-                  "Input simulasi, pokok kebolehcapaian, tangkapan skrin halaman penuh, emulasi peranti dan rangkaian"
+                  "Input simulasi, emulasi peranti dan rangkaian, mesej konsol"
                 ],
                 [
                   "Pengurus fail",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Matikan pelayan yang tidak anda gunakan; lebih sedikit alat mengurangkan peluang model memilih yang salah.",
-                "Apabila alat programatik didayakan, senarai dikurangkan kepada satu `sh` dan beberapa alat fail; suisnya di bawah “Pelaksanaan”.",
+                "Model sentiasa menerima satu `sh` dan tiga alat fail; setiap alat pelayan dipanggil sebagai arahan di dalam skrip (`mcp call <tool>`).",
                 "Had langkah alat juga boleh diturunkan."
               ]
             }

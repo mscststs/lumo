@@ -1,8 +1,8 @@
 /**
  * The `sh` tool — one execution surface for the whole browser.
  *
- * Programmatic mode exposes four tools: `file_read`, `file_write`, `file_edit`
- * and `sh`. Everything else is reachable from the script through `mcp`:
+ * The model gets four tools: `file_read`, `file_write`, `file_edit` and `sh`.
+ * Everything else is reachable from the script through `mcp`:
  *
  *   mcp call page-interact.page_snapshot | jq -r '.content[0].text' | grep Submit
  *   mcp call network-monitor.network_requests | jq '.content[0].text | fromjson'

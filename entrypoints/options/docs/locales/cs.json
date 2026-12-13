@@ -587,7 +587,7 @@
                 ],
                 [
                   "Pokročilé DevTools",
-                  "Simulovaný vstup, strom přístupnosti, snímky celé stránky, emulace zařízení a sítě"
+                  "Simulovaný vstup, emulace zařízení a sítě, zprávy z konzoly"
                 ],
                 [
                   "Správce souborů",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Vypněte servery, které nepoužíváte; méně nástrojů snižuje pravděpodobnost, že model zvolí špatný.",
-                "Se zapnutými programatickými nástroji se seznam zúží na jeden `sh` a několik souborových nástrojů; přepínač je v části „Provádění“.",
+                "Model vždy dostane jeden `sh` a tři souborové nástroje; každý nástroj serveru se volá jako příkaz ve skriptu (`mcp call <tool>`).",
                 "Snížit lze i limit kroků nástrojů."
               ]
             }

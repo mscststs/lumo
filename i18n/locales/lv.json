@@ -572,7 +572,7 @@
         "networkMonitor": "Tīkla monitors",
         "networkMonitorDesc": "Tīkla pieprasījumu uzraudzība, URL bloķēšana, novirzīšana un galveņu maiņa",
         "devtoolsAdvanced": "Papildu DevTools",
-        "devtoolsAdvancedDesc": "Reālas ievades simulācija, pieejamības koks, visas lapas ekrānuzņēmumi, ierīču emulācija",
+        "devtoolsAdvancedDesc": "Reālas ievades simulācija, ierīču emulācija, konsoles ziņojumi",
         "file": "Failu pārvaldnieks",
         "fileDesc": "Lasīt, rakstīt, rediģēt un priekšskatīt paplašinājumā saglabātos failus"
       },

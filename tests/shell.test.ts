@@ -675,7 +675,7 @@ describe('the shell tool set', () => {
       file_read: { description: 'read' },
       file_write: { description: 'write' },
       file_edit: { description: 'edit' },
-      file_list: { description: 'list' },
+      file_download: { description: 'download' },
       page_click: { description: 'click' },
       browser_tabs: { description: 'tabs' },
     } as never;

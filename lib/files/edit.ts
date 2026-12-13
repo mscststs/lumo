@@ -1,45 +1,17 @@
 /**
- * Text edit engine for the built-in File MCP server.
+ * The anchored-replacement engine behind `file_edit`.
  *
- * ## Why this module exists
+ * One primitive, `replaceOnce`, plus `applyEdits`, which runs a batch and
+ * writes nothing unless every edit applies. There is no diff layer: a unified
+ * diff asks the model to count lines it cannot see, and the applier that trusted
+ * those counts damaged files silently. Every coding agent that survives contact
+ * with real models ended up at the same primitive — `str_replace(old, new)`,
+ * with the anchor verified rather than assumed.
  *
- * `file_patch` used to hand the model's unified diff to a 45-line applier that
- * located each hunk **purely by the line number in the `@@` header** and never
- * checked that the lines it deleted were the lines the patch claimed to delete.
- * Every failure mode was silent, and every one of them still returned
- * `success: true`:
- *
- *  - Stale/off-by-N line numbers deleted innocent lines and left the target
- *    line untouched. (`@@ -4,3` on a file where the target sits at line 6
- *    produced `"  return 2;\n  return 1;\n}"` — the guard clause was gone.)
- *  - A patch with no `@@` header at all — a very common model output — matched
- *    no hunk, so the loop did nothing and reported success on an unchanged file.
- *  - Markdown/diff content whose own lines begin with `-` or `+` (bullet lists,
- *    nested diffs) was parsed as removals/additions of the *outer* patch.
- *  - Hunk line counts (`,3`) were parsed and then ignored, so a miscounted
- *    header was never caught.
- *
- * ## The fix, and why it is shaped this way
- *
- * Every mainstream coding agent that survives contact with real models reached
- * the same two conclusions, from different directions:
- *
- *  1. **Never trust model-supplied line numbers.** Aider's write-up on unified
- *     diffs is explicit — "GPT is terrible at working with source code line
- *     numbers" — and it therefore instructs the model to emit `@@ ... @@` with
- *     no numbers and treats each hunk as a *search/replace* over the file text.
- *     Anthropic's text-editor tool and the Cursor/Copilot edit tools skip diffs
- *     entirely: the primitive is `str_replace(old_string, new_string)`.
- *  2. **Verify, then be flexible.** An edit must fail loudly when the anchor
- *     text is not found, and must retry with normalized whitespace/indentation
- *     before giving up. Aider reports a ~9x jump in edit errors when its
- *     flexible-apply strategies are disabled.
- *
- * So this module provides one verified primitive, `replaceOnce`, and layers a
- * line-number-free unified-diff parser on top of it. The line numbers in an
- * incoming `@@` header are parsed only to order hunks; they never locate an
- * edit. Anchors are matched by content, and a hunk that does not match is a
- * hard error carrying a diagnosis the model can act on.
+ * Matching escalates instead of guessing: exact, then dedented, then per-line
+ * whitespace-normalized (the case Aider calls "GPT outdents all of the code").
+ * An anchor that is missing, or that appears more than once, is a failure
+ * carrying the corrective action — never a best-guess write.
  */
 
 /** A single anchored replacement, the `str_replace` primitive. */
@@ -281,164 +253,4 @@ export function applyEdits(
   }
 
   return { ok: true, text, applied };
-}
-
-// ---------------------------------------------------------------------------
-// Unified diff -> verified replacements
-// ---------------------------------------------------------------------------
-
-interface ParsedHunk {
-  /** ' ' context and '-' removal lines, i.e. the text to search for. */
-  before: string[];
-  /** ' ' context and '+' addition lines, i.e. the text to write. */
-  after: string[];
-}
-
-interface ParseDiffSuccess {
-  ok: true;
-  hunks: ParsedHunk[];
-}
-
-interface ParseDiffFailure {
-  ok: false;
-  error: string;
-}
-
-/** Strip a ```/```diff fence the model wrapped around its patch. */
-function stripFence(patch: string): string {
-  const lines = patch.split('\n');
-  let start = 0;
-  let end = lines.length;
-  while (start < end && lines[start]!.trim() === '') start++;
-  while (end > start && lines[end - 1]!.trim() === '') end--;
-  if (start < end && /^```/.test(lines[start]!.trim())) {
-    start++;
-    if (end > start && lines[end - 1]!.trim() === '```') end--;
-  }
-  return lines.slice(start, end).join('\n');
-}
-
-/**
- * Parse a unified diff into content-anchored hunks.
- *
- * Deliberately ignores the numbers in `@@` headers. They are the single largest
- * source of misapplied patches — models routinely emit stale or off-by-N line
- * numbers — and they are redundant: the context and removal lines already say
- * where the hunk goes, and unlike a line number they can be *verified*.
- * `@@ ... @@` with no numbers, which is what Aider asks models to emit, is
- * therefore accepted too.
- *
- * `---`/`+++` file headers are only treated as headers immediately before the
- * first hunk. Inside a hunk body, a `-`/`+` line is content: Markdown files use
- * `---` as a horizontal rule and `- ` for bullets, and mistaking those for
- * diff syntax corrupted exactly the files this server exists to hold.
- */
-export function parseUnifiedDiff(patch: string): ParseDiffSuccess | ParseDiffFailure {
-  const body = stripFence(patch);
-  const lines = body.split('\n');
-  const hunks: ParsedHunk[] = [];
-  let current: ParsedHunk | null = null;
-  let seenHunkHeader = false;
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i]!;
-
-    if (/^@@/.test(line)) {
-      current = { before: [], after: [] };
-      hunks.push(current);
-      seenHunkHeader = true;
-      continue;
-    }
-
-    if (!seenHunkHeader) {
-      // Pre-hunk preamble: file headers and any prose the model added.
-      continue;
-    }
-
-    // "\ No newline at end of file" is metadata, not content.
-    if (line.startsWith('\\')) continue;
-
-    if (!current) continue;
-
-    if (line.startsWith('-')) {
-      current.before.push(line.slice(1));
-    } else if (line.startsWith('+')) {
-      current.after.push(line.slice(1));
-    } else if (line.startsWith(' ')) {
-      current.before.push(line.slice(1));
-      current.after.push(line.slice(1));
-    } else if (line === '') {
-      // A blank context line. Real `diff` emits " ", but models drop the space
-      // constantly; treating it as context is the only reading that preserves
-      // the line, and dropping it silently shifted every anchor below it.
-      current.before.push('');
-      current.after.push('');
-    } else {
-      // An unprefixed non-empty line. Same reasoning: read it as context.
-      current.before.push(line);
-      current.after.push(line);
-    }
-  }
-
-  if (hunks.length === 0) {
-    return {
-      ok: false,
-      error:
-        'No @@ hunk header found in the patch. A unified diff needs at least one hunk ' +
-        'starting with "@@". Prefer file_edit with oldText/newText, which needs no diff syntax.',
-    };
-  }
-
-  const usable = hunks.filter((h) => h.before.length > 0 || h.after.length > 0);
-  if (usable.length === 0) {
-    return { ok: false, error: 'The patch contains hunk headers but no content lines.' };
-  }
-
-  return { ok: true, hunks: usable };
-}
-
-/**
- * Apply a unified diff by turning every hunk into a verified replacement.
- *
- * A hunk whose `before` text cannot be located is a hard failure that names the
- * hunk, because the old behaviour — write something anyway, report success —
- * meant the model never learned its patch was wrong and the user's file was
- * quietly damaged.
- */
-export function applyUnifiedDiff(
-  source: string,
-  patch: string,
-): { ok: true; text: string; hunks: number; strategies: MatchStrategy[] } | { ok: false; error: string } {
-  const parsed = parseUnifiedDiff(patch);
-  if (!parsed.ok) return { ok: false, error: parsed.error };
-
-  let text = source;
-  const strategies: MatchStrategy[] = [];
-
-  for (let i = 0; i < parsed.hunks.length; i++) {
-    const hunk = parsed.hunks[i]!;
-    const before = hunk.before.join('\n');
-    const after = hunk.after.join('\n');
-
-    // Pure insertion with no context: there is nothing to anchor on.
-    if (before === '') {
-      return {
-        ok: false,
-        error:
-          `hunk ${i + 1} has only added lines and no context, so there is nowhere to anchor it. ` +
-          'Include at least one surrounding context line (prefixed with a space).',
-      };
-    }
-
-    if (before === after) continue; // context-only hunk, nothing to do
-
-    const result = replaceOnce(text, { oldText: before, newText: after });
-    if (!result.ok) {
-      return { ok: false, error: `hunk ${i + 1}: ${result.error}` };
-    }
-    text = result.text;
-    strategies.push(result.strategy);
-  }
-
-  return { ok: true, text, hunks: strategies.length, strategies };
 }

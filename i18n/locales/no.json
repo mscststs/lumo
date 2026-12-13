@@ -570,7 +570,7 @@
         "networkMonitor": "Nettverksmonitor",
         "networkMonitorDesc": "Overvåking av nettverksforespørsler, URL-blokkering, omdirigeringer og endring av hoder",
         "devtoolsAdvanced": "Avanserte DevTools",
-        "devtoolsAdvancedDesc": "Simulering av ekte inndata, tilgjengelighetstre, skjermbilder av hele sider, enhetsemulering",
+        "devtoolsAdvancedDesc": "Simulering av ekte inndata, enhetsemulering, konsollmeldinger",
         "file": "Filbehandler",
         "fileDesc": "Les, skriv, rediger og forhåndsvis filer som er lagret i utvidelsen"
       },

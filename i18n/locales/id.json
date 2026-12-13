@@ -570,7 +570,7 @@
         "networkMonitor": "Monitor jaringan",
         "networkMonitorDesc": "Memantau permintaan jaringan, memblokir URL, pengalihan, dan modifikasi header",
         "devtoolsAdvanced": "DevTools lanjutan",
-        "devtoolsAdvancedDesc": "Simulasi input nyata, pohon aksesibilitas, tangkapan layar halaman penuh, emulasi perangkat",
+        "devtoolsAdvancedDesc": "Simulasi input nyata, emulasi perangkat, pesan konsol",
         "file": "Manajer berkas",
         "fileDesc": "Membaca, menulis, mengedit, dan mempratinjau berkas yang tersimpan di ekstensi"
       },

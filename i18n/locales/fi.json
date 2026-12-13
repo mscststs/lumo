@@ -570,7 +570,7 @@
         "networkMonitor": "Verkkoseuranta",
         "networkMonitorDesc": "Verkkopyyntöjen seuranta, URL-osoitteiden estäminen, uudelleenohjaukset ja otsakkeiden muokkaus",
         "devtoolsAdvanced": "Edistyneet DevToolsit",
-        "devtoolsAdvancedDesc": "Todellisen syötteen simulointi, saavutettavuuspuu, koko sivun kuvakaappaukset, laite-emulointi",
+        "devtoolsAdvancedDesc": "Todellisen syötteen simulointi, laite-emulointi, konsolin viestit",
         "file": "Tiedostonhallinta",
         "fileDesc": "Lue, kirjoita, muokkaa ja esikatsele laajennukseen tallennettuja tiedostoja"
       },

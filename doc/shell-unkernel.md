@@ -165,4 +165,4 @@ Lumo 额外提供的命令（不在 just-bash 81 个里）：`curl`、`wget`、`
 - guest 无网络、无包管理器；`python3`、`sqlite3`、`xan` 与 just-bash 一致地不提供。
 - 文件库不支持符号链接与硬链接；`/` 不是文件库，`$HOME` 才是。
 - 依赖 JSPI：Chrome/Edge 137+ 可用；Firefox / Safari 未达标时设置项隐藏，`sh` 继续走 just-bash。
-- 设置项仅在**编程式工具**开启时出现（`sh` 只存在于该模式）；关闭编程式工具不会重置已选引擎。
+- 设置项始终可见：`sh` 是本构建唯一的执行面，引擎只决定它跑在 just-bash 还是 Linux 虚拟机上。

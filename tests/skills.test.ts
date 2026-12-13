@@ -253,7 +253,7 @@ describe('formatSkillsIndex', () => {
     expect(section).toContain('<description>Work with &lt;PDFs&gt; &amp; tables.</description>');
     expect(section).toContain('<location>skills/pdf-tools/SKILL.md</location>');
     expect(section).toContain('file_read');
-    expect(section).toContain('file_list');
+    expect(section).toContain('`ls`/`find` in `sh`');
     expect(section).toContain('relative to the shared library root');
   });
 

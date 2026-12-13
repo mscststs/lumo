@@ -570,7 +570,7 @@
         "networkMonitor": "Kifuatiliaji cha mtandao",
         "networkMonitorDesc": "Kufuatilia maombi ya mtandao, kuzuia URL, muelekeo na kuhariri vichwa",
         "devtoolsAdvanced": "DevTools za juu",
-        "devtoolsAdvancedDesc": "Kuiga ingizo halisi, mti wa ufikivu, picha ya skrini ya ukurasa mzima, kuiga kifaa",
+        "devtoolsAdvancedDesc": "Kuiga ingizo halisi, kuiga kifaa, ujumbe za konsoli",
         "file": "Msimamizi wa faili",
         "fileDesc": "Kusoma, kuandika, kuhariri na kuhakiki faili zilizohifadhiwa kwenye kiendelezi"
       },

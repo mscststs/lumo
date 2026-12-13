@@ -587,7 +587,7 @@
                 ],
                 [
                   "Avancerad felsökning",
-                  "Simulerad inmatning, tillgänglighetsträd, skärmbilder av hela sidan, enhets- och nätverksemulering"
+                  "Simulerad inmatning, enhets- och nätverksemulering, konsolmeddelanden"
                 ],
                 [
                   "Filhanterare",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Stäng av servrar du inte använder; färre verktyg minskar risken att modellen väljer fel.",
-                "Med programmatiska verktyg påslagna krymper listan till ett `sh` och några filverktyg; reglaget finns under ”Utförande”.",
+                "Modellen får alltid ett `sh` och tre filverktyg; varje serververktyg anropas som ett kommando i skriptet (`mcp call <tool>`).",
                 "Gränsen för verktygssteg kan också sänkas."
               ]
             }

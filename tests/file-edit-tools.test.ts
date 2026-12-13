@@ -3,11 +3,10 @@
  * `execute` functions.
  *
  * `file-edit.test.ts` covers the matching engine in isolation. What matters here
- * is the property the old `file_patch` violated at the *storage boundary*: a
- * failed edit must leave the stored file byte-identical and must not report
- * success. The old applier wrote a corrupted file and returned
- * `{ success: true }` for stale line numbers, mismatched removal lines, and
- * patches with no `@@` header at all.
+ * is the property at the *storage boundary*: a failed edit must leave the stored
+ * file byte-identical and must not report success. A batch that half-applied, or
+ * an error that came back as `{ success: true }`, would corrupt a user's file
+ * without either side noticing.
  *
  * `fileStorage` is stubbed with an in-memory map rather than driven through
  * `fake-indexeddb`, whose structured clone drops `Blob` identity (the same
@@ -57,7 +56,6 @@ function toolFn(name: string) {
 
 const fileRead = toolFn('file_read');
 const fileEdit = toolFn('file_edit');
-const filePatch = toolFn('file_patch');
 
 const lines = (...l: string[]) => l.join('\n');
 const SOURCE = lines('header', 'import a', 'import b', '', 'function foo() {', '  return 1;', '}');
@@ -152,53 +150,6 @@ describe('file_edit', () => {
       edits: [{ oldText: '  return 1;', newText: '  return 2;' }],
     });
     expect(result.previewUrl).toBe('chrome-extension://test/preview.html?file=demo.ts');
-  });
-});
-
-describe('file_patch', () => {
-  it('applies a patch whose hunk line numbers are stale', async () => {
-    // Regression: "-4" pointed at the wrong line, and the old applier deleted
-    // `function foo() {` while leaving `return 1;` in place — silently.
-    const patch = lines('@@ -4,3 +4,3 @@', ' function foo() {', '-  return 1;', '+  return 2;', ' }');
-    const result = await filePatch({ name: 'demo.ts', patch });
-    expect(result).toMatchObject({ success: true, hunksApplied: 1 });
-    expect(stored()).toBe(SOURCE.replace('return 1;', 'return 2;'));
-  });
-
-  it('rejects a patch whose removal line is not in the file, leaving it untouched', async () => {
-    const patch = lines('@@ -2,1 +2,1 @@', '-TOTALLY_WRONG_CONTENT', '+replacement');
-    const result = await filePatch({ name: 'demo.ts', patch });
-    expect(result.success).toBeUndefined();
-    expect(result.error).toMatch(/hunk 1/);
-    expect(stored()).toBe(SOURCE);
-  });
-
-  it('rejects a patch with no @@ header instead of reporting success on a no-op', async () => {
-    const result = await filePatch({ name: 'demo.ts', patch: lines('-  return 1;', '+  return 2;') });
-    expect(result.success).toBeUndefined();
-    expect(result.error).toMatch(/@@/);
-    expect(stored()).toBe(SOURCE);
-  });
-
-  it('accepts a numberless "@@ ... @@" header', async () => {
-    const patch = lines('@@ ... @@', ' function foo() {', '-  return 1;', '+  return 2;', ' }');
-    const result = await filePatch({ name: 'demo.ts', patch });
-    expect(result).toMatchObject({ success: true });
-    expect(stored()).toBe(SOURCE.replace('return 1;', 'return 2;'));
-  });
-
-  it('does not mistake Markdown bullets for diff syntax', async () => {
-    files.set('demo.ts', lines('# Todo', '- item one', '- item two', '- item three'));
-    const patch = lines('@@ ... @@', ' - item one', '-- item two', '+- ITEM TWO', ' - item three');
-    const result = await filePatch({ name: 'demo.ts', patch });
-    expect(result).toMatchObject({ success: true });
-    expect(stored()).toBe(lines('# Todo', '- item one', '- ITEM TWO', '- item three'));
-  });
-
-  it('reports a missing file instead of creating one', async () => {
-    const result = await filePatch({ name: 'nope.ts', patch: lines('@@ @@', '-a', '+b') });
-    expect(result.error).toMatch(/not found/i);
-    expect(files.has('nope.ts')).toBe(false);
   });
 });
 

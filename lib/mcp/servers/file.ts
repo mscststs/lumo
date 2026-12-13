@@ -9,9 +9,10 @@ import type {
   AnyTool,
 } from '@/lib/mcp/types';
 import { describeTools } from '@/lib/mcp/tool-descriptors';
-import { fileStorage, getPreviewCategory, isLikelyTextContent, normalizeDirPath } from '@/lib/files/storage';
+import { builtinToolReturns } from '@/lib/mcp/builtin-catalog';
+import { fileStorage, getPreviewCategory, isLikelyTextContent } from '@/lib/files/storage';
 import { downloadAsZip } from '@/lib/files/zip-download';
-import { applyEdits, applyUnifiedDiff } from '@/lib/files/edit';
+import { applyEdits } from '@/lib/files/edit';
 import { isVisionImageType } from '@/lib/files/image-types';
 import {
   IMAGE_SNIFF_HEADER_BYTES,
@@ -53,39 +54,15 @@ function previewUrlFor(name: string, mimeType: string): string | undefined {
   return chrome.runtime.getURL(`/preview.html?file=${encodeURIComponent(name)}`);
 }
 
-/** Metadata shape `file_list` returns for one file. */
-function listEntry(f: { name: string; mimeType: string; size: number; createdAt: number; updatedAt: number }) {
-  return {
-    name: f.name,
-    mimeType: f.mimeType,
-    size: f.size,
-    createdAt: new Date(f.createdAt).toISOString(),
-    updatedAt: new Date(f.updatedAt).toISOString(),
-    previewable: getPreviewCategory(f.mimeType) !== 'unsupported',
-  };
-}
-
-/**
- * What each tool returns, one line each — printed by `mcp describe <tool>`.
- *
- * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
- */
-const TOOL_RETURNS = {
-  file_read: 'json {name, mimeType, size, content, limit{truncated}} or an image with a one-line caption',
-  file_write: 'json {success, name, mimeType, size, createdAt, updatedAt, previewUrl}',
-  file_edit: 'json {success, name, size, editsApplied, note?}',
-  file_patch: 'json {success, name, size, hunksApplied, note?}',
-  file_list: 'json {files[], total} or {path, directories, files}',
-  file_move: 'json {success, from, to, moved[], count}',
-  file_delete: 'json {success, deleted}',
-  file_open_preview: 'json {success, message, url}',
-  file_download: 'json {success, message, downloadId}',
-} as const;
-
 /**
  * Built-in File MCP Server.
- * Provides tools for reading, writing, patching and previewing files
- * stored in the extension's IndexedDB.
+ *
+ * The whole library lives in IndexedDB, and the shell reaches the same files —
+ * so this server holds only what a shell command cannot do: the three tools the
+ * model calls directly (`file_read`/`file_write`/`file_edit`), plus opening a
+ * preview tab and downloading to disk, which are browser actions. Listing,
+ * moving, deleting and patching files were shell work (`ls`, `mv`, `rm`) and
+ * were removed rather than kept as a second way to do it.
  */
 export class FileMcpServer implements IMcpServer {
   private status: McpServerStatus = 'disconnected';
@@ -138,7 +115,7 @@ export class FileMcpServer implements IMcpServer {
    * removes the class of bug instead of fixing one instance.
    */
   getTools(): McpToolDefinition[] {
-    return describeTools(this.getAITools(), TOOL_RETURNS);
+    return describeTools(this.getAITools(), builtinToolReturns('file'));
   }
 
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {
@@ -259,9 +236,9 @@ export class FileMcpServer implements IMcpServer {
 
       file_edit: tool({
         description:
-          'Edit an existing text file by replacing exact text. This is the preferred way to ' +
-          'modify a file: it needs no diff syntax and no line numbers. Each edit replaces ' +
-          'oldText with newText. oldText must appear EXACTLY ONCE in the file — include ' +
+          'Edit an existing text file by replacing exact text. Each edit replaces ' +
+          'oldText with newText; no line numbers are involved. oldText must appear ' +
+          'EXACTLY ONCE in the file — include ' +
           'enough surrounding lines to make it unique — and must be copied verbatim from ' +
           'file_read, including indentation. Pass several edits to apply them in order; if ' +
           'any one fails, none are written and the file is left untouched.',
@@ -309,132 +286,6 @@ export class FileMcpServer implements IMcpServer {
               : {}),
             previewUrl: previewUrlFor(metadata.name, metadata.mimeType),
           };
-        },
-      }),
-
-      file_patch: tool({
-        description:
-          'Apply a unified diff to an existing text file. Prefer file_edit unless you already ' +
-          'have a diff. Hunk line numbers are IGNORED — each hunk is located by its context ' +
-          'and removal lines, so use "@@ ... @@" as the header. Context lines must be prefixed ' +
-          'with a space, removals with "-", additions with "+", and every hunk needs at least ' +
-          'one context or removal line copied verbatim from the file. A hunk that does not ' +
-          'match the file is an error and nothing is written.',
-        inputSchema: z.object({
-          name: z.string().describe('File name to patch'),
-          patch: z.string().describe('Unified diff content'),
-        }),
-        execute: async ({ name, patch }) => {
-          const original = await fileStorage.readFileAsText(name);
-          if (original === null) {
-            return { error: `File "${name}" not found. Use file_write to create it.` };
-          }
-
-          const result = applyUnifiedDiff(original, patch);
-          if (!result.ok) {
-            return { error: `Failed to apply patch: ${result.error}` };
-          }
-
-          const metadata = await fileStorage.writeFile(name, result.text, { conversationId });
-          const fuzzy = result.strategies.filter((s) => s !== 'exact');
-
-          return {
-            success: true,
-            name: metadata.name,
-            size: metadata.size,
-            updatedAt: metadata.updatedAt,
-            hunksApplied: result.hunks,
-            ...(fuzzy.length > 0
-              ? {
-                  note:
-                    `${fuzzy.length} hunk(s) matched only after normalizing whitespace/indentation. ` +
-                    'Read the file back to confirm the result is correct.',
-                }
-              : {}),
-            previewUrl: previewUrlFor(metadata.name, metadata.mimeType),
-          };
-        },
-      }),
-
-      file_list: tool({
-        description:
-          'List stored files. Without "path" this lists every file with its metadata. With ' +
-          '"path" it lists ONE directory: its immediate subdirectories and its own files, ' +
-          'which is how you discover what a folder contains before reading a file in it. ' +
-          'Returns names and metadata only, never file content.',
-        inputSchema: z.object({
-          path: z
-            .string()
-            .optional()
-            .describe(
-              'Directory path to list, e.g. "skills/pdf-tools/". Omit to list every stored file.',
-            ),
-        }),
-        execute: async ({ path }) => {
-          if (path !== undefined) {
-            const dir = normalizeDirPath(path);
-            if (dir === null) {
-              return { error: `Invalid directory path "${path}"` };
-            }
-            const listing = await fileStorage.listDirectory(dir);
-            return {
-              path: listing.path,
-              directories: listing.directories,
-              files: listing.files.map(listEntry),
-              ...(listing.files.length === 0 && listing.directories.length === 0
-                ? { message: 'Directory is empty' }
-                : {}),
-            };
-          }
-
-          const files = await fileStorage.listFiles();
-          if (files.length === 0) {
-            return { files: [], message: 'No files stored' };
-          }
-          return {
-            files: files.map(listEntry),
-            total: files.length,
-          };
-        },
-      }),
-
-      file_move: tool({
-        description:
-          'Move or rename a file, or every file under a directory, within extension storage. ' +
-          'Paths may be nested. End "from" with "/" to move a whole directory. The move fails ' +
-          'instead of merging when the target already exists.',
-        inputSchema: z.object({
-          from: z.string().describe('Current file path, or directory path ending in "/"'),
-          to: z.string().describe('New file path, or new directory path when moving a directory'),
-        }),
-        execute: async ({ from, to }) => {
-          try {
-            const result = await fileStorage.movePath(from, to);
-            return {
-              success: true,
-              from,
-              to: result.to,
-              moved: result.moved,
-              count: result.moved.length,
-            };
-          } catch (err) {
-            return { error: err instanceof Error ? err.message : String(err) };
-          }
-        },
-      }),
-
-      file_delete: tool({
-        description: 'Delete a file from the extension storage.',
-        inputSchema: z.object({
-          name: z.string().describe('File name to delete'),
-        }),
-        execute: async ({ name }) => {
-          const exists = await fileStorage.exists(name);
-          if (!exists) {
-            return { error: `File "${name}" not found` };
-          }
-          await fileStorage.deleteFile(name);
-          return { success: true, deleted: name };
         },
       }),
 

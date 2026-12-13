@@ -75,6 +75,6 @@ describe('describeToolCall (sidebar header)', () => {
 
   it('does not relabel other tools', () => {
     expect(describeToolCall('file_write', { name: 'skills/pdf-tools/SKILL.md' })).toBeUndefined();
-    expect(describeToolCall('file_list', { path: 'skills/pdf-tools/' })).toBeUndefined();
+    expect(describeToolCall('file_download', { names: ['skills/pdf-tools/a.md'] })).toBeUndefined();
   });
 });

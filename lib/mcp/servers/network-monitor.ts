@@ -2,17 +2,8 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool } from '@/lib/mcp/types';
 import { describeTools } from '@/lib/mcp/tool-descriptors';
+import { builtinToolReturns } from '@/lib/mcp/builtin-catalog';
 import { networkLog } from '@/lib/mcp/session-store';
-
-/**
- * What each tool returns, one line each — printed by `mcp describe <tool>`.
- *
- * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
- */
-const TOOL_RETURNS = {
-  network_requests: 'json {total, returned, requests[]} (list), a request (get), or {success, clearedCount} (clear)',
-  network_rules: 'json {count, rules[]} (list) or {success, ruleId | removedRuleId | removedCount}',
-} as const;
 
 /**
  * Network Monitor MCP Server
@@ -67,7 +58,7 @@ export class NetworkMonitorMcpServer implements IMcpServer {
   }
 
   getTools(): McpToolDefinition[] {
-    return describeTools(this.getAITools(), TOOL_RETURNS);
+    return describeTools(this.getAITools(), builtinToolReturns('network-monitor'));
   }
 
   getAITools(): Record<string, AnyTool> {

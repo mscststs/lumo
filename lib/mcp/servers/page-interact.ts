@@ -2,6 +2,7 @@ import { tool } from 'ai';
 import { z } from 'zod';
 import type { IMcpServer, McpServerInfo, McpServerStatus, McpToolDefinition, AnyTool, McpToolExecutionContext } from '@/lib/mcp/types';
 import { describeTools } from '@/lib/mcp/tool-descriptors';
+import { builtinToolReturns } from '@/lib/mcp/builtin-catalog';
 import { TAB_ID_DESCRIPTION } from '@/lib/mcp/descriptions';
 import { attachedTabs } from '@/lib/mcp/session-store';
 import { DEFAULT_MAX_CHARS } from '@/lib/page/output-limit';
@@ -165,23 +166,6 @@ function uncapturablePage(url: string | undefined): string | undefined {
   }
   return undefined;
 }
-
-/**
- * What each tool returns, one line each — printed by `mcp describe <tool>`.
- *
- * See `lib/mcp/tool-descriptors.ts` for why the shape is declared at all.
- */
-const TOOL_RETURNS = {
-  page_read: 'json {url, title, byline, excerpt, lang, markdown, limit{totalChars, returnedChars, offset, truncated}}',
-  page_snapshot: 'json {url, title, snapshot, refCount, limit{truncated}}; with filter: {matches, totalMatches}',
-  page_evaluate: 'json {success, result} or {success: false, error}',
-  page_click: 'json {success, tag, text} or {error}',
-  page_fill: 'json {success, filledValue | selectedValue | checked} or {error}',
-  page_keyboard: 'json {success, typed | key} or {error}',
-  page_wait: 'json {success, condition, elapsed} or {error, timeout}',
-  page_screenshot: 'image, with a one-line text caption',
-  page_list_frames: 'json {frames[{frameId, parentFrameId, url, frameType}], total}',
-} as const;
 
 /**
  * Page Interaction MCP Server
@@ -409,7 +393,7 @@ export class PageInteractMcpServer implements IMcpServer {
   }
 
   getTools(): McpToolDefinition[] {
-    return describeTools(this.getAITools(), TOOL_RETURNS);
+    return describeTools(this.getAITools(), builtinToolReturns('page-interact'));
   }
 
   getAITools(context?: McpToolExecutionContext): Record<string, AnyTool> {

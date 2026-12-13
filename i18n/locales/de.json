@@ -570,7 +570,7 @@
         "networkMonitor": "Netzwerkmonitor",
         "networkMonitorDesc": "Netzwerkanfragen überwachen, URLs blockieren, Weiterleitungen und Header ändern",
         "devtoolsAdvanced": "Erweiterte DevTools",
-        "devtoolsAdvancedDesc": "Echte Eingabesimulation, Barrierefreiheitsbaum, Ganzseiten-Screenshots, Geräteemulation",
+        "devtoolsAdvancedDesc": "Echte Eingabesimulation, Geräteemulation, Konsolenmeldungen",
         "file": "Dateimanager",
         "fileDesc": "In der Erweiterung gespeicherte Dateien lesen, schreiben, bearbeiten und ansehen"
       },

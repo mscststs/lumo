@@ -570,7 +570,7 @@
         "networkMonitor": "網路監控",
         "networkMonitorDesc": "網路請求監控、URL 封鎖、重新導向、請求標頭修改",
         "devtoolsAdvanced": "進階偵錯",
-        "devtoolsAdvancedDesc": "真實輸入模擬、無障礙樹、整頁截圖、裝置模擬",
+        "devtoolsAdvancedDesc": "真實輸入模擬、裝置模擬、主控台訊息",
         "file": "檔案管理",
         "fileDesc": "讀取、寫入、編輯與預覽儲存在擴充功能中的檔案"
       },

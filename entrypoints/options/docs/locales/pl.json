@@ -587,7 +587,7 @@
                 ],
                 [
                   "Zaawansowane DevTools",
-                  "Symulowane wejście, drzewo dostępności, zrzuty całej strony, emulacja urządzenia i sieci"
+                  "Symulowane wejście, emulacja urządzenia i sieci, komunikaty konsoli"
                 ],
                 [
                   "Menedżer plików",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Wyłącz serwery, których nie używasz; mniej narzędzi zmniejsza szansę, że model wybierze niewłaściwe.",
-                "Po włączeniu narzędzi programistycznych lista zwija się do jednego `sh` i kilku narzędzi plikowych; przełącznik jest w „Wykonywanie”.",
+                "Model zawsze dostaje jedno `sh` i trzy narzędzia plikowe; każde narzędzie serwera wywołuje się jako polecenie w skrypcie (`mcp call <tool>`).",
                 "Limit kroków narzędzi też można obniżyć."
               ]
             }

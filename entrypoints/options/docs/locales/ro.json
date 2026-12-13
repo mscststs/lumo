@@ -587,7 +587,7 @@
                 ],
                 [
                   "Depanare avansată",
-                  "Intrare simulată, arborele de accesibilitate, capturi de ecran pe toată pagina, emularea dispozitivului și a rețelei"
+                  "Intrare simulată, emularea dispozitivului și a rețelei, mesaje din consolă"
                 ],
                 [
                   "Manager de fișiere",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Oprește serverele pe care nu le folosești; mai puține instrumente reduc șansa ca modelul să aleagă unul greșit.",
-                "Când instrumentele programatice sunt activate, lista se reduce la un `sh` și câteva instrumente de fișiere; comutatorul este în „Execuție”.",
+                "Modelul primește mereu un `sh` și trei instrumente de fișiere; fiecare instrument de server se apelează ca o comandă în script (`mcp call <tool>`).",
                 "Limita de pași ai instrumentelor poate fi și ea coborâtă."
               ]
             }

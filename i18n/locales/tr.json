@@ -570,7 +570,7 @@
         "networkMonitor": "Ağ izleyicisi",
         "networkMonitorDesc": "Ağ isteklerini izleme, URL engelleme, yönlendirmeler ve başlık değiştirme",
         "devtoolsAdvanced": "Gelişmiş DevTools",
-        "devtoolsAdvancedDesc": "Gerçek girdi simülasyonu, erişilebilirlik ağacı, tam sayfa ekran görüntüleri, cihaz öykünmesi",
+        "devtoolsAdvancedDesc": "Gerçek girdi simülasyonu, cihaz öykünmesi, konsol mesajları",
         "file": "Dosya yöneticisi",
         "fileDesc": "Uzantıda saklanan dosyaları okuma, yazma, düzenleme ve önizleme"
       },

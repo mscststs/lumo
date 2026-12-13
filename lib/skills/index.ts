@@ -181,8 +181,9 @@ function escapeXml(value: string): string {
  *
  * The shape is the Agent Skills / Pi `<available_skills>` block, because a model
  * that has been trained or prompted on it already knows how to use it. Paths are
- * storage paths — the same strings `file_read`, `file_list` and `file_edit` take —
- * so no translation layer sits between the prompt and the tools.
+ * storage paths — the same strings `file_read` and `file_edit` take, and the
+ * same ones the shell's `ls` prints — so no translation layer sits between the
+ * prompt and the tools.
  */
 export function formatSkillsIndex(index: SkillIndex): string {
   const visible = index.skills.filter((skill) => !skill.disableModelInvocation);
@@ -191,7 +192,7 @@ export function formatSkillsIndex(index: SkillIndex): string {
   const lines = [
     'The following skills provide specialized instructions for specific tasks.',
     'Read a skill\'s file with file_read when the task matches its description, then follow it.',
-    'Relative paths in a skill resolve against its directory (the parent of SKILL.md); use file_list on that directory to see what it bundles.',
+    'Relative paths in a skill resolve against its directory (the parent of SKILL.md); `ls`/`find` in `sh` list what it bundles.',
     'The locations below are relative to the shared library root (the shell\'s $HOME); pass them to file_read unchanged.',
     '',
     '<available_skills>',

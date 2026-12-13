@@ -570,7 +570,7 @@
         "networkMonitor": "Network Monitor",
         "networkMonitorDesc": "Network request monitoring, URL blocking, redirects, and header modification",
         "devtoolsAdvanced": "DevTools Advanced",
-        "devtoolsAdvancedDesc": "Real input simulation, accessibility tree, full-page screenshots, device emulation",
+        "devtoolsAdvancedDesc": "Real input simulation, device emulation, console messages",
         "file": "File Manager",
         "fileDesc": "Read, write, edit, and preview files stored in the extension"
       },

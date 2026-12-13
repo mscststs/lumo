@@ -570,7 +570,7 @@
         "networkMonitor": "Giám sát mạng",
         "networkMonitorDesc": "Theo dõi yêu cầu mạng, chặn URL, chuyển hướng và sửa tiêu đề",
         "devtoolsAdvanced": "DevTools nâng cao",
-        "devtoolsAdvancedDesc": "Mô phỏng nhập liệu thực, cây trợ năng, ảnh chụp toàn trang, mô phỏng thiết bị",
+        "devtoolsAdvancedDesc": "Mô phỏng nhập liệu thực, mô phỏng thiết bị, thông báo console",
         "file": "Trình quản lý tệp",
         "fileDesc": "Đọc, ghi, sửa và xem trước các tệp được lưu trong tiện ích"
       },

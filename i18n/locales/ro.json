@@ -572,7 +572,7 @@
         "networkMonitor": "Monitor de rețea",
         "networkMonitorDesc": "Monitorizarea cererilor de rețea, blocarea URL-urilor, redirecționări și modificarea antetelor",
         "devtoolsAdvanced": "DevTools avansate",
-        "devtoolsAdvancedDesc": "Simulare reală a intrării, arbore de accesibilitate, capturi de pagină completă, emulare de dispozitiv",
+        "devtoolsAdvancedDesc": "Simulare reală a intrării, emulare de dispozitiv, mesaje din consolă",
         "file": "Manager de fișiere",
         "fileDesc": "Citește, scrie, editează și previzualizează fișierele stocate în extensie"
       },

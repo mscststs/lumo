@@ -587,7 +587,7 @@
                 ],
                 [
                   "Geavanceerd debuggen",
-                  "Gesimuleerde invoer, toegankelijkheidsboom, schermafbeeldingen van volledige pagina's, apparaat- en netwerkemulatie"
+                  "Gesimuleerde invoer, apparaat- en netwerkemulatie, consoleberichten"
                 ],
                 [
                   "Bestandsbeheer",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Zet servers uit die je niet gebruikt; minder tools verkleinen de kans dat het model de verkeerde kiest.",
-                "Met programmatische tools aan wordt de lijst teruggebracht tot één `sh` en een paar bestandstools; de schakelaar staat onder “Uitvoering”.",
+                "Het model krijgt altijd één `sh` en drie bestandstools; elke servertool roep je aan als commando in het script (`mcp call <tool>`).",
                 "De limiet voor toolstappen kan ook worden verlaagd."
               ]
             }

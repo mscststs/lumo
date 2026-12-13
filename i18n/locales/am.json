@@ -570,7 +570,7 @@
         "networkMonitor": "የኔትወርክ ክትትል",
         "networkMonitorDesc": "የኔትወርክ ጥያቄዎችን መከታተል፣ URL መዝጋት፣ መሄጃዎች እና አርዕስቶችን ማርትዕ",
         "devtoolsAdvanced": "የላቁ DevTools",
-        "devtoolsAdvancedDesc": "እውነተኛ ግብዓት ማስመሰል፣ የተደራሽነት ዛፍ፣ ሙሉ ገጽ ቅጽበታዊ እይታ፣ የመሣሪያ ማስመሰል",
+        "devtoolsAdvancedDesc": "እውነተኛ ግብዓት ማስመሰል፣ የመሣሪያ ማስመሰል፣ የኮንሶል መልዕክቶች",
         "file": "የፋይል አስተዳዳሪ",
         "fileDesc": "በኤክስቴንሽኑ ውስጥ የተቀመጡ ፋይሎችን ማንበብ፣ መጻፍ፣ ማርትዕ እና ቅድመ እይታ"
       },

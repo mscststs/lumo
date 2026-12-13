@@ -587,7 +587,7 @@
                 ],
                 [
                   "Gelişmiş hata ayıklama",
-                  "Girdi simülasyonu, erişilebilirlik ağacı, tam sayfa ekran görüntüleri, cihaz ve ağ öykünmesi"
+                  "Girdi simülasyonu, cihaz ve ağ öykünmesi, konsol mesajları"
                 ],
                 [
                   "Dosya yöneticisi",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Kullanmadığınız sunucuları kapatın; daha az araç modelin yanlış aracı seçme olasılığını azaltır.",
-                "Programatik araçlar açıkken liste tek bir `sh` ve birkaç dosya aracına indirgenir; anahtar “Yürütme” altında.",
+                "Model her zaman bir `sh` ve üç dosya aracı alır; her sunucu aracı betiğin içinde `mcp call <tool>` ile çağrılır.",
                 "Araç adımı sınırı da düşürülebilir."
               ]
             }

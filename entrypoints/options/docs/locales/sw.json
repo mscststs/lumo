@@ -587,7 +587,7 @@
                 ],
                 [
                   "Utatuzi wa hali ya juu",
-                  "Ingizo linaloigwa, mti wa ufikivu, picha za skrini za ukurasa mzima, uigaji wa kifaa na mtandao"
+                  "Ingizo linaloigwa, uigaji wa kifaa na mtandao, ujumbe za konsoli"
                 ],
                 [
                   "Msimamizi wa faili",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Zima seva ambazo hazitumiki; zana chache hupunguza uwezekano wa modeli kuchagua zana isiyofaa.",
-                "Zana za programu zinapowashwa, orodha hukunjwa kuwa `sh` moja na zana chache za faili; swichi iko chini ya “Utekelezaji”.",
+                "Modeli hupata `sh` moja na zana tatu za faili kila wakati; kila zana ya seva huitwa kama amri ndani ya hati (`mcp call <tool>`).",
                 "Kikomo cha hatua za zana kinaweza pia kupunguzwa."
               ]
             }

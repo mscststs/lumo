@@ -574,7 +574,7 @@
         "networkMonitor": "Monitor sieci",
         "networkMonitorDesc": "Monitorowanie żądań sieciowych, blokowanie adresów URL, przekierowania i modyfikowanie nagłówków",
         "devtoolsAdvanced": "Zaawansowane DevTools",
-        "devtoolsAdvancedDesc": "Symulacja rzeczywistego wejścia, drzewo dostępności, zrzuty całej strony, emulacja urządzeń",
+        "devtoolsAdvancedDesc": "Symulacja rzeczywistego wejścia, emulacja urządzeń, komunikaty konsoli",
         "file": "Menedżer plików",
         "fileDesc": "Odczyt, zapis, edycja i podgląd plików przechowywanych w rozszerzeniu"
       },

@@ -56,8 +56,8 @@ describe('scratch files', () => {
     const removed = await fileStorage.pruneTempFiles(-1);
     expect(removed.sort()).toEqual(['tmp/nested/deep.txt', 'tmp/old.txt']);
     expect((await fileStorage.listFiles()).map((file) => file.name)).toEqual(['keep.md']);
-    // An empty `tmp/` record would otherwise keep appearing in `file_list` and
-    // in backup directory indexes.
+    // An empty `tmp/` record would otherwise keep appearing in the shell's
+    // `ls /` and in backup directory indexes.
     expect((await fileStorage.listDirectories()).map((record) => record.path)).toEqual([]);
   });
 

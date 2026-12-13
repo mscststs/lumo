@@ -1,10 +1,11 @@
 /**
  * The capability index — what this browser can do, in one screen.
  *
- * Programmatic mode exposes four tools, so the model's only map of the browser
- * is the system prompt. Without a map every conversation spends two or three
- * steps on `mcp list` → `mcp tools <server>` → `mcp describe <tool>`
- * before it can open a tab, and pays that again on the next conversation.
+ * The tool surface is four tools (`sh` plus three file tools), so the model's
+ * only map of the browser is the system prompt. Without a map every conversation
+ * spends two or three steps on `mcp list` → `mcp tools <server>` →
+ * `mcp describe <tool>` before it can open a tab, and pays that again on the
+ * next conversation.
  *
  * Two layers, deliberately:
  *
@@ -19,7 +20,7 @@
  *    silent cap here is what made a page with tools look empty to the model.
  *
  * Schemas stay out: `mcp describe <tool>` prints one on demand. The
- * index costs ~350 tokens where all 31 built-in schemas cost more than ten
+ * index costs ~350 tokens where all 27 built-in schemas cost more than ten
  * thousand, which is the line `mcp-command.ts` originally drew — the mistake was
  * dropping tool *names* along with the schemas.
  *
@@ -32,6 +33,7 @@
  */
 
 import { mcpRegistry } from './registry';
+import { BUILTIN_CATALOG, BUILTIN_SERVER_IDS } from './builtin-catalog';
 import type { McpServerState } from './types';
 
 /** One-line, length-bounded page title for a prompt row. */
@@ -40,85 +42,19 @@ function oneLine(value: string, max = 80): string {
   return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
-interface BuiltinToolSpec {
-  name: string;
-  /** What the tool is for, when its name alone would not settle it. */
-  note?: string;
-}
-
 /**
- * The built-in servers, as data rather than prose.
+ * The built-in half, read from `builtin-catalog.ts`.
  *
- * `tests/prompt-injection.test.ts` compares this list with each server's live
- * `getAITools()`, so a renamed or added tool fails the suite instead of quietly
- * disappearing from the prompt.
+ * Rows are data rather than prose: adding a tool there is one row, and the
+ * settings page (`describeTools`), `mcp describe` and this index all follow it.
  */
-const BUILTIN_SERVERS: ReadonlyArray<{ id: string; tools: readonly BuiltinToolSpec[] }> = [
-  {
-    id: 'browser',
-    tools: [
-      { name: 'browser_tabs', note: 'list/create/close/update/move/group' },
-      { name: 'browser_navigate', note: 'goto/back/forward' },
-      { name: 'browser_windows' },
-      { name: 'browser_bookmarks' },
-      { name: 'browser_history' },
-      { name: 'browser_cookies' },
-      { name: 'browser_downloads' },
-    ],
-  },
-  {
-    id: 'page-interact',
-    tools: [
-      { name: 'page_read', note: 'page as markdown' },
-      { name: 'page_snapshot', note: 'accessibility tree with refs' },
-      { name: 'page_click' },
-      { name: 'page_fill' },
-      { name: 'page_keyboard' },
-      { name: 'page_wait' },
-      { name: 'page_evaluate' },
-      { name: 'page_screenshot' },
-      { name: 'page_list_frames' },
-    ],
-  },
-  {
-    id: 'file',
-    tools: [
-      { name: 'file_read' },
-      { name: 'file_write' },
-      { name: 'file_edit' },
-      { name: 'file_patch' },
-      { name: 'file_list' },
-      { name: 'file_move' },
-      { name: 'file_delete' },
-      { name: 'file_open_preview' },
-      { name: 'file_download' },
-    ],
-  },
-  {
-    id: 'network-monitor',
-    tools: [
-      { name: 'network_requests', note: 'list/get/clear' },
-      { name: 'network_rules', note: 'block/redirect/headers' },
-    ],
-  },
-  {
-    id: 'devtools-advanced',
-    tools: [
-      { name: 'debug_session', note: 'attach/detach' },
-      { name: 'debug_input' },
-      { name: 'debug_emulate' },
-      { name: 'debug_console' },
-    ],
-  },
-];
-
 function renderBuiltinSection(): string {
-  const rows = BUILTIN_SERVERS.map(
-    (server) =>
-      `${server.id} — ${server.tools
-        .map((tool) => (tool.note ? `${tool.name} (${tool.note})` : tool.name))
-        .join(', ')}`,
-  );
+  const rows = BUILTIN_SERVER_IDS.map((id) => {
+    const tools = BUILTIN_CATALOG[id].tools.map((tool) =>
+      tool.note ? `${tool.name} (${tool.note})` : tool.name,
+    );
+    return `${id} — ${tools.join(', ')}`;
+  });
 
   return [
     '## Capabilities',
@@ -143,7 +79,7 @@ export const CAPABILITY_INDEX_SKELETON = renderBuiltinSection();
 /** Tool names the skeleton covers, per built-in server id. */
 export const BUILTIN_SKELETON_TOOLS: Readonly<Record<string, readonly string[]>> =
   Object.fromEntries(
-    BUILTIN_SERVERS.map((server) => [server.id, server.tools.map((tool) => tool.name)]),
+    BUILTIN_SERVER_IDS.map((id) => [id, BUILTIN_CATALOG[id].tools.map((tool) => tool.name)]),
   );
 
 function formatServerRow(state: McpServerState): string {

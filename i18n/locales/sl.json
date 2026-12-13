@@ -574,7 +574,7 @@
         "networkMonitor": "Omrežni monitor",
         "networkMonitorDesc": "Spremljanje omrežnih zahtev, blokiranje URL-jev, preusmeritve in spreminjanje glav",
         "devtoolsAdvanced": "Napredni DevTools",
-        "devtoolsAdvancedDesc": "Simulacija resničnega vnosa, drevo dostopnosti, posnetki celotne strani, emulacija naprav",
+        "devtoolsAdvancedDesc": "Simulacija resničnega vnosa, emulacija naprav, sporočila konzole",
         "file": "Upravitelj datotek",
         "fileDesc": "Branje, pisanje, urejanje in predogled datotek, shranjenih v razširitvi"
       },

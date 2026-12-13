@@ -570,7 +570,7 @@
         "networkMonitor": "Netværksmonitor",
         "networkMonitorDesc": "Overvågning af netværksanmodninger, URL-blokering, omdirigeringer og headermodifikation",
         "devtoolsAdvanced": "Avancerede DevTools",
-        "devtoolsAdvancedDesc": "Simulering af rigtigt input, tilgængelighedstræ, skærmbilleder af hele sider, enhedsemulering",
+        "devtoolsAdvancedDesc": "Simulering af rigtigt input, enhedsemulering, konsolmeddelelser",
         "file": "Filhåndtering",
         "fileDesc": "Læs, skriv, rediger og forhåndsvis filer, der er gemt i udvidelsen"
       },

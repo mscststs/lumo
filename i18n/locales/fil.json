@@ -570,7 +570,7 @@
         "networkMonitor": "Monitor ng network",
         "networkMonitorDesc": "Pagsubaybay sa network request, pag-block ng URL, redirect at pagbabago ng header",
         "devtoolsAdvanced": "Advanced na DevTools",
-        "devtoolsAdvancedDesc": "Simulasyon ng tunay na input, accessibility tree, full-page screenshot, device emulation",
+        "devtoolsAdvancedDesc": "Simulasyon ng tunay na input, device emulation, mga mensahe ng console",
         "file": "Tagapamahala ng file",
         "fileDesc": "Magbasa, magsulat, mag-edit at mag-preview ng mga file na nakaimbak sa extension"
       },

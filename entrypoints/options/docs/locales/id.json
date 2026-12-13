@@ -587,7 +587,7 @@
                 ],
                 [
                   "DevTools lanjutan",
-                  "Simulasi input nyata, pohon aksesibilitas, tangkapan layar halaman penuh, emulasi perangkat dan jaringan"
+                  "Simulasi input nyata, emulasi perangkat dan jaringan, pesan konsol"
                 ],
                 [
                   "Manajer berkas",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Matikan server yang tidak dipakai; lebih sedikit alat mengurangi kemungkinan model memilih alat yang salah.",
-                "Saat alat programatik aktif, daftarnya menyusut menjadi satu `sh` dan beberapa alat berkas; sakelarnya ada di “Eksekusi”.",
+                "Model selalu mendapat satu `sh` dan tiga alat berkas; setiap alat server dipanggil sebagai perintah di dalam skrip (`mcp call <tool>`).",
                 "Batas langkah alat juga dapat diturunkan."
               ]
             }

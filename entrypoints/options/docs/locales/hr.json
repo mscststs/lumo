@@ -587,7 +587,7 @@
                 ],
                 [
                   "Napredno otklanjanje pogrešaka",
-                  "Simulirani unos, stablo pristupačnosti, snimke cijele stranice, emulacija uređaja i mreže"
+                  "Simulirani unos, emulacija uređaja i mreže, poruke konzole"
                 ],
                 [
                   "Upravitelj datoteka",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Isključite poslužitelje koje ne koristite; manje alata smanjuje vjerojatnost da model odabere pogrešan.",
-                "Kad su uključeni programski alati, popis se svodi na jedan `sh` i nekoliko alata za datoteke; prekidač je pod „Izvršavanje”.",
+                "Model uvijek dobiva jedan `sh` i tri alata za datoteke; svaki alat poslužitelja poziva se kao naredba unutar skripte (`mcp call <tool>`).",
                 "Ograničenje koraka alata također se može smanjiti."
               ]
             }

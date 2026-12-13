@@ -570,7 +570,7 @@
         "networkMonitor": "Nätverksmonitor",
         "networkMonitorDesc": "Övervakning av nätverksbegäranden, URL-blockering, omdirigeringar och rubrikändringar",
         "devtoolsAdvanced": "Avancerade DevTools",
-        "devtoolsAdvancedDesc": "Simulering av riktig inmatning, tillgänglighetsträd, skärmbilder av hela sidor, enhetsemulering",
+        "devtoolsAdvancedDesc": "Simulering av riktig inmatning, enhetsemulering, konsolmeddelanden",
         "file": "Filhanterare",
         "fileDesc": "Läs, skriv, redigera och förhandsgranska filer som lagras i tillägget"
       },

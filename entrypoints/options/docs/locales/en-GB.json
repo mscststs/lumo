@@ -587,7 +587,7 @@
                 ],
                 [
                   "Advanced debugging",
-                  "Simulated input, accessibility tree, full-page screenshots, device and network emulation"
+                  "Simulated input, device and network emulation, console messages"
                 ],
                 [
                   "File manager",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Turn off servers you are not using; fewer tools reduce the chance of the model choosing the wrong one.",
-                "With programmatic tools enabled the list collapses into one `sh` and a few file tools; the switch is under “Execution”.",
+                "The model always gets one `sh` and three file tools; every server tool is a command inside the script (`mcp call <tool>`).",
                 "The tool step limit can also be lowered."
               ]
             }

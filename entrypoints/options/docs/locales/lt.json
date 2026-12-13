@@ -587,7 +587,7 @@
                 ],
                 [
                   "Išplėstinis derinimas",
-                  "Imituojama įvestis, prieinamumo medis, viso puslapio ekrano kopijos, įrenginio ir tinklo emuliavimas"
+                  "Imituojama įvestis, įrenginio ir tinklo emuliavimas, konsolės pranešimai"
                 ],
                 [
                   "Failų tvarkyklė",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Išjunkite nenaudojamus serverius; mažiau įrankių sumažina tikimybę, kad modelis pasirinks netinkamą.",
-                "Įjungus programinius įrankius sąrašas sutraukiamas į vieną `sh` ir kelis failų įrankius; jungiklis yra skiltyje „Vykdymas“.",
+                "Modelis visada gauna vieną `sh` ir tris failų įrankius; kiekvienas serverio įrankis kviečiamas kaip komanda scenarijuje (`mcp call <tool>`).",
                 "Įrankių žingsnių limitą taip pat galima sumažinti."
               ]
             }

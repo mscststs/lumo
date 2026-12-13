@@ -587,7 +587,7 @@
                 ],
                 [
                   "DevTools avançado",
-                  "Entrada simulada, árvore de acessibilidade, capturas de página inteira, emulação de dispositivo e de rede"
+                  "Entrada simulada, emulação de dispositivo e de rede, mensagens do console"
                 ],
                 [
                   "Gestor de ficheiros",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Desative os servidores que não usa; menos ferramentas reduzem a probabilidade de o modelo escolher a errada.",
-                "Com as ferramentas programáticas ativadas, a lista reduz-se a um `sh` e a algumas ferramentas de ficheiros; o interruptor está em «Execução».",
+                "O modelo recebe sempre um `sh` e três ferramentas de ficheiros; cada ferramenta de servidor é chamada como comando dentro do script (`mcp call <tool>`).",
                 "O limite de etapas de ferramentas também pode ser baixado."
               ]
             }

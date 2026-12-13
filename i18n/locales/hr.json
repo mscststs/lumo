@@ -572,7 +572,7 @@
         "networkMonitor": "Mrežni monitor",
         "networkMonitorDesc": "Praćenje mrežnih zahtjeva, blokiranje URL-ova, preusmjeravanja i izmjena zaglavlja",
         "devtoolsAdvanced": "Napredni DevTools",
-        "devtoolsAdvancedDesc": "Simulacija stvarnog unosa, stablo pristupačnosti, snimke cijele stranice, emulacija uređaja",
+        "devtoolsAdvancedDesc": "Simulacija stvarnog unosa, emulacija uređaja, poruke konzole",
         "file": "Upravitelj datoteka",
         "fileDesc": "Čitanje, pisanje, uređivanje i pregled datoteka pohranjenih u proširenju"
       },

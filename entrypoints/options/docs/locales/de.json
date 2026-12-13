@@ -587,7 +587,7 @@
                 ],
                 [
                   "Erweitertes Debugging",
-                  "Simulierte Eingaben, Barrierefreiheitsbaum, Vollbild-Screenshots, Geräte- und Netzwerkemulation"
+                  "Simulierte Eingaben, Geräte- und Netzwerkemulation, Konsolenmeldungen"
                 ],
                 [
                   "Dateiverwaltung",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Ungenutzte Server abschalten; weniger Werkzeuge verringern die Chance, dass das Modell das falsche wählt.",
-                "Mit aktivierten programmatischen Werkzeugen schrumpft die Liste auf ein `sh` und wenige Dateiwerkzeuge; der Schalter steht unter „Ausführung“.",
+                "Das Modell bekommt immer ein `sh` und drei Dateiwerkzeuge; jedes Server-Werkzeug wird als Befehl im Skript aufgerufen (`mcp call <tool>`).",
                 "Das Limit für Werkzeugschritte lässt sich ebenfalls senken."
               ]
             }

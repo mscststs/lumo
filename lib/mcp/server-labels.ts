@@ -7,23 +7,23 @@
  * so the `options.mcp.builtinServers.*` translations were dead keys — nothing
  * ever read them, and the server list stayed English under a Chinese UI.
  *
- * This maps a server id to its translation key. The ids are kebab-case
- * (`page-interact`) while the keys are camelCase (`pageInteract`), which is why
- * a lookup table is needed rather than a string transform: an implicit
- * convention here would silently fall back to English the first time an id and a
- * key disagreed, which is exactly the failure being fixed.
+ * This file is the id -> translation-key lookup; the keys themselves are stated
+ * beside each server in `builtin-catalog.ts`.
  */
 
+import { BUILTIN_CATALOG, BUILTIN_SERVER_IDS } from './builtin-catalog';
 import type { McpAuthFailureReason } from './oauth/types';
 
-/** Built-in server id -> `options.mcp.builtinServers` key. */
-const BUILTIN_LABEL_KEYS: Record<string, string> = {
-  browser: 'browser',
-  'page-interact': 'pageInteract',
-  'network-monitor': 'networkMonitor',
-  'devtools-advanced': 'devtoolsAdvanced',
-  file: 'file',
-};
+/**
+ * Built-in server id -> `options.mcp.builtinServers` key.
+ *
+ * The mapping lives with the server's identity in `builtin-catalog.ts` so a
+ * renamed id cannot keep a stale key: an unrecognized id falls back to the
+ * server's English name, which looks like working software in every language.
+ */
+const BUILTIN_LABEL_KEYS: Record<string, string> = Object.fromEntries(
+  BUILTIN_SERVER_IDS.map((id) => [id, BUILTIN_CATALOG[id].labelKey]),
+);
 
 /** Minimal shape needed to label a server; matches `McpServerInfo`. */
 interface LabelableServer {
@@ -55,7 +55,7 @@ export function serverDisplayDescription(t: Translate, info: LabelableServer): s
 }
 
 /** Ids of the built-in servers that carry translations, for contract tests. */
-export const LOCALIZED_BUILTIN_SERVER_IDS = Object.keys(BUILTIN_LABEL_KEYS);
+export const LOCALIZED_BUILTIN_SERVER_IDS = [...BUILTIN_SERVER_IDS];
 
 /**
  * Authorization failure reason -> translation key.

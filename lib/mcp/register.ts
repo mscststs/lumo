@@ -13,6 +13,7 @@
  */
 
 import { mcpRegistry } from './registry';
+import { BUILTIN_SERVER_IDS, type BuiltinServerId } from './builtin-catalog';
 import { BrowserMcpServer } from './servers/browser';
 import { PageInteractMcpServer } from './servers/page-interact';
 import { NetworkMonitorMcpServer } from './servers/network-monitor';
@@ -37,20 +38,25 @@ import { deleteCredentials, normalizeOAuthCredentials } from './oauth';
 import type { IMcpServer, McpHttpServerConfig, McpExternalServerConfig, McpSettings } from './types';
 
 /**
- * Built-in servers, keyed by id so a second pass cannot register a duplicate.
+ * One factory per built-in server.
+ *
+ * The id set and its order come from `builtin-catalog.ts`; typing the record on
+ * `BuiltinServerId` is what makes a new catalog entry a compile error until it
+ * has a constructor here, instead of a server that exists in the prompt and not
+ * in the registry.
  *
  * Every trusted context needs its own registry: tools execute in whichever
  * context runs the chat, so the tool definitions must exist there. Only the shared
  * *state* is centralised, via `session-store`; the event listeners that produce it
  * are registered once in the background by `registerMcpCollectors`.
  */
-const BUILTIN_SERVERS: ReadonlyArray<readonly [string, () => IMcpServer]> = [
-  ['browser', () => new BrowserMcpServer()],
-  ['page-interact', () => new PageInteractMcpServer()],
-  ['network-monitor', () => new NetworkMonitorMcpServer()],
-  ['devtools-advanced', () => new DevToolsAdvancedMcpServer()],
-  ['file', () => new FileMcpServer()],
-];
+const BUILTIN_FACTORIES: Readonly<Record<BuiltinServerId, () => IMcpServer>> = {
+  browser: () => new BrowserMcpServer(),
+  'page-interact': () => new PageInteractMcpServer(),
+  'network-monitor': () => new NetworkMonitorMcpServer(),
+  'devtools-advanced': () => new DevToolsAdvancedMcpServer(),
+  file: () => new FileMcpServer(),
+};
 
 /** The one registration pass per context, so concurrent callers share it. */
 let registration: Promise<void> | undefined;
@@ -97,8 +103,8 @@ async function registerAll(): Promise<void> {
     // stored tool calls and the capability index see the identical surface.
     applyBrokeredCatalog(mcpRegistry, await source());
   } else {
-    for (const [id, create] of BUILTIN_SERVERS) {
-      if (!mcpRegistry.getServer(id)) mcpRegistry.register(create());
+    for (const id of BUILTIN_SERVER_IDS) {
+      if (!mcpRegistry.getServer(id)) mcpRegistry.register(BUILTIN_FACTORIES[id]());
     }
   }
 

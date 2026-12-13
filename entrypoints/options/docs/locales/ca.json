@@ -587,7 +587,7 @@
                 ],
                 [
                   "Depuració avançada",
-                  "Entrada simulada, arbre d'accessibilitat, captures de pàgina completa, emulació de dispositiu i de xarxa"
+                  "Entrada simulada, emulació de dispositiu i de xarxa, missatges de la consola"
                 ],
                 [
                   "Gestor de fitxers",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Desactiva els servidors que no utilitzes; menys eines redueixen la possibilitat que el model en triï una d'incorrecta.",
-                "Amb les eines programàtiques activades, la llista es redueix a un `sh` i unes quantes eines de fitxers; l'interruptor és a «Execució».",
+                "El model sempre rep un `sh` i tres eines de fitxers; cada eina de servidor s’invoca com una ordre dins de l’script (`mcp call <tool>`).",
                 "També es pot reduir el límit de passos d'eines."
               ]
             }

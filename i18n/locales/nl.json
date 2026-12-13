@@ -570,7 +570,7 @@
         "networkMonitor": "Netwerkmonitor",
         "networkMonitorDesc": "Netwerkverzoeken volgen, URL's blokkeren, omleidingen en headers wijzigen",
         "devtoolsAdvanced": "Geavanceerde DevTools",
-        "devtoolsAdvancedDesc": "Echte invoersimulatie, toegankelijkheidsboom, schermafbeeldingen van volledige pagina, apparaatemulatie",
+        "devtoolsAdvancedDesc": "Echte invoersimulatie, apparaatemulatie, consoleberichten",
         "file": "Bestandsbeheer",
         "fileDesc": "Bestanden in de extensie lezen, schrijven, bewerken en bekijken"
       },

@@ -587,7 +587,7 @@
                 ],
                 [
                   "Fejlett hibakeresés",
-                  "Szimulált bevitel, kisegítő lehetőségek fája, teljes oldalas képernyőképek, eszköz- és hálózatemuláció"
+                  "Szimulált bevitel, eszköz- és hálózatemuláció, konzolüzenetek"
                 ],
                 [
                   "Fájlkezelő",
@@ -636,7 +636,7 @@
               "kind": "list",
               "items": [
                 "Kapcsolja ki a nem használt szervereket; kevesebb eszköz mellett ritkábban választ a modell rosszat.",
-                "Programozott eszközök engedélyezésekor a lista egyetlen `sh`-ra és néhány fájlkezelő eszközre szűkül; a kapcsoló a „Végrehajtás” alatt van.",
+                "A modell mindig egy `sh`-t és három fájlkezelő eszközt kap; minden kiszolgálói eszköz a szkriptben parancsként hívható (`mcp call <tool>`).",
                 "Az eszközlépés-korlát is csökkenthető."
               ]
             }
