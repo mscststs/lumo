@@ -22,32 +22,21 @@ import {
   removePanel,
   visualSequence,
 } from '@/lib/platform/panel-order';
+import {
+  DIVIDER_WIDTH,
+  MIN_PANEL_WIDTH,
+  availablePanelWidth,
+  computeMaxPanels,
+  panelsTooNarrow,
+  type MaxPanels,
+} from '@/lib/platform/panel-columns';
 import { routeQuickAction, type PanelRoutingState } from '@/lib/prompt/quick-action-routing';
 import { usePanelDrag } from '@/components/chat/usePanelDrag';
 import { usePanelScope } from '@/lib/hooks/use-panel-scope';
 import type { UISettings } from '@/types';
 
-/** Minimum width for each panel in pixels */
-const MIN_PANEL_WIDTH = 360;
-/** Width threshold to allow 2 panels */
-const THRESHOLD_2_PANELS = 750;
-/** Width threshold to allow 3 panels */
-const THRESHOLD_3_PANELS = 1150;
-/** Width of the draggable divider between two panels, in pixels */
-const DIVIDER_WIDTH = 8;
-
 /** Duration for panel width transitions (ms) */
 const TRANSITION_DURATION_MS = 300;
-
-function computeMaxPanels(containerWidth: number, userMax: 1 | 2 | 3): number {
-  let allowed = 1;
-  if (containerWidth >= THRESHOLD_3_PANELS) {
-    allowed = 3;
-  } else if (containerWidth >= THRESHOLD_2_PANELS) {
-    allowed = 2;
-  }
-  return Math.min(allowed, userMax);
-}
 
 /**
  * SplitView manages multiple ChatPanels side by side with draggable dividers.
@@ -118,7 +107,7 @@ export function SplitView() {
   scopeRef.current = scope;
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(0);
-  const [maxSplitPanels, setMaxSplitPanels] = useState<1 | 2 | 3>(1);
+  const [maxSplitPanels, setMaxSplitPanels] = useState<MaxPanels>(1);
 
   /**
    * The panels the user has open, left to right. Persisted; changed only by
@@ -391,19 +380,12 @@ export function SplitView() {
   }, [visibleOrder, isLayoutRestored, scopeId]);
 
   // Ensure panels respect minimum width
-  const availableWidth = containerWidth - (visibleCount - 1) * DIVIDER_WIDTH;
+  const availableWidth = availablePanelWidth(containerWidth, visibleCount);
   useEffect(() => {
-    if (containerWidth <= 0 || visibleCount <= 1) return;
-    const avail = containerWidth - (visibleCount - 1) * DIVIDER_WIDTH;
-    if (avail <= 0) return;
-
-    const tooNarrow = visibleOrder.some(
-      (slot) => (ratios[slot] ?? 1 / visibleCount) * avail < MIN_PANEL_WIDTH,
-    );
-    if (tooNarrow) {
+    if (panelsTooNarrow(visibleOrder, ratios, containerWidth)) {
       setRatios(equalRatios(visibleOrder));
     }
-  }, [containerWidth, visibleCount, visibleOrder, ratios]);
+  }, [containerWidth, visibleOrder, ratios]);
 
   // ─── Split / Close / Reorder actions ──────────────────────────────────────
 
@@ -533,7 +515,7 @@ export function SplitView() {
     if (draggingDivider === null) return;
 
     const handlePointerMove = (e: PointerEvent) => {
-      const avail = containerWidth - (visibleCount - 1) * DIVIDER_WIDTH;
+      const avail = availablePanelWidth(containerWidth, visibleCount);
       if (avail <= 0) return;
 
       // The divider sits between two positions; resolve them to slots, since
