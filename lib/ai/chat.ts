@@ -33,7 +33,7 @@ import {
 } from '@/lib/ai/prompt-images';
 import { toolImagePlacement } from '@/lib/ai/wire-profile';
 import { mcpRegistry } from '@/lib/mcp';
-import { buildProgrammaticToolSet } from '@/lib/shell/tool';
+import { buildShellToolSet } from '@/lib/shell/tool';
 import type { ShellEngine } from '@/lib/shell/engine';
 import { buildConversionToolSet } from '@/lib/tools/catalog';
 import { DEFAULT_MAX_STEPS } from '@/lib/settings/max-steps';
@@ -352,7 +352,7 @@ export async function chatStream({
     // The shell is the tool surface: four tools instead of one per capability,
     // with every MCP server reachable through `mcp` inside `sh`.
     const tools: ToolSet = enableTools
-      ? buildProgrammaticToolSet(
+      ? buildShellToolSet(
           allTools,
           {
             ...(conversationId ? { conversationId } : {}),

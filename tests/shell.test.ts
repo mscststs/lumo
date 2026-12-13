@@ -17,7 +17,7 @@ import { mcpRegistry } from '@/lib/mcp/registry';
 import type { IMcpServer, McpServerStatus, AnyTool, ToolOutputs } from '@/lib/mcp/types';
 import { LumoFileSystem } from '@/lib/shell/vfs';
 import { createMcpCommand } from '@/lib/shell/mcp-command';
-import { createShellTool, buildProgrammaticToolSet } from '@/lib/shell/tool';
+import { createShellTool, buildShellToolSet } from '@/lib/shell/tool';
 
 const testServerId = 'shell-test';
 
@@ -680,12 +680,12 @@ describe('the shell tool set', () => {
       browser_tabs: { description: 'tabs' },
     } as never;
 
-    const tools = buildProgrammaticToolSet(allTools, { conversationId: 'conv-1' });
+    const tools = buildShellToolSet(allTools, { conversationId: 'conv-1' });
     expect(Object.keys(tools).sort()).toEqual(['file_edit', 'file_read', 'file_write', 'sh']);
   });
 
   it('omits a file tool that the registry did not provide', () => {
-    const tools = buildProgrammaticToolSet({ file_read: { description: 'read' } } as never);
+    const tools = buildShellToolSet({ file_read: { description: 'read' } } as never);
     expect(Object.keys(tools).sort()).toEqual(['file_read', 'sh']);
   });
 });

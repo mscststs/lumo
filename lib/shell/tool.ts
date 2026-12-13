@@ -56,7 +56,7 @@ export type { ShellResult } from './runtime/execute';
  * to connect the file server cannot advertise a tool with no executor; `sh` is
  * always present because it is built here, not discovered.
  */
-export function buildProgrammaticToolSet(
+export function buildShellToolSet(
   allTools: ToolSet,
   context: ShellToolContext = {},
   engine: ShellEngine = 'just-bash',

@@ -34,8 +34,8 @@ import { formatRuntimeContext, formatTimestamp } from '@/lib/prompt/runtime-cont
 import { findToolAcrossServers } from '@/lib/tools/resolve';
 
 /**
- * Programmatic mode adds this much text to every request (system sections plus
- * the `sh` description, which also travels as a tool schema).
+ * The shell tool surface adds this much text to every request (system sections
+ * plus the `sh` description, which also travels as a tool schema).
  *
  * A ceiling, not a target: it exists so a future paragraph is a decision instead
  * of an accident. The page-tool preference rule lives in the `## Rules` section
