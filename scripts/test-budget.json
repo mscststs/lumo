@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 49173,
+    "lines": 48864,
     "files": 256,
-    "cases": 2605
+    "cases": 2571
   },
   "files": {
     "about-page.test.tsx": {
@@ -282,12 +282,12 @@
       "cases": 11
     },
     "file-edit-tools.test.ts": {
-      "lines": 223,
-      "cases": 17
+      "lines": 174,
+      "cases": 11
     },
     "file-edit.test.ts": {
-      "lines": 299,
-      "cases": 34
+      "lines": 109,
+      "cases": 12
     },
     "file-entries.test.ts": {
       "lines": 178,
@@ -386,7 +386,7 @@
       "cases": 2
     },
     "last-request.test.ts": {
-      "lines": 125,
+      "lines": 124,
       "cases": 8
     },
     "library-view.test.ts": {
@@ -554,20 +554,20 @@
       "cases": 2
     },
     "options-docs-groups.test.ts": {
-      "lines": 64,
-      "cases": 5
+      "lines": 44,
+      "cases": 3
     },
     "options-docs-i18n.test.tsx": {
       "lines": 76,
       "cases": 4
     },
     "options-docs-page.test.tsx": {
-      "lines": 145,
-      "cases": 7
+      "lines": 121,
+      "cases": 5
     },
     "options-execution-page.test.tsx": {
-      "lines": 285,
-      "cases": 12
+      "lines": 273,
+      "cases": 11
     },
     "options-model-reorder.test.ts": {
       "lines": 116,
@@ -714,8 +714,8 @@
       "cases": 31
     },
     "prompt-injection.test.ts": {
-      "lines": 381,
-      "cases": 24
+      "lines": 368,
+      "cases": 23
     },
     "prompt-size.test.ts": {
       "lines": 144,
