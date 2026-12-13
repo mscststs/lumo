@@ -174,14 +174,23 @@ function wrapperFor(container: HTMLElement, slot: number): HTMLElement {
   return container.querySelector(`[data-panel-column="${slot}"]`) as HTMLElement;
 }
 
-/** Visual position of each *column*, read from CSS `order`. */
-function visualOrder(container: HTMLElement): Record<number, number> {
-  const out: Record<number, number> = {};
-  for (const el of container.querySelectorAll('[data-panel-column]')) {
-    const slot = Number(el.getAttribute('data-panel-column'));
-    out[slot] = Number((el as HTMLElement).style.order);
-  }
-  return out;
+/**
+ * The slots in the left-to-right sequence the browser would actually paint them.
+ *
+ * The raw `order` values are not the contract: ranks are sparse and only their
+ * relative order matters, and when two wrappers share a value flexbox falls back
+ * to DOM order — which is fixed to ascending slot, so a tie silently paints by
+ * slot id instead of by position.
+ */
+function paintOrder(container: HTMLElement): number[] {
+  return [...container.querySelectorAll('[data-panel-column]')]
+    .map((el, domIndex) => ({
+      slot: Number(el.getAttribute('data-panel-column')),
+      order: Number((el as HTMLElement).style.order),
+      domIndex,
+    }))
+    .sort((a, b) => a.order - b.order || a.domIndex - b.domIndex)
+    .map((entry) => entry.slot);
 }
 
 /**
@@ -245,12 +254,12 @@ describe('dragging a panel to a new position', () => {
 
   it('expresses the new arrangement through CSS order alone', async () => {
     const { container } = await renderSplitView();
-    expect(visualOrder(container)).toEqual({ 2: 0, 1: 1, 0: 2 });
+    expect(paintOrder(container)).toEqual([2, 1, 0]);
 
     await dragPanel(container, 2, 250);
 
     // Slot 2 and slot 1 have swapped places visually...
-    expect(visualOrder(container)).toEqual({ 1: 0, 2: 1, 0: 2 });
+    expect(paintOrder(container)).toEqual([1, 2, 0]);
     // ...while the DOM is still in slot order.
     expect(domSlotOrder(container)).toEqual([0, 1, 2]);
   });
@@ -272,7 +281,7 @@ describe('dragging a panel to a new position', () => {
     await dragPanel(container, 2, 40); // moved, but not past the neighbour midpoint
 
     expect(setLayout).not.toHaveBeenCalled();
-    expect(visualOrder(container)).toEqual({ 2: 0, 1: 1, 0: 2 });
+    expect(paintOrder(container)).toEqual([2, 1, 0]);
   });
 
   it('clears the drag transform on drop, so the panel does not stay offset', async () => {
@@ -310,7 +319,7 @@ describe('abandoning a drag', () => {
     await settle(20);
 
     expect(setLayout).not.toHaveBeenCalled();
-    expect(visualOrder(container)).toEqual({ 2: 0, 1: 1, 0: 2 });
+    expect(paintOrder(container)).toEqual([2, 1, 0]);
     expect(lastProps.get(2)?.isDragging).toBeFalsy();
   });
 
@@ -324,7 +333,7 @@ describe('abandoning a drag', () => {
     await settle(20);
 
     expect(setLayout).not.toHaveBeenCalled();
-    expect(visualOrder(container)).toEqual({ 2: 0, 1: 1, 0: 2 });
+    expect(paintOrder(container)).toEqual([2, 1, 0]);
   });
 });
 

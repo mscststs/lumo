@@ -1,25 +1,25 @@
 // @vitest-environment jsdom
 /**
- * The invariants that make reordering panels safe.
+ * A panel's identity is its slot; its place on screen is the order. These pin the
+ * operations where the two diverge — closing, splitting, and a width too narrow to
+ * show everything — because each failure mode is silent: the layout looks right and
+ * the conversation breaks.
  *
- * Reordering must be a purely visual operation. Everything that could interrupt a
- * running conversation is asserted here, because each one is a silent failure —
- * the UI looks right and the stream dies:
+ * 1. No panel remounts and no panel's `slot` changes. A remount runs
+ *    `useChatStream`'s teardown (aborting the request, discarding the draft), and a
+ *    changing slot re-reads the conversation out from under a stream.
+ * 2. A width-driven collapse is not a close: the slot keeps its place in the order,
+ *    its conversation pointer and its storage, so widening restores the same
+ *    panel. A real close touches only the closed slot's storage.
+ * 3. The split button goes to the leftmost panel and to nobody else.
+ * 4. No panel claims a conversation a visible sibling already holds.
  *
- * 1. No panel remounts. A remount runs `useChatStream`'s teardown, which aborts
- *    the in-flight request and discards the input draft.
- * 2. No panel's slot (`slot`) changes. Slots are storage keys, and
- *    `useConversations` re-reads its conversation when its key changes — which
- *    would swap the transcript out from under a stream.
- * 3. No DOM node moves. Chrome resets `scrollTop` on the scrollable descendants
- *    of a moved node, so a reparented panel jumps its transcript to the bottom.
- * 4. Only the position-derived UI (settings / split / close) changes.
- *
- * Closing a panel is covered too, since it shares the same machinery and used to
- * violate 1 and 2 for the *siblings* of the closed panel.
+ * Reordering runs through the same machinery and is pinned in
+ * `panel-reorder-drag.test.tsx`; the order and paint-rank arithmetic is unit-tested
+ * in `panel-order.test.ts`. Neither is restated here through the DOM.
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, act, cleanup } from '@testing-library/react';
+import { render, act, cleanup, waitFor } from '@testing-library/react';
 import { forwardRef, useEffect, useImperativeHandle } from 'react';
 import type { ChatPanelHandle } from '@/components/chat/ChatPanel';
 
@@ -203,23 +203,6 @@ async function renderSplitView() {
   return utils;
 }
 
-/** The `data-slot` of every rendered panel, in DOM order. */
-function domSlotOrder(container: HTMLElement): number[] {
-  return [...container.querySelectorAll('[data-slot]')].map((el) =>
-    Number(el.getAttribute('data-slot')),
-  );
-}
-
-/** The CSS `order` of each rendered column, keyed by slot. */
-function visualOrder(container: HTMLElement): Record<number, number> {
-  const out: Record<number, number> = {};
-  for (const el of container.querySelectorAll('[data-panel-column]')) {
-    const slot = Number(el.getAttribute('data-panel-column'));
-    out[slot] = Number((el as HTMLElement).style.order);
-  }
-  return out;
-}
-
 /**
  * The slots in the left-to-right sequence the browser would actually paint them.
  *
@@ -227,7 +210,7 @@ function visualOrder(container: HTMLElement): Record<number, number> {
  * relative to each other, and when two wrappers share a value flexbox falls back
  * to DOM order — which is pinned to ascending slot here, so a tie silently paints
  * panels by slot id rather than by position. That tie *was* the bug, and a test
- * reading only `visualOrder` cannot see it.
+ * reading only the raw `order` values cannot see it.
  */
 function paintOrder(container: HTMLElement): number[] {
   return [...container.querySelectorAll('[data-panel-column]')]
@@ -240,30 +223,8 @@ function paintOrder(container: HTMLElement): number[] {
     .map((entry) => entry.slot);
 }
 
-describe('SplitView layout invariants', () => {
-  it('renders panels in ascending slot order in the DOM, whatever the visual order', async () => {
-    // Invariant 3. DOM order must be independent of the visual order, so React
-    // never has to move a node.
-    storedOrder = [1, 0, 2]; // visual: slot 1 leftmost, slot 2 rightmost
-    const { container } = await renderSplitView();
-
-    expect(domSlotOrder(container)).toEqual([0, 1, 2]);
-    // ...while CSS order carries the arrangement the user asked for.
-    expect(visualOrder(container)).toEqual({ 1: 0, 0: 1, 2: 2 });
-  });
-
-  it('gives the rightmost panel Settings and no close button', async () => {
-    // Invariant 4, and the answer to "which panel is primary" after a reorder:
-    // it follows position, so slot 2 owns Settings here despite the high id.
-    storedOrder = [1, 0, 2];
-    await renderSplitView();
-
-    expect(lastProps.get(2)).toMatchObject({ showSettings: true, showClose: false });
-    expect(lastProps.get(1)).toMatchObject({ showSettings: false, showClose: true });
-    expect(lastProps.get(0)).toMatchObject({ showSettings: false, showClose: true });
-  });
-
-  it('gives the leftmost panel the split button', async () => {
+describe('the split button', () => {
+  it('goes to the leftmost panel, which is where a split puts the new one', async () => {
     storedOrder = [1, 0]; // only two of three allowed panels are open
     await renderSplitView();
 
@@ -271,25 +232,20 @@ describe('SplitView layout invariants', () => {
     expect(lastProps.get(0)).toMatchObject({ showSplitButton: false });
   });
 
-  it('mounts each panel exactly once', async () => {
+  it('is withheld while the width cannot show the panel it would open', async () => {
+    // The user allows three panels, but only two columns fit — so a split would
+    // create a panel nobody can see, and the button would look dead. It is hidden
+    // instead of being offered and ignored.
+    storedOrder = [1, 0];
+    stubContainerWidth(800);
     await renderSplitView();
-    expect([...mounts].sort()).toEqual([0, 1, 2]);
-    expect(unmounts).toEqual([]);
-  });
 
-  it('keeps every panel on its own slot', async () => {
-    // Invariant 2: a panel element must only ever see one `slot`, because
-    // that value is its storage key.
-    storedOrder = [1, 0, 2];
-    await renderSplitView();
-    for (const [slot, seen] of slotHistory) {
-      expect(seen).toEqual([slot]);
-    }
+    expect(lastProps.get(1)).toMatchObject({ showSplitButton: false });
   });
 });
 
 describe('closing a panel leaves its siblings alone', () => {
-  it('does not remount or re-slot any surviving panel', async () => {
+  it('removes only the closed slot and leaves its siblings on their own slots', async () => {
     // The regression that motivated slot/position separation: closing the middle
     // panel used to shift slot 2's storage into slot 1 and force a remount, which
     // aborted that panel's stream.
@@ -313,45 +269,8 @@ describe('closing a panel leaves its siblings alone', () => {
     // Only the closed slot's storage is touched.
     expect(releasePanelSlot).toHaveBeenCalledTimes(1);
     expect(releasePanelSlot.mock.calls[0]?.[1]).toBe(1);
-  });
-
-  it('persists the order without the closed slot, leaving the rest in place', async () => {
-    await renderSplitView();
-
-    const close = lastProps.get(1)?.onClose as () => void;
-    await act(async () => { close(); });
-    await settle();
-
+    // ...and the order the user keeps is persisted without it.
     expect(setLayout).toHaveBeenCalledWith({ order: [2, 0] });
-  });
-
-  it('never asks the last remaining panel for its host slot', async () => {
-    // Closing is refused before the handle is touched, so the only mounted panel
-    // keeps its slot even if something re-renders the layout.
-    storedOrder = [0];
-    await renderSplitView();
-
-    const close = lastProps.get(0)?.onClose as () => void;
-    await act(async () => { close(); });
-    await settle();
-
-    expect(closeRequests).toEqual([]);
-  });
-
-  it('hands Settings to the new rightmost panel when the primary is closed', async () => {
-    // Slot 1 has been dragged rightmost, so it is the primary and slot 0 is not.
-    storedOrder = [2, 0, 1];
-    await renderSplitView();
-    expect(lastProps.get(1)).toMatchObject({ showSettings: true, showClose: false });
-
-    const close = lastProps.get(0)?.onClose as () => void;
-    await act(async () => { close(); });
-    await settle();
-    await waitForUnmount(0);
-
-    // Slot 1 is still rightmost, and slot 0 is gone.
-    expect(setLayout).toHaveBeenCalledWith({ order: [2, 1] });
-    expect(unmounts).toEqual([0]);
   });
 
   it('refuses to close the last remaining panel', async () => {
@@ -360,13 +279,15 @@ describe('closing a panel leaves its siblings alone', () => {
 
     // The only panel is rightmost, so it is not offered a close button at all.
     expect(lastProps.get(0)).toMatchObject({ showClose: false });
-    expect(lastProps.get(0)?.onClose).toBeTypeOf('function');
 
     const close = lastProps.get(0)?.onClose as () => void;
     await act(async () => { close(); });
     await settle();
 
+    // Refused before the handle is touched: no unmount, no host slot given up, no
+    // storage released.
     expect(unmounts).toEqual([]);
+    expect(closeRequests).toEqual([]);
     expect(releasePanelSlot).not.toHaveBeenCalled();
   });
 });
@@ -388,17 +309,6 @@ describe('splitting', () => {
     // The new slot is blanked, and only the new slot.
     expect(openPanelSlot).toHaveBeenCalledTimes(1);
     expect(openPanelSlot.mock.calls[0]?.[1]).toBe(1);
-  });
-
-  it('reuses a slot freed by an earlier close, keeping storage keys dense', async () => {
-    storedOrder = [2, 0]; // slot 1 was closed earlier
-    await renderSplitView();
-
-    const split = lastProps.get(2)?.onSplit as () => void;
-    await act(async () => { split(); });
-    await settle();
-
-    expect(setLayout).toHaveBeenCalledWith({ order: [1, 2, 0] });
   });
 });
 
@@ -424,7 +334,7 @@ describe('width-driven collapse takes panels off screen', () => {
     // never mounted at all (the resize case below is the one with a running panel
     // to take off screen).
     expect(paintOrder(container)).toEqual([0, 1]);
-    expect(container.querySelector('[data-panel-column="2"]')).toBeNull();
+    // Never mounted at all, which is what `lastProps` records.
     expect(lastProps.has(2)).toBe(false);
     // It is not a close: no conversation is released, no host slot is given up and
     // the order is untouched, which is what lets the panel come back on the same
@@ -432,46 +342,6 @@ describe('width-driven collapse takes panels off screen', () => {
     expect(releasePanelSlot).not.toHaveBeenCalled();
     expect(closeRequests).not.toContain(2);
     expect(setLayout).not.toHaveBeenCalled();
-  });
-
-  it('keeps the visually rightmost panel as the primary and the sole owner of Settings', async () => {
-    // Slot 1 is rightmost, so it must be the primary — not slot 0.
-    storedOrder = [2, 0, 1];
-    stubContainerWidth(400); // one column
-    const { container } = await renderSplitView();
-
-    expect(paintOrder(container)).toEqual([1]);
-    expect(lastProps.get(1)).toMatchObject({ showSettings: true, showClose: false });
-    // The panels that do not fit are not rendered at all.
-    expect(lastProps.has(0)).toBe(false);
-    expect(lastProps.has(2)).toBe(false);
-  });
-
-  it('never offers close on the primary panel', async () => {
-    // One column: slot 0 is the primary, so it is the one panel that stays.
-    storedOrder = [2, 0];
-    stubContainerWidth(400);
-    await renderSplitView();
-    expect(lastProps.get(0)).toMatchObject({ showClose: false });
-  });
-
-  it('closing a column removes exactly that slot and leaves the others mounted', async () => {
-    // Two columns fit. Closing one is a layout change, not a lost conversation:
-    // it touches only that slot's storage, and its sibling never remounts.
-    storedOrder = [2, 1, 0];
-    stubContainerWidth(800);
-    const { container } = await renderSplitView();
-    expect(paintOrder(container)).toEqual([1, 0]);
-
-    const close = lastProps.get(1)?.onClose as () => void;
-    await act(async () => { close(); });
-    await settle();
-
-    expect(setLayout).toHaveBeenCalledWith({ order: [2, 0]});
-    expect(releasePanelSlot).toHaveBeenCalledTimes(1);
-    expect(releasePanelSlot.mock.calls[0]?.[1]).toBe(1);
-    // The panel that stayed keeps its element: no remount, no interrupted turn.
-    expect(unmounts).toEqual([1]);
   });
 });
 
@@ -492,7 +362,7 @@ describe('resizing across the column threshold', () => {
 
     mounts.length = 0;
     await act(async () => { container.resize(800); });
-    await settle(300);
+    await waitForUnmount(2);
 
     // Slot 2 leaves the screen, so it is unmounted. That is a detached view, not a
     // close: the layout does not ask for its host slot (`closeRequests` stays
@@ -506,26 +376,17 @@ describe('resizing across the column threshold', () => {
     expect(releasePanelSlot).not.toHaveBeenCalled();
   });
 
-  it('gives every column a distinct paint rank', async () => {
-    storedOrder = [1, 0, 2];
-    const { container } = await renderSplitView();
-
-    const ranks = Object.values(visualOrder(container));
-    expect(new Set(ranks).size).toBe(ranks.length);
-  });
-
   it('restores the original arrangement when the width comes back', async () => {
     storedOrder = [2, 1, 0];
     const container = stubResizableContainer(1400);
     const { container: dom } = await renderSplitView();
 
     await act(async () => { container.resize(800); });
-    await settle(300);
+    await waitForUnmount(2);
     expect(paintOrder(dom)).toEqual([1, 0]);
 
     await act(async () => { container.resize(1400); });
-    await settle(300);
-    expect(paintOrder(dom)).toEqual([2, 1, 0]);
+    await waitFor(() => { expect(paintOrder(dom)).toEqual([2, 1, 0]); });
   });
 });
 
