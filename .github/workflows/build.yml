@@ -5,55 +5,98 @@ on:
     branches: [main]
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+# A newer push replaces the run still in flight: its artifact and its verdict are
+# both for a commit nobody will ship. Cancelling is also what keeps a second push
+# from queuing behind the first (~3 minutes) before it can even start.
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
+jobs:
+  # Everything `tsc` and the scripts can decide, without running a browser or a
+  # kernel. Cheap, and it fails fastest on the mistakes that are most common.
+  gates:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
+      # The layering contract is a gate, not a document. `check:code` is the
+      # ratchet over function complexity, unnecessary exports, the design contract
+      # and the test budget; `i18n` checks that the locale bundles and the manual
+      # are complete before a build silently ships them.
+      - run: npm run check:deps
+      - run: npm run check:code
+      - run: npm run i18n:check
+      - run: npm run i18n:manifest -- --check
+      - run: npm run compile
 
-      - run: npm ci
+  # The suite is split by file across independent runners. Wall time is what this
+  # job costs, and it does not fall with more workers on one runner: ~56% of it is
+  # per-file scaffolding (jsdom environment + module graph), so throughput only
+  # grows with runners.
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: npm test -- --shard=${{ matrix.shard }}/3
 
-      # 实验性 Linux shell 的内核与基础镜像（unkernel 的 alpine.erofs）是发布资产，不入库。
-      # 镜像由 Alpine + 交叉安装的 GNU 工具包在构建时组装（而不是裁剪 Debian），
-      # 所以需要 erofs-utils（apk 交叉安装本身不需要 root，也不需要 qemu）。
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq erofs-utils
+  # The experimental Linux shell's kernel image (`alpine.erofs`) is a release
+  # asset, not a checked-in file: Alpine plus a cross-installed GNU toolchain are
+  # assembled at build time, so `erofs-utils` is needed only when the cache misses.
+  unkernel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+
       - uses: actions/cache@v4
+        id: unkernel
         with:
           path: |
             public/unkernel
             node_modules/.cache/unkernel
           key: unkernel-${{ hashFiles('scripts/vendor/unkernel.pins.json', 'scripts/vendor/unkernel-image.mjs', 'scripts/vendor-unkernel.mjs', 'scripts/vendor/asset-io.mjs') }}
+
+      - if: steps.unkernel.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq erofs-utils
+
       - run: npm run vendor:unkernel
       - run: npm run vendor:unkernel:check
-      # 组装出的镜像必须在 Node 24 + JSPI 的真实内核里启动并通过命令策略测试。
-      # `vitest.unkernel.config.ts` 给 fork 传入 --experimental-wasm-jspi，否则这套
-      # 集成测试会在 CI 里静默 skip。
+
+      # The assembled image must boot and pass its command policy inside the real
+      # kernel, on Node 24 with JSPI. `vitest.unkernel.config.ts` passes
+      # `--experimental-wasm-jspi` to the fork; without it this suite silently
+      # skips in CI.
       - run: npm run test:unkernel
 
-      # 语言包与 manifest 文案是构建输入：缺 key、占位符不一致或
-      # public/_locales 未重新生成时，先在这里失败，避免带着残缺本地化发布。
-      - run: npm run i18n:check
-      - run: npm run i18n:manifest -- --check
+  # The artifact is the product, so it is built on every push. `publish.yml`
+  # rebuilds it at tag time — this one is what a reviewer downloads.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
 
-      # The layering contract is a gate, not a document: `check:deps` holds the
-      # rules, `test` runs the whole suite (including `tests/architecture.test.ts`
-      # and `tests/code-health.test.ts`), and `compile` catches type errors that no
-      # test happens to exercise.
-      #
-      # `check:code` is also run directly: it is the ratchet that keeps function
-      # complexity and unnecessary exports from growing, and naming it here makes
-      # the failure appear as its own step instead of inside a failing test.
-      - run: npm run check:deps
-      - run: npm run check:code
-      - run: npm run compile
-      - run: npm test
+      # `public/unkernel` is part of the published artifact and is not in git, so
+      # the build needs the same vendored image the kernel job uses.
+      - uses: actions/cache@v4
+        id: unkernel
+        with:
+          path: |
+            public/unkernel
+            node_modules/.cache/unkernel
+          key: unkernel-${{ hashFiles('scripts/vendor/unkernel.pins.json', 'scripts/vendor/unkernel-image.mjs', 'scripts/vendor-unkernel.mjs', 'scripts/vendor/asset-io.mjs') }}
 
+      - if: steps.unkernel.outputs.cache-hit != 'true'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq erofs-utils
+
+      - run: npm run vendor:unkernel
       - run: npm run build
 
       # The worker's import closure must be static: Chrome rejects `import()` in a

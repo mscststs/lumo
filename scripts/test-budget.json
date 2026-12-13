@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 48864,
-    "files": 256,
-    "cases": 2571
+    "lines": 48744,
+    "files": 255,
+    "cases": 2563
   },
   "files": {
     "about-page.test.tsx": {
@@ -121,10 +121,6 @@
       "lines": 80,
       "cases": 5
     },
-    "code-health.test.ts": {
-      "lines": 48,
-      "cases": 3
-    },
     "command-settings-export.test.ts": {
       "lines": 24,
       "cases": 2
@@ -204,10 +200,6 @@
     "csv-parse.test.ts": {
       "lines": 163,
       "cases": 22
-    },
-    "design-contract.test.ts": {
-      "lines": 28,
-      "cases": 1
     },
     "dialog-behaviour.test.tsx": {
       "lines": 73,
@@ -653,6 +645,10 @@
       "lines": 128,
       "cases": 5
     },
+    "panel-columns.test.ts": {
+      "lines": 86,
+      "cases": 7
+    },
     "panel-drag-geometry.test.ts": {
       "lines": 129,
       "cases": 13
@@ -674,7 +670,7 @@
       "cases": 17
     },
     "panel-reorder-drag.test.tsx": {
-      "lines": 530,
+      "lines": 539,
       "cases": 22
     },
     "panel-scope.test.ts": {
@@ -862,8 +858,8 @@
       "cases": 6
     },
     "split-view-layout.test.tsx": {
-      "lines": 564,
-      "cases": 21
+      "lines": 425,
+      "cases": 10
     },
     "step-metrics.test.ts": {
       "lines": 338,

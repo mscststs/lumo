@@ -4,7 +4,7 @@
 
 | 命令 | 作用 |
 |---|---|
-| `npm test` | 全量单测（vitest，255 文件量级，约 40s） |
+| `npm test` | 全量单测（vitest，255 文件量级，本机约 40s；CI 按文件分三片并行） |
 | `npm run test:watch` | 监听模式 |
 | `npm run test:unkernel` | Linux 后端集成套件（需要 WASM JSPI，见 `doc/shell-unkernel.md`） |
 | `npm run check:code` | 仓库级守卫：复杂度、死导出、设计契约、测试预算 |
@@ -19,10 +19,12 @@
 
 1. **执行代码才成立的行为** → `tests/*.test.ts(x)`。
 2. **仓库文本的属性**（某个文件里不允许出现某个模式）→ `scripts/check-*.mjs`，
-   测试里只留一条 gate 调用它（`tests/design-contract.test.ts`、
-   `tests/architecture.test.ts`、`tests/code-health.test.ts`）。
+   由 CI 的 `gates` job 直接调用（`check:deps` / `check:code`）。测试里只留**便宜**的包装
+   （`tests/architecture.test.ts`、`tests/i18n-contract.test.ts`，各约 0.2–0.4s）；
+   昂贵的包装已删除（`check:code` 的四个脚本，约 3s）——同一事实每 push 验两次
+   是重复门禁，只会把仓库属性检查的成本混进单元测试。
 3. **语言包/手册的完整性** → `scripts/i18n/check.mjs`、`docs-check.mjs`，
-   由 `tests/i18n-contract.test.ts` 门禁。手册按 **内容版本**（`DocsBundle.version`）
+   由 `npm run i18n:check` 门禁（同样是 CI 的一步）。手册按 **内容版本**（`DocsBundle.version`）
    分组校验：每组只和同一版本的参照包比对，因为一次重写不可能让 55 种语言同一天切换。
    版本落后的语言在手册页顶部显示提示，而不是静默回退英文。
 4. **规模与成本** → `scripts/check-tests.mjs` 棘轮，基线在 `scripts/test-budget.json`。

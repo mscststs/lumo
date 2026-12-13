@@ -20,7 +20,7 @@
  * should be a commit of its own, not a side effect of an unrelated change.
  *
  * Run directly (`node scripts/check-dead-exports.mjs`) or via
- * `npm run check:dead-exports`; `tests/code-health.test.ts` runs it in `npm test`.
+ * `npm run check:dead-exports` (CI runs `npm run check:code`, which includes it).
  */
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';

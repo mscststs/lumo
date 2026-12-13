@@ -1,0 +1,31 @@
+name: Install dependencies
+description: Restore node_modules from cache, or `npm ci` on a miss, then regenerate the WXT types.
+
+# Every job needs dependencies, and paying `npm ci` (24s in CI) four times over is
+# the fixed cost of splitting the pipeline. The cache is keyed on the lockfile
+# alone, so any dependency change writes a new entry instead of reusing a stale
+# tree — the failure mode a `node_modules` cache usually brings.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: 24
+        cache: npm
+
+    - uses: actions/cache@v4
+      id: node-modules
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+    - if: steps.node-modules.outputs.cache-hit != 'true'
+      shell: bash
+      run: npm ci --no-audit --no-fund
+
+    # `npm ci` runs the `postinstall` hook (`wxt prepare`); a cache hit skips it.
+    # `.wxt/` holds the generated types and manifest defaults and lives outside
+    # node_modules, so `tsc` and the build need this even when the tree is warm.
+    - if: steps.node-modules.outputs.cache-hit == 'true'
+      shell: bash
+      run: npx wxt prepare

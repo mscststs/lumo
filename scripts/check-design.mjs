@@ -6,8 +6,8 @@
  * These used to be six vitest files that read source text and asserted on it.
  * That is lint, not a test: nothing is executed, so what they pin is a property
  * of the repository, and the right place for a repository property is a gate
- * that reports every violation at once (`npm run check:design`, also run from
- * `tests/design-contract.test.ts` so `npm test` still fails).
+ * that reports every violation at once (`npm run check:design`, run from CI's
+ * `gates` job — `npm test` is for behaviour and does not restate it).
  *
  * Every rule below was a verified defect in a browser, and each one states the
  * failure it catches. Rules are grouped by the surface they protect.

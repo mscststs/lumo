@@ -18,7 +18,7 @@
  * closures, not the table.
  *
  * Run directly (`node scripts/check-complexity.mjs`) or via
- * `npm run check:complexity`; `tests/code-health.test.ts` runs it in `npm test`.
+ * `npm run check:complexity` (CI runs `npm run check:code`, which includes it).
  */
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
