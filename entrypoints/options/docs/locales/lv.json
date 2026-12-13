@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Saglabāt prasmes",
-                  "text": "Saglabājiet procedūru kā prasmes failu un palaidiet to vēlreiz ar vienu teikumu.",
+                  "title": "Prasmes",
+                  "text": "Importē procedūru kā prasmes mapi (ZIP, mape vai GitHub repozitorijs) un vēlāk palaid to vēlreiz ar vienu teikumu.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Tas pārvalda lapu.** Klikšķina pogas, aizpilda veidlapas, maina pieprasījumu galvenes. Katrs rīka izsaukums, tā argumenti un rezultāts parādās sarunā, un jebkurā brīdī varat apstāties.",
-                "**Uzdevumi turpinās, kad panelis aizveras.** Par pabeigšanu tiek nosūtīts paziņojums, un rīkjoslas ikona rāda, cik atbilžu darbojas.",
+                "**Uzdevumi turpinās, kad panelis tiek aizvērts.** Rīkjoslas ikona rāda notiekošo atbilžu skaitu. Sistēmas paziņojums tiek sūtīts tikai pēc tam, kad sadaļā “Izpilde” ieslēgts “Paziņot pēc pabeigšanas”; pēc noklusējuma tas ir izslēgts.",
                 "**Tas savienojas ar citiem paplašinājumiem.** Citi paplašinājumi nodrošina Lumo rīkus, izmantojot paplašinājuma pakalpojumu. [Paplašinājuma pakalpojums](#docs/extension-service)",
                 "**Lapas var nodrošināt rīkus.** WebMCP lapa reģistrē Lumo savus rīkus. [Savienot rīkus](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Vai man vajag API atslēgu?",
-                  "answer": "Jā. Vispirms pievienojiet modeļa piegādātāju: saderīgu ar OpenAI, OpenAI Responses, Anthropic, Gemini vai savu vārteju."
+                  "answer": "Jā. Vispirms pievieno piegādātāju — tur ievada adresi un API atslēgu — un tajā pašā solī izvēlas protokolu."
                 },
                 {
                   "question": "Kuri pārlūki tiek atbalstīti?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Vai prasmēm ir limits?",
-                  "answer": "Prasme uzvednē aizņem vienu indeksa rindu un tiek nolasīta pilnībā tikai tad, kad to izmanto, tāpēc prasmju skaits kontekstu ietekmē maz."
+                  "answer": "Viena prasme aizņem piecas rindas uzvednē (nosaukums, apraksts, atrašanās vieta) un pilnībā tiek lasīta tikai tad, kad to lieto, tāpēc to skaits kontekstu ietekmē maz."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Pievienojiet modeli",
-                  "detail": "Atveriet “Iestatījumi → Modeļi → Pievienot piegādātāju”. Izvēlieties protokolu, ievadiet galapunktu un API atslēgu, pēc tam noklikšķiniet uz “Iegūt modeļus” un izvēlieties modeli."
+                  "detail": "Atver “Modeļi → Pievienot piegādātāju”. Vispirms izvēlies piegādātāju: protokolu saraksts ir atkarīgs no tā, un piegādātājs ar vienu protokolu izvēli nerāda. Ievadi adresi un API atslēgu, tad spied “Iegūt modeļus”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Viens piegādātājs var saturēt vairākus modeļus, un katram ir savs konteksta logs un spriešanas piepūle. Nākamajai atbildei tiek izmantots nolaižamajā sarakstā izvēlētais modelis."
+              "text": "Vienam piegādātājam var būt vairāki modeļi, katram savs konteksta logs un spriešanas piepūle. Protokolu sarakstu nosaka iepriekš izvēlētais piegādātājs; “Pielāgots” piedāvā visus četrus. Izvēlētais modelis tiek lietots nākamajā gājienā."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter nosūta. Sadaļā “Personalizācija → Sūtīšanas taustiņš” var izvēlēties jebkuru modificējošo taustiņu + Enter.",
-                "Attēli: velciet iekšā, ielīmējiet vai izvēlieties ar pielikuma pogu. Modelis bez redzes automātiski izmanto OCR.",
+                "Attēli: ievelc, ielīmē vai izvēlies ar pielikuma pogu. Modelis bez redzes tās nolasa ar attēlu modeli, kas norādīts “Attēlu atpazīšana (OCR)”; ja tāda nav, attēls tiek aizstāts ar vietturi un modelis to neredz.",
                 "Faili: velciet uz paneli vai ierakstiet `@` un izvēlieties saglabātu failu.",
                 "Lapas: ierakstiet `@` un izvēlieties cilni, lai izmantotu šo lapu kā kontekstu.",
                 "Komandas: ierakstiet `/`, lai piekļūtu iebūvētām komandām un pielāgotām frāzēm.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Apturēt**: pārtrauc ģenerēšanu; jau izveidotais tiek saglabāts.",
-                "**Mēģināt vēlreiz**: uzdod to pašu jautājumu vēlreiz.",
-                "**Rediģēt un nosūtīt vēlreiz**: mainiet jautājumu un palaidiet no jauna no šī ziņojuma.",
+                "**Ģenerēt no jauna**: atkārto pēdējo jautājumu un saglabā rezultātu kā vēl vienu pēdējās atbildes versiju.",
+                "**Dzēst**: noņem šo ziņojumu un visu pēc tā, pēc apstiprinājuma.",
                 "**Rinda**: nosūtīt atbildes laikā. Pēc noklusējuma ziņojums tiek iestarpināts pēc nākamā rīka izsaukuma beigām; tas var arī uzreiz pārtraukt atbildi.",
                 "**Versijas**: visas ģenerētās atbildes tiek saglabātas, un starp tām var pārslēgties."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Gredzens virs ievades rāda konteksta lietojumu. Tuvojoties limitam, vecāka vēsture tiek saspiesta kopsavilkumā.",
+                "Gredzens ievades darbību rindā rāda konteksta patēriņu. Pie robežas vecākā vēsture tiek apkopota kopsavilkumā.",
                 "Palaidiet `/compact`, lai saspiestu uzreiz; atdalītājs iezīmē vietu, kur tas notika.",
                 "Žetonu lietojumu var ieslēgt sadaļā “Personalizācija → Ziņojuma rīkjosla”; tas rāda ievadi, izvadi, kešatmiņas lasīšanu un spriešanu."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Tukša lapas vieta",
-                  "Apkopot lapu, tulkot lapu, iegūt galvenos punktus, iegūt strukturētus datus, paskaidrot lapu"
+                  "Jautāt par lapu, apkopot lapu, tulkot lapu, izgūt galvenos punktus, izgūt strukturētus datus, izskaidrot lapu"
                 ],
                 [
                   "Atlasīts teksts",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementi paliek atrodami pēc ritināšanas vai izkārtojuma maiņas: atsauce tiek piesaistīta elementam, nevis fiksētām koordinātēm."
+              "text": "Atsauce norāda uz pašu elementu, nevis uz vietu lapā, tāpēc ritināšana vai pārkārtošana to neizkustina. Ja lapa šo elementu aizstāj, atsauce atgriež kļūdu, nevis iedarbojas uz nepareizo mezglu."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Ierakstiet `@` un izvēlieties cilni, lai šai atbildei izmantotu šo lapu.",
-                "Jauna saruna pēc noklusējuma iekļauj pašreizējo lapu; izslēdziet to sadaļā “Personalizācija → Pievienot cilni ievadei”.",
+                "Kad paneļa tvērums ir “Cilne”, jauna saruna sākas ar pašreizējo lapu; “Pievienot cilni ievadei” to izslēdz.",
                 "Failus un attēlus var ievilkt kā kontekstu."
               ]
             }
@@ -768,9 +768,9 @@
                   "Izvērsiet rīka rezultātu, lai izlasītu kļūdu; pirms darbības nolasiet lapu"
                 ],
                 [
-                  "Attēlu nevar nosūtīt",
-                  "Modelim nav redzes, un OCR ir izslēgts",
-                  "Izvēlieties redzes modeli sadaļā “Attēlu atpazīšana (OCR)”"
+                  "Modelis saka, ka neredz attēlu",
+                  "Modelim nav redzes, un OCR ir izslēgts vai nav konfigurēts",
+                  "Izvēlies attēlu modeli sadaļā “Attēlu atpazīšana (OCR)”"
                 ],
                 [
                   "Paplašinājums rāda “nepieciešams apstiprinājums”",
@@ -801,7 +801,7 @@
                 "Saturs citas izcelsmes iframe parasti nav nolasāms.",
                 "Captcha, botu aizsardzība un vietnes noteiktie automatizācijas noteikumi netiek apieti.",
                 "Firefox nevar veikt darbu fonā; atbilde apstājas, kad panelis aizveras.",
-                "Programmatisko rīku skripti darbojas paneļa iekšienē; bezgalīgs cikls bloķē saskarni, un to nevar apturēt."
+                "Tīru CPU cilpu skriptā nevar apturēt: Chrome un Edge tā bloķē fona saimnieku, līdz pārlādē paplašinājumu; Firefox tā darbojas panelī un iesaldē saskarni."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Zondējums bija sekmīgs un MCP sesija ir atvērta; tās rīki ir uzskaitīti."
                 ],
                 [
+                  "Savienojas",
+                  "Sesija tiek atvērta; pēdējais zināmais rīku saraksts paliek, līdz rezultāts ir skaidrs."
+                ],
+                [
                   "Nepieciešams apstiprinājums",
                   "Lumo nav nodrošinātāja atļautajā sarakstā. Poga Autorizēt lūdz nodrošinātāju parādīt tā apstiprināšanas saskarni."
                 ],
                 [
-                  "Nav gatavs",
-                  "Paplašinājums ir instalēts, bet tā iespēja nav pieejama; iemeslu norāda tas pats."
+                  "Kļūda",
+                  "Piegādātājs ziņo, ka iespēja nav pieejama, vai sesija neizdevās; kartīte rāda piegādātāja tekstu."
                 ],
                 [
-                  "Nav sasniedzams",
+                  "Nav savienots",
                   "Nav instalēts vai būvēts bez `externally_connectable`."
                 ]
               ]

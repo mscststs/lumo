@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Ukládání dovedností",
-                  "text": "Uloží postup jako soubor dovednosti a znovu ho spustí jednou větou.",
+                  "title": "Dovednosti",
+                  "text": "Naimportuj postup jako složku dovednosti (ZIP, složka nebo úložiště GitHub) a příště ho spusť jednou větou.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Ovládá stránku.** Kliká na tlačítka, vyplňuje formuláře, upravuje hlavičky požadavků. Každé volání nástroje, jeho argumenty i výsledek se zobrazí v konverzaci a kdykoli můžete zastavit.",
-                "**Úlohy pokračují i po zavření panelu.** Po dokončení přijde oznámení a ikona na panelu nástrojů ukazuje, kolik odpovědí právě běží.",
+                "**Úlohy pokračují i po zavření panelu.** Ikona na panelu nástrojů počítá odpovědi, které stále běží. Systémové oznámení se odešle až po zapnutí „Upozornit po dokončení“ v části „Provádění“; ve výchozím nastavení je vypnuté.",
                 "**Připojuje další rozšíření.** Jiná rozšíření poskytují Lumu nástroje přes službu rozšíření. [Služba rozšíření](#docs/extension-service)",
                 "**Stránky mohou poskytovat nástroje.** Stránka s WebMCP zaregistruje své nástroje u Luma. [Připojení nástrojů](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Potřebuji klíč API?",
-                  "answer": "Ano. Nejprve přidejte poskytovatele modelu: kompatibilní s OpenAI (Chat), OpenAI Responses, Anthropic, Gemini nebo vlastní bránu."
+                  "answer": "Ano. Nejprve přidej poskytovatele — tam se zadává adresa a klíč API — a protokol zvol ve stejném kroku."
                 },
                 {
                   "question": "Které prohlížeče jsou podporované?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Existuje limit na dovednosti?",
-                  "answer": "Dovednost zabírá ve výzvě jeden řádek rejstříku a celá se načte jen při použití, takže počet dovedností má na kontext jen malý vliv."
+                  "answer": "Jedna dovednost zabírá v promptu pět řádků (název, popis, umístění) a celá se načte až při použití, takže jejich počet kontext ovlivní jen málo."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Přidejte model",
-                  "detail": "Přejděte do „Nastavení → Modely → Přidat poskytovatele“. Zvolte protokol, zadejte koncový bod a klíč API a kliknutím na „Načíst modely“ jeden vyberte."
+                  "detail": "Otevři „Modely → Přidat poskytovatele“. Nejprve vyber poskytovatele: seznam protokolů se odvíjí od něj a u jediného protokolu se volba nezobrazí. Zadej adresu a klíč API a klikni na „Načíst modely“."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Jeden poskytovatel může obsahovat několik modelů, každý s vlastním oknem kontextu a úsilím uvažování. Model zvolený v rozbalovací nabídce se použije pro další odpověď."
+              "text": "Jeden poskytovatel může mít několik modelů, každý s vlastním kontextovým oknem a vlastním úsilím uvažování. Seznam protokolů patří poskytovateli zvolenému výše; „Vlastní“ nabízí všechny čtyři. Model zvolený v seznamu platí pro další kolo."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter odešle zprávu. V části „Přizpůsobení → Klávesa odeslání“ lze nastavit libovolnou modifikační klávesu + Enter.",
-                "Obrázky: přetáhněte je, vložte nebo vyberte tlačítkem pro přílohy. Model bez vidění použije automaticky OCR.",
+                "Obrázky: přetáhni je, vlož nebo vyber tlačítkem přílohy. Model bez vidění je čte přes vizuální model nastavený v „Rozpoznávání obrázků (OCR)“; pokud žádný není, obrázek se nahradí zástupným textem a model ho nevidí.",
                 "Soubory: přetáhněte je do panelu nebo napište `@` a vyberte uložený soubor.",
                 "Stránky: napište `@` a vyberte kartu, která se pro tuto odpověď použije jako kontext.",
                 "Příkazy: napište `/` pro vestavěné příkazy a vlastní fráze.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Zastavit**: přeruší generování; co už bylo vytvořeno, zůstane.",
-                "**Zkusit znovu**: spustí stejný dotaz znovu.",
-                "**Upravit a odeslat znovu**: změní dotaz a spustí ho znovu od této zprávy.",
+                "**Vygenerovat znovu**: znovu spustí poslední otázku a uloží výsledek jako další verzi poslední odpovědi.",
+                "**Smazat**: odstraní tuto zprávu i vše po ní, po potvrzení.",
                 "**Fronta**: odeslání během probíhající odpovědi. Ve výchozím nastavení se zpráva vloží po skončení dalšího volání nástroje; může ale také okamžitě přerušit.",
                 "**Verze**: všechny znovu vygenerované odpovědi se uchovají a lze mezi nimi přepínat."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Kruh nad vstupem ukazuje využití kontextu. U limitu se starší historie zhutní do shrnutí.",
+                "Kroužek v řádku akcí u pole ukazuje využití kontextu. U limitu se starší historie shrne.",
                 "Spuštěním `/compact` zhutníte kontext hned; oddělovač označí místo, kde se to stalo.",
                 "Využití tokenů lze zapnout v části „Přizpůsobení → Panel nástrojů zprávy“; zobrazí vstup, výstup, čtení z mezipaměti a uvažování."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Prázdná část stránky",
-                  "Shrnout stránku, přeložit stránku, vytáhnout klíčové body, vytáhnout strukturovaná data, vysvětlit stránku"
+                  "Zeptat se na stránku, shrnout stránku, přeložit stránku, vytáhnout klíčové body, vytáhnout strukturovaná data, vysvětlit stránku"
                 ],
                 [
                   "Vybraný text",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Prvky zůstávají dohledatelné i po posunutí nebo změně rozvržení: odkaz se znovu naváže na prvek, ne na pevné souřadnice."
+              "text": "Odkaz ukazuje na samotný prvek, ne na pozici na stránce, takže posouvání ani nové rozvržení s ním nepohne. Pokud stránka prvek nahradí, odkaz selže s chybou, místo aby zasáhl špatný uzel."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Napište `@` a vyberte kartu, která se pro tuto odpověď použije.",
-                "Nová konverzace ve výchozím nastavení obsahuje aktuální stránku; vypněte to v části „Přizpůsobení → Připojit kartu ke vstupu“.",
+                "Když je rozsah panelu „Karta“, nová konverzace začíná s aktuální stránkou; „Připojit kartu ke vstupu“ to vypne.",
                 "Soubory a obrázky lze přetáhnout jako kontext."
               ]
             }
@@ -768,9 +768,9 @@
                   "Rozbalte výsledek nástroje a přečtěte chybu; před akcí si přečtěte stránku"
                 ],
                 [
-                  "Obrázek se neodešle",
-                  "Model nemá vidění a OCR je vypnuté",
-                  "Zvolte model vidění v části „Rozpoznávání obrázků (OCR)“"
+                  "Model říká, že obrázek nevidí",
+                  "Model nemá vidění a OCR je vypnuté nebo nenastavené",
+                  "Vyber vizuální model v „Rozpoznávání obrázků (OCR)“"
                 ],
                 [
                   "Rozšíření hlásí „vyžaduje schválení“",
@@ -801,7 +801,7 @@
                 "Obsah v iframech z jiné domény obvykle nelze číst.",
                 "Captcha, ochrana proti botům ani pravidla automatizace nastavená webem se neobcházejí.",
                 "Firefox neumí spouštět práci na pozadí; při zavření panelu se odpověď zastaví.",
-                "Skripty programatických nástrojů běží v panelu; nekonečná smyčka zablokuje rozhraní a nelze ji zastavit."
+                "Čistá CPU smyčka ve skriptu nelze zastavit: v Chromu a Edge blokuje hostitele na pozadí, dokud rozšíření znovu nenačteš; ve Firefoxu běží v panelu a zamrzne rozhraní."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Sonda prošla a relace MCP je otevřená; její nástroje jsou vypsané."
                 ],
                 [
+                  "Připojování",
+                  "Relace se otevírá; poslední známý seznam nástrojů zůstává, dokud není výsledek jasný."
+                ],
+                [
                   "Vyžaduje schválení",
                   "Lumo není v seznamu povolených poskytovatele. Autorizovat požádá poskytovatele, aby zobrazil své schvalovací rozhraní."
                 ],
                 [
-                  "Není připraveno",
-                  "Rozšíření je nainstalované, ale jeho vlastní možnost není dostupná; důvod uvádí samo rozšíření."
+                  "Chyba",
+                  "Poskytovatel hlásí, že schopnost není dostupná, nebo relace selhala; karta zobrazuje jeho vlastní text."
                 ],
                 [
-                  "Nedosažitelné",
-                  "Není nainstalované, nebo bylo sestaveno bez `externally_connectable`."
+                  "Nepřipojeno",
+                  "Není nainstalováno nebo je sestaveno bez `externally_connectable`."
                 ]
               ]
             },

@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Tallenna taitoja",
-                  "text": "Tallenna menettely taitotiedostoksi ja aja se uudelleen yhdellä lauseella.",
+                  "title": "Taidot",
+                  "text": "Tuo menettely skill-kansioksi (ZIP, kansio tai GitHub-varasto) ja aja se myöhemmin uudelleen yhdellä lauseella.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Se ohjaa sivua.** Napsauta painikkeita, täytä lomakkeita, muokkaa pyyntöjen otsakkeita. Jokainen työkalukutsu, sen argumentit ja tulos näkyvät keskustelussa, ja voit pysäyttää milloin tahansa.",
-                "**Tehtävät jatkuvat, kun paneeli suljetaan.** Valmistumisesta lähetetään ilmoitus, ja työkalurivin kuvake näyttää, kuinka monta vastausta on käynnissä.",
+                "**Tehtävät jatkuvat, kun paneeli suljetaan.** Työkalurivin kuvake laskee käynnissä olevat vastaukset. Järjestelmäilmoitus lähetetään vasta, kun \"Ilmoita valmistumisesta\" on kytketty päälle kohdassa \"Suoritus\"; oletuksena se on pois.",
                 "**Se yhdistyy muihin laajennuksiin.** Muut laajennukset tarjoavat työkaluja Lumolle laajennuspalvelun kautta. [Laajennuspalvelu](#docs/extension-service)",
                 "**Sivut voivat tarjota työkaluja.** WebMCP-sivu rekisteröi omat työkalunsa Lumolle. [Yhdistä työkaluja](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Tarvitsenko API-avainta?",
-                  "answer": "Tarvitset. Lisää ensin mallitarjoaja: OpenAI-yhteensopiva, OpenAI Responses, Anthropic, Gemini tai oma yhdyskäytävä."
+                  "answer": "Kyllä. Lisää ensin tarjoaja — sinne syötetään osoite ja API-avain — ja valitse protokolla samassa vaiheessa."
                 },
                 {
                   "question": "Mitä selaimia tuetaan?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Onko taitojen määrälle rajaa?",
-                  "answer": "Taito vie kehotteessa yhden hakemistorivin, ja se luetaan kokonaan vain käytettäessä, joten taitojen määrä ei juuri vaikuta kontekstiin."
+                  "answer": "Yksi skill vie kehotteessa viisi riviä (nimi, kuvaus, sijainti) ja luetaan kokonaan vasta käytettäessä, joten niiden määrä vaikuttaa kontekstiin vain vähän."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Lisää malli",
-                  "detail": "Siirry kohtaan \"Lumo-asetukset → Mallit → Lisää tarjoaja\". Valitse protokolla, syötä päätepiste ja API-avain ja valitse sitten malli kohdasta \"Hae mallit\"."
+                  "detail": "Avaa \"Mallit → Lisää tarjoaja\". Valitse ensin tarjoaja: protokollaluettelo seuraa sitä, ja yhden protokollan tarjoaja piilottaa valinnan. Täytä osoite ja API-avain ja paina \"Hae mallit\"."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Yhdellä tarjoajalla voi olla useita malleja, joista jokaisella on oma konteksti-ikkunansa ja päättelyponnistuksensa. Seuraavassa vastauksessa käytetään avattavasta valikosta valittua mallia."
+              "text": "Yhdellä tarjoajalla voi olla useita malleja, kullakin oma konteksti-ikkuna ja päättelyponnistus. Protokollaluettelo kuuluu yllä valitulle tarjoajalle; \"Mukautettu\" tarjoaa kaikki neljä. Valikossa valittu malli on käytössä seuraavalla kierroksella."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter lähettää. Kohdassa \"Personointi → Lähetysnäppäin\" sen voi vaihtaa mihin tahansa muunnosnäppäimen ja Enterin yhdistelmään.",
-                "Kuvat: vedä sisään, liitä tai valitse liitepainikkeella. Malli ilman näköä käyttää OCR:ää automaattisesti.",
+                "Kuvat: vedä sisään, liitä tai valitse liitenapilla. Ilman näkökykyä toimiva malli lukee ne kohdassa \"Kuvantunnistus (OCR)\" määritetyllä visiomallilla; jos sitä ei ole, kuva korvataan paikkamerkillä eikä malli näe sitä.",
                 "Tiedostot: vedä paneeliin tai kirjoita `@` ja valitse tallennettu tiedosto.",
                 "Sivut: kirjoita `@` ja valitse välilehti, jotta sen sivu on mukana kontekstina.",
                 "Komennot: kirjoita `/` nähdäksesi sisäänrakennetut komennot ja omat lauseet.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Pysäytä**: keskeyttää generoinnin; tuotettu osa säilyy.",
-                "**Yritä uudelleen**: toistaa saman kysymyksen.",
-                "**Muokkaa ja lähetä uudelleen**: muuta kysymystä ja aja se uudelleen siitä viestistä.",
+                "**Luo uudelleen**: ajaa viimeisen kysymyksen uudelleen ja tallentaa tuloksen viimeisen vastauksen toisena versiona.",
+                "**Poista**: poistaa kyseisen viestin ja kaiken sen jälkeen, vahvistuksen jälkeen.",
                 "**Jono**: lähetä vastauksen ollessa käynnissä. Oletuksena viesti lisätään seuraavan työkalukutsun päätyttyä; se voi myös keskeyttää heti.",
                 "**Versiot**: uudelleen luodut vastaukset säilytetään kaikki, ja niiden välillä voi vaihtaa."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Syötteen yläpuolella oleva rengas näyttää kontekstin käytön. Lähellä rajaa vanhempi historia tiivistetään yhteenvedoksi.",
+                "Syöttökentän toimintorivin rengas näyttää kontekstin käytön. Raja lähellä vanhempi historia tiivistetään.",
                 "Aja `/compact` tiivistääksesi heti; erotinviiva merkitsee kohdan.",
                 "Tokenien käyttö voidaan kytkeä päälle kohdassa \"Personointi → Viestin työkalupalkki\"; silloin näytetään syöte, tuloste, välimuistin luku ja päättely."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Tyhjä sivu-alue",
-                  "Tiivistä tämä sivu, käännä tämä sivu, poimi pääkohdat, poimi jäsennellyt tiedot, selitä tämä sivu"
+                  "Kysy sivusta, tiivistä sivu, käännä sivu, poimi keskeiset kohdat, poimi jäsennelty data, selitä sivu"
                 ],
                 [
                   "Valittu teksti",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementit pysyvät paikannettavina vierityksen tai uudelleenasettelun jälkeen: viittaus sidotaan uudelleen elementtiin, ei kiinteisiin koordinaatteihin."
+              "text": "Viittaus osoittaa itse elementtiin, ei sivun kohtaan, joten vieritys tai uusi asettelu ei siirrä sitä. Jos sivu korvaa elementin, viittaus epäonnistuu virheeseen sen sijaan että osuisi väärään solmuun."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Kirjoita `@` ja valitse välilehti, jotta sen sivu on mukana tässä vastauksessa.",
-                "Uusi keskustelu sisältää nykyisen sivun oletuksena; kytke se pois kohdassa \"Personointi → Liitä välilehti syötteeseen\".",
+                "Kun paneelin laajuus on \"Välilehti\", uusi keskustelu alkaa nykyisellä sivulla; \"Liitä välilehti syötteeseen\" kytkee sen pois.",
                 "Tiedostoja ja kuvia voi vetää kontekstiksi."
               ]
             }
@@ -768,9 +768,9 @@
                   "Avaa työkalun tulos ja lue virhe; lue sivu ennen toimimista"
                 ],
                 [
-                  "Kuvan lähetys ei onnistu",
-                  "Mallissa ei ole näköä eikä OCR ole päällä",
-                  "Valitse näkömalli kohdassa \"Kuvantunnistus (OCR)\""
+                  "Malli sanoo, ettei näe kuvaa",
+                  "Mallilla ei ole näkökykyä ja OCR on pois päältä tai määrittämättä",
+                  "Valitse visiomalli kohdassa \"Kuvantunnistus (OCR)\""
                 ],
                 [
                   "Laajennus näyttää \"valtuutus vaaditaan\"",
@@ -801,7 +801,7 @@
                 "Cross-origin-iframejen sisältöä ei yleensä voi lukea.",
                 "Captchoja, bottisuojausta tai sivuston asettamia automaatiosääntöjä ei ohiteta.",
                 "Firefox ei voi tehdä työtä taustalla; vastaus pysähtyy, kun paneeli suljetaan.",
-                "Ohjelmallisten työkalujen skriptit ajetaan paneelissa; ikuinen silmukka jumittaa käyttöliittymän, eikä sitä voi pysäyttää."
+                "Skriptin puhdas CPU-silmukka ei pysähdy: Chromessa ja Edgessä se jumittaa taustaisännän, kunnes laajennus ladataan uudelleen; Firefoxissa se pyörii paneelissa ja jäädyttää käyttöliittymän."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Koetin läpäisi ja MCP-istunto on auki; sen työkalut on lueteltu."
                 ],
                 [
+                  "Yhdistetään",
+                  "Istuntoa avataan; viimeisin työkalujen luettelo pysyy, kunnes tulos selviää."
+                ],
+                [
                   "Vaatii hyväksynnän",
                   "Lumo ei ole tarjoajan sallittujen luettelossa. Valtuuta-komento pyytää tarjoajaa näyttämään hyväksyntänäkymänsä."
                 ],
                 [
-                  "Ei valmis",
-                  "Laajennus on asennettu, mutta sen oma valmius ei ole käytettävissä; se ilmoittaa syyn."
+                  "Virhe",
+                  "Tarjoaja ilmoittaa, ettei ominaisuus ole käytettävissä, tai istunto epäonnistui; kortti näyttää tarjoajan oman tekstin."
                 ],
                 [
-                  "Ei tavoitettavissa",
-                  "Ei asennettu tai käännetty ilman `externally_connectable`-määritettä."
+                  "Ei yhteyttä",
+                  "Ei asennettu tai koottu ilman `externally_connectable`."
                 ]
               ]
             },

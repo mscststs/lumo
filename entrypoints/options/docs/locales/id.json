@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Menyimpan skill",
-                  "text": "Menyimpan prosedur sebagai berkas skill dan menjalankannya lagi dengan satu kalimat.",
+                  "title": "Skill",
+                  "text": "Impor prosedur sebagai folder skill (ZIP, folder, atau repositori GitHub), lalu jalankan lagi dengan satu kalimat.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Ini menjalankan halaman.** Mengeklik tombol, mengisi formulir, mengubah header permintaan. Setiap panggilan alat, argumennya, dan hasilnya tampil di percakapan, dan Anda dapat menghentikannya kapan saja.",
-                "**Tugas berlanjut saat panel ditutup.** Notifikasi dikirim setelah selesai, dan ikon bilah alat menunjukkan berapa banyak balasan yang sedang berjalan.",
+                "**Tugas berlanjut saat panel ditutup.** Ikon di bilah alat menghitung balasan yang masih berjalan. Notifikasi sistem hanya dikirim setelah “Beri tahu saat selesai” di “Eksekusi” dinyalakan; secara bawaan mati.",
                 "**Ini terhubung ke ekstensi lain.** Ekstensi lain menyediakan alat kepada Lumo melalui layanan ekstensi. [Layanan ekstensi](#docs/extension-service)",
                 "**Halaman dapat menyediakan alat.** Halaman WebMCP mendaftarkan alatnya sendiri ke Lumo. [Menghubungkan alat](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Apakah saya perlu kunci API?",
-                  "answer": "Ya. Tambahkan penyedia model lebih dulu: kompatibel OpenAI, OpenAI Responses, Anthropic, Gemini, atau gateway Anda sendiri."
+                  "answer": "Ya. Tambahkan penyedia dulu — di situ alamat dan kunci API diisi — dan pilih protokol pada langkah yang sama."
                 },
                 {
                   "question": "Browser apa yang didukung?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Apakah ada batas jumlah skill?",
-                  "answer": "Satu skill memakan satu baris indeks di prompt dan dibaca lengkap hanya saat dipakai, sehingga jumlah skill sedikit berpengaruh pada konteks."
+                  "answer": "Satu skill memakai lima baris di prompt (nama, deskripsi, lokasi) dan baru dibaca penuh saat dipakai, jadi jumlahnya sedikit berpengaruh pada konteks."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Tambahkan model",
-                  "detail": "Buka “Pengaturan Lumo → Model → Tambah penyedia”. Pilih protokol, masukkan endpoint dan kunci API, lalu klik “Ambil model” untuk memilihnya."
+                  "detail": "Buka “Model → Tambah penyedia”. Pilih penyedia dulu: daftar protokol mengikutinya, dan penyedia dengan satu protokol menyembunyikan pilihan. Isi alamat dan kunci API, lalu tekan “Ambil model”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Satu penyedia dapat memuat beberapa model, masing-masing dengan jendela konteks dan tingkat penalaran sendiri. Model yang dipilih di menu tarik-turun dipakai untuk balasan berikutnya."
+              "text": "Satu penyedia bisa memuat beberapa model, masing-masing dengan jendela konteks dan upaya penalaran sendiri. Daftar protokol milik penyedia yang dipilih di atas; “Kustom” menawarkan keempatnya. Model yang dipilih di daftar dipakai pada giliran berikutnya."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter mengirim. Di “Personalisasi → Tombol kirim”, tombolnya dapat diubah ke kombinasi tombol pengubah + Enter.",
-                "Gambar: seret ke panel, tempel, atau pilih lewat tombol lampiran. Model tanpa visi otomatis memakai OCR.",
+                "Gambar: seret, tempel, atau pilih lewat tombol lampiran. Model tanpa visi membacanya lewat model visi yang diatur di “Pengenalan gambar (OCR)”; jika belum ada, gambar diganti placeholder dan model tidak bisa melihatnya.",
                 "Berkas: seret ke panel, atau ketik `@` dan pilih berkas yang tersimpan.",
                 "Halaman: ketik `@` dan pilih tab untuk memakai halaman itu sebagai konteks.",
                 "Perintah: ketik `/` untuk perintah bawaan dan frasa khusus.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Hentikan**: menyela pembuatan balasan; yang sudah dihasilkan tetap disimpan.",
-                "**Coba lagi**: menjalankan ulang pertanyaan yang sama.",
-                "**Edit dan kirim ulang**: ubah pertanyaan lalu jalankan lagi dari pesan itu.",
+                "**Buat ulang**: menjalankan pertanyaan terakhir lagi dan menyimpan hasilnya sebagai versi lain dari balasan terakhir.",
+                "**Hapus**: menghapus pesan itu dan semua setelahnya, setelah konfirmasi.",
                 "**Antrean**: mengirim saat balasan berjalan. Secara bawaan pesan disisipkan setelah panggilan alat berikutnya selesai; pesan juga dapat langsung menyela.",
                 "**Versi**: semua balasan yang dibuat ulang disimpan dan dapat saling ditukar."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Cincin di atas kolom input menunjukkan penggunaan konteks. Saat mendekati batas, riwayat lama dipadatkan menjadi ringkasan.",
+                "Cincin di baris aksi kolom input menunjukkan pemakaian konteks. Mendekati batas, riwayat lama diringkas.",
                 "Jalankan `/compact` untuk memadatkan segera; garis pemisah menandai tempatnya.",
                 "Penggunaan token dapat diaktifkan di “Personalisasi → Bilah alat pesan”, yang menampilkan masukan, keluaran, baca cache, dan penalaran."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Area halaman kosong",
-                  "Ringkas halaman, terjemahkan halaman, ekstrak poin penting, ekstrak data terstruktur, jelaskan halaman"
+                  "Tanya tentang halaman, ringkas halaman, terjemahkan halaman, ekstrak poin penting, ekstrak data terstruktur, jelaskan halaman"
                 ],
                 [
                   "Teks terpilih",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elemen tetap dapat ditemukan setelah menggulir atau tata letak berubah: referensi diikat ulang ke elemennya, bukan ke koordinat tetap."
+              "text": "Referensi menunjuk elemen itu sendiri, bukan posisi di halaman, jadi menggulir atau menata ulang tidak menggesernya. Jika halaman mengganti elemen itu, referensi gagal dengan galat alih-alih bekerja pada node yang salah."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Ketik `@` dan pilih tab untuk memakai halaman itu pada balasan ini.",
-                "Percakapan baru menyertakan halaman saat ini secara bawaan; matikan di “Personalisasi → Lampirkan tab ke input”.",
+                "Saat cakupan panel “Tab”, percakapan baru dimulai dengan halaman saat ini; “Lampirkan tab ke input” mematikannya.",
                 "Berkas dan gambar dapat diseret masuk sebagai konteks."
               ]
             }
@@ -768,8 +768,8 @@
                   "Buka hasil alat untuk membaca kesalahannya; baca halaman sebelum bertindak"
                 ],
                 [
-                  "Gambar tidak terkirim",
-                  "Model tidak punya visi dan OCR mati",
+                  "Model mengatakan tidak bisa melihat gambar",
+                  "Model tidak punya visi dan OCR mati atau belum diatur",
                   "Pilih model visi di “Pengenalan gambar (OCR)”"
                 ],
                 [
@@ -801,7 +801,7 @@
                 "Konten di dalam iframe lintas asal biasanya tidak dapat dibaca.",
                 "Captcha, perlindungan bot, dan aturan otomasi yang ditetapkan situs tidak dilewati.",
                 "Firefox tidak dapat menjalankan pekerjaan di latar belakang; balasan berhenti saat panel ditutup.",
-                "Skrip alat programatik berjalan di dalam panel; perulangan tak berujung memblokir antarmuka dan tidak dapat dihentikan."
+                "Perulangan CPU murni dalam skrip tidak bisa dihentikan: di Chrome dan Edge ia menahan host latar belakang sampai ekstensi dimuat ulang; di Firefox ia berjalan di panel dan membekukan antarmuka."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Pemeriksaan berhasil dan sesi MCP terbuka; alatnya terdaftar."
                 ],
                 [
+                  "Menghubungkan",
+                  "Sesi sedang dibuka; daftar alat terakhir yang diketahui tetap ada sampai hasilnya jelas."
+                ],
+                [
                   "Perlu persetujuan",
                   "Lumo tidak ada dalam allowlist penyedia. Otorisasi meminta penyedia menampilkan UI persetujuannya."
                 ],
                 [
-                  "Belum siap",
-                  "Ekstensi terpasang, tetapi kemampuannya sendiri tidak tersedia; penyedia yang menyebutkan alasannya."
+                  "Galat",
+                  "Penyedia melaporkan kemampuan tidak tersedia atau sesi gagal; kartu menampilkan kalimat penyedia sendiri."
                 ],
                 [
-                  "Tidak dapat dijangkau",
+                  "Tidak terhubung",
                   "Tidak terpasang, atau dibangun tanpa `externally_connectable`."
                 ]
               ]

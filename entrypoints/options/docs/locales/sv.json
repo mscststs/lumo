@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Spara färdigheter",
-                  "text": "Spara ett tillvägagångssätt som en färdighetsfil och kör det igen med en enda mening.",
+                  "title": "Färdigheter",
+                  "text": "Importera ett tillvägagångssätt som en skill-mapp (ZIP, mapp eller GitHub-repositorium) och kör det igen med en mening.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Den styr sidan.** Klicka på knappar, fyll i formulär, ändra begärandehuvuden. Varje verktygsanrop, dess argument och resultat visas i konversationen, och du kan avbryta när som helst.",
-                "**Uppgifter fortsätter när panelen stängs.** En avisering skickas när de är klara, och ikonen i verktygsfältet visar hur många svar som körs.",
+                "**Uppgifter fortsätter när panelen stängs.** Ikonen i verktygsfältet räknar svaren som fortfarande körs. En systemavisering skickas först när ”Avisera när det är klart” slås på under ”Utförande”; den är av som standard.",
                 "**Den ansluter till andra tillägg.** Andra tillägg tillhandahåller verktyg åt Lumo via tilläggstjänsten. [Tilläggstjänst](#docs/extension-service)",
                 "**Sidor kan tillhandahålla verktyg.** En WebMCP-sida registrerar sina egna verktyg hos Lumo. [Anslut verktyg](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Behöver jag en API-nyckel?",
-                  "answer": "Ja. Lägg till en modellleverantör först: OpenAI-kompatibel, OpenAI Responses, Anthropic, Gemini eller din egen gateway."
+                  "answer": "Ja. Lägg till leverantören först — det är där adress och API-nyckel fylls i — och välj protokollet i samma steg."
                 },
                 {
                   "question": "Vilka webbläsare stöds?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Finns det någon gräns för färdigheter?",
-                  "answer": "En färdighet tar en indexrad i prompten och läses i sin helhet först när den används, så antalet färdigheter påverkar kontexten i liten utsträckning."
+                  "answer": "En skill tar fem rader i prompten (namn, beskrivning, plats) och läses i sin helhet först när den används, så antalet påverkar kontexten lite."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Lägg till en modell",
-                  "detail": "Gå till ”Lumo-inställningar → Modeller → Lägg till leverantör”. Välj ett protokoll, ange slutpunkt och API-nyckel och klicka på ”Hämta modeller” för att välja en."
+                  "detail": "Öppna ”Modeller → Lägg till leverantör”. Välj leverantören först: protokolllistan följer den, och en leverantör med ett protokoll döljer valet. Fyll i adress och API-nyckel och tryck ”Hämta modeller”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "En leverantör kan innehålla flera modeller, var och en med eget kontextfönster och egen resonemangsansträngning. Modellen som väljs i listan används för nästa svar."
+              "text": "En leverantör kan ha flera modeller, var och en med eget kontextfönster och egen resonemangsansträngning. Protokolllistan hör till leverantören du valde ovan; ”Anpassad” erbjuder alla fyra. Modellen i listan används i nästa tur."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter skickar. Under ”Personalisering → Skicka-tangent” kan det ändras till valfri modifieringstangent + Enter.",
-                "Bilder: dra in, klistra in eller välj via bilageknappen. En modell utan syn använder OCR automatiskt.",
+                "Bilder: dra in, klistra in eller välj med bifogaknappen. En modell utan syn läser dem via bildmodellen som angetts under ”Bildigenkänning (OCR)”; saknas den ersätts bilden av en platshållare och modellen ser den inte.",
                 "Filer: dra in i panelen eller skriv `@` och välj en sparad fil.",
                 "Sidor: skriv `@` och välj en flik för att använda den sidan som kontext.",
                 "Kommandon: skriv `/` för inbyggda kommandon och egna fraser.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Stoppa**: avbryter genereringen; det som redan har skapats behålls.",
-                "**Försök igen**: kör samma fråga på nytt.",
-                "**Redigera och skicka igen**: ändra frågan och kör om från det meddelandet.",
+                "**Generera igen**: kör den senaste frågan igen och sparar resultatet som en annan version av det senaste svaret.",
+                "**Radera**: tar bort meddelandet och allt efter det, efter en bekräftelse.",
                 "**Köa**: skicka medan ett svar pågår. Som standard infogas meddelandet när nästa verktygsanrop är klart; det kan också avbryta direkt.",
                 "**Versioner**: alla svar som genererats igen behålls och du kan växla mellan dem."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Ringen ovanför inmatningen visar kontextanvändningen. Nära gränsen komprimeras äldre historik till en sammanfattning.",
+                "Ringen i inmatningsfältets åtgärdsrad visar kontextanvändningen. Nära gränsen sammanfattas äldre historik.",
                 "Kör `/compact` för att komprimera direkt; en avdelare markerar var det hände.",
                 "Tokenanvändning kan slås på under ”Personalisering → Meddelandeverktygsfält” och visar indata, utdata, cacheläsningar och resonemang."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Tomt område på sidan",
-                  "Sammanfatta sidan, översätt sidan, extrahera nyckelpunkter, extrahera strukturerad data, förklara sidan"
+                  "Fråga om sidan, sammanfatta sidan, översätt sidan, hämta nyckelpunkter, hämta strukturerad data, förklara sidan"
                 ],
                 [
                   "Markerad text",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Element går att hitta även efter rullning eller omflöde: en referens binds om till elementet, inte till fasta koordinater."
+              "text": "En referens pekar på elementet självt, inte på en position på sidan, så scrollning eller ny layout flyttar den inte. Om sidan ersätter elementet misslyckas referensen med ett fel i stället för att träffa fel nod."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Skriv `@` och välj en flik för att använda den sidan i det här svaret.",
-                "En ny konversation inkluderar den aktuella sidan som standard; stäng av det under ”Personalisering → Bifoga flik till inmatning”.",
+                "Med panelomfånget ”Flik” börjar en ny konversation med den aktuella sidan; ”Bifoga flik till inmatning” stänger av det.",
                 "Filer och bilder kan dras in som kontext."
               ]
             }
@@ -768,9 +768,9 @@
                   "Fäll ut verktygsresultatet för att läsa felet; låt den läsa sidan innan den agerar"
                 ],
                 [
-                  "En bild går inte att skicka",
-                  "Modellen saknar syn och OCR är avstängt",
-                  "Välj en synmodell under ”Bildigenkänning (OCR)”"
+                  "Modellen säger att den inte ser bilden",
+                  "Modellen har ingen syn och OCR är av eller inte konfigurerad",
+                  "Välj en bildmodell under ”Bildigenkänning (OCR)”"
                 ],
                 [
                   "Tillägget visar ”auktorisering krävs”",
@@ -801,7 +801,7 @@
                 "Innehåll i iframes från andra ursprung går oftast inte att läsa.",
                 "Captcha, bot-skydd och automatiseringsregler som en webbplats sätter kringgås inte.",
                 "Firefox kan inte köra arbete i bakgrunden; ett svar stannar när panelen stängs.",
-                "Skript för programmatiska verktyg körs inuti panelen; en oändlig loop blockerar gränssnittet och kan inte stoppas."
+                "En ren CPU-loop i ett skript går inte att stoppa: i Chrome och Edge blockerar den bakgrundsvärden tills tillägget laddas om; i Firefox kör den i panelen och fryser gränssnittet."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Sonderingen lyckades och MCP-sessionen är öppen; dess verktyg listas."
                 ],
                 [
+                  "Ansluter",
+                  "Sessionen öppnas; den senast kända verktygslistan ligger kvar tills resultatet är klart."
+                ],
+                [
                   "Godkännande krävs",
                   "Lumo finns inte i leverantörens tillåtelselista. Auktorisera ber leverantören visa sin godkännandevy."
                 ],
                 [
-                  "Inte redo",
-                  "Tillägget är installerat men dess egen förmåga är inte tillgänglig; det anger orsaken."
+                  "Fel",
+                  "Leverantören rapporterar att en funktion saknas, eller att sessionen misslyckades; kortet visar leverantörens egen text."
                 ],
                 [
-                  "Kan inte nås",
+                  "Frånkopplad",
                   "Inte installerat, eller byggt utan `externally_connectable`."
                 ]
               ]

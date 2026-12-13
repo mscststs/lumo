@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Guardar habilidades",
-                  "text": "Guarda un procedimiento como archivo de habilidad y vuelve a ejecutarlo con una frase.",
+                  "title": "Habilidades",
+                  "text": "Importa un procedimiento como carpeta de skill (ZIP, carpeta o repositorio de GitHub) y vuelve a ejecutarlo con una frase.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Opera la página.** Pulsa botones, rellena formularios, modifica cabeceras de solicitud. Cada llamada a herramienta, sus argumentos y su resultado aparecen en la conversación, y puedes detenerte en cualquier momento.",
-                "**Las tareas continúan al cerrar el panel.** Se envía una notificación al terminar y el icono de la barra de herramientas muestra cuántas respuestas están en marcha.",
+                "**Las tareas continúan al cerrar el panel.** El icono de la barra de herramientas cuenta las respuestas en curso. La notificación del sistema solo se envía si activas «Notificar al terminar» en «Ejecución»; está desactivada por defecto.",
                 "**Se conecta con otras extensiones.** Otras extensiones proporcionan herramientas a Lumo mediante el servicio de extensión. [Servicio de extensión](#docs/extension-service)",
                 "**Las páginas pueden proporcionar herramientas.** Una página WebMCP registra sus propias herramientas en Lumo. [Conectar herramientas](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "¿Necesito una clave API?",
-                  "answer": "Sí. Añade primero un proveedor de modelos: compatible con OpenAI, OpenAI Responses, Anthropic, Gemini o tu propia pasarela."
+                  "answer": "Sí. Añade primero el proveedor —ahí van la dirección y la clave de API— y elige el protocolo en ese mismo paso."
                 },
                 {
                   "question": "¿Qué navegadores son compatibles?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "¿Hay un límite de habilidades?",
-                  "answer": "Una habilidad ocupa una línea del índice en la indicación y solo se lee entera cuando se usa, así que el número de habilidades apenas afecta al contexto."
+                  "answer": "Cada skill ocupa cinco líneas del prompt (nombre, descripción, ubicación) y solo se lee entera al usarla, así que su número apenas afecta al contexto."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Añade un modelo",
-                  "detail": "Ve a «Ajustes de Lumo → Modelos → Añadir proveedor». Elige un protocolo, introduce el endpoint y la clave API y luego pulsa «Obtener modelos» para elegir uno."
+                  "detail": "Entra en «Modelos → Añadir proveedor». Elige primero el proveedor: la lista de protocolos depende de él y, si solo admite uno, la opción no aparece. Rellena la dirección y la clave de API y pulsa «Obtener modelos» para elegir uno."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un proveedor puede tener varios modelos, cada uno con su propia ventana de contexto y esfuerzo de razonamiento. El modelo elegido en el desplegable se usa para la siguiente respuesta."
+              "text": "Un proveedor puede tener varios modelos, cada uno con su ventana de contexto y su esfuerzo de razonamiento. La lista de protocolos la determina el proveedor elegido arriba; «Personalizado» ofrece los cuatro. El modelo seleccionado en el desplegable se usa en el siguiente turno."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Intro envía. En «Personalización → Tecla de envío» se puede cambiar a cualquier modificador + Intro.",
-                "Imágenes: arrástralas, pégalas o elígelas con el botón de adjuntar. Un modelo sin visión usa OCR automáticamente.",
+                "Imágenes: arrástralas, pégalas o elígelas con el botón de adjuntar. Un modelo sin visión las lee mediante el modelo visual indicado en «Reconocimiento de imágenes (OCR)»; si no hay ninguno configurado, la imagen se sustituye por un marcador y el modelo no la ve.",
                 "Archivos: arrástralos al panel o escribe `@` y elige un archivo guardado.",
                 "Páginas: escribe `@` y elige una pestaña para usar esa página como contexto.",
                 "Comandos: escribe `/` para los comandos integrados y las frases personalizadas.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Detener**: interrumpe la generación; se conserva lo ya producido.",
-                "**Reintentar**: vuelve a ejecutar la misma pregunta.",
-                "**Editar y reenviar**: cambia la pregunta y vuelve a ejecutar desde ese mensaje.",
+                "**Regenerar**: vuelve a ejecutar la última pregunta y guarda el resultado como otra versión de la última respuesta.",
+                "**Eliminar**: borra ese mensaje y todo lo posterior, tras confirmarlo.",
                 "**Cola**: envía mientras hay una respuesta en marcha. Por defecto el mensaje se inserta cuando termina la siguiente llamada a herramienta; también puede interrumpir de inmediato.",
                 "**Versiones**: las respuestas regeneradas se conservan todas y se puede cambiar entre ellas."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "El anillo sobre la entrada muestra el uso del contexto. Cerca del límite, el historial antiguo se compacta en un resumen.",
+                "El anillo de la fila de acciones del cuadro de texto muestra el uso del contexto. Cerca del límite, el historial antiguo se comprime en un resumen.",
                 "Ejecuta `/compact` para compactar de inmediato; un separador marca dónde ocurrió.",
                 "El uso de tokens se puede activar en «Personalización → Barra de herramientas del mensaje», que muestra entrada, salida, lecturas de caché y razonamiento."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Zona vacía de la página",
-                  "Resumir esta página, traducir esta página, extraer puntos clave, extraer datos estructurados, explicar esta página"
+                  "Preguntar por la página, resumir la página, traducir la página, extraer puntos clave, extraer datos estructurados, explicar la página"
                 ],
                 [
                   "Texto seleccionado",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Los elementos siguen siendo localizables tras desplazarse o reajustarse el diseño: la referencia se vuelve a vincular al elemento, no a coordenadas fijas."
+              "text": "Una referencia apunta al elemento en sí, no a una posición de la página, así que desplazarse o reordenar no la descoloca. Si la página sustituye ese elemento, la referencia falla con un error en lugar de actuar sobre el nodo equivocado."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Escribe `@` y elige una pestaña para usar esa página en esta respuesta.",
-                "Una conversación nueva incluye la página actual por defecto; desactívalo en «Personalización → Adjuntar pestaña a la entrada».",
+                "Con el ámbito del panel lateral en «Pestaña», una conversación nueva incluye la página actual; «Adjuntar pestaña a la entrada» lo desactiva.",
                 "Los archivos y las imágenes se pueden arrastrar como contexto."
               ]
             }
@@ -768,9 +768,9 @@
                   "Expande el resultado de la herramienta para leer el error; lee la página antes de actuar"
                 ],
                 [
-                  "Una imagen no se envía",
-                  "El modelo no tiene visión y el OCR está desactivado",
-                  "Elige un modelo de visión en «Reconocimiento de imágenes (OCR)»"
+                  "El modelo dice que no ve la imagen",
+                  "El modelo no tiene visión y el OCR está desactivado o sin configurar",
+                  "Elige un modelo visual en «Reconocimiento de imágenes (OCR)»"
                 ],
                 [
                   "La extensión muestra «se necesita aprobación»",
@@ -801,7 +801,7 @@
                 "El contenido dentro de iframes de otro origen no se suele poder leer.",
                 "No se saltan captchas, protecciones contra bots ni reglas de automatización de un sitio.",
                 "Firefox no puede ejecutar trabajo en segundo plano; una respuesta se detiene al cerrar el panel.",
-                "Los scripts de herramientas programáticas se ejecutan dentro del panel; un bucle infinito bloquea la interfaz y no se puede detener."
+                "Un bucle de CPU puro en un script no se puede detener: en Chrome y Edge bloquea el host de tareas en segundo plano hasta recargar la extensión, y en Firefox se ejecuta en el panel y congela la interfaz."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "El sondeo ha pasado y la sesión MCP está abierta; sus herramientas aparecen en la lista."
                 ],
                 [
+                  "Conectando",
+                  "Se está abriendo la sesión; se mantiene la última lista de herramientas hasta que termine."
+                ],
+                [
                   "Se necesita aprobación",
                   "Lumo no está en la lista de permitidos del proveedor. Autorizar pide al proveedor que muestre su interfaz de aprobación."
                 ],
                 [
-                  "No está listo",
-                  "La extensión está instalada, pero su propia capacidad no está disponible; ella misma indica el motivo."
+                  "Error",
+                  "El proveedor indica que una capacidad no está disponible, o la sesión ha fallado; la tarjeta muestra el mensaje del proveedor."
                 ],
                 [
-                  "No accesible",
-                  "No está instalada o se ha compilado sin `externally_connectable`."
+                  "Sin conexión",
+                  "No está instalada, o se compiló sin `externally_connectable`."
                 ]
               ]
             },

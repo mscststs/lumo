@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Gem færdigheder",
-                  "text": "Gem en fremgangsmåde som en færdighedsfil, og kør den igen med én sætning.",
+                  "title": "Færdigheder",
+                  "text": "Importér en fremgangsmåde som en skill-mappe (ZIP, mappe eller GitHub-lager), og kør den igen med én sætning.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Den styrer siden.** Klik på knapper, udfyld formularer, ændr forespørgselsheadere. Hvert værktøjskald, dets argumenter og dets resultat vises i samtalen, og du kan stoppe når som helst.",
-                "**Opgaver kører videre, når panelet lukkes.** Der sendes en underretning, når opgaven er færdig, og værktøjslinjeikonet viser, hvor mange svar der kører.",
+                "**Opgaver fortsætter, når panelet lukkes.** Værktøjsikonet tæller de svar, der stadig kører. En systemunderretning sendes først, når »Underret ved fuldførelse« slås til under »Udførelse«; den er slået fra som standard.",
                 "**Den forbinder til andre udvidelser.** Andre udvidelser stiller værktøjer til rådighed for Lumo via udvidelsestjenesten. [Udvidelsestjeneste](#docs/extension-service)",
                 "**Sider kan stille værktøjer til rådighed.** En WebMCP-side registrerer sine egne værktøjer hos Lumo. [Forbind værktøjer](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Skal jeg bruge en API-nøgle?",
-                  "answer": "Ja. Tilføj først en modeludbyder: OpenAI-kompatibel, OpenAI Responses, Anthropic, Gemini eller din egen gateway."
+                  "answer": "Ja. Tilføj udbyderen først — det er der, adresse og API-nøgle indtastes — og vælg protokollen i samme trin."
                 },
                 {
                   "question": "Hvilke browsere understøttes?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Er der en grænse for færdigheder?",
-                  "answer": "En færdighed fylder én indekslinje i prompten og læses kun i sin helhed, når den bruges, så antallet af færdigheder påvirker konteksten i ringe grad."
+                  "answer": "En skill fylder fem linjer i prompten (navn, beskrivelse, placering) og læses først helt, når den bruges, så antallet påvirker konteksten meget lidt."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Tilføj en model",
-                  "detail": "Gå til »Lumo-indstillinger → Modeller → Tilføj udbyder«. Vælg en protokol, angiv endepunktet og API-nøglen, og klik derefter på »Hent modeller« for at vælge en model."
+                  "detail": "Gå til »Modeller → Tilføj udbyder«. Vælg udbyderen først: protokollisten følger den, og en udbyder med kun én protokol skjuler valget. Udfyld adresse og API-nøgle, og tryk på »Hent modeller« for at vælge en."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "En udbyder kan rumme flere modeller, hver med sit eget kontekstvindue og sin egen ræsonneringsindsats. Den model, der er valgt i rullelisten, bruges til det næste svar."
+              "text": "En udbyder kan rumme flere modeller, hver med sit eget kontekstvindue og sin egen ræsonneringsindsats. Protokollisten hører til den udbyder, du valgte ovenfor; »Tilpasset« tilbyder alle fire. Modellen i rullemenuen bruges i næste tur."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter sender. Under »Personalisering → Sendetast« kan det ændres til en vilkårlig ændringstast + Enter.",
-                "Billeder: træk dem ind, sæt dem ind, eller vælg dem med vedhæftningsknappen. En model uden vision bruger automatisk OCR.",
+                "Billeder: træk dem ind, indsæt dem eller vælg dem med vedhæftningsknappen. En model uden billedsans læser dem via den visuelle model, du angiver under »Billedgenkendelse (OCR)«; er ingen angivet, erstattes billedet af en pladsholder, og modellen kan ikke se det.",
                 "Filer: træk dem ind i panelet, eller skriv `@` og vælg en gemt fil.",
                 "Sider: skriv `@` og vælg en fane for at bruge den side som kontekst.",
                 "Kommandoer: skriv `/` for indbyggede kommandoer og egne sætninger.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Stop**: afbryder genereringen; det, der allerede er lavet, bevares.",
-                "**Prøv igen**: kører det samme spørgsmål igen.",
-                "**Rediger og send igen**: ret spørgsmålet, og kør igen fra den besked.",
+                "**Regenerér**: kører det sidste spørgsmål igen og gemmer resultatet som en anden version af det sidste svar.",
+                "**Slet**: fjerner den besked og alt efter den, når du bekræfter.",
                 "**Kø**: send, mens et svar kører. Som standard indsættes beskeden, når det næste værktøjskald slutter; den kan også afbryde med det samme.",
                 "**Versioner**: alle gengenererede svar bevares, og der kan skiftes mellem dem."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Ringen over inputfeltet viser kontekstforbruget. Tæt på grænsen komprimeres ældre historik til en opsummering.",
+                "Ringen i inputfeltets handlingsrække viser kontekstforbruget. Tæt på grænsen opsummeres ældre historik.",
                 "Kør `/compact` for at komprimere med det samme; en skillelinje markerer, hvor det skete.",
                 "Tokenforbrug kan slås til under »Personalisering → Værktøjslinje for besked«, som viser input, output, cachelæsninger og ræsonnement."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Tomt sideområde",
-                  "Opsummer side, oversæt side, udtræk hovedpunkter, udtræk strukturerede data, forklar side"
+                  "Spørg om siden, opsummer siden, oversæt siden, udtræk nøglepunkter, udtræk strukturerede data, forklar siden"
                 ],
                 [
                   "Markeret tekst",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementer kan stadig findes efter rulning eller ombrydning: en reference bindes til elementet, ikke til faste koordinater."
+              "text": "En reference peger på selve elementet, ikke på en placering på siden, så rulning eller ny layout flytter den ikke. Erstatter siden elementet, fejler referencen med en fejl i stedet for at ramme den forkerte node."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Skriv `@` og vælg en fane for at bruge den side til dette svar.",
-                "En ny samtale medtager som standard den aktuelle side; slå det fra under »Personalisering → Vedhæft fane til input«.",
+                "Når panelets omfang er »Fane«, starter en ny samtale med den aktuelle side vedhæftet; »Vedhæft fane til input« slår det fra.",
                 "Filer og billeder kan trækkes ind som kontekst."
               ]
             }
@@ -768,9 +768,9 @@
                   "Udvid værktøjsresultatet for at læse fejlen; læs siden, før der handles"
                 ],
                 [
-                  "Et billede kan ikke sendes",
-                  "Modellen har ingen vision, og OCR er slået fra",
-                  "Vælg en vision-model under »Billedgenkendelse (OCR)«"
+                  "Modellen siger, at den ikke kan se billedet",
+                  "Modellen har ingen billedsans, og OCR er slået fra eller ikke konfigureret",
+                  "Vælg en visuel model under »Billedgenkendelse (OCR)«"
                 ],
                 [
                   "Udvidelsen viser »godkendelse påkrævet«",
@@ -801,7 +801,7 @@
                 "Indhold i cross-origin-iframes kan normalt ikke læses.",
                 "Captchaer, botbeskyttelse og automatiseringsregler, som et websted har sat, omgås ikke.",
                 "Firefox kan ikke køre arbejde i baggrunden; et svar stopper, når panelet lukkes.",
-                "Programmerbare værktøjsscripts kører inde i panelet; en uendelig løkke blokerer grænsefladen og kan ikke stoppes."
+                "En ren CPU-løkke i et script kan ikke stoppes: i Chrome og Edge blokerer den baggrundsværten, til du genindlæser udvidelsen; i Firefox kører den i panelet og fryser grænsefladen."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Afprøvningen lykkedes, og MCP-sessionen er åben; dens værktøjer er listet."
                 ],
                 [
+                  "Forbinder",
+                  "Sessionen åbnes; den seneste værktøjsliste bliver stående, til den er afklaret."
+                ],
+                [
                   "Godkendelse påkrævet",
                   "Lumo står ikke på udbyderens tilladelsesliste. Godkend beder udbyderen om at vise sin godkendelsesvisning."
                 ],
                 [
-                  "Ikke klar",
-                  "Udvidelsen er installeret, men dens egen kapacitet er ikke tilgængelig; udvidelsen angiver årsagen."
+                  "Fejl",
+                  "Udbyderen melder, at en funktion ikke er tilgængelig, eller at sessionen fejlede; kortet viser udbyderens egen besked."
                 ],
                 [
-                  "Kan ikke nås",
-                  "Ikke installeret eller bygget uden `externally_connectable`."
+                  "Ikke forbundet",
+                  "Ikke installeret, eller bygget uden `externally_connectable`."
                 ]
               ]
             },

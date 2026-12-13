@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Save skills",
-                  "text": "Save a procedure as a skill file and run it again with one sentence.",
+                  "title": "Skills",
+                  "text": "Import a procedure as a skill folder (ZIP, folder or GitHub repository), then run it again with one sentence.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**It operates the page.** Click buttons, fill forms, modify request headers. Every tool call, its arguments and its result appear in the conversation, and you can stop at any time.",
-                "**Tasks continue when the panel closes.** A notification is sent on completion, and the toolbar icon shows how many turns are running.",
+                "**Tasks continue when the panel closes.** The toolbar icon counts the turns still running. A notification is sent only after “Execution → Notify When Done” is turned on; it is off by default.",
                 "**It connects to other extensions.** Other extensions provide tools to Lumo through the extension service. [Extension service](#docs/extension-service)",
                 "**Pages can provide tools.** A WebMCP page registers its own tools with Lumo. [Connect tools](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Do I need an API key?",
-                  "answer": "Yes. Add a model provider first: OpenAI-compatible, OpenAI Responses, Anthropic, Gemini or your own gateway."
+                  "answer": "Yes. Add the provider first — that is where the address and API key go — and choose the protocol at the same step."
                 },
                 {
                   "question": "Which browsers are supported?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Is there a limit on skills?",
-                  "answer": "A skill takes one index line in the prompt and is read in full only when used, so the number of skills has little effect on context."
+                  "answer": "A skill takes five lines in the prompt (name, description, location) and is read in full only when used, so the number of skills has little effect on context."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Add a model",
-                  "detail": "Go to “Settings → Models → Add Provider”. Choose a protocol, enter the endpoint and API key, then click “Fetch models” to pick one."
+                  "detail": "Go to “Models → Add Provider”. Pick the provider first: the protocol list follows it, and a provider that serves one protocol hides the choice. Enter the address and API key, then click “Fetch models” to pick a model."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "One provider can hold several models, each with its own context window and reasoning effort. The model selected in the dropdown is used for the next turn."
+              "text": "One provider can hold several models, each with its own context window and reasoning effort. The protocol list belongs to the provider picked above; “Custom” offers all four. The model selected in the dropdown is used for the next turn."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter sends. Under “Personalization → Send Key” it can be changed to any modifier + Enter.",
-                "Images: drag in, paste, or pick through the attachment button. A model without vision uses OCR automatically.",
+                "Images: drag in, paste, or pick through the attachment button. A model without vision reads them through the vision model set under “Image Recognition (OCR)”; with none configured, the image is replaced by a placeholder and the model cannot see it.",
                 "Files: drag into the panel, or type `@` and choose a saved file.",
                 "Pages: type `@` and choose a tab to use that page as context.",
                 "Commands: type `/` for built-in commands and custom phrases.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Stop**: interrupts generation; what has been produced is kept.",
-                "**Retry**: runs the same question again.",
-                "**Edit and resend**: change the question and rerun from that message.",
+                "**Regenerate**: runs the last question again and keeps the result as another version of the last reply.",
+                "**Delete**: removes that message and everything after it, after a confirmation.",
                 "**Queue**: send while a reply is running. By default the message is inserted after the next tool call ends; it can also interrupt immediately.",
                 "**Versions**: regenerated replies are all kept and can be switched between."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "The ring above the input shows context usage. Near the limit, older history is compacted into a summary.",
+                "The ring in the input's action row shows context usage. Near the limit, older history is compacted into a summary.",
                 "Run `/compact` to compact immediately; a divider marks where it happened.",
                 "Token usage can be turned on under “Personalization → Message Toolbar”, showing input, output, cache reads and reasoning."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Empty page area",
-                  "Summarise page, translate page, extract key points, extract structured data, explain page"
+                  "Ask about page, summarise page, translate page, extract key points, extract structured data, explain page"
                 ],
                 [
                   "Selected text",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elements stay locatable after scrolling or reflow: a reference is rebound to the element, not to fixed coordinates."
+              "text": "A reference points at the element itself, not at a position on the page, so scrolling or reflow cannot move it. If the page replaces that element, the reference fails with an error instead of acting on the wrong node."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Type `@` and choose a tab to use that page for this turn.",
-                "A new conversation includes the current page by default; turn it off under “Personalization → Attach Tab to Input”.",
+                "With the panel scope set to “Tab”, a new conversation starts with the current page attached; “Attach Tab to Input” turns that off.",
                 "Files and images can be dragged in as context."
               ]
             }
@@ -768,8 +768,8 @@
                   "Expand the tool result to read the error; read the page before acting"
                 ],
                 [
-                  "An image will not send",
-                  "The model has no vision and OCR is off",
+                  "The model says it cannot see the image",
+                  "The model has no vision, and OCR is off or unconfigured",
                   "Choose a vision model under “Image Recognition (OCR)”"
                 ],
                 [
@@ -801,7 +801,7 @@
                 "Content inside cross-origin iframes usually cannot be read.",
                 "Captchas, bot protection and automation rules set by a site are not bypassed.",
                 "Firefox cannot run work in the background; a reply stops when the panel closes.",
-                "Programmatic tool scripts run inside the panel; an infinite loop blocks the interface and cannot be stopped."
+                "A pure CPU loop in a script cannot be stopped: in Chrome and Edge it stalls the background turn host until the extension is reloaded, and in Firefox it runs in the panel and freezes the interface."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "The probe passed and the MCP session is open; its tools are listed."
                 ],
                 [
+                  "Connecting",
+                  "The session is being opened; the last known tool list stays until it settles."
+                ],
+                [
                   "Approval needed",
                   "Lumo is not on the provider's allowlist. Authorize asks the provider to show its approval UI."
                 ],
                 [
-                  "Not ready",
-                  "The extension is installed but its own capability is unavailable; it supplies the reason."
+                  "Error",
+                  "The provider reports that a capability is unavailable, or the session failed; the provider's own sentence is shown on the card."
                 ],
                 [
-                  "Not reachable",
+                  "Disconnected",
                   "Not installed, or built without `externally_connectable`."
                 ]
               ]

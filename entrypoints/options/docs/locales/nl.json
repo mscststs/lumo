@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Vaardigheden opslaan",
-                  "text": "Sla een werkwijze op als vaardigheidsbestand en voer haar opnieuw uit met één zin.",
+                  "title": "Vaardigheden",
+                  "text": "Importeer een werkwijze als skillmap (ZIP, map of GitHub-repository) en voer hem later opnieuw uit met één zin.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Het bedient de pagina.** Klik op knoppen, vul formulieren in, wijzig verzoekheaders. Elke toolaanroep, zijn argumenten en zijn resultaat verschijnen in het gesprek, en je kunt op elk moment stoppen.",
-                "**Taken lopen door als het paneel sluit.** Bij voltooiing wordt een melding gestuurd, en het pictogram in de werkbalk toont hoeveel antwoorden er lopen.",
+                "**Taken lopen door wanneer het paneel sluit.** Het werkbalkpictogram telt de antwoorden die nog lopen. Een systeemmelding wordt pas verstuurd als “Melden bij voltooiing” aanstaat onder “Uitvoering”; standaard staat die uit.",
                 "**Het verbindt met andere extensies.** Andere extensies bieden Lumo tools via de extensiedienst. [Extensiedienst](#docs/extension-service)",
                 "**Pagina's kunnen tools aanbieden.** Een WebMCP-pagina registreert haar eigen tools bij Lumo. [Tools verbinden](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Heb ik een API-sleutel nodig?",
-                  "answer": "Ja. Voeg eerst een modelprovider toe: OpenAI-compatibel, OpenAI Responses, Anthropic, Gemini of je eigen gateway."
+                  "answer": "Ja. Voeg eerst de provider toe — daar vul je het adres en de API-sleutel in — en kies het protocol in diezelfde stap."
                 },
                 {
                   "question": "Welke browsers worden ondersteund?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Is er een limiet aan vaardigheden?",
-                  "answer": "Een vaardigheid neemt één indexregel in de prompt in beslag en wordt alleen bij gebruik volledig gelezen, dus het aantal vaardigheden heeft weinig invloed op de context."
+                  "answer": "Een skill neemt vijf regels in de prompt (naam, beschrijving, locatie) en wordt pas volledig gelezen bij gebruik, dus het aantal heeft weinig invloed op de context."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Voeg een model toe",
-                  "detail": "Ga naar “Lumo-instellingen → Modellen → Provider toevoegen”. Kies een protocol, vul het eindpunt en de API-sleutel in en klik op “Modellen ophalen” om er een te kiezen."
+                  "detail": "Ga naar “Modellen → Provider toevoegen”. Kies eerst de provider: de protocollijst volgt die keuze, en bij één protocol vervalt de keuze. Vul het adres en de API-sleutel in en klik op “Modellen ophalen”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Eén provider kan meerdere modellen bevatten, elk met een eigen contextvenster en redeneerinspanning. Het model dat in de keuzelijst is geselecteerd, wordt voor het volgende antwoord gebruikt."
+              "text": "Eén provider kan meerdere modellen bevatten, elk met een eigen contextvenster en redeneerinspanning. De protocollijst hoort bij de hierboven gekozen provider; “Aangepast” biedt alle vier. Het gekozen model geldt voor de volgende beurt."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter verstuurt. Onder “Personalisatie → Verzendtoets” kan dit worden gewijzigd in een willekeurige modificatietoets + Enter.",
-                "Afbeeldingen: slepen, plakken of kiezen via de bijlageknop. Een model zonder beeldondersteuning gebruikt automatisch OCR.",
+                "Afbeeldingen: sleep ze erin, plak ze of kies ze met de bijlageknop. Een model zonder beeldherkenning leest ze via het beeldmodel dat onder “Beeldherkenning (OCR)” staat; is dat er niet, dan wordt de afbeelding vervangen door een plaatsaanduiding en ziet het model niets.",
                 "Bestanden: sleep ze in het paneel, of typ `@` en kies een opgeslagen bestand.",
                 "Pagina's: typ `@` en kies een tabblad om die pagina als context te gebruiken.",
                 "Opdrachten: typ `/` voor ingebouwde opdrachten en eigen zinnen.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Stop**: onderbreekt het genereren; wat al is geproduceerd blijft bewaard.",
-                "**Opnieuw**: voert dezelfde vraag nog eens uit.",
-                "**Bewerken en opnieuw versturen**: wijzig de vraag en voer opnieuw uit vanaf dat bericht.",
+                "**Opnieuw genereren**: voert de laatste vraag opnieuw uit en bewaart het resultaat als een andere versie van het laatste antwoord.",
+                "**Verwijderen**: verwijdert dat bericht en alles erna, na bevestiging.",
                 "**In de wachtrij**: verstuur terwijl een antwoord loopt. Standaard wordt het bericht ingevoegd nadat de volgende toolaanroep eindigt; het kan ook meteen onderbreken.",
                 "**Versies**: opnieuw gegenereerde antwoorden blijven allemaal bewaard en je kunt ertussen wisselen."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "De ring boven de invoer toont het contextgebruik. Bij de limiet wordt oudere geschiedenis ingekort tot een samenvatting.",
+                "De ring in de actieregel van het invoerveld toont het contextgebruik. Bij het naderen van de limiet wordt oudere geschiedenis samengevat.",
                 "Voer `/compact` uit om meteen in te korten; een scheidingslijn markeert waar dat is gebeurd.",
                 "Tokengebruik kan worden aangezet onder “Personalisatie → Werkbalk van bericht”, met invoer, uitvoer, cachelezingen en redeneren."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Leeg paginagebied",
-                  "Pagina samenvatten, pagina vertalen, kernpunten extraheren, gestructureerde gegevens extraheren, pagina uitleggen"
+                  "Vraag over de pagina, vat de pagina samen, vertaal de pagina, haal kernpunten eruit, haal gestructureerde data eruit, leg de pagina uit"
                 ],
                 [
                   "Geselecteerde tekst",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementen blijven vindbaar na scrollen of herschikken: een referentie wordt opnieuw aan het element gekoppeld, niet aan vaste coördinaten."
+              "text": "Een verwijzing wijst naar het element zelf, niet naar een positie op de pagina; scrollen of opnieuw opmaken verschuift hem dus niet. Vervangt de pagina dat element, dan faalt de verwijzing met een fout in plaats van op het verkeerde knooppunt te werken."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Typ `@` en kies een tabblad om die pagina voor dit antwoord te gebruiken.",
-                "Een nieuw gesprek bevat standaard de huidige pagina; zet dit uit onder “Personalisatie → Tabblad aan invoer koppelen”.",
+                "Met het paneelbereik op “Tabblad” begint een nieuw gesprek met de huidige pagina; “Tabblad aan invoer koppelen” zet dat uit.",
                 "Bestanden en afbeeldingen kunnen als context worden gesleept."
               ]
             }
@@ -768,9 +768,9 @@
                   "Klap het toolresultaat open om de fout te lezen; lees de pagina voordat je handelt"
                 ],
                 [
-                  "Een afbeelding wordt niet verstuurd",
-                  "Het model heeft geen beeldondersteuning en OCR staat uit",
-                  "Kies een model met beeldondersteuning onder “Beeldherkenning (OCR)”"
+                  "Het model zegt de afbeelding niet te zien",
+                  "Het model heeft geen beeldherkenning en OCR staat uit of is niet ingesteld",
+                  "Kies een beeldmodel onder “Beeldherkenning (OCR)”"
                 ],
                 [
                   "De extensie toont “autorisatie vereist”",
@@ -801,7 +801,7 @@
                 "Inhoud in cross-origin iframes kan meestal niet worden gelezen.",
                 "Captcha's, botbeveiliging en automatiseringsregels van een site worden niet omzeild.",
                 "Firefox kan geen werk op de achtergrond uitvoeren; een antwoord stopt als het paneel sluit.",
-                "Programmatische toolscripts draaien in het paneel; een eindeloze lus blokkeert de interface en kan niet worden gestopt."
+                "Een pure CPU-lus in een script is niet te stoppen: in Chrome en Edge houdt die de achtergrondhost bezet tot je de extensie herlaadt; in Firefox draait die in het paneel en bevriest de interface."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "De probe is geslaagd en de MCP-sessie is open; de tools ervan worden getoond."
                 ],
                 [
+                  "Verbinden",
+                  "De sessie wordt geopend; de laatst bekende gereedschapslijst blijft staan tot het resultaat bekend is."
+                ],
+                [
                   "Goedkeuring nodig",
                   "Lumo staat niet op de allowlist van de provider. Autoriseren vraagt de provider om zijn goedkeuringsinterface te tonen."
                 ],
                 [
-                  "Niet gereed",
-                  "De extensie is geïnstalleerd, maar zijn eigen mogelijkheid is niet beschikbaar; de extensie levert de reden aan."
+                  "Fout",
+                  "De provider meldt dat een mogelijkheid ontbreekt, of de sessie is mislukt; de kaart toont de eigen tekst van de provider."
                 ],
                 [
-                  "Niet bereikbaar",
+                  "Niet verbonden",
                   "Niet geïnstalleerd, of gebouwd zonder `externally_connectable`."
                 ]
               ]

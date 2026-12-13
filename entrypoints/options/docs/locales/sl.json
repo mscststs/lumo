@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Shranjuje veščine",
-                  "text": "Shrani postopek kot datoteko veščine in ga znova zažene z enim stavkom.",
+                  "title": "Veščine",
+                  "text": "Uvozi postopek kot mapo veščine (ZIP, mapa ali repozitorij GitHub) in ga naslednjič zaženi z enim stavkom.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Upravlja stran.** Klika gumbe, izpolnjuje obrazce, spreminja glave zahtev. Vsak klic orodja, njegovi argumenti in rezultat se prikažejo v pogovoru, ustavite pa ga lahko kadar koli.",
-                "**Naloge se nadaljujejo po zaprtju plošče.** Ob zaključku se pošlje obvestilo, ikona v orodni vrstici pa prikazuje, koliko odgovorov se izvaja.",
+                "**Opravila se nadaljujejo, ko se plošča zapre.** Ikona v orodni vrstici šteje odgovore, ki še tečejo. Sistemsko obvestilo se pošlje šele po vklopu »Obvesti ob zaključku« v »Izvajanju«; privzeto je izklopljeno.",
                 "**Povezuje se z drugimi razširitvami.** Druge razširitve dajejo Lumo orodja prek storitve razširitve. [Storitev razširitve](#docs/extension-service)",
                 "**Strani lahko ponudijo orodja.** Stran, ki podpira WebMCP, prijavi svoja orodja pri Lumu. [Povezovanje orodij](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Ali potrebujem ključ API?",
-                  "answer": "Da. Najprej dodajte ponudnika modelov: združljivo z OpenAI, OpenAI Responses, Anthropic, Gemini ali svoj prehod."
+                  "answer": "Da. Najprej dodaj ponudnika — tam vneseš naslov in ključ API — in protokol izberi v istem koraku."
                 },
                 {
                   "question": "Kateri brskalniki so podprti?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Ali obstaja omejitev števila veščin?",
-                  "answer": "Veščina v pozivu zasede eno vrstico kazala, v celoti pa se prebere šele ob uporabi, zato število veščin malo vpliva na kontekst."
+                  "answer": "Vsaka veščina v pozivu zavzame pet vrstic (ime, opis, lokacija) in se v celoti prebere šele ob uporabi, zato njihovo število komaj vpliva na kontekst."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Dodajte model",
-                  "detail": "Odprite »Nastavitve Lumo → Modeli → Dodaj ponudnika«. Izberite protokol, vnesite končno točko in ključ API, nato kliknite »Pridobi modele« in izberite model."
+                  "detail": "Odpri »Modeli → Dodaj ponudnika«. Najprej izberi ponudnika: seznam protokolov je odvisen od njega, pri enem samem protokolu pa izbira ni prikazana. Vnesi naslov in ključ API ter klikni »Pridobi modele«."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "En ponudnik lahko vsebuje več modelov, vsak s svojim kontekstnim oknom in naporom sklepanja. Model, izbran v spustnem seznamu, se uporabi za naslednji odgovor."
+              "text": "En ponudnik lahko vsebuje več modelov, vsak s svojim oknom konteksta in svojim naporom sklepanja. Seznam protokolov pripada zgoraj izbranemu ponudniku; »Po meri« ponuja vse štiri. Izbrani model se uporabi v naslednjem krogu."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter pošlje. Pod »Prilagoditev → Tipka za pošiljanje« lahko to spremenite v katero koli modifikacijsko tipko + Enter.",
-                "Slike: povlecite jih noter, prilepite ali izberite z gumbom za priloge. Model brez vida samodejno uporabi OCR.",
+                "Slike: povleci jih, prilepi ali izberi z gumbom za prilogo. Model brez vida jih prebere prek vizualnega modela, nastavljenega v »Prepoznavanje slik (OCR)«; če ga ni, se slika nadomesti z nadomestnim besedilom in model je ne vidi.",
                 "Datoteke: povlecite jih v ploščo ali vnesite `@` in izberite shranjeno datoteko.",
                 "Strani: vnesite `@` in izberite zavihek, da se ta stran uporabi kot kontekst.",
                 "Ukazi: vnesite `/` za vgrajene ukaze in fraze po meri.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Ustavi**: prekine ustvarjanje; že ustvarjeno se ohrani.",
-                "**Poskusi znova**: znova izvede isto vprašanje.",
-                "**Uredi in pošlji znova**: spremenite vprašanje in ga znova zaženite od tega sporočila.",
+                "**Ustvari znova**: znova izvede zadnje vprašanje in rezultat shrani kot drugo različico zadnjega odgovora.",
+                "**Izbriši**: odstrani to sporočilo in vse za njim, po potrditvi.",
                 "**Čakalna vrsta**: pošljite med izvajanjem odgovora. Privzeto se sporočilo vstavi po koncu naslednjega klica orodja; lahko pa odgovor tudi takoj prekine.",
                 "**Različice**: vsi znova ustvarjeni odgovori se ohranijo in med njimi lahko preklapljate."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Obroč nad vnosnim poljem prikazuje porabo konteksta. Blizu meje se starejša zgodovina strne v povzetek.",
+                "Obroč v vrstici dejanj pri polju prikazuje porabo konteksta. Blizu omejitve se starejša zgodovina strne.",
                 "Za takojšnje strnjevanje zaženite `/compact`; ločnica označuje, kje se je to zgodilo.",
                 "Porabo žetonov lahko vklopite pod »Prilagoditev → Orodna vrstica sporočila«; prikazuje vnos, izpis, branje predpomnilnika in sklepanje."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Prazen del strani",
-                  "Povzemi stran, prevedi stran, izvleci ključne točke, izvleci strukturirane podatke, razloži stran"
+                  "Vprašaj o strani, povzemi stran, prevedi stran, izlušči ključne točke, izlušči strukturirane podatke, razloži stran"
                 ],
                 [
                   "Izbrano besedilo",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementi ostanejo najdljivi tudi po drsenju ali prelomu postavitve: sklic se znova veže na element, ne na fiksne koordinate."
+              "text": "Sklic kaže na element sam, ne na položaj na strani, zato ga drsenje ali nova postavitev ne premakneta. Če stran element zamenja, sklic vrne napako, namesto da bi deloval na napačnem vozlišču."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Vnesite `@` in izberite zavihek, da se ta stran uporabi za ta odgovor.",
-                "Nov pogovor privzeto vključuje trenutno stran; izklopite to pod »Prilagoditev → Pripni zavihek k vnosu«.",
+                "Ko je obseg plošče »Zavihek«, se nov pogovor začne s trenutno stranjo; »Pripni zavihek k vnosu« to izklopi.",
                 "Datoteke in slike lahko povlečete noter kot kontekst."
               ]
             }
@@ -768,9 +768,9 @@
                   "Razširite rezultat orodja in preberite napako; pred ukrepanjem preberite stran"
                 ],
                 [
-                  "Slike ni mogoče poslati",
-                  "Model nima vida, OCR pa je izklopljen",
-                  "Izberite model vida pod »Prepoznavanje slik (OCR)«"
+                  "Model pravi, da slike ne vidi",
+                  "Model nima vida, OCR pa je izklopljen ali ni nastavljen",
+                  "Izberi vizualni model v »Prepoznavanje slik (OCR)«"
                 ],
                 [
                   "Razširitev prikazuje »Potrebna odobritev«",
@@ -801,7 +801,7 @@
                 "Vsebine v iframe elementih z drugega izvora običajno ni mogoče brati.",
                 "Captche, zaščita pred boti in pravila avtomatizacije, ki jih določi stran, se ne obidejo.",
                 "Firefox ne more izvajati dela v ozadju; odgovor se ustavi ob zaprtju plošče.",
-                "Skripti programskih orodij se izvajajo v plošči; neskončna zanka blokira vmesnik in se je ne da ustaviti."
+                "Čista zanka CPU v skriptu se ne da ustaviti: v Chromu in Edgu blokira gostitelja v ozadju, dokler razširitve ne naložiš znova; v Firefoxu teče v plošči in zamrzne vmesnik."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Preverjanje je uspelo in seja MCP je odprta; njena orodja so na seznamu."
                 ],
                 [
+                  "Povezovanje",
+                  "Seja se odpira; zadnji znani seznam orodij ostane, dokler ni izid jasen."
+                ],
+                [
                   "Potrebna je odobritev",
                   "Lumo ni na seznamu dovoljenih pri ponudniku. Autoriziraj od ponudnika zahteva, da pokaže svoj vmesnik za odobritev."
                 ],
                 [
-                  "Ni pripravljeno",
-                  "Razširitev je nameščena, vendar njena zmogljivost ni na voljo; razlog navede sama."
+                  "Napaka",
+                  "Ponudnik sporoči, da zmožnost ni na voljo, ali seja ni uspela; kartica prikaže njegovo besedilo."
                 ],
                 [
-                  "Ni dosegljivo",
+                  "Ni povezave",
                   "Ni nameščeno ali je zgrajeno brez `externally_connectable`."
                 ]
               ]

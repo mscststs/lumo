@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Išsaugoti įgūdžius",
-                  "text": "Išsaugokite procedūrą kaip įgūdžio failą ir paleiskite ją dar kartą vienu sakiniu.",
+                  "title": "Įgūdžiai",
+                  "text": "Importuokite procedūrą kaip įgūdžio aplanką (ZIP, aplankas ar „GitHub“ saugykla) ir vėliau paleiskite ją vienu sakiniu.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Jis valdo puslapį.** Spusteli mygtukus, pildo formas, keičia užklausų antraštes. Kiekvienas įrankio iškvietimas, jo argumentai ir rezultatas rodomi pokalbyje, o sustabdyti galite bet kada.",
-                "**Uždarius skydelį užduotys tęsiasi.** Pasibaigus siunčiamas pranešimas, o įrankių juostos piktograma rodo, kiek atsakymų vykdoma.",
+                "**Užduotys tęsiasi užvėrus skydelį.** Įrankių juostos piktograma rodo vykdomų atsakymų skaičių. Sistemos pranešimas siunčiamas tik įjungus „Pranešti apie pabaigą“ skiltyje „Vykdymas“; pagal numatytuosius nustatymus jis išjungtas.",
                 "**Jis jungiasi prie kitų plėtinių.** Kiti plėtiniai teikia Lumo įrankius per plėtinio paslaugą. [Plėtinio paslauga](#docs/extension-service)",
                 "**Puslapiai gali teikti įrankius.** WebMCP puslapis registruoja savo įrankius Lumo. [Prijungti įrankius](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Ar man reikia API rakto?",
-                  "answer": "Taip. Pirmiausia pridėkite modelio tiekėją: suderinamą su OpenAI, OpenAI Responses, Anthropic, Gemini arba savo šliuzą."
+                  "answer": "Taip. Pirmiausia pridėkite tiekėją — ten įrašomi adresas ir API raktas — o protokolą pasirinkite tame pačiame žingsnyje."
                 },
                 {
                   "question": "Kokios naršyklės palaikomos?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Ar yra įgūdžių limitas?",
-                  "answer": "Įgūdis užima vieną sąrašo eilutę užklausoje ir visiškai perskaitomas tik jį naudojant, todėl įgūdžių skaičius kontekstui beveik neturi įtakos."
+                  "answer": "Vienas įgūdis užima penkias eilutes užklausoje (pavadinimas, aprašymas, vieta) ir visas perskaitomas tik tuomet, kai naudojamas, todėl jų skaičius kontekstui įtakos beveik neturi."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Pridėkite modelį",
-                  "detail": "Eikite į „Nustatymai → Modeliai → Pridėti tiekėją“. Pasirinkite protokolą, įveskite galinį tašką ir API raktą, tada spustelėkite „Gauti modelius“ ir pasirinkite modelį."
+                  "detail": "Atidarykite „Modeliai → Pridėti tiekėją“. Pirmiausia pasirinkite tiekėją: protokolų sąrašas priklauso nuo jo, o tiekėjas su vienu protokolu pasirinkimo nerodo. Įveskite adresą ir API raktą, tada spauskite „Gauti modelius“."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Vienas tiekėjas gali turėti kelis modelius, kiekvieną su savo konteksto langu ir samprotavimo pastangomis. Modelis, pasirinktas išskleidžiamajame sąraše, naudojamas kitam atsakymui."
+              "text": "Vienas tiekėjas gali turėti kelis modelius, kiekvienas su savo konteksto langu ir samprotavimo pastangomis. Protokolų sąrašą lemia aukščiau pasirinktas tiekėjas; „Pasirinktinis“ siūlo visus keturis. Pasirinktas modelis naudojamas kitame etape."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter siunčia. Skiltyje „Personalizavimas → Siuntimo klavišas“ galima nustatyti bet kurį modifikavimo klavišą + Enter.",
-                "Vaizdai: nutempkite, įklijuokite arba pasirinkite per priedų mygtuką. Modelis be regos automatiškai naudoja OCR.",
+                "Vaizdai: nutempkite, įklijuokite arba pasirinkite priedų mygtuku. Modelis be regėjimo juos perskaito per vaizdo modelį, nurodytą „Vaizdų atpažinimas (OCR)“; jei jo nėra, vaizdas pakeičiamas žymekliu ir modelis jo nemato.",
                 "Failai: nutempkite į skydelį arba įveskite `@` ir pasirinkite išsaugotą failą.",
                 "Puslapiai: įveskite `@` ir pasirinkite skirtuką, kad tas puslapis būtų naudojamas kaip kontekstas.",
                 "Komandos: įveskite `/`, kad pasirodytų įtaisytos komandos ir pasirinktinės frazės.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Stabdyti**: nutraukia generavimą; tai, kas jau sugeneruota, išsaugoma.",
-                "**Bandyti dar kartą**: pateikia tą patį klausimą iš naujo.",
-                "**Redaguoti ir siųsti iš naujo**: pakeiskite klausimą ir vykdykite iš naujo nuo tos žinutės.",
+                "**Generuoti iš naujo**: dar kartą įvykdo paskutinį klausimą ir išsaugo rezultatą kaip kitą paskutinio atsakymo versiją.",
+                "**Ištrinti**: pašalina tą pranešimą ir viską po jo, po patvirtinimo.",
                 "**Eilė**: siųsti, kol atsakymas dar vykdomas. Pagal numatytuosius nustatymus žinutė įterpiama pasibaigus kitam įrankio iškvietimui; ji taip pat gali nutraukti iš karto.",
                 "**Versijos**: visi iš naujo sugeneruoti atsakymai išsaugomi ir galima tarp jų perjungti."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Žiedas virš įvesties lauko rodo konteksto panaudojimą. Artėjant prie ribos, senesnė istorija sutrumpinama į santrauką.",
+                "Įvesties veiksmų eilutės žiedas rodo konteksto naudojimą. Artėjant prie ribos, senesnė istorija apibendrinama.",
                 "Paleiskite `/compact`, kad sutrumpintumėte iš karto; skiriamoji linija pažymi, kur tai įvyko.",
                 "Žetonų naudojimą galima įjungti skiltyje „Personalizavimas → Žinutės įrankių juosta“; rodoma įvestis, išvestis, talpyklos skaitymas ir samprotavimas."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Tuščia puslapio vieta",
-                  "Apibendrinti puslapį, išversti puslapį, išgauti pagrindinius punktus, išgauti struktūruotus duomenis, paaiškinti puslapį"
+                  "Klausti apie puslapį, apibendrinti puslapį, išversti puslapį, išgauti pagrindinius punktus, išgauti struktūruotus duomenis, paaiškinti puslapį"
                 ],
                 [
                   "Pažymėtas tekstas",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementai lieka surandami po slinkimo ar išdėstymo pasikeitimo: nuoroda susiejama su elementu, o ne su fiksuotomis koordinatėmis."
+              "text": "Nuoroda rodo į patį elementą, o ne į vietą puslapyje, todėl slinkimas ar pertvarkymas jos nepastumia. Jei puslapis pakeičia tą elementą, nuoroda grąžina klaidą, o ne paveikia netinkamą mazgą."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Įveskite `@` ir pasirinkite skirtuką, kad tas puslapis būtų naudojamas šiame atsakyme.",
-                "Naujas pokalbis pagal numatytuosius nustatymus apima dabartinį puslapį; išjunkite tai skiltyje „Personalizavimas → Prisegti skirtuką prie įvesties“.",
+                "Kai skydelio apimtis „Skirtukas“, naujas pokalbis pradedamas su dabartiniu puslapiu; „Prisegti skirtuką prie įvesties“ tai išjungia.",
                 "Failus ir vaizdus galima įtempti kaip kontekstą."
               ]
             }
@@ -768,9 +768,9 @@
                   "Išskleiskite įrankio rezultatą ir perskaitykite klaidą; prieš veikdami perskaitykite puslapį"
                 ],
                 [
-                  "Vaizdas nesiunčiamas",
-                  "Modelis neturi regos, o OCR išjungtas",
-                  "Pasirinkite regos modelį skiltyje „Vaizdų atpažinimas (OCR)“"
+                  "Modelis sako, kad nemato vaizdo",
+                  "Modelis neturi regėjimo, o OCR išjungtas arba nesukonfigūruotas",
+                  "Pasirinkite vaizdo modelį „Vaizdų atpažinimas (OCR)“"
                 ],
                 [
                   "Plėtinys rodo „reikia patvirtinimo“",
@@ -801,7 +801,7 @@
                 "Kitos kilmės iframe turinio paprastai perskaityti negalima.",
                 "CAPTCHA, apsauga nuo botų ir svetainės nustatytos automatizavimo taisyklės nėra apeinamos.",
                 "Firefox negali vykdyti darbo fone; uždarius skydelį atsakymas sustoja.",
-                "Programinių įrankių skriptai vykdomi skydelyje; begalinė kilpa užblokuoja sąsają ir jos negalima sustabdyti."
+                "Grynas CPU ciklas scenarijuje nesustabdomas: „Chrome“ ir „Edge“ jis blokuoja foninį vedėją, kol perkrausite plėtinį; „Firefox“ jis vyksta skydelyje ir užšaldo sąsają."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Patikra pavyko ir MCP sesija atidaryta; jo įrankiai išvardyti."
                 ],
                 [
+                  "Jungiamasi",
+                  "Sesija atidaroma; paskutinis žinomas įrankių sąrašas lieka, kol paaiškės rezultatas."
+                ],
+                [
                   "Reikia patvirtinimo",
                   "Lumo nėra teikėjo leistiname sąraše. Mygtukas „Leisti“ paprašo teikėją parodyti savo patvirtinimo sąsają."
                 ],
                 [
-                  "Neparengta",
-                  "Plėtinys įdiegtas, bet jo paties galimybė nepasiekiama; priežastį nurodo jis pats."
+                  "Klaida",
+                  "Tiekėjas praneša, kad galimybė nepasiekiama, arba sesija nepavyko; kortelėje rodomas tiekėjo tekstas."
                 ],
                 [
-                  "Nepasiekiama",
-                  "Neįdiegtas arba sukurtas be `externally_connectable`."
+                  "Neprijungta",
+                  "Neįdiegtas arba sukompiliuotas be `externally_connectable`."
                 ]
               ]
             },

@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Spremanje vještina",
-                  "text": "Spremite postupak kao datoteku vještine i ponovno ga pokrenite jednom rečenicom.",
+                  "title": "Vještine",
+                  "text": "Uvezi postupak kao mapu vještine (ZIP, mapa ili GitHub repozitorij) i sljedeći put ga pokreni jednom rečenicom.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Upravlja stranicom.** Klikće gumbe, ispunjava obrasce, mijenja zaglavlja zahtjeva. Svaki poziv alata, njegovi argumenti i rezultat pojavljuju se u razgovoru, a možete zaustaviti u svakom trenutku.",
-                "**Zadaci se nastavljaju kad se ploča zatvori.** Po dovršetku se šalje obavijest, a ikona na alatnoj traci pokazuje koliko se odgovora izvršava.",
+                "**Zadaci se nastavljaju kad se ploča zatvori.** Ikona u alatnoj traci broji odgovore koji još rade. Sistemska obavijest šalje se tek nakon što uključiš „Obavijesti po završetku” u „Izvršavanju”; prema zadanim postavkama isključena je.",
                 "**Povezuje se s drugim proširenjima.** Druga proširenja daju Lumu alate putem servisa proširenja. [Servis proširenja](#docs/extension-service)",
                 "**Stranice mogu pružati alate.** WebMCP stranica registrira vlastite alate kod Luma. [Povezivanje alata](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Treba li mi API ključ?",
-                  "answer": "Da. Najprije dodajte pružatelja modela: OpenAI-kompatibilan, OpenAI Responses, Anthropic, Gemini ili vlastiti pristupnik."
+                  "answer": "Da. Prvo dodaj pružatelja — ondje se upisuju adresa i API ključ — i odaberi protokol u istom koraku."
                 },
                 {
                   "question": "Koji su preglednici podržani?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Postoji li ograničenje broja vještina?",
-                  "answer": "Vještina zauzima jedan redak indeksa u promptu i čita se u cijelosti samo kad se koristi, pa broj vještina malo utječe na kontekst."
+                  "answer": "Jedna vještina zauzima pet redaka u promptu (naziv, opis, lokacija) i čita se cijela tek pri korištenju, pa njihov broj jedva utječe na kontekst."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Dodajte model",
-                  "detail": "Idite na „Lumo postavke → Modeli → Dodaj pružatelja”. Odaberite protokol, unesite krajnju točku i API ključ, zatim kliknite „Dohvati modele” da biste odabrali model."
+                  "detail": "Otvori „Modeli → Dodaj pružatelja”. Prvo odaberi pružatelja: popis protokola ovisi o njemu, a kad nudi samo jedan, odabir se ne prikazuje. Upiši adresu i API ključ pa klikni „Dohvati modele”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Jedan pružatelj može sadržavati nekoliko modela, svaki s vlastitim kontekstnim prozorom i naporom rasuđivanja. Model odabran u padajućem popisu koristi se za sljedeći odgovor."
+              "text": "Jedan pružatelj može imati više modela, svaki s vlastitim kontekstnim prozorom i vlastitim naporom rasuđivanja. Popis protokola pripada gore odabranom pružatelju; „Prilagođeno” nudi sva četiri. Odabrani model vrijedi za sljedeći krug."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter šalje. U „Prilagodba → Tipka za slanje” može se promijeniti na bilo koji modifikator + Enter.",
-                "Slike: povucite ih, zalijepite ili odaberite gumbom za privitke. Model bez vida automatski koristi OCR.",
+                "Slike: povuci ih, zalijepi ili odaberi gumbom za privitak. Model bez vida čita ih preko vizualnog modela postavljenog u „Prepoznavanje slika (OCR)”; ako ga nema, slika se zamjenjuje zamjenskim tekstom i model je ne vidi.",
                 "Datoteke: povucite ih u ploču ili upišite `@` i odaberite spremljenu datoteku.",
                 "Stranice: upišite `@` i odaberite karticu da biste tu stranicu upotrijebili kao kontekst.",
                 "Naredbe: upišite `/` za ugrađene naredbe i prilagođene izraze.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Zaustavi**: prekida generiranje; ono što je već proizvedeno ostaje.",
-                "**Pokušaj ponovno**: ponovno izvršava isto pitanje.",
-                "**Uredi i pošalji ponovno**: promijenite pitanje i ponovno pokrenite od te poruke.",
+                "**Ponovno generiraj**: ponovno pokreće posljednje pitanje i sprema rezultat kao drugu verziju posljednjeg odgovora.",
+                "**Izbriši**: uklanja tu poruku i sve nakon nje, nakon potvrde.",
                 "**Red čekanja**: pošaljite dok odgovor traje. Prema zadanim postavkama poruka se ubacuje nakon što završi sljedeći poziv alata; može i odmah prekinuti.",
                 "**Verzije**: svi ponovno generirani odgovori ostaju spremljeni i mogu se mijenjati."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Prsten iznad unosa pokazuje korištenje konteksta. Blizu ograničenja starija povijest zamjenjuje se sažetkom.",
+                "Prsten u redu radnji pri polju pokazuje potrošnju konteksta. Blizu granice starija se povijest sažima.",
                 "Pokrenite `/compact` za trenutačno sažimanje; razdjelnik označava gdje se dogodilo.",
                 "Korištenje tokena može se uključiti pod „Prilagodba → Alatna traka poruke”, što prikazuje ulaz, izlaz, čitanja predmemorije i rasuđivanje."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Prazno područje stranice",
-                  "Sažmi stranicu, prevedi stranicu, izvuci ključne točke, izvuci strukturirane podatke, objasni stranicu"
+                  "Pitaj o stranici, sažmi stranicu, prevedi stranicu, izdvoji ključne točke, izdvoji strukturirane podatke, objasni stranicu"
                 ],
                 [
                   "Odabrani tekst",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementi ostaju pronalažljivi nakon pomicanja ili promjene rasporeda: referenca se ponovno veže na element, a ne na fiksne koordinate."
+              "text": "Referenca pokazuje na sam element, a ne na položaj na stranici, pa je pomicanje ili novi raspored ne pomiču. Ako stranica zamijeni taj element, referenca vraća pogrešku umjesto da djeluje na pogrešan čvor."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Upišite `@` i odaberite karticu da biste tu stranicu upotrijebili za ovaj odgovor.",
-                "Novi razgovor prema zadanim postavkama uključuje trenutačnu stranicu; isključite to pod „Prilagodba → Priloži karticu uz unos”.",
+                "Kad je opseg ploče „Kartica”, novi razgovor počinje s trenutnom stranicom; „Priloži karticu uz unos” to isključuje.",
                 "Datoteke i slike mogu se povući kao kontekst."
               ]
             }
@@ -768,9 +768,9 @@
                   "Proširite rezultat alata da biste pročitali pogrešku; pročitajte stranicu prije djelovanja"
                 ],
                 [
-                  "Slika se ne šalje",
-                  "Model nema vid i OCR je isključen",
-                  "Odaberite model s vidom pod „Prepoznavanje slika (OCR)”"
+                  "Model kaže da ne vidi sliku",
+                  "Model nema vid, a OCR je isključen ili nije postavljen",
+                  "Odaberi vizualni model u „Prepoznavanje slika (OCR)”"
                 ],
                 [
                   "Proširenje prikazuje „potrebno je odobrenje”",
@@ -801,7 +801,7 @@
                 "Sadržaj u iframeovima s drugog podrijetla obično se ne može čitati.",
                 "Captcha provjere, zaštita od botova i pravila automatizacije koja postavlja stranica ne zaobilaze se.",
                 "Firefox ne može izvršavati rad u pozadini; odgovor se zaustavlja kad se ploča zatvori.",
-                "Skripte programskih alata izvršavaju se unutar ploče; beskonačna petlja blokira sučelje i ne može se zaustaviti."
+                "Čista CPU petlja u skripti ne može se zaustaviti: u Chromeu i Edgeu blokira pozadinskog domaćina dok se ekstenzija ne učita ponovno; u Firefoxu radi u ploči i zamrzava sučelje."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Sonda je prošla i MCP sesija je otvorena; njezini su alati izlistani."
                 ],
                 [
+                  "Povezivanje",
+                  "Sesija se otvara; posljednji poznati popis alata ostaje dok se ishod ne razjasni."
+                ],
+                [
                   "Potrebno je odobrenje",
                   "Lumo nije na popisu dopuštenih pružatelja. Autoriziraj traži od pružatelja da prikaže svoje sučelje za odobravanje."
                 ],
                 [
-                  "Nije spremno",
-                  "Proširenje je instalirano, ali njegova vlastita mogućnost nije dostupna; razlog navodi samo proširenje."
+                  "Greška",
+                  "Pružatelj javlja da mogućnost nije dostupna ili je sesija neuspjela; kartica prikazuje njegov tekst."
                 ],
                 [
-                  "Nedostupno",
+                  "Nije povezano",
                   "Nije instalirano ili je izgrađeno bez `externally_connectable`."
                 ]
               ]

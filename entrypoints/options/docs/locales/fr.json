@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Enregistrer des compétences",
-                  "text": "Enregistrer une procédure dans un fichier de compétence et la relancer d’une phrase.",
+                  "title": "Compétences",
+                  "text": "Importez une procédure sous forme de dossier de compétence (ZIP, dossier ou dépôt GitHub), puis relancez-la d'une phrase.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Il agit sur la page.** Cliquer sur des boutons, remplir des formulaires, modifier des en-têtes de requête. Chaque appel d’outil, ses arguments et son résultat apparaissent dans la conversation, et vous pouvez arrêter à tout moment.",
-                "**Les tâches continuent quand le panneau se ferme.** Une notification est envoyée à la fin, et l’icône de la barre d’outils indique combien de tours sont en cours.",
+                "**Les tâches continuent quand le panneau se ferme.** L'icône de la barre d'outils compte les réponses en cours. La notification système n'est envoyée qu'après avoir activé « Notifier à la fin » dans « Exécution » ; elle est désactivée par défaut.",
                 "**Il se connecte à d’autres extensions.** D’autres extensions fournissent des outils à Lumo par le service d’extension. [Service d’extension](#docs/extension-service)",
                 "**Les pages peuvent fournir des outils.** Une page WebMCP enregistre ses propres outils auprès de Lumo. [Connecter des outils](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Faut-il une clé d’API ?",
-                  "answer": "Oui. Ajoutez d’abord un fournisseur de modèles : Compatible OpenAI, OpenAI Responses, Anthropic, Gemini ou votre propre passerelle."
+                  "answer": "Oui. Ajoutez d'abord le fournisseur — c'est là que vont l'adresse et la clé d'API — et choisissez le protocole à cette même étape."
                 },
                 {
                   "question": "Quels navigateurs sont pris en charge ?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Y a-t-il une limite au nombre de compétences ?",
-                  "answer": "Une compétence occupe une ligne d’index dans le prompt et n’est lue en entier qu’au moment de son utilisation ; le nombre de compétences a donc peu d’effet sur le contexte."
+                  "answer": "Une compétence occupe cinq lignes du prompt (nom, description, emplacement) et n'est lue en entier qu'au moment de son usage : leur nombre pèse donc peu sur le contexte."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Ajouter un modèle",
-                  "detail": "Allez dans « Paramètres de Lumo → Modèles → Ajouter un fournisseur ». Choisissez un protocole, saisissez le point de terminaison et la clé d’API, puis cliquez sur « Récupérer les modèles » pour en choisir un."
+                  "detail": "Ouvrez « Modèles → Ajouter un fournisseur ». Choisissez d'abord le fournisseur : la liste des protocoles en découle, et un fournisseur qui n'en sert qu'un masque le choix. Renseignez l'adresse et la clé d'API, puis cliquez sur « Récupérer les modèles »."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un fournisseur peut contenir plusieurs modèles, chacun avec sa propre fenêtre de contexte et son niveau d’effort de raisonnement. Le modèle choisi dans la liste déroulante est utilisé pour le tour suivant."
+              "text": "Un fournisseur peut contenir plusieurs modèles, chacun avec sa fenêtre de contexte et son effort de raisonnement. La liste des protocoles dépend du fournisseur choisi plus haut ; « Personnalisé » propose les quatre. Le modèle sélectionné dans la liste sert au tour suivant."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "La touche Entrée envoie. Sous « Personnalisation → Touche d’envoi », elle peut être remplacée par n’importe quel modificateur + Entrée.",
-                "Images : glissez-les dans le panneau, collez-les ou choisissez-les avec le bouton de pièce jointe. Un modèle sans vision utilise l’OCR automatiquement.",
+                "Images : glissez-les, collez-les ou choisissez-les avec le bouton de pièce jointe. Un modèle sans vision les lit via le modèle visuel indiqué dans « Reconnaissance d'images (OCR) » ; sans modèle configuré, l'image est remplacée par un texte de substitution et le modèle ne la voit pas.",
                 "Fichiers : glissez-les dans le panneau, ou tapez `@` et choisissez un fichier enregistré.",
                 "Pages : tapez `@` et choisissez un onglet pour utiliser cette page comme contexte.",
                 "Commandes : tapez `/` pour les commandes intégrées et les phrases personnalisées.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Arrêter** : interrompt la génération ; ce qui a été produit est conservé.",
-                "**Réessayer** : relance la même question.",
-                "**Modifier et renvoyer** : modifie la question et relance à partir de ce message.",
+                "**Régénérer** : relance la dernière question et conserve le résultat comme une autre version de la dernière réponse.",
+                "**Supprimer** : efface ce message et tout ce qui suit, après confirmation.",
                 "**File d’attente** : envoyer pendant qu’une réponse est en cours. Par défaut, le message est inséré à la fin de l’appel d’outil suivant ; il peut aussi interrompre tout de suite.",
                 "**Versions** : les réponses régénérées sont toutes conservées et vous pouvez passer de l’une à l’autre."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "L’anneau au-dessus de la saisie indique l’utilisation du contexte. Près de la limite, l’historique le plus ancien est compacté en un résumé.",
+                "L'anneau de la ligne d'actions du champ affiche l'occupation du contexte. Près de la limite, l'historique ancien est résumé.",
                 "Lancez `/compact` pour compacter immédiatement ; un séparateur marque l’endroit où c’est arrivé.",
                 "L’utilisation des tokens peut être activée sous « Personnalisation → Barre d’outils des messages » ; elle affiche l’entrée, la sortie, les lectures de cache et le raisonnement."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Zone vide de la page",
-                  "Résumer la page, traduire la page, extraire les points clés, extraire les données structurées, expliquer la page"
+                  "Poser une question sur la page, résumer la page, traduire la page, extraire les points clés, extraire des données structurées, expliquer la page"
                 ],
                 [
                   "Texte sélectionné",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Les éléments restent localisables après un défilement ou un recalcul de la mise en page : une référence est reliée à l’élément, pas à des coordonnées fixes."
+              "text": "Une référence désigne l'élément lui-même, pas une position sur la page : le défilement ou un nouveau rendu ne peuvent donc pas la décaler. Si la page remplace cet élément, la référence échoue avec une erreur au lieu d'agir sur le mauvais nœud."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Tapez `@` et choisissez un onglet pour utiliser cette page pendant ce tour.",
-                "Une nouvelle conversation inclut la page courante par défaut ; désactivez-le sous « Personnalisation → Joindre l’onglet à la saisie ».",
+                "Quand la portée du panneau est « Onglet », une nouvelle conversation inclut la page courante ; « Joindre l'onglet à la saisie » désactive ce comportement.",
                 "Les fichiers et les images peuvent être glissés comme contexte."
               ]
             }
@@ -768,9 +768,9 @@
                   "Développez le résultat de l’outil pour lire l’erreur ; lisez la page avant d’agir"
                 ],
                 [
-                  "Une image ne s’envoie pas",
-                  "Le modèle n’a pas de vision et l’OCR est désactivé",
-                  "Choisissez un modèle de vision sous « Reconnaissance d’images (OCR) »"
+                  "Le modèle dit qu'il ne voit pas l'image",
+                  "Le modèle n'a pas la vision et l'OCR est désactivé ou non configuré",
+                  "Choisissez un modèle visuel dans « Reconnaissance d'images (OCR) »"
                 ],
                 [
                   "L’extension affiche « autorisation requise »",
@@ -801,7 +801,7 @@
                 "Le contenu des iframes d’origine différente n’est généralement pas lisible.",
                 "Les captchas, les protections anti-robot et les règles d’automatisation définies par un site ne sont pas contournés.",
                 "Firefox ne peut pas exécuter de travail en arrière-plan ; une réponse s’arrête à la fermeture du panneau.",
-                "Les scripts d’outils programmatiques s’exécutent dans le panneau ; une boucle infinie bloque l’interface et ne peut pas être arrêtée."
+                "Une boucle CPU pure dans un script ne peut pas être arrêtée : sous Chrome et Edge, elle bloque l'hôte des tâches en arrière-plan jusqu'au rechargement de l'extension ; sous Firefox, elle s'exécute dans le panneau et fige l'interface."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "La sonde a réussi et la session MCP est ouverte ; ses outils sont listés."
                 ],
                 [
+                  "Connexion",
+                  "La session s'ouvre ; la dernière liste d'outils connue reste affichée jusqu'au résultat."
+                ],
+                [
                   "Approbation requise",
                   "Lumo ne figure pas dans la liste d’autorisation du fournisseur. Autoriser demande au fournisseur d’afficher son interface d’approbation."
                 ],
                 [
-                  "Pas prêt",
-                  "L’extension est installée mais sa propre capacité est indisponible ; c’est elle qui en donne la raison."
+                  "Erreur",
+                  "Le fournisseur signale qu'une capacité est indisponible, ou la session a échoué ; la carte affiche son propre message."
                 ],
                 [
-                  "Injoignable",
+                  "Non connecté",
                   "Non installée, ou compilée sans `externally_connectable`."
                 ]
               ]

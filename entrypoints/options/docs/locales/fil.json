@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Pag-save ng skill",
-                  "text": "I-save ang isang pamamaraan bilang skill file at patakbuhin muli gamit ang isang pangungusap.",
+                  "title": "Mga skill",
+                  "text": "Mag-import ng pamamaraan bilang folder ng skill (ZIP, folder o GitHub repository), pagkatapos ay patakbuhin muli sa isang pangungusap.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Pinapatakbo nito ang pahina.** Mag-click ng button, magpuno ng form, baguhin ang request header. Lumalabas sa usapan ang bawat tawag ng tool, ang mga argumento at resulta nito, at puwede mong ihinto anumang oras.",
-                "**Nagpapatuloy ang gawain kapag isinara ang panel.** May notification kapag tapos na, at ipinapakita ng icon sa toolbar kung ilang tugon ang tumatakbo.",
+                "**Nagpapatuloy ang mga gawain kapag sarado ang panel.** Binibilang ng icon sa toolbar ang mga tumatakbong sagot. Ipinapadala lamang ang abiso ng system kapag nakabukas ang “Abisuhan kapag tapos na” sa “Pagpapatupad”; naka-off ito bilang default.",
                 "**Kumokonekta ito sa iba pang extension.** Nagbibigay ang iba pang extension ng tool sa Lumo sa pamamagitan ng serbisyo ng extension. [Serbisyo ng extension](#docs/extension-service)",
                 "**Maaaring magbigay ng tool ang mga pahina.** Nagrerehistro ang isang pahinang WebMCP ng sarili nitong tool sa Lumo. [Pagkonekta ng tool](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Kailangan ko ba ng API key?",
-                  "answer": "Oo. Magdagdag muna ng provider ng modelo: OpenAI-compatible, OpenAI Responses, Anthropic, Gemini o ang sarili mong gateway."
+                  "answer": "Oo. Idagdag muna ang provider — doon inilalagay ang address at API key — at piliin ang protocol sa parehong hakbang."
                 },
                 {
                   "question": "Aling mga browser ang sinusuportahan?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "May limitasyon ba sa mga skill?",
-                  "answer": "Isang linya ng index lang ang kinukuha ng isang skill sa prompt at binabasa nang buo kapag ginamit lang, kaya kakaunti ang epekto ng bilang ng skill sa konteksto."
+                  "answer": "Ang isang skill ay kumukuha ng limang linya sa prompt (pangalan, paglalarawan, lokasyon) at binabasa nang buo lamang kapag ginagamit, kaya kaunti lang ang epekto ng bilang nila sa context."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Magdagdag ng modelo",
-                  "detail": "Pumunta sa “Mga setting ng Lumo → Mga modelo → Magdagdag ng provider”. Pumili ng protocol, ilagay ang endpoint at API key, pagkatapos i-click ang “Kunin ang mga modelo” para pumili."
+                  "detail": "Buksan ang “Mga modelo → Magdagdag ng provider”. Piliin muna ang provider: sinusundan ng listahan ng protocol ang provider, at kapag isa lang ang protocol nito ay hindi lumalabas ang pagpipilian. Ilagay ang address at API key, pagkatapos ay pindutin ang “Kunin ang mga modelo”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Maaaring maglaman ang isang provider ng ilang modelo, bawat isa may sariling context window at reasoning effort. Ang modelong pinili sa dropdown ang gagamitin sa susunod na tugon."
+              "text": "Maaaring may ilang modelo ang isang provider, bawat isa may sariling context window at pagsisikap sa pangangatwiran. Ang listahan ng protocol ay sakop ng provider na pinili sa itaas; ibinibigay ng “Custom” ang apat. Ang modelong pinili sa listahan ang gagamitin sa susunod na turn."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Nagpapadala ang Enter. Sa ilalim ng “Pag-personalize → Key sa pagpapadala” maaari itong gawing anumang modifier + Enter.",
-                "Mga larawan: i-drag, i-paste, o piliin sa button ng attachment. Awtomatikong gumagamit ng OCR ang modelong walang vision.",
+                "Mga larawan: i-drag, i-paste, o piliin sa button ng attachment. Ang modelong walang vision ay nagbabasa sa kanila sa pamamagitan ng vision model na itinakda sa “Pagkilala ng larawan (OCR)”; kung wala, pinapalitan ng placeholder ang larawan at hindi ito nakikita ng modelo.",
                 "Mga file: i-drag sa panel, o i-type ang `@` at pumili ng naka-save na file.",
                 "Mga pahina: i-type ang `@` at pumili ng tab para gamitin ang pahinang iyon bilang konteksto.",
                 "Mga command: i-type ang `/` para sa mga built-in na command at custom na parirala.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Ihinto**: pinuputol ang paggawa; pinapanatili ang nagawa na.",
-                "**Subukan muli**: pinapatakbo muli ang parehong tanong.",
-                "**I-edit at ipadala muli**: baguhin ang tanong at patakbuhin mula sa mensaheng iyon.",
+                "**Muling buuin**: inuulit ang huling tanong at itinatago ang resulta bilang isa pang bersyon ng huling sagot.",
+                "**Burahin**: tinatanggal ang mensaheng iyon at lahat ng sumusunod, pagkatapos ng kumpirmasyon.",
                 "**Pila**: magpadala habang tumatakbo ang tugon. Bilang default, ipinapasok ang mensahe pagkatapos matapos ang susunod na tawag ng tool; maaari rin itong sumingit agad.",
                 "**Mga bersyon**: pinapanatili lahat ang mga muling ginawang tugon at maaaring lumipat sa pagitan nila."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Ipinapakita ng ring sa itaas ng input ang paggamit ng konteksto. Malapit sa limitasyon, ang lumang kasaysayan ay kinokompress sa isang buod.",
+                "Ipinapakita ng singsing sa action row ng input ang paggamit ng context. Malapit sa limitasyon, ang lumang kasaysayan ay pinapaikli sa buod.",
                 "Patakbuhin ang `/compact` para mag-compress agad; may divider na nagmamarka kung saan ito nangyari.",
                 "Maaaring i-on ang paggamit ng token sa ilalim ng “Pag-personalize → Toolbar ng mensahe”, na nagpapakita ng input, output, cache read at reasoning."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Walang laman na bahagi ng pahina",
-                  "Ibuod ang pahina, isalin ang pahina, kunin ang mahahalagang punto, kunin ang structured data, ipaliwanag ang pahina"
+                  "Itanong ang tungkol sa pahina, ibuod ang pahina, isalin ang pahina, kunin ang mahahalagang punto, kunin ang structured data, ipaliwanag ang pahina"
                 ],
                 [
                   "Napiling teksto",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Nananatiling matatagpuan ang mga elemento pagkatapos mag-scroll o mag-reflow: ang reference ay muling ikinakabit sa elemento, hindi sa nakapirming coordinate."
+              "text": "Itinuturo ng reference ang elemento mismo, hindi ang posisyon sa pahina, kaya hindi ito nagagalaw ng pag-scroll o muling layout. Kung papalitan ng pahina ang elementong iyon, mabibigo ang reference nang may error sa halip na kumilos sa maling node."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "I-type ang `@` at pumili ng tab para gamitin ang pahinang iyon sa tugong ito.",
-                "Bilang default, kasama sa bagong usapan ang kasalukuyang pahina; patayin ito sa ilalim ng “Pag-personalize → Iugnay ang tab sa input”.",
+                "Kapag ang saklaw ng panel ay “Tab”, nagsisimula ang bagong usapan sa kasalukuyang pahina; pinapatay ito ng “Iugnay ang tab sa input”.",
                 "Maaaring i-drag ang mga file at larawan bilang konteksto."
               ]
             }
@@ -768,9 +768,9 @@
                   "Palawakin ang resulta ng tool para basahin ang error; basahin ang pahina bago kumilos"
                 ],
                 [
-                  "Hindi maipadala ang isang larawan",
-                  "Walang vision ang modelo at patay ang OCR",
-                  "Pumili ng vision model sa ilalim ng “Pagkilala ng larawan (OCR)”"
+                  "Sinasabi ng modelo na hindi nito nakikita ang larawan",
+                  "Walang vision ang modelo at naka-off o hindi nakaayos ang OCR",
+                  "Pumili ng vision model sa “Pagkilala ng larawan (OCR)”"
                 ],
                 [
                   "Ipinapakita ng extension ang “kailangan ng awtorisasyon”",
@@ -801,7 +801,7 @@
                 "Kadalasan, hindi mababasa ang nilalaman sa loob ng cross-origin iframe.",
                 "Hindi nilalampasan ang captcha, bot protection at automation rule na itinakda ng isang site.",
                 "Hindi makapagpatakbo ng gawain ang Firefox sa background; humihinto ang tugon kapag isinara ang panel.",
-                "Tumatakbo sa loob ng panel ang mga script ng programmatic tool; hinaharangan ng infinite loop ang interface at hindi ito maaaring ihinto."
+                "Hindi mapapatigil ang purong CPU loop sa isang script: sa Chrome at Edge hinaharangan nito ang background host hanggang ma-reload ang extension; sa Firefox tumatakbo ito sa panel at nag-freeze ang interface."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Pumasa ang probe at nakabukas ang MCP session; nakalista ang mga tool nito."
                 ],
                 [
+                  "Kumokonekta",
+                  "Binubuksan ang session; nananatili ang huling kilalang listahan ng tool hanggang sa maliwanag ang resulta."
+                ],
+                [
                   "Kailangan ng pag-apruba",
                   "Wala ang Lumo sa allowlist ng provider. Hinihiling ng Payagan sa provider na ipakita ang UI ng pag-apruba nito."
                 ],
                 [
-                  "Hindi pa handa",
-                  "Naka-install ang extension ngunit hindi available ang sarili nitong kakayahan; ito mismo ang nagbibigay ng dahilan."
+                  "Error",
+                  "Sinasabi ng provider na walang kakayahang magagamit, o nabigo ang session; ipinapakita ng card ang sariling teksto ng provider."
                 ],
                 [
-                  "Hindi maabot",
-                  "Hindi naka-install, o ginawa nang walang `externally_connectable`."
+                  "Hindi konektado",
+                  "Hindi naka-install, o binuo nang walang `externally_connectable`."
                 ]
               ]
             },

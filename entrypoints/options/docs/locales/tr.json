@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Becerileri kaydeder",
-                  "text": "Bir prosedürü beceri dosyası olarak kaydeder ve tek cümleyle yeniden çalıştırır.",
+                  "title": "Beceriler",
+                  "text": "Bir yordamı beceri klasörü olarak içe aktarın (ZIP, klasör veya GitHub deposu), sonra tek cümleyle yeniden çalıştırın.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Sayfayı yönetir.** Düğmelere tıklar, formları doldurur, istek başlıklarını değiştirir. Her araç çağrısı, bağımsız değişkenleri ve sonucuyla sohbette görünür; istediğiniz an durdurabilirsiniz.",
-                "**Panel kapatıldığında görevler sürer.** Tamamlandığında bildirim gönderilir ve araç çubuğu simgesi kaç yanıtın sürdüğünü gösterir.",
+                "**Panel kapandığında görevler sürer.** Araç çubuğu simgesi çalışan yanıtları sayar. Sistem bildirimi yalnızca “Bitince bildir” “Yürütme” bölümünde açıldıktan sonra gönderilir; varsayılan olarak kapalıdır.",
                 "**Diğer uzantılara bağlanır.** Diğer uzantılar Lumo'ya uzantı hizmeti üzerinden araç sunar. [Uzantı hizmeti](#docs/extension-service)",
                 "**Sayfalar araç sunabilir.** WebMCP destekli bir sayfa kendi araçlarını Lumo'ya kaydeder. [Araçları bağlamak](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "API anahtarı gerekiyor mu?",
-                  "answer": "Evet. Önce bir model sağlayıcısı ekleyin: OpenAI uyumlu, OpenAI Responses, Anthropic, Gemini veya kendi ağ geçidiniz."
+                  "answer": "Evet. Önce sağlayıcıyı ekleyin — adres ve API anahtarı oraya girilir — ve protokolü aynı adımda seçin."
                 },
                 {
                   "question": "Hangi tarayıcılar destekleniyor?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Beceri sayısında bir sınır var mı?",
-                  "answer": "Bir beceri istemde tek bir dizin satırı tutar ve yalnızca kullanıldığında tümüyle okunur, bu yüzden beceri sayısının bağlam üzerindeki etkisi azdır."
+                  "answer": "Bir beceri istemde beş satır tutar (ad, açıklama, konum) ve yalnızca kullanıldığında tamamen okunur, bu yüzden sayıları bağlamı çok az etkiler."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Bir model ekleyin",
-                  "detail": "“Lumo Ayarları → Modeller → Sağlayıcı ekle” yolunu izleyin. Bir protokol seçin, uç noktayı ve API anahtarını girin, ardından model seçmek için “Modelleri getir”e tıklayın."
+                  "detail": "“Modeller → Sağlayıcı ekle” bölümünü açın. Önce sağlayıcıyı seçin: protokol listesi ona göre gelir ve tek protokol sunan bir sağlayıcıda seçim görünmez. Adresi ve API anahtarını girin, ardından “Modelleri getir” düğmesine basın."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Bir sağlayıcı birden çok model barındırabilir; her modelin kendi bağlam penceresi ve akıl yürütme çabası vardır. Açılır listede seçilen model bir sonraki yanıtta kullanılır."
+              "text": "Bir sağlayıcıda birden çok model olabilir; her birinin kendi bağlam penceresi ve akıl yürütme çabası vardır. Protokol listesi yukarıda seçilen sağlayıcıya aittir; “Özel” dördünü de sunar. Listeden seçilen model bir sonraki turda kullanılır."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter gönderir. “Kişiselleştirme → Gönderme tuşu” altında herhangi bir değiştirici tuş + Enter olarak değiştirilebilir.",
-                "Görseller: sürükleyin, yapıştırın veya ekleme düğmesinden seçin. Görsel desteklemeyen bir model otomatik olarak OCR'yi kullanır.",
+                "Görseller: sürükleyin, yapıştırın veya ekleme düğmesiyle seçin. Görme yeteneği olmayan model, “Görsel tanıma (OCR)” altında belirtilen görsel model üzerinden okur; hiçbiri ayarlı değilse görsel bir yer tutucuyla değiştirilir ve model onu göremez.",
                 "Dosyalar: panele sürükleyin veya `@` yazıp kaydedilmiş bir dosya seçin.",
                 "Sayfalar: `@` yazıp bir sekme seçerek o sayfayı bağlam olarak kullanın.",
                 "Komutlar: yerleşik komutlar ve özel ifadeler için `/` yazın.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Durdur**: üretimi keser; üretilen kısım korunur.",
-                "**Yeniden oluştur**: aynı soruyu yeniden çalıştırır.",
-                "**Düzenle ve yeniden gönder**: soruyu değiştirip o mesajdan yeniden çalıştırın.",
+                "**Yeniden oluştur**: son soruyu yeniden çalıştırır ve sonucu son yanıtın başka bir sürümü olarak saklar.",
+                "**Sil**: onaydan sonra o mesajı ve sonrasındaki her şeyi kaldırır.",
                 "**Kuyruk**: bir yanıt sürerken gönderin. Varsayılan olarak mesaj bir sonraki araç çağrısı bitince eklenir; hemen kesmesi de sağlanabilir.",
                 "**Varyantlar**: yeniden oluşturulan yanıtların tümü saklanır ve aralarında geçiş yapılabilir."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Girdinin üstündeki halka bağlam kullanımını gösterir. Sınıra yaklaşınca eski geçmiş bir özete sıkıştırılır.",
+                "Giriş alanının eylem satırındaki halka bağlam kullanımını gösterir. Sınıra yaklaşınca eski geçmiş özetlenir.",
                 "Hemen sıkıştırmak için `/compact` çalıştırın; nerede olduğunu bir ayırıcı gösterir.",
                 "Token kullanımı “Kişiselleştirme → Mesaj araç çubuğu” altında açılabilir; girdi, çıktı, önbellek okumaları ve akıl yürütmeyi gösterir."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Boş sayfa alanı",
-                  "Sayfayı özetle, sayfayı çevir, önemli noktaları çıkar, yapılandırılmış verileri çıkar, sayfayı açıkla"
+                  "Sayfa hakkında sor, sayfayı özetle, sayfayı çevir, kilit noktaları çıkar, yapılandırılmış veriyi çıkar, sayfayı açıkla"
                 ],
                 [
                   "Seçili metin",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Öğeler kaydırma veya yeniden düzenlemeden sonra da bulunabilir kalır: başvuru sabit koordinatlara değil, öğenin kendisine yeniden bağlanır."
+              "text": "Bir referans sayfadaki bir konumu değil, öğenin kendisini gösterir; kaydırma veya yeniden yerleşim onu kaydırmaz. Sayfa o öğeyi değiştirirse referans yanlış düğüme etki etmek yerine hata verir."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Bu yanıt için o sayfayı kullanmak üzere `@` yazıp bir sekme seçin.",
-                "Yeni bir sohbet varsayılan olarak geçerli sayfayı içerir; bunu “Kişiselleştirme → Sekmeyi girişe ekle” altında kapatın.",
+                "Panel kapsamı “Sekme” olduğunda yeni sohbet geçerli sayfayla başlar; “Sekmeyi girişe ekle” bunu kapatır.",
                 "Dosyalar ve görseller bağlam olarak sürüklenebilir."
               ]
             }
@@ -768,9 +768,9 @@
                   "Hatayı okumak için araç sonucunu genişletin; eylemden önce sayfayı okuyun"
                 ],
                 [
-                  "Bir görsel gönderilemiyor",
-                  "Model görsel desteklemiyor ve OCR kapalı",
-                  "“Görsel tanıma (OCR)” altında görsel bir model seçin"
+                  "Model görseli göremediğini söylüyor",
+                  "Modelin görme yeteneği yok ve OCR kapalı veya yapılandırılmamış",
+                  "“Görsel tanıma (OCR)” altında bir görsel model seçin"
                 ],
                 [
                   "Uzantı “yetkilendirme gerekli” gösteriyor",
@@ -801,7 +801,7 @@
                 "Kökeni farklı iframe'lerin içeriği genellikle okunamaz.",
                 "Captcha'lar, bot koruması ve bir sitenin koyduğu otomasyon kuralları aşılmaz.",
                 "Firefox arka planda iş çalıştıramaz; panel kapatıldığında yanıt durur.",
-                "Programatik araç betikleri panel içinde çalışır; sonsuz bir döngü arayüzü kilitler ve durdurulamaz."
+                "Bir betikteki saf CPU döngüsü durdurulamaz: Chrome ve Edge'de eklenti yeniden yüklenene kadar arka plan ana bilgisayarını kilitler; Firefox'ta panelin içinde çalışır ve arayüzü dondurur."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Yoklama geçti ve MCP oturumu açık; araçları listelenir."
                 ],
                 [
+                  "Bağlanıyor",
+                  "Oturum açılıyor; sonuç netleşene kadar bilinen son araç listesi kalır."
+                ],
+                [
                   "Onay gerekli",
                   "Lumo sağlayıcının izin listesinde değil. Yetkilendir, sağlayıcıdan onay arayüzünü göstermesini ister."
                 ],
                 [
-                  "Hazır değil",
-                  "Uzantı kurulu ancak kendi yeteneği kullanılamıyor; nedeni uzantı bildirir."
+                  "Hata",
+                  "Sağlayıcı bir yeteneğin kullanılamadığını veya oturumun başarısız olduğunu bildirir; kart onun kendi metnini gösterir."
                 ],
                 [
-                  "Erişilemiyor",
-                  "Kurulu değil ya da `externally_connectable` olmadan derlenmiş."
+                  "Bağlı değil",
+                  "Yüklü değil veya `externally_connectable` olmadan derlenmiş."
                 ]
               ]
             },

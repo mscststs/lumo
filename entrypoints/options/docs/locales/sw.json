@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Hifadhi ujuzi",
-                  "text": "Hifadhi utaratibu kama faili ya ujuzi na uendeshe tena kwa sentensi moja.",
+                  "title": "Ujuzi",
+                  "text": "Ingiza utaratibu kama folda ya ujuzi (ZIP, folda au hazina ya GitHub), kisha uikimbie tena kwa sentensi moja.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Huendesha ukurasa.** Bofya vitufe, jaza fomu, badilisha vichwa vya maombi. Kila wito wa zana, hoja zake na matokeo yake huonekana kwenye mazungumzo, na kusimamisha kunawezekana wakati wowote.",
-                "**Kazi huendelea paneli inapofungwa.** Arifa hutumwa jibu linapokamilika, na aikoni ya upau wa zana huonyesha ni majibu mangapi yanayoendelea.",
+                "**Kazi zinaendelea hata paneli ikifungwa.** Aikoni kwenye upau wa zana huhesabu majibu yanayoendelea. Arifa ya mfumo hutumwa tu baada ya kuwasha “Arifu inapokamilika” katika “Utekelezaji”; kwa chaguo-msingi imezimwa.",
                 "**Huunganisha viendelezi vingine.** Viendelezi vingine hutoa zana kwa Lumo kupitia huduma ya kiendelezi. [Huduma ya kiendelezi](#docs/extension-service)",
                 "**Kurasa zinaweza kutoa zana.** Ukurasa wa WebMCP husajili zana zake kwa Lumo. [Unganisha zana](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Je, ninahitaji ufunguo wa API?",
-                  "answer": "Ndiyo. Ongeza kwanza mtoa huduma wa modeli: inayooana na OpenAI, OpenAI Responses, Anthropic, Gemini au lango lako mwenyewe."
+                  "answer": "Ndiyo. Ongeza mtoa huduma kwanza — hapo ndipo anwani na ufunguo wa API huwekwa — na uchague itifaki katika hatua hiyo hiyo."
                 },
                 {
                   "question": "Ni vivinjari vipi vinavyoungwa mkono?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Je, kuna kikomo kwa ujuzi?",
-                  "answer": "Ujuzi huchukua mstari mmoja wa faharasa kwenye kidokezo na husomwa kikamilifu unapotumika tu, hivyo idadi ya ujuzi huathiri muktadha kidogo."
+                  "answer": "Ujuzi mmoja huchukua mistari mitano kwenye kidokezo (jina, maelezo, mahali) na husomwa kikamilifu tu unapotumika, kwa hiyo idadi yao haiathiri sana muktadha."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Ongeza modeli",
-                  "detail": "Nenda kwenye “Mipangilio ya Lumo → Modeli → Ongeza mtoa huduma”. Chagua itifaki, weka mwisho na ufunguo wa API, kisha bofya “Leta modeli” ili kuchagua modeli."
+                  "detail": "Fungua “Modeli → Ongeza mtoa huduma”. Chagua mtoa huduma kwanza: orodha ya itifaki inafuata hilo, na mtoa huduma mwenye itifaki moja huficha uchaguzi. Jaza anwani na ufunguo wa API, kisha bofya “Leta modeli”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Mtoa huduma mmoja anaweza kuwa na modeli kadhaa, kila moja ikiwa na dirisha lake la muktadha na kiwango chake cha jitihada za kufikiri. Modeli iliyochaguliwa kwenye orodha kunjuzi hutumika kwa jibu lifuatalo."
+              "text": "Mtoa huduma mmoja anaweza kuwa na modeli kadhaa, kila moja na dirisha lake la muktadha na jitihada zake za kufikiri. Orodha ya itifaki ni ya mtoa huduma aliyechaguliwa juu; “Desturi” hutoa zote nne. Modeli iliyochaguliwa hutumika katika raundi inayofuata."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter hutuma. Chini ya “Ubinafsishaji → Kitufe cha kutuma” hilo linaweza kubadilishwa kuwa kitufe chochote cha kubadilisha + Enter.",
-                "Picha: buruta ndani, bandika, au chagua kupitia kitufe cha kuambatisha. Modeli isiyo na uoni hutumia OCR kiotomatiki.",
+                "Picha: zitundike, zibandike au chagua kwa kitufe cha kiambatisho. Modeli isiyo na uwezo wa kuona huzisoma kupitia modeli ya kuona iliyowekwa katika “Utambuzi wa picha (OCR)”; ikiwa hakuna, picha hubadilishwa na kishika nafasi na modeli haioni.",
                 "Faili: buruta ndani ya paneli, au andika `@` na uchague faili iliyohifadhiwa.",
                 "Kurasa: andika `@` na uchague kichupo ili kutumia ukurasa huo kama muktadha.",
                 "Amri: andika `/` kwa amri za kudumu na misemo maalum.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Simamisha**: hukatiza utengenezaji; kilichotengenezwa tayari hubaki.",
-                "**Jaribu tena**: huendesha swali lile lile tena.",
-                "**Hariri na tuma tena**: badilisha swali na uendeshe tena kuanzia ujumbe huo.",
+                "**Zalisha upya**: hukimbia swali la mwisho tena na kuhifadhi matokeo kama toleo lingine la jibu la mwisho.",
+                "**Futa**: huondoa ujumbe huo na kila kitu kilicho baada yake, baada ya uthibitisho.",
                 "**Foleni**: tuma wakati jibu linaendelea. Kwa chaguo-msingi ujumbe huingizwa baada ya wito ujao wa zana kumalizika; unaweza pia kukatiza mara moja.",
                 "**Matoleo**: majibu yaliyozalishwa upya huhifadhiwa yote na yanaweza kubadilishwa kati yao."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Mduara ulio juu ya ingizo huonyesha matumizi ya muktadha. Karibu na kikomo, historia ya zamani hubanwa kuwa muhtasari.",
+                "Pete kwenye safu ya vitendo ya sehemu ya kuingiza huonyesha matumizi ya muktadha. Karibu na kikomo, historia ya zamani hufupishwa kuwa muhtasari.",
                 "Endesha `/compact` kubanua mara moja; kigawanyo huonyesha mahali ilipofanyika.",
                 "Matumizi ya tokeni yanaweza kuwashwa chini ya “Ubinafsishaji → Upau wa zana wa ujumbe”, yakionyesha ingizo, matokeo, kusoma akiba na mawazo."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Sehemu tupu ya ukurasa",
-                  "Fupisha ukurasa, tafsiri ukurasa, toa hoja muhimu, toa data iliyopangwa, eleza ukurasa"
+                  "Uliza kuhusu ukurasa, fupisha ukurasa, tafsiri ukurasa, toa hoja muhimu, toa data iliyopangwa, eleza ukurasa"
                 ],
                 [
                   "Maandishi yaliyochaguliwa",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Vipengele hubaki vikipatikana baada ya kusogeza au kupanga upya: rejeleo hufungwa upya kwa kipengele, si kwa viwianishi visivyobadilika."
+              "text": "Rejea huelekeza kwenye kipengele chenyewe, si mahali kwenye ukurasa, kwa hiyo kusogeza au kupanga upya hakuiondoi. Ikiwa ukurasa utabadilisha kipengele hicho, rejea itashindwa kwa hitilafu badala ya kufanya kazi kwenye nodi isiyo sahihi."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Andika `@` na uchague kichupo ili kutumia ukurasa huo kwa jibu hili.",
-                "Mazungumzo mapya hujumuisha ukurasa wa sasa kwa chaguo-msingi; zima chini ya “Ubinafsishaji → Ambatisha kichupo kwenye ingizo”.",
+                "Wigo wa paneli ukiwa “Kichupo”, mazungumzo mapya huanza na ukurasa wa sasa; “Ambatisha kichupo kwenye ingizo” huzima hilo.",
                 "Faili na picha zinaweza kuburutwa ndani kama muktadha."
               ]
             }
@@ -768,9 +768,9 @@
                   "Panua matokeo ya zana ili kusoma hitilafu; soma ukurasa kabla ya kutenda"
                 ],
                 [
-                  "Picha haitumiki",
-                  "Modeli haina uoni na OCR imezimwa",
-                  "Chagua modeli ya uoni chini ya “Utambuzi wa picha (OCR)”"
+                  "Modeli inasema haioni picha",
+                  "Modeli haina uwezo wa kuona na OCR imezimwa au haijasanidiwa",
+                  "Chagua modeli ya kuona katika “Utambuzi wa picha (OCR)”"
                 ],
                 [
                   "Kiendelezi huonyesha “uidhinishaji unahitajika”",
@@ -801,7 +801,7 @@
                 "Maudhui yaliyo ndani ya iframe za asili tofauti kwa kawaida hayawezi kusomwa.",
                 "Captcha, ulinzi dhidi ya roboti na kanuni za uendeshaji kiotomatiki zilizowekwa na tovuti hazipitwi.",
                 "Firefox haiwezi kuendesha kazi nyuma; jibu husimama paneli inapofungwa.",
-                "Skripti za zana za programu huendeshwa ndani ya paneli; mzunguko usio na mwisho huzuia kiolesura na hauwezi kusimamishwa."
+                "Mzunguko safi wa CPU katika skripti hauwezi kusimamishwa: katika Chrome na Edge huzuia mwenyeji wa chinichini hadi kiendelezi kipakiwe upya; katika Firefox hukimbia ndani ya paneli na kugandisha kiolesura."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Uchunguzi umepita na kipindi cha MCP kiko wazi; zana zake zimeorodheshwa."
                 ],
                 [
+                  "Inaunganisha",
+                  "Kipindi kinafunguliwa; orodha ya zana inayojulikana ya mwisho hubaki hadi matokeo yawe wazi."
+                ],
+                [
                   "Inahitaji idhini",
                   "Lumo haiko kwenye orodha ya ruhusa ya mtoa huduma. Idhinisha huomba mtoa huduma aonyeshe kiolesura chake cha idhini."
                 ],
                 [
-                  "Haiko tayari",
-                  "Kiendelezi kimesakinishwa lakini uwezo wake wenyewe haupatikani; hutoa sababu."
+                  "Hitilafu",
+                  "Mtoa huduma anaripoti kuwa uwezo haupatikani au kipindi kimeshindikana; kadi huonyesha maneno yake."
                 ],
                 [
-                  "Haifikiki",
-                  "Hakijasakinishwa, au kimejengwa bila `externally_connectable`."
+                  "Haijaunganishwa",
+                  "Haijasakinishwa, au imejengwa bila `externally_connectable`."
                 ]
               ]
             },

@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Salvează abilități",
-                  "text": "Salvează o procedură ca fișier de abilitate și ruleaz-o din nou cu o singură frază.",
+                  "title": "Abilități",
+                  "text": "Importă o procedură ca folder de abilitate (ZIP, folder sau depozit GitHub) și ruleaz-o din nou cu o singură frază.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Operează pagina.** Face clic pe butoane, completează formulare, modifică antetele cererilor. Fiecare apel de instrument, argumentele și rezultatul lui apar în conversație, iar oprirea este posibilă oricând.",
-                "**Sarcinile continuă după închiderea panoului.** La finalizare se trimite o notificare, iar pictograma din bara de instrumente arată câte răspunsuri rulează.",
+                "**Sarcinile continuă când panoul se închide.** Pictograma din bara de instrumente numără răspunsurile în curs. Notificarea de sistem se trimite doar după activarea „Notifică la finalizare” din „Execuție”; implicit este oprită.",
                 "**Se conectează la alte extensii.** Alte extensii oferă instrumente către Lumo prin serviciul de extensie. [Serviciu de extensie](#docs/extension-service)",
                 "**Paginile pot oferi instrumente.** O pagină WebMCP își înregistrează propriile instrumente în Lumo. [Conectează instrumente](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Este nevoie de o cheie API?",
-                  "answer": "Da. Se adaugă mai întâi un furnizor de modele: compatibil OpenAI, OpenAI Responses, Anthropic, Gemini sau propriul gateway."
+                  "answer": "Da. Adaugă mai întâi furnizorul — acolo se completează adresa și cheia API — și alege protocolul în același pas."
                 },
                 {
                   "question": "Ce browsere sunt acceptate?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Există o limită la abilități?",
-                  "answer": "O abilitate ocupă o singură linie de index în prompt și este citită integral doar când este folosită, așa că numărul de abilități are un efect redus asupra contextului."
+                  "answer": "O abilitate ocupă cinci linii în prompt (nume, descriere, locație) și e citită integral doar când e folosită, așa că numărul lor influențează puțin contextul."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Adaugă un model",
-                  "detail": "Deschide „Setări → Modele → Adaugă furnizor”. Alege un protocol, introdu endpointul și cheia API, apoi apasă „Obține modelele” pentru a alege unul."
+                  "detail": "Deschide „Modele → Adaugă furnizor”. Alege mai întâi furnizorul: lista de protocoale depinde de el, iar un furnizor care oferă un singur protocol ascunde alegerea. Completează adresa și cheia API, apoi apasă „Obține modelele”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un furnizor poate conține mai multe modele, fiecare cu propria fereastră de context și propriul nivel de raționament. Modelul selectat în listă este folosit pentru răspunsul următor."
+              "text": "Un furnizor poate avea mai multe modele, fiecare cu fereastra de context și efortul de raționament proprii. Lista de protocoale este dată de furnizorul ales mai sus; „Personalizare” le oferă pe toate patru. Modelul selectat în listă este folosit la turul următor."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter trimite. În „Personalizare → Tasta de trimitere” se poate schimba în orice tastă modificatoare + Enter.",
-                "Imagini: trage în panou, lipește sau alege prin butonul de atașare. Un model fără vedere folosește automat OCR.",
+                "Imagini: trage-le, lipește-le sau alege-le cu butonul de atașare. Un model fără vedere le citește prin modelul vizual indicat în „Recunoașterea imaginilor (OCR)”; dacă nu există unul configurat, imaginea este înlocuită cu un substituent și modelul nu o vede.",
                 "Fișiere: trage în panou sau scrie `@` și alege un fișier salvat.",
                 "Pagini: scrie `@` și alege o filă pentru a folosi acea pagină ca context.",
                 "Comenzi: scrie `/` pentru comenzile integrate și frazele personalizate.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Oprește**: întrerupe generarea; ce s-a produs este păstrat.",
-                "**Reîncearcă**: rulează din nou aceeași întrebare.",
-                "**Editează și retrimite**: modifică întrebarea și rulează din nou din acel mesaj.",
+                "**Regenerează**: rulează din nou ultima întrebare și păstrează rezultatul ca o altă versiune a ultimului răspuns.",
+                "**Șterge**: elimină mesajul respectiv și tot ce urmează după el, după confirmare.",
                 "**Coadă**: trimite în timp ce un răspuns rulează. Implicit mesajul este inserat după încheierea următorului apel de instrument; poate întrerupe și imediat.",
                 "**Versiuni**: răspunsurile regenerate sunt toate păstrate și se poate comuta între ele."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Inelul de deasupra câmpului de intrare arată consumul de context. Aproape de limită, istoricul mai vechi este compactat într-un rezumat.",
+                "Inelul din rândul de acțiuni al câmpului arată cât context este folosit. Aproape de limită, istoricul mai vechi este rezumat.",
                 "Rulează `/compact` pentru a compacta imediat; un separator marchează locul unde s-a întâmplat.",
                 "Utilizarea tokenurilor poate fi activată în „Personalizare → Bara de instrumente a mesajului”, arătând intrare, ieșire, citiri din cache și raționament."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Zonă goală a paginii",
-                  "Rezumă pagina, traduce pagina, extrage punctele cheie, extrage date structurate, explică pagina"
+                  "Întreabă despre pagină, rezumă pagina, traduce pagina, extrage punctele cheie, extrage date structurate, explică pagina"
                 ],
                 [
                   "Text selectat",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elementele rămân localizabile după derulare sau rearanjare: o referință este legată din nou de element, nu de coordonate fixe."
+              "text": "O referință indică elementul în sine, nu o poziție din pagină, așa că derularea sau rearanjarea nu o mută. Dacă pagina înlocuiește acel element, referința eșuează cu o eroare în loc să acționeze pe nodul greșit."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Scrie `@` și alege o filă pentru a folosi acea pagină în acest răspuns.",
-                "O conversație nouă include implicit pagina curentă; dezactivează asta în „Personalizare → Atașează fila la intrare”.",
+                "Cu aria panoului lateral setată pe „Filă”, o conversație nouă include pagina curentă; „Atașează fila la intrare” dezactivează asta.",
                 "Fișierele și imaginile pot fi trase în panou ca context."
               ]
             }
@@ -768,9 +768,9 @@
                   "Extinde rezultatul instrumentului pentru a citi eroarea; citește pagina înainte de a acționa"
                 ],
                 [
-                  "O imagine nu se trimite",
-                  "Modelul nu are vedere și OCR este oprit",
-                  "Alege un model de vedere în „Recunoașterea imaginilor (OCR)”"
+                  "Modelul spune că nu vede imaginea",
+                  "Modelul nu are vedere, iar OCR este oprit sau neconfigurat",
+                  "Alege un model vizual în „Recunoașterea imaginilor (OCR)”"
                 ],
                 [
                   "Extensia afișează „Necesită aprobare”",
@@ -801,7 +801,7 @@
                 "Conținutul din iframe-uri cu origine diferită de obicei nu poate fi citit.",
                 "Captcha-urile, protecția anti-bot și regulile de automatizare impuse de un site nu sunt ocolite.",
                 "Firefox nu poate rula lucru în fundal; un răspuns se oprește la închiderea panoului.",
-                "Scripturile instrumentelor programatice rulează în interiorul panoului; o buclă infinită blochează interfața și nu poate fi oprită."
+                "O buclă pur CPU dintr-un script nu poate fi oprită: în Chrome și Edge blochează gazda sarcinilor din fundal până când reîncarci extensia, iar în Firefox rulează în panou și îngheață interfața."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Proba a trecut și sesiunea MCP este deschisă; uneltele sale sunt listate."
                 ],
                 [
+                  "Se conectează",
+                  "Sesiunea se deschide; ultima listă de instrumente cunoscută rămâne până la rezultat."
+                ],
+                [
                   "Necesită aprobare",
                   "Lumo nu este în lista de permisiuni a furnizorului. Autorizează cere furnizorului să își afișeze interfața de aprobare."
                 ],
                 [
-                  "Nepregătit",
-                  "Extensia este instalată, dar capabilitatea ei proprie nu este disponibilă; ea furnizează motivul."
+                  "Eroare",
+                  "Furnizorul raportează că o capacitate nu este disponibilă sau sesiunea a eșuat; cardul afișează mesajul furnizorului."
                 ],
                 [
-                  "Inaccesibil",
-                  "Nu este instalată sau a fost construită fără `externally_connectable`."
+                  "Deconectat",
+                  "Nu este instalată sau a fost compilată fără `externally_connectable`."
                 ]
               ]
             },

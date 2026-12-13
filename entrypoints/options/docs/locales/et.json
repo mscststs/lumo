@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Oskuste salvestamine",
-                  "text": "Salvestage protseduur oskusefailina ja käivitage see uuesti ühe lausega.",
+                  "title": "Oskused",
+                  "text": "Impordi protseduur skill-kaustana (ZIP, kaust või GitHubi hoidla) ja käivita see hiljem ühe lausega uuesti.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**See juhib lehte.** Klõpsake nuppe, täitke vorme, muutke päringu päiseid. Iga tööriistakutse, selle argumendid ja tulemus ilmuvad vestlusesse ning peatada saab igal hetkel.",
-                "**Ülesanded jätkuvad paneeli sulgemisel.** Valmimisel saadetakse teavitus ja tööriistariba ikoon näitab, kui mitu vooru töötab.",
+                "**Ülesanded jätkuvad paneeli sulgemisel.** Tööriistariba ikoon loendab jooksvaid vastuseid. Süsteemiteatis saadetakse alles siis, kui „Teata valmimisest” on jaotises „Käivitamine” sisse lülitatud; vaikimisi on see väljas.",
                 "**See ühendub teiste laiendustega.** Teised laiendused pakuvad Lumole tööriistu laiendusteenuse kaudu. [Laiendusteenus](#docs/extension-service)",
                 "**Lehed võivad pakkuda tööriistu.** WebMCP leht registreerib oma tööriistad Lumos. [Tööriistade ühendamine](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Kas mul on API võtit vaja?",
-                  "answer": "Jah. Lisage esmalt mudelipakkuja: OpenAI-ga ühilduv, OpenAI Responses, Anthropic, Gemini või oma lüüs."
+                  "answer": "Jah. Lisa esmalt pakkuja — seal sisestatakse aadress ja API-võti — ning vali protokoll samas etapis."
                 },
                 {
                   "question": "Milliseid brausereid toetatakse?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Kas oskustele on piirang?",
-                  "answer": "Oskus võtab promptis ühe indeksirea ja loetakse täielikult ainult kasutamisel, seega oskuste arv mõjutab konteksti vähe."
+                  "answer": "Iga skill võtab promptis viis rida (nimi, kirjeldus, asukoht) ja loetakse tervikuna alles kasutamisel, seega mõjutab nende arv konteksti vähe."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Lisage mudel",
-                  "detail": "Minge jaotisse „Lumo seaded → Mudelid → Lisa pakkuja”. Valige protokoll, sisestage lõpp-punkt ja API võti, seejärel klõpsake mudeli valimiseks „Hangi mudelid”."
+                  "detail": "Ava „Mudelid → Lisa pakkuja”. Vali esmalt pakkuja: protokollide loend sõltub temast ja ühe protokolli korral valikut ei näidata. Sisesta aadress ja API-võti ning vajuta „Hangi mudelid”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Üks pakkuja võib sisaldada mitut mudelit, igaühel oma kontekstiaken ja arutlemise pingutus. Rippmenüüs valitud mudelit kasutatakse järgmises voorus."
+              "text": "Ühel pakkujal võib olla mitu mudelit, igaühel oma kontekstiaken ja arutlemise pingutus. Protokollide loend kuulub ülal valitud pakkujale; „Kohandatud” pakub kõiki nelja. Rippmenüüs valitud mudelit kasutatakse järgmisel käigul."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter saadab. Jaotises „Isikupärastamine → Saatmisklahv” saab selle muuta mis tahes muuteklahv + Enter kombinatsiooniks.",
-                "Pildid: lohistage sisse, kleepige või valige manuse nupu kaudu. Nägemiseta mudel kasutab OCR-i automaatselt.",
+                "Pildid: lohista sisse, kleebi või vali manuse nupuga. Ilma nägemiseta mudel loeb neid jaotises „Pildituvastus (OCR)” määratud visioonimudeli kaudu; kui seda pole, asendatakse pilt kohatäitega ja mudel ei näe seda.",
                 "Failid: lohistage paneeli või tippige `@` ja valige salvestatud fail.",
                 "Lehed: tippige `@` ja valige vaheleht, et kasutada seda lehte kontekstina.",
                 "Käsud: tippige `/` sisseehitatud käskude ja kohandatud fraaside jaoks.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Peata**: katkestab genereerimise; juba loodud sisu jääb alles.",
-                "**Proovi uuesti**: esitab sama küsimuse uuesti.",
-                "**Muuda ja saada uuesti**: muutke küsimust ja käivitage uuesti sellest sõnumist.",
+                "**Genereeri uuesti**: käivitab viimase küsimuse uuesti ja jätab tulemuse viimase vastuse teise versioonina.",
+                "**Kustuta**: eemaldab selle sõnumi ja kõik järgnevad, pärast kinnitust.",
                 "**Järjekord**: saatke vastuse töötamise ajal. Vaikimisi lisatakse sõnum pärast järgmise tööriistakutse lõppu; see võib ka kohe sekkuda.",
                 "**Versioonid**: kõik uuesti genereeritud vastused jäävad alles ja nende vahel saab vahetada."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Sisendi kohal olev ring näitab konteksti kasutust. Piiri lähedal tihendatakse vanem ajalugu kokkuvõtteks.",
+                "Sisestusvälja tegevusreas olev ring näitab konteksti kasutust. Piiri lähedal võetakse vanem ajalugu kokku.",
                 "Käivitage `/compact`, et tihendada kohe; eraldaja märgib, kus see juhtus.",
                 "Žetoonide kasutuse saab sisse lülitada jaotises „Isikupärastamine → Sõnumi tööriistariba”; see näitab sisendit, väljundit, vahemälu lugemisi ja arutlemist."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Lehe tühi ala",
-                  "Võtke leht kokku, tõlkige leht, tõmmake välja põhipunktid, tõmmake välja struktuurandmed, selgitage lehte"
+                  "Küsi lehe kohta, tee lehest kokkuvõte, tõlgi leht, eralda võtmepunktid, eralda struktureeritud andmed, selgita lehte"
                 ],
                 [
                   "Valitud tekst",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elemendid jäävad kerimise või ümberpaigutumise järel leitavaks: viide seotakse uuesti elemendiga, mitte fikseeritud koordinaatidega."
+              "text": "Viide osutab elemendile endale, mitte lehe asukohale, seega kerimine või ümberpaigutus ei nihuta seda. Kui leht selle elemendi asendab, annab viide vea, selle asemel et tabada valet sõlme."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Tippige `@` ja valige vaheleht, et kasutada seda lehte selles voorus.",
-                "Uus vestlus sisaldab vaikimisi praegust lehte; lülitage see välja jaotises „Isikupärastamine → Lisa vaheleht sisendile”.",
+                "Kui paneeli ulatus on „Vaheleht”, algab uus vestlus praeguse lehega; „Lisa vaheleht sisendile” lülitab selle välja.",
                 "Faile ja pilte saab kontekstina sisse lohistada."
               ]
             }
@@ -768,9 +768,9 @@
                   "Avage tööriista tulemus vea lugemiseks; lugege lehte enne tegutsemist"
                 ],
                 [
-                  "Pilti ei saa saata",
-                  "Mudelil pole nägemist ja OCR on väljas",
-                  "Valige nägemismudel jaotises „Pildituvastus (OCR)”"
+                  "Mudel ütleb, et ei näe pilti",
+                  "Mudelil puudub nägemine ja OCR on väljas või seadistamata",
+                  "Vali visioonimudel jaotises „Pildituvastus (OCR)”"
                 ],
                 [
                   "Laiendus näitab „vajab autoriseerimist”",
@@ -801,7 +801,7 @@
                 "Ristpäritolu iframe'ide sisu ei saa tavaliselt lugeda.",
                 "Captcha'st, botikaitsest ja saidi seatud automatiseerimisreeglitest ei minda mööda.",
                 "Firefox ei saa tööd taustal käitada; vastus peatub paneeli sulgemisel.",
-                "Programmeerimistööriistade skriptid töötavad paneeli sees; lõputu tsükkel blokeerib liidese ja seda ei saa peatada."
+                "Skripti puhas CPU-tsükkel ei ole peatatav: Chrome'is ja Edge'is blokeerib see taustahosti, kuni laiendus uuesti laaditakse; Firefoxis jookseb see paneelis ja külmutab liidese."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Sond õnnestus ja MCP-seanss on avatud; selle tööriistad on loetletud."
                 ],
                 [
+                  "Ühendamine",
+                  "Sessiooni avatakse; viimane teadaolev tööriistade loend jääb püsima, kuni tulemus selgub."
+                ],
+                [
                   "Vajab kinnitust",
                   "Lumo ei ole pakkuja lubatud loendis. Anna luba palub pakkujal näidata oma kinnitusliidest."
                 ],
                 [
-                  "Pole valmis",
-                  "Laiendus on paigaldatud, kuid selle enda võimalus pole saadaval; põhjuse esitab laiendus ise."
+                  "Viga",
+                  "Pakkuja teatab, et võimekus pole saadaval, või sessioon ebaõnnestus; kaart näitab pakkuja enda teksti."
                 ],
                 [
-                  "Pole kättesaadav",
-                  "Pole paigaldatud või on ehitatud ilma `externally_connectable`-ita."
+                  "Ühendamata",
+                  "Pole paigaldatud või on ehitatud ilma `externally_connectable`."
                 ]
               ]
             },

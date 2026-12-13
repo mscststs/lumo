@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Salva competenze",
-                  "text": "Salva una procedura come file di competenza e rieseguila con una frase.",
+                  "title": "Competenze",
+                  "text": "Importa una procedura come cartella di competenza (ZIP, cartella o repository GitHub) e rieseguila con una frase.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Pilota la pagina.** Fai clic sui pulsanti, compila moduli, modifica le intestazioni delle richieste. Ogni chiamata allo strumento, i suoi argomenti e il suo risultato compaiono nella conversazione e puoi interrompere in qualsiasi momento.",
-                "**Le attività continuano alla chiusura del pannello.** Al termine viene inviata una notifica e l’icona nella barra degli strumenti mostra quante risposte sono in esecuzione.",
+                "**Le attività continuano alla chiusura del pannello.** L'icona della barra degli strumenti conta le risposte in corso. La notifica di sistema arriva solo dopo aver attivato « Notifica al termine » in « Esecuzione »; è disattivata per impostazione predefinita.",
                 "**Si collega ad altre estensioni.** Altre estensioni forniscono strumenti a Lumo tramite il servizio di estensione. [Servizio di estensione](#docs/extension-service)",
                 "**Le pagine possono fornire strumenti.** Una pagina WebMCP registra i propri strumenti in Lumo. [Collega strumenti](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Serve una chiave API?",
-                  "answer": "Sì. Aggiungi prima un provider di modelli: compatibile OpenAI, OpenAI Responses, Anthropic, Gemini o un tuo gateway."
+                  "answer": "Sì. Aggiungi prima il provider — è lì che vanno indirizzo e chiave API — e scegli il protocollo nello stesso passaggio."
                 },
                 {
                   "question": "Quali browser sono supportati?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "C’è un limite al numero di competenze?",
-                  "answer": "Una competenza occupa una riga di indice nel prompt e viene letta per intero solo quando viene usata, quindi il numero di competenze ha poco effetto sul contesto."
+                  "answer": "Ogni competenza occupa cinque righe del prompt (nome, descrizione, percorso) e viene letta per intero solo quando serve, quindi il loro numero incide poco sul contesto."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Aggiungi un modello",
-                  "detail": "Vai in «Impostazioni di Lumo → Modelli → Aggiungi provider». Scegli un protocollo, inserisci l’endpoint e la chiave API, poi fai clic su «Recupera modelli» per sceglierne uno."
+                  "detail": "Apri « Modelli → Aggiungi provider ». Scegli prima il provider: l'elenco dei protocolli dipende da lui e, se ne serve uno solo, la scelta non compare. Compila indirizzo e chiave API, poi premi « Recupera modelli »."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un provider può contenere più modelli, ognuno con la propria finestra di contesto e il proprio sforzo di ragionamento. Il modello scelto nel menu a discesa viene usato per la risposta successiva."
+              "text": "Un provider può contenere più modelli, ciascuno con la propria finestra di contesto e il proprio sforzo di ragionamento. L'elenco dei protocolli dipende dal provider scelto sopra; « Personalizzato » li offre tutti e quattro. Il modello scelto nel menu viene usato al turno successivo."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Il tasto Invio invia. In «Personalizzazione → Tasto di invio» si può impostare un qualsiasi tasto modificatore + Invio.",
-                "Immagini: trascina, incolla oppure scegli con il pulsante degli allegati. Un modello senza visione usa l’OCR automaticamente.",
+                "Immagini: trascinale, incollale o sceglile con il pulsante di allegato. Un modello senza visione le legge tramite il modello visivo indicato in « Riconoscimento immagini (OCR) »; se non è configurato, l'immagine viene sostituita da un segnaposto e il modello non la vede.",
                 "File: trascina nel pannello oppure digita `@` e scegli un file salvato.",
                 "Pagine: digita `@` e scegli una scheda per usare quella pagina come contesto.",
                 "Comandi: digita `/` per i comandi integrati e le frasi personalizzate.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Interrompi**: interrompe la generazione; quanto è stato prodotto viene conservato.",
-                "**Riprova**: esegue di nuovo la stessa domanda.",
-                "**Modifica e invia di nuovo**: cambia la domanda e riesegue da quel messaggio.",
+                "**Rigenera**: riesegue l'ultima domanda e conserva il risultato come un'altra versione dell'ultima risposta.",
+                "**Elimina**: rimuove quel messaggio e tutto ciò che segue, dopo la conferma.",
                 "**Metti in coda**: invia mentre una risposta è in corso. Per impostazione predefinita il messaggio viene inserito dopo la fine della chiamata allo strumento successiva; può anche interrompere subito.",
                 "**Versioni**: tutte le risposte rigenerate vengono conservate e si può passare dall’una all’altra."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "L’anello sopra l’input mostra l’utilizzo del contesto. Vicino al limite, la cronologia più vecchia viene compattata in un riassunto.",
+                "L'anello nella riga di azioni del campo mostra l'uso del contesto. Vicino al limite, la cronologia più vecchia viene riassunta.",
                 "Esegui `/compact` per compattare subito; un divisore segna il punto in cui è avvenuto.",
                 "L’utilizzo dei token si può attivare in «Personalizzazione → Barra degli strumenti del messaggio», che mostra input, output, letture della cache e ragionamento."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Area vuota della pagina",
-                  "Riepiloga la pagina, traduci la pagina, estrai i punti chiave, estrai dati strutturati, spiega la pagina"
+                  "Chiedi della pagina, riassumi la pagina, traduci la pagina, estrai i punti chiave, estrai dati strutturati, spiega la pagina"
                 ],
                 [
                   "Testo selezionato",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Gli elementi restano individuabili dopo lo scorrimento o il riflusso: un riferimento viene riagganciato all’elemento, non a coordinate fisse."
+              "text": "Un riferimento indica l'elemento stesso, non una posizione nella pagina, quindi scorrere o rifare il layout non lo sposta. Se la pagina sostituisce quell'elemento, il riferimento fallisce con un errore invece di agire sul nodo sbagliato."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Digita `@` e scegli una scheda per usare quella pagina in questa risposta.",
-                "Una nuova conversazione include la pagina corrente per impostazione predefinita; disattivalo in «Personalizzazione → Allega la scheda all’input».",
+                "Con l'ambito del pannello laterale su « Scheda », una nuova conversazione include la pagina corrente; « Allega la scheda all'input » lo disattiva.",
                 "File e immagini possono essere trascinati come contesto."
               ]
             }
@@ -768,9 +768,9 @@
                   "Espandi il risultato dello strumento per leggere l’errore; leggi la pagina prima di agire"
                 ],
                 [
-                  "Un’immagine non viene inviata",
-                  "Il modello non ha visione e l’OCR è disattivato",
-                  "Scegli un modello visivo in «Riconoscimento immagini (OCR)»"
+                  "Il modello dice di non vedere l'immagine",
+                  "Il modello non ha la visione e l'OCR è disattivato o non configurato",
+                  "Scegli un modello visivo in « Riconoscimento immagini (OCR) »"
                 ],
                 [
                   "L’estensione mostra «Approvazione necessaria»",
@@ -801,7 +801,7 @@
                 "Di solito non si può leggere il contenuto dentro iframe cross-origin.",
                 "Captcha, protezioni anti-bot e regole di automazione imposte da un sito non vengono aggirati.",
                 "Firefox non può eseguire lavoro in background; una risposta si interrompe alla chiusura del pannello.",
-                "Gli script degli strumenti programmatici girano nel pannello; un ciclo infinito blocca l’interfaccia e non può essere fermato."
+                "Un ciclo di sola CPU in uno script non si può fermare: in Chrome ed Edge blocca l'host delle attività in background finché non ricarichi l'estensione; in Firefox gira nel pannello e blocca l'interfaccia."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Il probe è riuscito e la sessione MCP è aperta; i suoi strumenti sono elencati."
                 ],
                 [
+                  "Connessione",
+                  "La sessione si sta aprendo; l'ultimo elenco di strumenti resta finché non si conclude."
+                ],
+                [
                   "Approvazione necessaria",
                   "Lumo non è nella allowlist del provider. Autorizza chiede al provider di mostrare la sua interfaccia di approvazione."
                 ],
                 [
-                  "Non pronto",
-                  "L’estensione è installata ma la sua funzionalità è indisponibile; il motivo lo fornisce lei stessa."
+                  "Errore",
+                  "Il provider segnala che una capacità non è disponibile, oppure la sessione è fallita; la scheda mostra il suo messaggio."
                 ],
                 [
-                  "Non raggiungibile",
+                  "Non connesso",
                   "Non installata, oppure compilata senza `externally_connectable`."
                 ]
               ]

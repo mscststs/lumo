@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Guardar competências",
-                  "text": "Guarde um procedimento como ficheiro de competência e volte a executá-lo com uma frase.",
+                  "title": "Competências",
+                  "text": "Importe um procedimento como pasta de skill (ZIP, pasta ou repositório do GitHub) e volte a executá-lo com uma frase.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Opera a página.** Clique em botões, preencha formulários, altere cabeçalhos de pedido. Cada chamada de ferramenta, os seus argumentos e o seu resultado aparecem na conversa, e pode parar a qualquer momento.",
-                "**As tarefas continuam quando o painel fecha.** É enviada uma notificação ao concluir, e o ícone da barra de ferramentas mostra quantas respostas estão a correr.",
+                "**As tarefas continuam quando o painel fecha.** O ícone da barra de ferramentas conta as respostas em curso. A notificação do sistema só é enviada depois de ativar «Notificar ao concluir» em «Execução»; vem desativada.",
                 "**Liga-se a outras extensões.** Outras extensões fornecem ferramentas ao Lumo através do serviço de extensão. [Serviço de extensão](#docs/extension-service)",
                 "**As páginas podem fornecer ferramentas.** Uma página WebMCP regista as suas próprias ferramentas no Lumo. [Ligar ferramentas](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Preciso de uma chave de API?",
-                  "answer": "Sim. Adicione primeiro um fornecedor de modelos: compatível com OpenAI, OpenAI Responses, Anthropic, Gemini ou o seu próprio gateway."
+                  "answer": "Sim. Adicione primeiro o fornecedor — é aí que se introduzem o endereço e a chave de API — e escolha o protocolo nesse mesmo passo."
                 },
                 {
                   "question": "Que navegadores são suportados?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Há um limite de competências?",
-                  "answer": "Uma competência ocupa uma linha de índice no prompt e só é lida na íntegra quando é usada, pelo que o número de competências tem pouco efeito no contexto."
+                  "answer": "Cada skill ocupa cinco linhas do prompt (nome, descrição, localização) e só é lida na íntegra quando é usada, pelo que o número quase não afeta o contexto."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Adicionar um modelo",
-                  "detail": "Vá a «Definições do Lumo → Modelos → Adicionar fornecedor». Escolha um protocolo, introduza o endpoint e a chave de API e clique em «Buscar modelos» para escolher um."
+                  "detail": "Abra «Modelos → Adicionar fornecedor». Escolha primeiro o fornecedor: a lista de protocolos depende dele e, quando só existe um, a escolha não aparece. Preencha o endereço e a chave de API e clique em «Buscar modelos»."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Um fornecedor pode ter vários modelos, cada um com a sua janela de contexto e esforço de raciocínio. O modelo selecionado na lista pendente é usado na resposta seguinte."
+              "text": "Um fornecedor pode ter vários modelos, cada um com a sua janela de contexto e o seu esforço de raciocínio. A lista de protocolos depende do fornecedor escolhido acima; «Personalizado» oferece os quatro. O modelo selecionado na lista é usado no turno seguinte."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter envia. Em «Personalização → Tecla de envio» pode ser alterado para qualquer modificador + Enter.",
-                "Imagens: arraste, cole ou escolha através do botão de anexos. Um modelo sem visão usa OCR automaticamente.",
+                "Imagens: arraste, cole ou escolha pelo botão de anexo. Um modelo sem visão lê-as através do modelo visual indicado em «Reconhecimento de imagens (OCR)»; sem nenhum configurado, a imagem é substituída por um marcador e o modelo não a vê.",
                 "Ficheiros: arraste para o painel ou escreva `@` e escolha um ficheiro guardado.",
                 "Páginas: escreva `@` e escolha uma aba para usar essa página como contexto.",
                 "Comandos: escreva `/` para comandos integrados e frases personalizadas.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Parar**: interrompe a geração; o que já foi produzido é mantido.",
-                "**Tentar novamente**: volta a executar a mesma pergunta.",
-                "**Editar e reenviar**: altere a pergunta e volte a executar a partir dessa mensagem.",
+                "**Gerar novamente**: repete a última pergunta e guarda o resultado como outra versão da última resposta.",
+                "**Eliminar**: remove essa mensagem e tudo o que vem depois, após confirmação.",
                 "**Fila**: envia enquanto uma resposta decorre. Por predefinição a mensagem é inserida depois de terminar a chamada de ferramenta seguinte; também pode interromper de imediato.",
                 "**Variantes**: as respostas regeneradas ficam todas guardadas e é possível alternar entre elas."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "O anel acima da entrada mostra a utilização do contexto. Junto ao limite, o histórico mais antigo é compactado num resumo.",
+                "O anel na linha de ações do campo mostra o uso do contexto. Perto do limite, o histórico mais antigo é resumido.",
                 "Execute `/compact` para compactar de imediato; uma linha divisória marca o ponto onde isso aconteceu.",
                 "A utilização de tokens pode ser ativada em «Personalização → Barra de ferramentas da mensagem», mostrando entrada, saída, leituras de cache e raciocínio."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Área vazia da página",
-                  "Resumir página, traduzir página, extrair pontos principais, extrair dados estruturados, explicar página"
+                  "Perguntar sobre a página, resumir a página, traduzir a página, extrair pontos principais, extrair dados estruturados, explicar a página"
                 ],
                 [
                   "Texto selecionado",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Os elementos continuam localizáveis depois de deslocar a página ou de a composição mudar: uma referência é novamente associada ao elemento, e não a coordenadas fixas."
+              "text": "Uma referência aponta para o próprio elemento, não para uma posição na página, pelo que deslocar ou reorganizar não a desalinha. Se a página substituir esse elemento, a referência falha com um erro em vez de atuar no nó errado."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Escreva `@` e escolha uma aba para usar essa página nesta resposta.",
-                "Uma nova conversa inclui a página atual por predefinição; desative-o em «Personalização → Anexar aba à entrada».",
+                "Com o âmbito do painel lateral em «Aba», uma conversa nova inclui a página atual; «Anexar aba à entrada» desativa isso.",
                 "Ficheiros e imagens podem ser arrastados para dentro como contexto."
               ]
             }
@@ -768,9 +768,9 @@
                   "Expanda o resultado da ferramenta para ler o erro; leia a página antes de agir"
                 ],
                 [
-                  "Uma imagem não é enviada",
-                  "O modelo não tem visão e o OCR está desativado",
-                  "Escolha um modelo de visão em «Reconhecimento de imagens (OCR)»"
+                  "O modelo diz que não vê a imagem",
+                  "O modelo não tem visão e o OCR está desativado ou sem configuração",
+                  "Escolha um modelo visual em «Reconhecimento de imagens (OCR)»"
                 ],
                 [
                   "A extensão mostra «aprovação necessária»",
@@ -801,7 +801,7 @@
                 "O conteúdo dentro de iframes de origem diferente geralmente não pode ser lido.",
                 "Captchas, proteções contra bots e regras de automatização definidas por um site não são contornadas.",
                 "O Firefox não consegue correr trabalho em segundo plano; uma resposta para quando o painel fecha.",
-                "Os scripts de ferramentas programáticas correm dentro do painel; um ciclo infinito bloqueia a interface e não pode ser interrompido."
+                "Um ciclo de CPU puro num script não pode ser interrompido: no Chrome e no Edge bloqueia o anfitrião de tarefas em segundo plano até recarregar a extensão; no Firefox corre no painel e congela a interface."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "A sondagem passou e a sessão MCP está aberta; as ferramentas estão listadas."
                 ],
                 [
+                  "A ligar",
+                  "A sessão está a ser aberta; a última lista de ferramentas mantém-se até ao resultado."
+                ],
+                [
                   "Aprovação necessária",
                   "O Lumo não está na lista de autorização do fornecedor. Autorizar pede ao fornecedor que mostre a sua interface de aprovação."
                 ],
                 [
-                  "Não está pronto",
-                  "A extensão está instalada, mas a sua própria capacidade não está disponível; é ela que indica o motivo."
+                  "Erro",
+                  "O fornecedor indica que uma capacidade não está disponível, ou a sessão falhou; o cartão mostra a mensagem do fornecedor."
                 ],
                 [
-                  "Inacessível",
-                  "Não instalada, ou compilada sem `externally_connectable`."
+                  "Desligado",
+                  "Não está instalada, ou foi compilada sem `externally_connectable`."
                 ]
               ]
             },

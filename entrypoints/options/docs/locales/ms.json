@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Simpan kemahiran",
-                  "text": "Simpan prosedur sebagai fail kemahiran dan jalankannya semula dengan satu ayat.",
+                  "title": "Kemahiran",
+                  "text": "Import prosedur sebagai folder kemahiran (ZIP, folder atau repositori GitHub), kemudian jalankannya semula dengan satu ayat.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Ia mengendalikan halaman.** Klik butang, isi borang, ubah pengepala permintaan. Setiap panggilan alat, argumen dan hasilnya dipaparkan dalam perbualan, dan anda boleh menghentikannya pada bila-bila masa.",
-                "**Tugasan berterusan apabila panel ditutup.** Pemberitahuan dihantar apabila selesai, dan ikon bar alat menunjukkan berapa banyak balasan sedang berjalan.",
+                "**Tugasan diteruskan apabila panel ditutup.** Ikon pada bar alat mengira balasan yang masih berjalan. Pemberitahuan sistem hanya dihantar selepas “Beritahu apabila selesai” dalam “Pelaksanaan” dihidupkan; secara lalai ia dimatikan.",
                 "**Ia bersambung dengan sambungan lain.** Sambungan lain menyediakan alat kepada Lumo melalui perkhidmatan sambungan. [Perkhidmatan sambungan](#docs/extension-service)",
                 "**Halaman boleh menyediakan alat.** Halaman WebMCP mendaftarkan alatnya sendiri dengan Lumo. [Sambungkan alat](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Adakah saya perlu kunci API?",
-                  "answer": "Ya. Tambah pembekal model dahulu: serasi OpenAI, OpenAI Responses, Anthropic, Gemini atau gerbang anda sendiri."
+                  "answer": "Ya. Tambah pembekal dahulu — di situ alamat dan kunci API diisi — dan pilih protokol pada langkah yang sama."
                 },
                 {
                   "question": "Pelayar mana yang disokong?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Adakah had untuk kemahiran?",
-                  "answer": "Satu kemahiran mengambil satu baris indeks dalam prompt dan dibaca sepenuhnya hanya apabila digunakan, jadi bilangan kemahiran tidak banyak memberi kesan pada konteks."
+                  "answer": "Satu kemahiran mengambil lima baris dalam prompt (nama, penerangan, lokasi) dan dibaca penuh hanya apabila digunakan, jadi bilangannya hampir tidak menjejaskan konteks."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Tambah model",
-                  "detail": "Pergi ke “Tetapan Lumo → Model → Tambah pembekal”. Pilih protokol, masukkan titik akhir dan kunci API, kemudian klik “Dapatkan model” untuk memilihnya."
+                  "detail": "Buka “Model → Tambah pembekal”. Pilih pembekal dahulu: senarai protokol mengikutinya, dan pembekal dengan satu protokol menyembunyikan pilihan itu. Isi alamat dan kunci API, kemudian tekan “Dapatkan model”."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Satu pembekal boleh menyimpan beberapa model, masing-masing dengan tetingkap konteks dan usaha penaakulan sendiri. Model yang dipilih dalam menu lungsur digunakan untuk balasan seterusnya."
+              "text": "Satu pembekal boleh mengandungi beberapa model, setiap satu dengan tetingkap konteks dan usaha penaakulan sendiri. Senarai protokol milik pembekal yang dipilih di atas; “Tersuai” menawarkan keempat-empatnya. Model yang dipilih dalam senarai digunakan pada pusingan seterusnya."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter menghantar. Di bawah “Personalisasi → Kekunci hantar” ia boleh ditukar kepada mana-mana kekunci pengubah + Enter.",
-                "Imej: seret masuk, tampal, atau pilih melalui butang lampiran. Model tanpa penglihatan menggunakan OCR secara automatik.",
+                "Imej: seret masuk, tampal atau pilih melalui butang lampiran. Model tanpa penglihatan membacanya melalui model penglihatan yang ditetapkan dalam “Pengecaman imej (OCR)”; jika tiada, imej digantikan dengan pemegang tempat dan model tidak dapat melihatnya.",
                 "Fail: seret ke dalam panel, atau taip `@` dan pilih fail yang disimpan.",
                 "Halaman: taip `@` dan pilih tab untuk menggunakan halaman itu sebagai konteks.",
                 "Perintah: taip `/` untuk perintah terbina dalam dan frasa tersuai.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Hentikan**: menghentikan penjanaan; apa yang telah dihasilkan dikekalkan.",
-                "**Cuba lagi**: menjalankan semula soalan yang sama.",
-                "**Edit dan hantar semula**: ubah soalan dan jalankan semula dari mesej itu.",
+                "**Jana semula**: menjalankan soalan terakhir sekali lagi dan menyimpan hasilnya sebagai versi lain balasan terakhir.",
+                "**Padam**: membuang mesej itu dan semua selepasnya, selepas pengesahan.",
                 "**Baris gilir**: hantar semasa balasan sedang berjalan. Secara lalai mesej diselitkan selepas panggilan alat seterusnya tamat; ia juga boleh mengganggu serta-merta.",
                 "**Versi**: semua balasan yang dijana semula dikekalkan dan boleh ditukar antara satu sama lain."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Gelang di atas input menunjukkan penggunaan konteks. Apabila hampir had, sejarah lama dipadatkan menjadi ringkasan.",
+                "Cincin dalam baris tindakan medan input menunjukkan penggunaan konteks. Apabila hampir had, sejarah lama diringkaskan.",
                 "Jalankan `/compact` untuk memadatkan serta-merta; pemisah menandakan tempat ia berlaku.",
                 "Penggunaan token boleh dihidupkan di bawah “Personalisasi → Bar alat mesej”, memaparkan input, output, bacaan cache dan penaakulan."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Ruang kosong halaman",
-                  "Ringkaskan halaman, terjemah halaman, ekstrak perkara utama, ekstrak data berstruktur, jelaskan halaman"
+                  "Tanya tentang halaman, ringkaskan halaman, terjemah halaman, ekstrak perkara penting, ekstrak data berstruktur, terangkan halaman"
                 ],
                 [
                   "Teks dipilih",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elemen kekal boleh ditemui selepas menatal atau susun semula: rujukan diikat semula kepada elemen, bukan kepada koordinat tetap."
+              "text": "Rujukan menunjuk elemen itu sendiri, bukan kedudukan pada halaman, jadi menatal atau menyusun semula tidak menggesernya. Jika halaman menggantikan elemen itu, rujukan gagal dengan ralat dan bukan bertindak pada nod yang salah."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Taip `@` dan pilih tab untuk menggunakan halaman itu bagi balasan ini.",
-                "Perbualan baharu menyertakan halaman semasa secara lalai; matikannya di bawah “Personalisasi → Lampirkan tab pada input”.",
+                "Apabila skop panel ialah “Tab”, perbualan baharu dimulakan dengan halaman semasa; “Lampirkan tab pada input” mematikannya.",
                 "Fail dan imej boleh diseret masuk sebagai konteks."
               ]
             }
@@ -768,9 +768,9 @@
                   "Kembangkan hasil alat untuk membaca ralat; baca halaman sebelum bertindak"
                 ],
                 [
-                  "Imej tidak dapat dihantar",
-                  "Model tiada penglihatan dan OCR dimatikan",
-                  "Pilih model penglihatan di bawah “Pengecaman imej (OCR)”"
+                  "Model berkata ia tidak dapat melihat imej",
+                  "Model tiada penglihatan dan OCR dimatikan atau belum disediakan",
+                  "Pilih model penglihatan dalam “Pengecaman imej (OCR)”"
                 ],
                 [
                   "Sambungan memaparkan “kelulusan diperlukan”",
@@ -801,7 +801,7 @@
                 "Kandungan dalam iframe asal silang biasanya tidak boleh dibaca.",
                 "Captcha, perlindungan bot dan peraturan automasi yang ditetapkan oleh laman tidak dipintas.",
                 "Firefox tidak boleh menjalankan kerja di latar belakang; balasan berhenti apabila panel ditutup.",
-                "Skrip alat programatik berjalan di dalam panel; gelung tak terhingga menyekat antara muka dan tidak boleh dihentikan."
+                "Gelung CPU tulen dalam skrip tidak boleh dihentikan: dalam Chrome dan Edge ia menyekat hos latar belakang sehingga sambungan dimuat semula; dalam Firefox ia berjalan dalam panel dan membekukan antara muka."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Kuar berjaya dan sesi MCP terbuka; alatnya disenaraikan."
                 ],
                 [
+                  "Menyambung",
+                  "Sesi sedang dibuka; senarai alat terakhir yang diketahui kekal sehingga hasilnya jelas."
+                ],
+                [
                   "Kelulusan diperlukan",
                   "Lumo tiada dalam senarai benarkan pembekal. Benarkan meminta pembekal menunjukkan antara muka kelulusannya."
                 ],
                 [
-                  "Belum sedia",
-                  "Sambungan dipasang tetapi keupayaannya sendiri tidak tersedia; sambungan itulah yang memberikan sebabnya."
+                  "Ralat",
+                  "Pembekal melaporkan sesuatu keupayaan tidak tersedia atau sesi gagal; kad memaparkan ayat pembekal itu sendiri."
                 ],
                 [
-                  "Tidak dapat dihubungi",
+                  "Tidak bersambung",
                   "Tidak dipasang, atau dibina tanpa `externally_connectable`."
                 ]
               ]

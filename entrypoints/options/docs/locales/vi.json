@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Lưu kỹ năng",
-                  "text": "Lưu một quy trình thành tệp kỹ năng và chạy lại bằng một câu.",
+                  "title": "Kỹ năng",
+                  "text": "Nhập một quy trình dưới dạng thư mục kỹ năng (ZIP, thư mục hoặc kho GitHub), rồi chạy lại bằng một câu.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Nó điều khiển trang.** Bấm nút, điền biểu mẫu, sửa tiêu đề yêu cầu. Mỗi lần gọi công cụ, đối số và kết quả đều hiện trong cuộc trò chuyện, và có thể dừng bất cứ lúc nào.",
-                "**Tác vụ tiếp tục khi đóng bảng bên.** Thông báo được gửi khi xong, và biểu tượng thanh công cụ hiện số phản hồi đang chạy.",
+                "**Tác vụ vẫn chạy khi đóng bảng bên.** Biểu tượng trên thanh công cụ hiển thị số phản hồi đang chạy. Thông báo hệ thống chỉ được gửi sau khi bật «Thông báo khi xong» trong «Thực thi»; mặc định là tắt.",
                 "**Nó kết nối với tiện ích khác.** Tiện ích khác cung cấp công cụ cho Lumo qua dịch vụ tiện ích. [Dịch vụ tiện ích](#docs/extension-service)",
                 "**Trang có thể cung cấp công cụ.** Trang hỗ trợ WebMCP đăng ký công cụ của nó với Lumo. [Kết nối công cụ](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Có cần khóa API không?",
-                  "answer": "Có. Trước tiên hãy thêm nhà cung cấp mô hình: OpenAI-compatible, OpenAI Responses, Anthropic, Gemini hoặc cổng riêng."
+                  "answer": "Có. Thêm nhà cung cấp trước — địa chỉ và khóa API được nhập ở đó — và chọn giao thức ngay trong bước này."
                 },
                 {
                   "question": "Hỗ trợ những trình duyệt nào?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Kỹ năng có bị giới hạn không?",
-                  "answer": "Mỗi kỹ năng chỉ chiếm một dòng chỉ mục trong lời nhắc và chỉ được đọc toàn bộ khi dùng, nên số lượng kỹ năng ít ảnh hưởng đến ngữ cảnh."
+                  "answer": "Mỗi kỹ năng chiếm năm dòng trong prompt (tên, mô tả, vị trí) và chỉ được đọc toàn bộ khi dùng, nên số lượng ảnh hưởng rất ít đến ngữ cảnh."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Thêm mô hình",
-                  "detail": "Mở «Cài đặt Lumo → Mô hình → Thêm nhà cung cấp». Chọn giao thức, nhập điểm cuối và khóa API, rồi bấm «Lấy danh sách mô hình» để chọn một mô hình."
+                  "detail": "Mở «Mô hình → Thêm nhà cung cấp». Chọn nhà cung cấp trước: danh sách giao thức phụ thuộc vào nó, và nếu chỉ có một giao thức thì mục chọn không hiện. Điền địa chỉ và khóa API, rồi bấm «Lấy danh sách mô hình»."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Một nhà cung cấp có thể chứa nhiều mô hình, mỗi mô hình có cửa sổ ngữ cảnh và nỗ lực suy luận riêng. Mô hình được chọn trong danh sách thả xuống được dùng cho phản hồi tiếp theo."
+              "text": "Một nhà cung cấp có thể có nhiều mô hình, mỗi mô hình có cửa sổ ngữ cảnh và nỗ lực suy luận riêng. Danh sách giao thức thuộc nhà cung cấp đã chọn ở trên; «Tùy chỉnh» cho cả bốn. Mô hình được chọn sẽ dùng ở lượt tiếp theo."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Enter để gửi. Trong «Cá nhân hóa → Phím gửi» có thể đổi thành phím bổ trợ + Enter.",
-                "Hình ảnh: kéo vào, dán, hoặc chọn qua nút đính kèm. Mô hình không có thị giác sẽ tự động dùng OCR.",
+                "Hình ảnh: kéo vào, dán hoặc chọn bằng nút đính kèm. Mô hình không có thị giác sẽ đọc chúng qua mô hình thị giác đặt trong «Nhận dạng hình ảnh (OCR)»; nếu chưa đặt, hình được thay bằng ký tự giữ chỗ và mô hình không thấy nội dung.",
                 "Tệp: kéo vào bảng bên, hoặc gõ `@` và chọn tệp đã lưu.",
                 "Trang: gõ `@` và chọn một thẻ để dùng trang đó làm ngữ cảnh.",
                 "Lệnh: gõ `/` để dùng lệnh tích hợp và cụm từ tùy chỉnh.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Dừng**: ngắt quá trình tạo; phần đã tạo vẫn được giữ.",
-                "**Thử lại**: chạy lại đúng câu hỏi đó.",
-                "**Sửa và gửi lại**: đổi câu hỏi và chạy lại từ tin nhắn đó.",
+                "**Tạo lại**: chạy lại câu hỏi cuối và giữ kết quả như một phiên bản khác của phản hồi cuối.",
+                "**Xóa**: bỏ tin nhắn đó và mọi tin nhắn sau nó, sau khi xác nhận.",
                 "**Xếp hàng**: gửi trong khi phản hồi đang chạy. Mặc định tin nhắn được chèn sau khi lần gọi công cụ tiếp theo kết thúc; cũng có thể ngắt ngay.",
                 "**Phiên bản**: các phản hồi được tạo lại đều được giữ và có thể chuyển đổi giữa chúng."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Vòng tròn phía trên ô nhập hiện mức dùng ngữ cảnh. Gần đến giới hạn, lịch sử cũ được nén thành bản tóm tắt.",
+                "Vòng tròn ở hàng hành động của ô nhập hiển thị mức dùng ngữ cảnh. Gần giới hạn, lịch sử cũ được nén thành bản tóm tắt.",
                 "Chạy `/compact` để nén ngay; một dấu phân cách đánh dấu vị trí nén.",
                 "Có thể bật mức dùng token trong «Cá nhân hóa → Thanh công cụ tin nhắn», hiển thị đầu vào, đầu ra, lần đọc bộ nhớ đệm và suy luận."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Vùng trống trên trang",
-                  "Tóm tắt trang, dịch trang, trích ý chính, trích dữ liệu có cấu trúc, giải thích trang"
+                  "Hỏi về trang, tóm tắt trang, dịch trang, trích ý chính, trích dữ liệu có cấu trúc, giải thích trang"
                 ],
                 [
                   "Văn bản được chọn",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Các phần tử vẫn định vị được sau khi cuộn hoặc bố cục thay đổi: tham chiếu được gắn lại vào phần tử, không dựa vào tọa độ cố định."
+              "text": "Tham chiếu trỏ tới chính phần tử, không phải một vị trí trên trang, nên cuộn hay bố trí lại không làm nó lệch. Nếu trang thay thế phần tử đó, tham chiếu sẽ báo lỗi thay vì tác động nhầm nút."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Gõ `@` và chọn một thẻ để dùng trang đó cho phản hồi này.",
-                "Cuộc trò chuyện mới mặc định gồm trang hiện tại; có thể tắt trong «Cá nhân hóa → Đính kèm thẻ vào ô nhập».",
+                "Khi phạm vi bảng bên là «Thẻ», cuộc trò chuyện mới bắt đầu với trang hiện tại; «Đính kèm thẻ vào ô nhập» tắt việc này.",
                 "Tệp và hình ảnh có thể được kéo vào làm ngữ cảnh."
               ]
             }
@@ -768,8 +768,8 @@
                   "Mở rộng kết quả công cụ để đọc lỗi; đọc trang trước khi hành động"
                 ],
                 [
-                  "Không gửi được hình ảnh",
-                  "Mô hình không có thị giác và OCR đang tắt",
+                  "Mô hình nói không thấy hình",
+                  "Mô hình không có thị giác và OCR đang tắt hoặc chưa cấu hình",
                   "Chọn mô hình thị giác trong «Nhận dạng hình ảnh (OCR)»"
                 ],
                 [
@@ -801,7 +801,7 @@
                 "Nội dung trong iframe khác nguồn thường không đọc được.",
                 "Không vượt qua captcha, lớp chống bot và quy tắc tự động hóa do trang đặt ra.",
                 "Firefox không chạy được công việc nền; phản hồi dừng khi đóng bảng bên.",
-                "Script của công cụ lập trình chạy trong bảng bên; vòng lặp vô hạn sẽ chặn giao diện và không dừng được."
+                "Vòng lặp CPU thuần trong script không thể dừng: trên Chrome và Edge nó giữ máy chủ nền cho đến khi tải lại tiện ích; trên Firefox nó chạy trong bảng bên và làm đóng băng giao diện."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "Bước dò tìm đã thành công và phiên MCP đang mở; các công cụ của nó được liệt kê."
                 ],
                 [
+                  "Đang kết nối",
+                  "Phiên đang mở; danh sách công cụ đã biết gần nhất vẫn giữ cho đến khi có kết quả."
+                ],
+                [
                   "Cần phê duyệt",
                   "Lumo không nằm trong danh sách cho phép của nhà cung cấp. Nút Cấp quyền yêu cầu nhà cung cấp hiển thị giao diện phê duyệt của nó."
                 ],
                 [
-                  "Chưa sẵn sàng",
-                  "Tiện ích đã được cài đặt nhưng khả năng của chính nó không khả dụng; chính tiện ích đó cung cấp lý do."
+                  "Lỗi",
+                  "Nhà cung cấp báo một năng lực không khả dụng hoặc phiên kết nối thất bại; thẻ hiển thị đúng câu của nhà cung cấp."
                 ],
                 [
-                  "Không thể tiếp cận",
-                  "Chưa được cài đặt, hoặc được xây dựng mà không có `externally_connectable`."
+                  "Chưa kết nối",
+                  "Chưa cài đặt, hoặc được build mà không có `externally_connectable`."
                 ]
               ]
             },

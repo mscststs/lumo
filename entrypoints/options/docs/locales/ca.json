@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Desa habilitats",
-                  "text": "Desa un procediment com a fitxer d'habilitat i torna'l a executar amb una frase.",
+                  "title": "Habilitats",
+                  "text": "Importa un procediment com a carpeta d'habilitat (ZIP, carpeta o repositori de GitHub) i torna a executar-lo amb una frase.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Opera la pàgina.** Fes clic a botons, omple formularis i modifica capçaleres de sol·licitud. Cada crida d'eina, els seus arguments i el seu resultat apareixen a la conversa, i pots aturar-ho en qualsevol moment.",
-                "**Les tasques continuen quan el plafó es tanca.** S'envia una notificació en acabar, i la icona de la barra d'eines mostra quantes respostes s'estan executant.",
+                "**Les tasques continuen en tancar el plafó.** La icona de la barra d'eines compta les respostes en curs. L'avís del sistema només s'envia si actives «Notifica quan acabi» a «Execució»; per defecte està desactivat.",
                 "**Es connecta amb altres extensions.** Altres extensions proporcionen eines a Lumo mitjançant el servei d'extensió. [Servei d'extensió](#docs/extension-service)",
                 "**Les pàgines poden proporcionar eines.** Una pàgina amb WebMCP registra les seves pròpies eines a Lumo. [Connecta eines](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Cal una clau d'API?",
-                  "answer": "Sí. Primer afegeix un proveïdor de models: compatible amb OpenAI, OpenAI Responses, Anthropic, Gemini o la teva pròpia passarel·la."
+                  "answer": "Sí. Afegeix primer el proveïdor —allà van l'adreça i la clau d'API— i tria el protocol en aquest mateix pas."
                 },
                 {
                   "question": "Quins navegadors són compatibles?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Hi ha un límit d'habilitats?",
-                  "answer": "Una habilitat ocupa una línia d'índex a la indicació i només es llegeix sencera quan s'utilitza, així que el nombre d'habilitats afecta poc el context."
+                  "answer": "Cada habilitat ocupa cinc línies de la indicació (nom, descripció, ubicació) i només es llegeix sencera quan s'utilitza, així que el nombre afecta poc el context."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Afegeix un model",
-                  "detail": "Ves a «Configuració de Lumo → Models → Afegeix un proveïdor». Tria un protocol, introdueix el punt final i la clau d'API i fes clic a «Obtén els models» per triar-ne un."
+                  "detail": "Ves a «Models → Afegeix un proveïdor». Tria primer el proveïdor: la llista de protocols en depèn i, si només n'admet un, l'opció no es mostra. Omple l'adreça i la clau d'API i fes clic a «Obtén els models» per triar-ne un."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un proveïdor pot tenir diversos models, cadascun amb la seva finestra de context i el seu esforç de raonament. El model seleccionat al desplegable s'utilitza per a la resposta següent."
+              "text": "Un proveïdor pot tenir diversos models, cadascun amb la seva finestra de context i el seu esforç de raonament. La llista de protocols la decideix el proveïdor triat a dalt; «Personalitzat» ofereix els quatre. El model seleccionat al desplegable s'utilitza al torn següent."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Retorn envia. A «Personalització → Tecla d'enviament» es pot canviar per qualsevol modificador + Retorn.",
-                "Imatges: arrossega-les, enganxa-les o tria-les amb el botó d'adjuntar. Un model sense visió utilitza l'OCR automàticament.",
+                "Imatges: arrossega-les, enganxa-les o tria-les amb el botó d'adjuntar. Un model sense visió les llegeix amb el model visual indicat a «Reconeixement d'imatges (OCR)»; si no n'hi ha cap, la imatge se substitueix per un marcador i el model no la veu.",
                 "Fitxers: arrossega'ls al plafó o escriu `@` i tria un fitxer desat.",
                 "Pàgines: escriu `@` i tria una pestanya per fer servir aquella pàgina com a context.",
                 "Ordres: escriu `/` per veure les ordres incorporades i les frases personalitzades.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Atura**: interromp la generació; el que ja s'ha produït es conserva.",
-                "**Torna-ho a provar**: executa la mateixa pregunta una altra vegada.",
-                "**Edita i reenvia**: canvia la pregunta i torna a executar des d'aquell missatge.",
+                "**Regenera**: torna a executar l'última pregunta i desa el resultat com una altra versió de l'última resposta.",
+                "**Elimina**: esborra aquest missatge i tot el que ve després, després de confirmar-ho.",
                 "**Cua**: envia mentre s'està generant una resposta. Per defecte el missatge s'insereix quan acaba la crida d'eina següent; també pot interrompre immediatament.",
                 "**Versions**: es conserven totes les respostes regenerades i es pot canviar entre elles."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "L'anell de sobre del camp mostra el consum de context. A prop del límit, l'historial més antic es compacta en un resum.",
+                "L'anell de la fila d'accions del quadre de text mostra l'ús del context. A prop del límit, l'historial antic es comprimeix en un resum.",
                 "Executa `/compact` per compactar immediatament; un separador marca on s'ha fet.",
                 "El consum de tokens es pot activar a «Personalització → Barra d'eines dels missatges», que mostra l'entrada, la sortida, les lectures de memòria cau i el raonament."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Zona buida de la pàgina",
-                  "Resumeix la pàgina, tradueix la pàgina, extreu els punts clau, extreu dades estructurades, explica la pàgina"
+                  "Pregunta sobre la pàgina, resumeix la pàgina, tradueix la pàgina, extreu punts clau, extreu dades estructurades, explica la pàgina"
                 ],
                 [
                   "Text seleccionat",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Els elements continuen sent localitzables després de desplaçar-se o de reorganitzar-se la disposició: una referència es torna a lligar a l'element, no a coordenades fixes."
+              "text": "Una referència apunta a l'element en si, no a una posició de la pàgina, així que desplaçar-se o recompondre no la descol·loca. Si la pàgina substitueix aquest element, la referència falla amb un error en lloc d'actuar sobre el node equivocat."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Escriu `@` i tria una pestanya per fer servir aquella pàgina en aquesta resposta.",
-                "Una conversa nova inclou la pàgina actual per defecte; desactiva-ho a «Personalització → Adjunta la pestanya a l'entrada».",
+                "Amb l'abast del plafó lateral a «Pestanya», una conversa nova inclou la pàgina actual; «Adjunta la pestanya a l'entrada» ho desactiva.",
                 "Els fitxers i les imatges es poden arrossegar com a context."
               ]
             }
@@ -768,9 +768,9 @@
                   "Desplega el resultat de l'eina per llegir l'error; llegeix la pàgina abans d'actuar"
                 ],
                 [
-                  "Una imatge no s'envia",
-                  "El model no té visió i l'OCR està desactivat",
-                  "Tria un model de visió a «Reconeixement d'imatges (OCR)»"
+                  "El model diu que no veu la imatge",
+                  "El model no té visió i l'OCR està desactivat o sense configurar",
+                  "Tria un model visual a «Reconeixement d'imatges (OCR)»"
                 ],
                 [
                   "L'extensió mostra «cal autorització»",
@@ -801,7 +801,7 @@
                 "El contingut de les iframes d'origen creuat normalment no es pot llegir.",
                 "Els captcha, la protecció contra bots i les regles d'automatització d'un lloc no se salten.",
                 "Firefox no pot executar feina en segon pla; la resposta s'atura quan es tanca el plafó.",
-                "Els scripts d'eines programàtiques s'executen dins del plafó; un bucle infinit bloqueja la interfície i no es pot aturar."
+                "Un bucle de CPU pur en un script no es pot aturar: a Chrome i Edge bloqueja l'amfitrió de tasques en segon pla fins que recarreguis l'extensió, i a Firefox s'executa al plafó i congela la interfície."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "La sonda ha passat i la sessió MCP està oberta; les seves eines apareixen llistades."
                 ],
                 [
+                  "S'està connectant",
+                  "S'està obrint la sessió; es manté l'última llista d'eines fins que acabi."
+                ],
+                [
                   "Cal aprovació",
                   "Lumo no és a la llista d'autoritzats del proveïdor. Autoritza demana al proveïdor que mostri la seva interfície d'aprovació."
                 ],
                 [
-                  "No està a punt",
-                  "L'extensió està instal·lada, però la seva capacitat no està disponible; és ella qui indica el motiu."
+                  "Error",
+                  "El proveïdor indica que una capacitat no està disponible, o la sessió ha fallat; la targeta mostra el missatge del proveïdor."
                 ],
                 [
-                  "No accessible",
-                  "No està instal·lada o s'ha compilat sense `externally_connectable`."
+                  "Sense connexió",
+                  "No està instal·lada, o s'ha compilat sense `externally_connectable`."
                 ]
               ]
             },

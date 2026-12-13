@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Skills speichern",
-                  "text": "Ein Verfahren als Skill-Datei speichern und mit einem Satz erneut ausführen.",
+                  "title": "Skills",
+                  "text": "Importiere einen Ablauf als Skill-Ordner (ZIP, Ordner oder GitHub-Repository) und starte ihn später mit einem Satz erneut.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Es bedient die Seite.** Schaltflächen klicken, Formulare ausfüllen, Anfrage-Header ändern. Jeder Werkzeugaufruf, seine Argumente und sein Ergebnis erscheinen in der Unterhaltung; die Ausführung lässt sich jederzeit abbrechen.",
-                "**Aufgaben laufen weiter, wenn das Panel geschlossen wird.** Bei Fertigstellung wird eine Benachrichtigung gesendet, und das Symbol in der Symbolleiste zeigt, wie viele Züge gerade laufen.",
+                "**Aufgaben laufen weiter, wenn das Panel geschlossen wird.** Das Symbol in der Symbolleiste zählt die laufenden Antworten. Eine Systembenachrichtigung wird erst gesendet, wenn „Bei Fertigstellung benachrichtigen“ unter „Ausführung“ eingeschaltet ist; standardmäßig ist sie aus.",
                 "**Es bindet andere Erweiterungen an.** Andere Erweiterungen stellen Lumo über den Erweiterungsdienst Werkzeuge bereit. [Erweiterungsdienst](#docs/extension-service)",
                 "**Seiten können Werkzeuge bereitstellen.** Eine WebMCP-Seite registriert ihre eigenen Werkzeuge bei Lumo. [Werkzeuge anbinden](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Brauche ich einen API-Schlüssel?",
-                  "answer": "Ja. Zuerst einen Modellanbieter hinzufügen: OpenAI-kompatibel, OpenAI Responses, Anthropic, Gemini oder ein eigener Gateway."
+                  "answer": "Ja. Füge zuerst den Anbieter hinzu — dort werden Adresse und API-Schlüssel eingetragen — und wähle das Protokoll im selben Schritt."
                 },
                 {
                   "question": "Welche Browser werden unterstützt?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Gibt es eine Grenze für Skills?",
-                  "answer": "Ein Skill belegt eine Indexzeile im Prompt und wird nur bei Verwendung vollständig gelesen; die Anzahl der Skills wirkt sich daher kaum auf den Kontext aus."
+                  "answer": "Ein Skill belegt fünf Zeilen im Prompt (Name, Beschreibung, Ort) und wird erst bei Nutzung vollständig gelesen; die Anzahl wirkt sich daher kaum auf den Kontext aus."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Ein Modell hinzufügen",
-                  "detail": "Zu „Lumo-Einstellungen → Modelle → Anbieter hinzufügen“ gehen. Protokoll wählen, Endpunkt und API-Schlüssel eingeben, dann auf „Modelle abrufen“ klicken und eines auswählen."
+                  "detail": "Öffne „Modelle → Anbieter hinzufügen“. Wähle zuerst den Anbieter: Die Protokollliste richtet sich nach ihm, und bei nur einem Protokoll entfällt die Auswahl. Trage Adresse und API-Schlüssel ein und klicke auf „Modelle abrufen“."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Ein Anbieter kann mehrere Modelle enthalten, jedes mit eigenem Kontextfenster und eigener Reasoning-Stufe. Für die nächste Antwort wird das im Dropdown gewählte Modell verwendet."
+              "text": "Ein Anbieter kann mehrere Modelle enthalten, jedes mit eigenem Kontextfenster und eigenem Reasoning-Aufwand. Die Protokollliste gehört zum oben gewählten Anbieter; „Benutzerdefiniert“ bietet alle vier. Das in der Liste gewählte Modell gilt für den nächsten Durchlauf."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Die Eingabetaste sendet. Unter „Personalisierung → Senden-Taste“ lässt sich das auf eine beliebige Modifikatortaste + Eingabetaste ändern.",
-                "Bilder: hineinziehen, einfügen oder über die Anhang-Schaltfläche auswählen. Ein Modell ohne Bilderkennung nutzt automatisch OCR.",
+                "Bilder: hineinziehen, einfügen oder über die Anhang-Schaltfläche wählen. Ein Modell ohne Bilderkennung liest sie über das unter „Bilderkennung (OCR)“ gesetzte Bildmodell; ist keines eingerichtet, wird das Bild durch einen Platzhalter ersetzt und das Modell sieht es nicht.",
                 "Dateien: in das Panel ziehen oder `@` eingeben und eine gespeicherte Datei wählen.",
                 "Seiten: `@` eingeben und einen Tab wählen, um diese Seite als Kontext zu nutzen.",
                 "Befehle: `/` eingeben für eingebaute Befehle und eigene Phrasen.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Stopp**: bricht die Generierung ab; das Erzeugte bleibt erhalten.",
-                "**Erneut versuchen**: stellt dieselbe Frage noch einmal.",
-                "**Bearbeiten und erneut senden**: die Frage ändern und ab dieser Nachricht neu ausführen.",
+                "**Neu generieren**: führt die letzte Frage erneut aus und legt das Ergebnis als weitere Version der letzten Antwort ab.",
+                "**Löschen**: entfernt diese Nachricht und alles danach, nach einer Bestätigung.",
                 "**Warteschlange**: senden, während eine Antwort läuft. Standardmäßig wird die Nachricht nach dem nächsten Werkzeugaufruf eingefügt; sie kann auch sofort unterbrechen.",
                 "**Versionen**: neu erzeugte Antworten bleiben alle erhalten und lassen sich wechseln."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "Der Ring über der Eingabe zeigt den Kontextverbrauch. Nahe am Limit wird älterer Verlauf zu einer Zusammenfassung komprimiert.",
+                "Der Ring in der Aktionszeile des Eingabefelds zeigt die Kontextauslastung. Nahe der Grenze wird ältere Historie zusammengefasst.",
                 "`/compact` komprimiert sofort; ein Trenner markiert die Stelle.",
                 "Der Token-Verbrauch lässt sich unter „Personalisierung → Nachrichten-Symbolleiste“ einschalten; er zeigt Eingabe, Ausgabe, Cache-Lesevorgänge und Reasoning."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Leere Seitenfläche",
-                  "Seite zusammenfassen, Seite übersetzen, Kernpunkte extrahieren, strukturierte Daten extrahieren, Seite erklären"
+                  "Seite befragen, Seite zusammenfassen, Seite übersetzen, Kernpunkte extrahieren, strukturierte Daten extrahieren, Seite erklären"
                 ],
                 [
                   "Markierter Text",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Elemente bleiben nach Scrollen oder Neu-Layout auffindbar: Ein Verweis wird an das Element gebunden, nicht an feste Koordinaten."
+              "text": "Ein Verweis zeigt auf das Element selbst, nicht auf eine Position auf der Seite; Scrollen oder ein neues Layout können ihn daher nicht verschieben. Ersetzt die Seite das Element, schlägt der Verweis mit einem Fehler fehl, statt auf den falschen Knoten zu wirken."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "`@` eingeben und einen Tab wählen, um diese Seite für diese Antwort zu nutzen.",
-                "Eine neue Unterhaltung enthält standardmäßig die aktuelle Seite; unter „Personalisierung → Tab an Eingabe anhängen“ abschalten.",
+                "Bei Panelbereich „Tab“ beginnt ein neues Gespräch mit der aktuellen Seite; „Tab an Eingabe anhängen“ schaltet das ab.",
                 "Dateien und Bilder lassen sich als Kontext hineinziehen."
               ]
             }
@@ -768,9 +768,9 @@
                   "Das Werkzeugergebnis aufklappen und den Fehler lesen; die Seite vor dem Handeln lesen"
                 ],
                 [
-                  "Ein Bild lässt sich nicht senden",
-                  "Das Modell erkennt keine Bilder und OCR ist aus",
-                  "Unter „Bilderkennung (OCR)“ ein Bildmodell wählen"
+                  "Das Modell sagt, es sehe das Bild nicht",
+                  "Das Modell hat keine Bilderkennung und OCR ist aus oder nicht eingerichtet",
+                  "Wähle ein Bildmodell unter „Bilderkennung (OCR)“"
                 ],
                 [
                   "Die Erweiterung zeigt „Freigabe erforderlich“",
@@ -801,7 +801,7 @@
                 "Inhalte in iframes fremder Herkunft lassen sich meist nicht lesen.",
                 "Captchas, Bot-Schutz und Automatisierungsregeln einer Seite werden nicht umgangen.",
                 "Firefox kann nicht im Hintergrund arbeiten; eine Antwort stoppt, wenn das Panel geschlossen wird.",
-                "Programmatische Werkzeugskripte laufen im Panel; eine Endlosschleife blockiert die Oberfläche und lässt sich nicht stoppen."
+                "Eine reine CPU-Schleife in einem Skript lässt sich nicht stoppen: In Chrome und Edge blockiert sie den Hintergrund-Host, bis die Erweiterung neu geladen wird; in Firefox läuft sie im Panel und friert die Oberfläche ein."
               ]
             },
             {
@@ -903,15 +903,19 @@
                   "Die Statusabfrage war erfolgreich und die MCP-Sitzung ist offen; ihre Werkzeuge sind aufgelistet."
                 ],
                 [
+                  "Verbindet",
+                  "Die Sitzung wird geöffnet; die zuletzt bekannte Werkzeugliste bleibt bis zum Ergebnis stehen."
+                ],
+                [
                   "Freigabe erforderlich",
                   "Lumo steht nicht auf der Allowlist des Anbieters. Autorisieren fordert den Anbieter auf, seine Freigabeoberfläche anzuzeigen."
                 ],
                 [
-                  "Nicht bereit",
-                  "Die Erweiterung ist installiert, aber ihre eigene Fähigkeit ist nicht verfügbar; den Grund liefert sie selbst."
+                  "Fehler",
+                  "Der Anbieter meldet, dass eine Fähigkeit fehlt, oder die Sitzung ist fehlgeschlagen; die Karte zeigt seinen eigenen Text."
                 ],
                 [
-                  "Nicht erreichbar",
+                  "Nicht verbunden",
                   "Nicht installiert oder ohne `externally_connectable` gebaut."
                 ]
               ]

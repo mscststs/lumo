@@ -99,8 +99,8 @@
                   "docId": "tools"
                 },
                 {
-                  "title": "Készségek mentése",
-                  "text": "Mentsen el egy eljárást készségfájlként, és futtassa újra egyetlen mondattal.",
+                  "title": "Készségek",
+                  "text": "Importálj egy eljárást készségmappaként (ZIP, mappa vagy GitHub-tároló), majd futtasd újra egy mondattal.",
                   "docId": "skills-and-commands"
                 },
                 {
@@ -124,7 +124,7 @@
               "kind": "list",
               "items": [
                 "**Irányítja az oldalt.** Kattint a gombokra, kitölti az űrlapokat, módosítja a kérésfejléceket. Minden eszközhívás, annak argumentumai és eredménye megjelenik a beszélgetésben, és bármikor leállíthatja.",
-                "**A feladatok az oldalsáv bezárása után is folytatódnak.** Befejezéskor értesítés érkezik, az eszköztár ikonja pedig mutatja, hány válasz fut.",
+                "**A feladatok a panel bezárása után is folytatódnak.** Az eszköztári ikon a futó válaszokat számolja. Rendszerértesítés csak akkor megy ki, ha az „Értesítés befejezéskor” be van kapcsolva a „Végrehajtás” alatt; alapból ki van kapcsolva.",
                 "**Kapcsolódik más bővítményekhez.** Más bővítmények a bővítményszolgáltatáson keresztül biztosítanak eszközöket a Lumónak. [Bővítményszolgáltatás](#docs/extension-service)",
                 "**Az oldalak is biztosíthatnak eszközöket.** A WebMCP-oldal regisztrálja a saját eszközeit a Lumónál. [Eszközök csatlakoztatása](#docs/tools)"
               ]
@@ -161,7 +161,7 @@
               "items": [
                 {
                   "question": "Kell API-kulcs?",
-                  "answer": "Igen. Először adjon hozzá egy modellszolgáltatót: OpenAI-kompatibilis, OpenAI Responses, Anthropic, Gemini vagy saját átjáró."
+                  "answer": "Igen. Először add hozzá a szolgáltatót — itt adod meg a címet és az API-kulcsot —, majd ugyanebben a lépésben válaszd ki a protokollt."
                 },
                 {
                   "question": "Mely böngészőket támogatja?",
@@ -177,7 +177,7 @@
                 },
                 {
                   "question": "Van korlát a készségek számára?",
-                  "answer": "Egy készség egyetlen sorral szerepel a promptban, és csak használatkor olvasódik be teljesen, ezért a készségek száma alig hat a kontextusra."
+                  "answer": "Egy készség öt sort foglal a promptban (név, leírás, hely), és csak használatkor olvasódik be teljesen, ezért a számuk alig hat a kontextusra."
                 }
               ]
             }
@@ -216,7 +216,7 @@
                 },
                 {
                   "title": "Modell hozzáadása",
-                  "detail": "Nyissa meg a „Lumo beállítások → Modellek → Szolgáltató hozzáadása” oldalt. Válasszon protokollt, adja meg a végpontot és az API-kulcsot, majd a „Modellek lekérése” gombbal válasszon modellt."
+                  "detail": "Nyisd meg a „Modellek → Szolgáltató hozzáadása” menüpontot. Először a szolgáltatót válaszd ki: a protokollista ehhez igazodik, és ha csak egy protokollt kínál, a választó nem jelenik meg. Add meg a címet és az API-kulcsot, majd kattints a „Modellek lekérése” gombra."
                 }
               ]
             }
@@ -252,7 +252,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Egy szolgáltató több modellt is tarthat, mindegyiket saját kontextusablakkal és érvelési erőfeszítéssel. A legördülő listában kiválasztott modell a következő válaszhoz lesz használva."
+              "text": "Egy szolgáltatónál több modell lehet, mindegyik saját kontextusablakkal és érvelési erőfeszítéssel. A protokollista a fent választott szolgáltatóhoz tartozik; a „Saját” mind a négyet kínálja. A listában kiválasztott modell érvényes a következő körre."
             }
           ]
         },
@@ -316,7 +316,7 @@
               "kind": "list",
               "items": [
                 "Az Enter küld. A „Személyre szabás → Küldésbillentyű” beállításban bármilyen módosító + Enter kombinációra átállítható.",
-                "Képek: húzza be, illessze be, vagy válassza ki a mellékletgombbal. A látásra nem képes modell automatikusan OCR-t használ.",
+                "Képek: húzd be, illeszd be, vagy válaszd ki a mellékletgombbal. Látás nélküli modell esetén a „Képfelismerés (OCR)” alatt megadott vizuális modell olvassa be őket; ha nincs ilyen, a kép helyőrzőre cserélődik, és a modell nem látja.",
                 "Fájlok: húzza be az oldalsávba, vagy gépelje be a `@` jelet, és válasszon egy mentett fájlt.",
                 "Oldalak: gépelje be a `@` jelet, és válasszon lapot, hogy az az oldal legyen a kontextus.",
                 "Parancsok: gépelje be a `/` jelet a beépített parancsokhoz és az egyéni kifejezésekhez.",
@@ -332,8 +332,8 @@
               "kind": "list",
               "items": [
                 "**Leállítás**: megszakítja a generálást; ami elkészült, megmarad.",
-                "**Újra**: ugyanazt a kérdést futtatja újra.",
-                "**Szerkesztés és újraküldés**: módosítja a kérdést, és onnan futtatja újra.",
+                "**Újragenerálás**: újrafuttatja az utolsó kérdést, és az eredményt az utolsó válasz másik verziójaként tartja meg.",
+                "**Törlés**: eltávolítja azt az üzenetet és mindent utána, megerősítés után.",
                 "**Sorba állítás**: küldés futó válasz közben. Alapértelmezés szerint az üzenet a következő eszközhívás után kerül be; azonnali megszakításra is beállítható.",
                 "**Verziók**: az újragenerált válaszok mind megmaradnak, és közöttük váltani lehet."
               ]
@@ -346,7 +346,7 @@
             {
               "kind": "list",
               "items": [
-                "A beviteli mező fölötti gyűrű mutatja a kontextus használatát. A korlát közelében a régebbi előzmények összefoglalóvá tömörülnek.",
+                "A beviteli mező műveletsorában lévő gyűrű a kontextus kihasználtságát mutatja. A korlát közelében a régebbi előzmények összefoglalásra kerülnek.",
                 "Az `/compact` parancs azonnal tömörít; egy elválasztó jelöli, hol történt.",
                 "A tokenhasználat a „Személyre szabás → Üzeneteszköztár” alatt kapcsolható be; bemenetet, kimenetet, gyorsítótár-olvasást és érvelést mutat."
               ]
@@ -407,7 +407,7 @@
               "rows": [
                 [
                   "Üres oldalterület",
-                  "Oldal összefoglalása, oldal fordítása, kulcspontok kinyerése, strukturált adatok kinyerése, oldal magyarázata"
+                  "Kérdezz az oldalról, foglald össze az oldalt, fordítsd le az oldalt, emeld ki a fő pontokat, nyerd ki a strukturált adatokat, magyarázd el az oldalt"
                 ],
                 [
                   "Kijelölt szöveg",
@@ -434,7 +434,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Az elemek görgetés vagy újratördelés után is megtalálhatók: a hivatkozás az elemhez kötődik újra, nem rögzített koordinátákhoz."
+              "text": "A hivatkozás magára az elemre mutat, nem a lap egy pozíciójára, ezért a görgetés vagy az újrarendezés nem mozdítja el. Ha az oldal lecseréli azt az elemet, a hivatkozás hibával áll le, ahelyett hogy a rossz csomóponton hatna."
             }
           ]
         },
@@ -445,7 +445,7 @@
               "kind": "list",
               "items": [
                 "Gépelje be a `@` jelet, és válasszon lapot, hogy az a lap legyen a válasz kontextusa.",
-                "Egy új beszélgetés alapértelmezés szerint tartalmazza az aktuális oldalt; ez a „Személyre szabás → Lap csatolása a bevitelhez” alatt kapcsolható ki.",
+                "Ha a panel hatóköre „Lap”, az új beszélgetés az aktuális oldallal indul; a „Lap csatolása a bevitelhez” ezt kikapcsolja.",
                 "Fájlok és képek kontextusként behúzhatók."
               ]
             }
@@ -768,9 +768,9 @@
                   "Nyissa ki az eszköz eredményét, hogy lássa a hibát; cselekvés előtt olvassa el az oldalt"
                 ],
                 [
-                  "A kép nem küldhető el",
-                  "A modell nem lát, és az OCR ki van kapcsolva",
-                  "Válasszon látásmodellt a „Képfelismerés (OCR)” alatt"
+                  "A modell azt mondja, hogy nem látja a képet",
+                  "A modellnek nincs látása, és az OCR ki van kapcsolva vagy nincs beállítva",
+                  "Válassz vizuális modellt a „Képfelismerés (OCR)” alatt"
                 ],
                 [
                   "A bővítmény azt jelzi: „Jóváhagyás szükséges”",
@@ -801,7 +801,7 @@
                 "Az eltérő eredetű iframe-ek tartalma általában nem olvasható.",
                 "A captchákat, a botvédelmet és az oldal által beállított automatizálási szabályokat nem kerüli meg.",
                 "A Firefox nem tud háttérben dolgozni; az oldalsáv bezárásakor a válasz leáll.",
-                "A programozott eszközszkriptek az oldalsávon belül futnak; egy végtelen ciklus lefagyasztja a felületet, és nem állítható le."
+                "Egy tiszta CPU-ciklus a szkriptben nem állítható le: Chrome-ban és Edge-ben blokkolja a háttér-gazdát az újratöltésig; Firefoxban a panelben fut, és lefagyasztja a felületet."
               ]
             },
             {
@@ -903,16 +903,20 @@
                   "A próba sikeres volt, és az MCP-munkamenet nyitva van; az eszközei listázva vannak."
                 ],
                 [
+                  "Csatlakozás",
+                  "A munkamenet megnyílik; az utolsó ismert eszközlista az eredményig megmarad."
+                ],
+                [
                   "Jóváhagyás szükséges",
                   "A Lumo nincs rajta a szolgáltató engedélyezési listáján. Az Engedélyezés gomb arra kéri a szolgáltatót, hogy mutassa meg a jóváhagyási felületét."
                 ],
                 [
-                  "Nem kész",
-                  "A bővítmény telepítve van, de a saját képessége nem érhető el; az okot ő adja meg."
+                  "Hiba",
+                  "A szolgáltató jelzi, hogy egy képesség nem elérhető, vagy a munkamenet meghiúsult; a kártya az ő szövegét mutatja."
                 ],
                 [
-                  "Nem érhető el",
-                  "Nincs telepítve, vagy `externally_connectable` nélkül készült."
+                  "Nincs kapcsolat",
+                  "Nincs telepítve, vagy `externally_connectable` nélkül lett buildelve."
                 ]
               ]
             },
