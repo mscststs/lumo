@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Kendalikan pelayar",
-      "summary": "Baca halaman, klik, isi borang, periksa permintaan, jalankan skrip. Apabila panel ditutup, tugasan terus berjalan.",
+      "summary": "Membaca halaman, mengendalikan borang, memeriksa permintaan dan menjalankan skrip. Tugasan terus berjalan apabila panel ditutup.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Panduan Lumo",
               "title": "Kendalikan pelayar",
-              "subtitle": "Baca halaman, klik, isi borang, periksa permintaan, jalankan skrip. Apabila panel ditutup, tugasan terus berjalan.",
+              "subtitle": "Membaca halaman, mengendalikan borang, memeriksa permintaan dan menjalankan skrip. Tugasan terus berjalan apabila panel ditutup.",
               "actions": [
                 {
                   "label": "Tambah model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Bezanya dengan bar sisi AI lain",
+          "heading": "Lebih daripada membaca halaman",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Terlalu banyak alat",
+          "heading": "Bilangan alat",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalog di bawah ialah set sambungan yang boleh dinamakan dan dikuar oleh Lumo. Ia satu kemudahan, bukan sekatan: mana-mana sambungan yang melaksanakan protokol ini boleh ditambah melalui ID."
+              "text": "Mana-mana sambungan yang melaksanakan protokol boleh ditambah melalui ID; katalog hanya menyenaraikan sumber yang dikenali."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Pembekal yang dimatikan tetap menjawab kuar. Ini disengajakan: meluluskan Lumo selalunya tindakan yang sama dengan menghidupkan titik akhir, jadi sambungan yang dimatikan ialah keadaan larian pertama yang normal dan bukannya ralat."
+              "text": "Pembekal yang dimatikan tetap menjawab kuar. Meluluskan Lumo selalunya tindakan yang sama dengan menghidupkan titik akhir, jadi pembekal yang dimatikan ialah keadaan larian pertama yang normal."
             }
           ]
         },

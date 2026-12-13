@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Endesha kivinjari",
-      "summary": "Soma kurasa, bofya, jaza fomu, chunguza maombi, endesha skripti. Paneli inapofungwa, kazi huendelea.",
+      "summary": "Husoma kurasa, hufanya kazi na fomu, huchunguza maombi na kuendesha skripti. Kazi huendelea paneli inapofungwa.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Mwongozo wa Lumo",
               "title": "Endesha kivinjari",
-              "subtitle": "Soma kurasa, bofya, jaza fomu, chunguza maombi, endesha skripti. Paneli inapofungwa, kazi huendelea.",
+              "subtitle": "Husoma kurasa, hufanya kazi na fomu, huchunguza maombi na kuendesha skripti. Kazi huendelea paneli inapofungwa.",
               "actions": [
                 {
                   "label": "Ongeza modeli",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Tofauti na paneli za pembeni za AI nyingine",
+          "heading": "Zaidi ya kusoma ukurasa",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Zana nyingi mno",
+          "heading": "Idadi ya zana",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalogi iliyo hapa chini ni seti ya viendelezi ambavyo Lumo inaweza kuvitaja na kuvichunguza. Ni urahisishaji, si kizuizi: kiendelezi chochote kinachotumia itifaki hiyo kinaweza kuongezwa kwa kitambulisho."
+              "text": "Kiendelezi chochote kinachotumia itifaki hiyo kinaweza kuongezwa kwa kitambulisho; katalogi huonyesha vyanzo vinavyojulikana pekee."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Mtoa huduma aliyezimwa bado hujibu uchunguzi. Hilo ni kwa kusudi: kuidhinisha Lumo mara nyingi ndiyo hatua ile ile inayowasha kiungo, hivyo kiendelezi kilichozimwa ni hali ya kawaida ya matumizi ya kwanza badala ya hitilafu."
+              "text": "Mtoa huduma aliyezimwa bado hujibu uchunguzi. Kuidhinisha Lumo mara nyingi ndiyo hatua ile ile inayowasha kiungo, hivyo mtoa huduma aliyefungwa ni hali ya kawaida ya matumizi ya kwanza."
             }
           ]
         },

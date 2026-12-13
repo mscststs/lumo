@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "De browser bedienen",
-      "summary": "Pagina's lezen, klikken, formulieren invullen, verzoeken inspecteren, scripts uitvoeren. Als het paneel sluit, blijft de taak doorlopen.",
+      "summary": "Leest pagina’s, werkt met formulieren, inspecteert verzoeken en voert scripts uit. De taak blijft doorlopen als het paneel sluit.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo-handleiding",
               "title": "De browser bedienen",
-              "subtitle": "Pagina's lezen, klikken, formulieren invullen, verzoeken inspecteren, scripts uitvoeren. Als het paneel sluit, blijft de taak doorlopen.",
+              "subtitle": "Leest pagina’s, werkt met formulieren, inspecteert verzoeken en voert scripts uit. De taak blijft doorlopen als het paneel sluit.",
               "actions": [
                 {
                   "label": "Een model toevoegen",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Hoe het verschilt van andere AI-zijbalken",
+          "heading": "Meer dan de pagina lezen",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Te veel tools",
+          "heading": "Aantal tools",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "De onderstaande catalogus bevat de extensies die Lumo kan benoemen en bevragen. Het is een gemak, geen voorwaarde: elke extensie die het protocol implementeert, kan via zijn ID worden toegevoegd."
+              "text": "Elke extensie die het protocol implementeert, kan via zijn ID worden toegevoegd; de catalogus toont alleen de bekende bronnen."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Een provider die uit staat, beantwoordt de probe nog steeds. Dat is bewust: Lumo goedkeuren is vaak dezelfde handeling die het eindpunt aanzet, dus een uitgeschakelde extensie is een normale toestand bij de eerste start en geen fout."
+              "text": "Een provider die uit staat, beantwoordt de probe nog steeds. Lumo goedkeuren is vaak dezelfde handeling die het eindpunt aanzet, dus een uitgeschakelde provider is een normale toestand bij de eerste start."
             }
           ]
         },

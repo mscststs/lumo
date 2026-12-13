@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Ovládanie prehliadača",
-      "summary": "Čítajte stránky, klikajte, vypĺňajte formuláre, skúmajte požiadavky, spúšťajte skripty. Po zatvorení panela úloha pokračuje.",
+      "summary": "Číta stránky, pracuje s formulármi, skúma požiadavky a spúšťa skripty. Po zatvorení panela úloha pokračuje.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manuál Lumo",
               "title": "Ovládanie prehliadača",
-              "subtitle": "Čítajte stránky, klikajte, vypĺňajte formuláre, skúmajte požiadavky, spúšťajte skripty. Po zatvorení panela úloha pokračuje.",
+              "subtitle": "Číta stránky, pracuje s formulármi, skúma požiadavky a spúšťa skripty. Po zatvorení panela úloha pokračuje.",
               "actions": [
                 {
                   "label": "Pridať model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Čím sa líši od iných AI panelov",
+          "heading": "Viac ako čítanie stránky",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Príliš veľa nástrojov",
+          "heading": "Počet nástrojov",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalóg nižšie je množina rozšírení, ktoré Lumo dokáže pomenovať a na ktoré dokáže poslať sondu. Je to pohodlná pomôcka, nie podmienka: každé rozšírenie, ktoré implementuje protokol, možno pridať podľa ID."
+              "text": "Každé rozšírenie, ktoré implementuje protokol, možno pridať podľa ID; katalóg uvádza len známe zdroje."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Vypnutý poskytovateľ na sondu stále odpovedá. Je to zámer: schválenie Lumo je často tá istá akcia, ktorá koncový bod zapne, takže vypnuté rozšírenie je bežný stav prvého spustenia, nie chyba."
+              "text": "Vypnutý poskytovateľ na sondu stále odpovedá. Schválenie Lumo je často tá istá akcia, ktorá koncový bod zapne, takže vypnutý poskytovateľ je bežný stav prvého spustenia."
             }
           ]
         },

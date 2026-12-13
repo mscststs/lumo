@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Operar el navegador",
-      "summary": "Lee páginas, haz clic, rellena formularios, inspecciona solicitudes y ejecuta scripts. Al cerrar el panel, la tarea sigue en marcha.",
+      "summary": "Lee páginas, trabaja con formularios, inspecciona solicitudes y ejecuta scripts. La tarea sigue en marcha al cerrar el panel.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manual de Lumo",
               "title": "Operar el navegador",
-              "subtitle": "Lee páginas, haz clic, rellena formularios, inspecciona solicitudes y ejecuta scripts. Al cerrar el panel, la tarea sigue en marcha.",
+              "subtitle": "Lee páginas, trabaja con formularios, inspecciona solicitudes y ejecuta scripts. La tarea sigue en marcha al cerrar el panel.",
               "actions": [
                 {
                   "label": "Añadir un modelo",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "En qué se diferencia de otras barras laterales de IA",
+          "heading": "Más allá de leer la página",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Demasiadas herramientas",
+          "heading": "Número de herramientas",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "El catálogo de abajo es el conjunto de extensiones que Lumo puede nombrar y sondear. Es una comodidad, no un requisito: cualquier extensión que implemente el protocolo se puede añadir por su ID."
+              "text": "Cualquier extensión que implemente el protocolo se puede añadir por su ID; el catálogo solo lista las fuentes conocidas."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un proveedor desactivado sigue respondiendo al sondeo. Es deliberado: aprobar a Lumo suele ser la misma acción que activa el endpoint, así que una extensión desactivada es un estado normal del primer uso, no un error."
+              "text": "Un proveedor desactivado sigue respondiendo al sondeo. Aprobar a Lumo suele ser la misma acción que activa el endpoint, así que un proveedor desactivado es un estado normal del primer uso."
             }
           ]
         },

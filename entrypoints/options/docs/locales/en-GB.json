@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Operate the browser",
-      "summary": "Read pages, click, fill forms, inspect requests, run scripts. When the panel closes, the task keeps running.",
+      "summary": "Reads pages, operates forms, inspects requests and runs scripts. The task keeps running when the panel closes.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo manual",
               "title": "Operate the browser",
-              "subtitle": "Read pages, click, fill forms, inspect requests, run scripts. When the panel closes, the task keeps running.",
+              "subtitle": "Reads pages, operates forms, inspects requests and runs scripts. The task keeps running when the panel closes.",
               "actions": [
                 {
                   "label": "Add a model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "How it differs from other AI sidebars",
+          "heading": "Beyond reading the page",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Too many tools",
+          "heading": "Tool count",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "The catalog below is the set of extensions Lumo can name and probe. It is a convenience, not a gate: any extension that implements the protocol can be added by ID."
+              "text": "Any extension that implements the protocol can be added by its ID; the catalogue only lists the known sources."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "A provider that is switched off still answers the probe. That is deliberate: approving Lumo is often the same action that switches the endpoint on, so a switched-off extension is a normal first-run state rather than an error."
+              "text": "A provider that is switched off still answers the probe. Approving Lumo is often the same action that switches the endpoint on, so a switched-off provider is a normal first-run state."
             }
           ]
         },

@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Sterowanie przeglądarką",
-      "summary": "Czyta strony, klika, wypełnia formularze, sprawdza żądania, uruchamia skrypty. Po zamknięciu panelu zadanie działa dalej.",
+      "summary": "Czyta strony, obsługuje formularze, sprawdza żądania i uruchamia skrypty. Po zamknięciu panelu zadanie działa dalej.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Podręcznik Lumo",
               "title": "Sterowanie przeglądarką",
-              "subtitle": "Czyta strony, klika, wypełnia formularze, sprawdza żądania, uruchamia skrypty. Po zamknięciu panelu zadanie działa dalej.",
+              "subtitle": "Czyta strony, obsługuje formularze, sprawdza żądania i uruchamia skrypty. Po zamknięciu panelu zadanie działa dalej.",
               "actions": [
                 {
                   "label": "Dodaj model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Czym różni się od innych pasków bocznych AI",
+          "heading": "Więcej niż czytanie strony",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Zbyt wiele narzędzi",
+          "heading": "Liczba narzędzi",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalog poniżej to zbiór rozszerzeń, które Lumo potrafi nazwać i sprawdzić. To udogodnienie, a nie brama: każde rozszerzenie implementujące protokół można dodać przez ID."
+              "text": "Każde rozszerzenie implementujące protokół można dodać przez ID; katalog pokazuje tylko znane źródła."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Wyłączony dostawca nadal odpowiada na sprawdzenie. To celowe: zatwierdzenie Lumo często jest tą samą czynnością, która włącza punkt końcowy, więc wyłączone rozszerzenie to zwykły stan pierwszego uruchomienia, a nie błąd."
+              "text": "Wyłączony dostawca nadal odpowiada na sprawdzenie. Zatwierdzenie Lumo często jest tą samą czynnością, która włącza punkt końcowy, więc wyłączony dostawca to zwykły stan pierwszego uruchomienia."
             }
           ]
         },

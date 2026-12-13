@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Patakbuhin ang browser",
-      "summary": "Magbasa ng pahina, mag-click, magpuno ng form, magsuri ng request, magpatakbo ng script. Kapag isinara ang panel, nagpapatuloy ang gawain.",
+      "summary": "Nagbabasa ng pahina, gumagana sa mga form, nagsusuri ng request at nagpapatakbo ng script. Nagpapatuloy ang gawain kapag isinara ang panel.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manwal ng Lumo",
               "title": "Patakbuhin ang browser",
-              "subtitle": "Magbasa ng pahina, mag-click, magpuno ng form, magsuri ng request, magpatakbo ng script. Kapag isinara ang panel, nagpapatuloy ang gawain.",
+              "subtitle": "Nagbabasa ng pahina, gumagana sa mga form, nagsusuri ng request at nagpapatakbo ng script. Nagpapatuloy ang gawain kapag isinara ang panel.",
               "actions": [
                 {
                   "label": "Magdagdag ng modelo",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Ano ang kaibahan nito sa iba pang AI sidebar",
+          "heading": "Higit pa sa pagbasa ng pahina",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Sobra ang tool",
+          "heading": "Bilang ng tool",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Ang katalogo sa ibaba ay ang set ng mga extension na kayang pangalanan at i-probe ng Lumo. Kaginhawahan ito, hindi hadlang: anumang extension na nagpapatupad ng protocol ay maaaring idagdag sa pamamagitan ng ID."
+              "text": "Anumang extension na nagpapatupad ng protocol ay maaaring idagdag sa pamamagitan ng ID; nakalista lamang sa katalogo ang mga kilalang pinagmulan."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Ang provider na nakapatay ay sumasagot pa rin sa probe. Sadya ito: kadalasan, ang pag-apruba sa Lumo ang mismong aksyong nagbubukas ng endpoint, kaya ang nakapatay na extension ay normal na estado sa unang pagtakbo at hindi isang error."
+              "text": "Ang provider na nakapatay ay sumasagot pa rin sa probe. Kadalasan, ang pag-apruba sa Lumo ang mismong aksyong nagbubukas ng endpoint, kaya ang nakapatay na provider ay normal na estado sa unang pagtakbo."
             }
           ]
         },

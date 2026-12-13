@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Pilotare il browser",
-      "summary": "Leggi pagine, fai clic, compila moduli, ispeziona richieste, esegui script. Quando il pannello si chiude, l’attività continua.",
+      "summary": "Legge pagine, lavora con i moduli, ispeziona richieste ed esegue script. L’attività continua quando il pannello si chiude.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manuale di Lumo",
               "title": "Pilotare il browser",
-              "subtitle": "Leggi pagine, fai clic, compila moduli, ispeziona richieste, esegui script. Quando il pannello si chiude, l’attività continua.",
+              "subtitle": "Legge pagine, lavora con i moduli, ispeziona richieste ed esegue script. L’attività continua quando il pannello si chiude.",
               "actions": [
                 {
                   "label": "Aggiungi un modello",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "In che cosa differisce dalle altre barre laterali IA",
+          "heading": "Oltre la lettura della pagina",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Troppi strumenti",
+          "heading": "Numero di strumenti",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Il catalogo qui sotto è l’insieme delle estensioni che Lumo può nominare e sondare. È una comodità, non un filtro: qualsiasi estensione che implementa il protocollo può essere aggiunta tramite ID."
+              "text": "Qualsiasi estensione che implementa il protocollo può essere aggiunta tramite ID; il catalogo elenca solo le fonti note."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un provider disattivato risponde comunque al probe. È voluto: approvare Lumo è spesso la stessa azione che attiva l’endpoint, quindi un’estensione disattivata è un normale stato al primo avvio, non un errore."
+              "text": "Un provider disattivato risponde comunque al probe. Approvare Lumo è spesso la stessa azione che attiva l’endpoint, quindi un provider disattivato è un normale stato al primo avvio."
             }
           ]
         },

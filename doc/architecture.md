@@ -12,8 +12,8 @@ side panel (view) ──Port lumo:turn──► offscreen document ──sendMes
    one document, one scope per tab     turn host + Linux VM               chrome.* + built-ins
 ```
 
-Three contexts with different capabilities, so "can this code run here?" is a
-real question rather than a stylistic one:
+Three contexts with different capabilities. Whether a piece of code can run in a given
+context is a constraint, not a preference:
 
 | Context | Has | Owns |
 |---|---|---|
@@ -21,7 +21,7 @@ real question rather than a stylistic one:
 | offscreen document | `chrome.runtime` **only**, and not even `getManifest` | turns, the Linux VM, external MCP + extension providers |
 | service worker | everything privileged | storage, built-in MCP servers, OAuth window, notifications, collectors |
 
-One capability is missing on purpose and shapes the code that must run there:
+One capability is missing by design, and it shapes the code that must run there:
 **a service worker cannot `import()`.** Chrome rejects it on
 `ServiceWorkerGlobalScope` (w3c/ServiceWorker#1356), so any code reachable from
 `entrypoints/background.ts` has to be a static import — page-only lazy loading,

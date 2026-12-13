@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Menjalankan browser",
-      "summary": "Membaca halaman, mengeklik, mengisi formulir, memeriksa permintaan, menjalankan skrip. Saat panel ditutup, tugas tetap berjalan.",
+      "summary": "Membaca halaman, bekerja dengan formulir, memeriksa permintaan dan menjalankan skrip. Tugas tetap berjalan saat panel ditutup.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Panduan Lumo",
               "title": "Menjalankan browser",
-              "subtitle": "Membaca halaman, mengeklik, mengisi formulir, memeriksa permintaan, menjalankan skrip. Saat panel ditutup, tugas tetap berjalan.",
+              "subtitle": "Membaca halaman, bekerja dengan formulir, memeriksa permintaan dan menjalankan skrip. Tugas tetap berjalan saat panel ditutup.",
               "actions": [
                 {
                   "label": "Tambah model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Bedanya dengan panel samping AI lain",
+          "heading": "Lebih dari sekadar membaca halaman",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Terlalu banyak alat",
+          "heading": "Jumlah alat",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalog di bawah ini adalah kumpulan ekstensi yang dapat disebutkan dan diperiksa oleh Lumo. Katalog ini sekadar kemudahan, bukan pembatas: ekstensi apa pun yang mengimplementasikan protokol dapat ditambahkan melalui ID."
+              "text": "Ekstensi apa pun yang mengimplementasikan protokol dapat ditambahkan melalui ID; katalog hanya menampilkan sumber yang sudah dikenal."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Penyedia yang dimatikan tetap menjawab pemeriksaan. Hal itu disengaja: menyetujui Lumo sering kali merupakan tindakan yang sama dengan mengaktifkan endpoint, sehingga ekstensi yang mati adalah status normal saat pertama kali dijalankan, bukan sebuah error."
+              "text": "Penyedia yang dimatikan tetap menjawab pemeriksaan. Menyetujui Lumo sering kali merupakan tindakan yang sama dengan mengaktifkan endpoint, sehingga penyedia yang mati adalah status normal saat pertama kali dijalankan."
             }
           ]
         },

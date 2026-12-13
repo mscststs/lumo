@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Upravljanje preglednikom",
-      "summary": "Čita stranice, klikće, ispunjava obrasce, pregledava zahtjeve, pokreće skripte. Kad se ploča zatvori, zadatak se nastavlja izvršavati.",
+      "summary": "Čita stranice, radi s obrascima, pregledava zahtjeve i pokreće skripte. Zadatak se nastavlja kad se ploča zatvori.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo priručnik",
               "title": "Upravljanje preglednikom",
-              "subtitle": "Čita stranice, klikće, ispunjava obrasce, pregledava zahtjeve, pokreće skripte. Kad se ploča zatvori, zadatak se nastavlja izvršavati.",
+              "subtitle": "Čita stranice, radi s obrascima, pregledava zahtjeve i pokreće skripte. Zadatak se nastavlja kad se ploča zatvori.",
               "actions": [
                 {
                   "label": "Dodajte model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Po čemu se razlikuje od drugih AI bočnih ploča",
+          "heading": "Više od čitanja stranice",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Previše alata",
+          "heading": "Broj alata",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalog u nastavku skup je proširenja koja Lumo može imenovati i ispitati sondom. To je olakšica, a ne uvjet: svako proširenje koje implementira protokol može se dodati preko ID-a."
+              "text": "Svako se proširenje koje implementira protokol može dodati preko ID-a; katalog prikazuje samo poznate izvore."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Pružatelj koji je isključen ipak odgovara na sondu. To je namjerno: odobravanje Luma često je isti postupak kojim se krajnja točka uključuje, pa je isključeno proširenje uobičajeno stanje pri prvom pokretanju, a ne greška."
+              "text": "Pružatelj koji je isključen ipak odgovara na sondu. Odobravanje Luma često je isti postupak kojim se krajnja točka uključuje, pa je isključen pružatelj uobičajeno stanje pri prvom pokretanju."
             }
           ]
         },

@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Valdyti naršyklę",
-      "summary": "Skaito puslapius, spustelėja, pildo formas, tikrina užklausas, vykdo skriptus. Uždarius skydelį užduotis tęsiasi.",
+      "summary": "Skaito puslapius, dirba su formomis, tikrina užklausas ir vykdo skriptus. Uždarius skydelį užduotis tęsiasi.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo vadovas",
               "title": "Valdyti naršyklę",
-              "subtitle": "Skaito puslapius, spustelėja, pildo formas, tikrina užklausas, vykdo skriptus. Uždarius skydelį užduotis tęsiasi.",
+              "subtitle": "Skaito puslapius, dirba su formomis, tikrina užklausas ir vykdo skriptus. Uždarius skydelį užduotis tęsiasi.",
               "actions": [
                 {
                   "label": "Pridėti modelį",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Kuo jis skiriasi nuo kitų AI šoninių skydelių",
+          "heading": "Daugiau nei puslapio skaitymas",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Per daug įrankių",
+          "heading": "Įrankių skaičius",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Toliau pateiktas katalogas – tai plėtiniai, kuriuos Lumo gali įvardyti ir patikrinti. Tai patogumo priemonė, o ne vartai: bet kurį protokolą įgyvendinantį plėtinį galima pridėti pagal ID."
+              "text": "Bet kurį protokolą įgyvendinantį plėtinį galima pridėti pagal ID; katalogas rodo tik žinomus šaltinius."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Išjungtas teikėjas vis tiek atsako į patikrą. Tai sąmoninga: Lumo patvirtinimas dažnai yra tas pats veiksmas, kuris įjungia galinį tašką, todėl išjungtas plėtinys yra įprasta pirmojo paleidimo būsena, o ne klaida."
+              "text": "Išjungtas teikėjas vis tiek atsako į patikrą. Lumo patvirtinimas dažnai yra tas pats veiksmas, kuris įjungia galinį tašką, todėl išjungtas teikėjas yra įprasta pirmojo paleidimo būsena."
             }
           ]
         },

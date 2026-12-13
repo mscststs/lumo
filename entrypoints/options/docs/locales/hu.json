@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Böngésző irányítása",
-      "summary": "Oldalak olvasása, kattintás, űrlapok kitöltése, kérések vizsgálata, szkriptek futtatása. Az oldalsáv bezárásakor a feladat tovább fut.",
+      "summary": "Oldalakat olvas, űrlapokkal dolgozik, kéréseket vizsgál és szkripteket futtat. Az oldalsáv bezárásakor a feladat tovább fut.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo kézikönyv",
               "title": "Böngésző irányítása",
-              "subtitle": "Oldalak olvasása, kattintás, űrlapok kitöltése, kérések vizsgálata, szkriptek futtatása. Az oldalsáv bezárásakor a feladat tovább fut.",
+              "subtitle": "Oldalakat olvas, űrlapokkal dolgozik, kéréseket vizsgál és szkripteket futtat. Az oldalsáv bezárásakor a feladat tovább fut.",
               "actions": [
                 {
                   "label": "Modell hozzáadása",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Miben más, mint a többi AI-oldalsáv",
+          "heading": "Több mint oldalolvasás",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Túl sok eszköz",
+          "heading": "Eszközök száma",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Az alábbi katalógus azoknak a bővítményeknek a halmaza, amelyeket a Lumo meg tud nevezni és fel tud deríteni. Ez kényelmi segítség, nem kapu: bármely bővítmény, amely megvalósítja a protokollt, hozzáadható az ID-ja alapján."
+              "text": "Bármely bővítmény, amely megvalósítja a protokollt, hozzáadható az ID-ja alapján; a katalógus csak az ismert forrásokat listázza."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "A kikapcsolt szolgáltató is válaszol a próbára. Ez szándékos: a Lumo jóváhagyása gyakran ugyanaz a művelet, amely bekapcsolja a végpontot, így a kikapcsolt bővítmény normális első futási állapot, nem hiba."
+              "text": "A kikapcsolt szolgáltató is válaszol a próbára. A Lumo jóváhagyása gyakran ugyanaz a művelet, amely bekapcsolja a végpontot, így a kikapcsolt szolgáltató normális első futási állapot."
             }
           ]
         },

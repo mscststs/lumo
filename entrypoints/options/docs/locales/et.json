@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Brauseri juhtimine",
-      "summary": "Lugege lehti, klõpsake, täitke vorme, uurige päringuid, käivitage skripte. Paneeli sulgemisel jätkab ülesanne töötamist.",
+      "summary": "Loeb lehti, töötab vormidega, uurib päringuid ja käivitab skripte. Paneeli sulgemisel jätkab ülesanne töötamist.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo käsiraamat",
               "title": "Brauseri juhtimine",
-              "subtitle": "Lugege lehti, klõpsake, täitke vorme, uurige päringuid, käivitage skripte. Paneeli sulgemisel jätkab ülesanne töötamist.",
+              "subtitle": "Loeb lehti, töötab vormidega, uurib päringuid ja käivitab skripte. Paneeli sulgemisel jätkab ülesanne töötamist.",
               "actions": [
                 {
                   "label": "Lisage mudel",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Mille poolest see erineb teistest AI külgpaneelidest",
+          "heading": "Rohkem kui lehe lugemine",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Liiga palju tööriistu",
+          "heading": "Tööriistade arv",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Allolev kataloog on laienduste kogum, mida Lumo oskab nimetada ja sondida. See on mugavus, mitte tingimus: protokolli rakendava laienduse saab ID järgi alati lisada."
+              "text": "Protokolli rakendava laienduse saab lisada ID järgi; kataloog loetleb ainult teadaolevad allikad."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Väljalülitatud pakkuja vastab sondile siiski. See on tahtlik: Lumo kinnitamine on sageli sama toiming, mis lõpp-punkti sisse lülitab, seega on väljalülitatud laiendus tavaline esimese käivituse olek, mitte viga."
+              "text": "Väljalülitatud pakkuja vastab sondile siiski. Lumo kinnitamine on sageli sama toiming, mis lõpp-punkti sisse lülitab, seega on väljalülitatud pakkuja tavaline esimese käivituse olek."
             }
           ]
         },

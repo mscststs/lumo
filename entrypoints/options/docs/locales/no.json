@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Bruk nettleseren",
-      "summary": "Les sider, klikk, fyll ut skjemaer, undersøk forespørsler, kjør skript. Når panelet lukkes, fortsetter oppgaven å kjøre.",
+      "summary": "Leser sider, arbeider med skjemaer, undersøker forespørsler og kjører skript. Oppgaven fortsetter når panelet lukkes.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo-håndbok",
               "title": "Bruk nettleseren",
-              "subtitle": "Les sider, klikk, fyll ut skjemaer, undersøk forespørsler, kjør skript. Når panelet lukkes, fortsetter oppgaven å kjøre.",
+              "subtitle": "Leser sider, arbeider med skjemaer, undersøker forespørsler og kjører skript. Oppgaven fortsetter når panelet lukkes.",
               "actions": [
                 {
                   "label": "Legg til en modell",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Hvordan den skiller seg fra andre AI-sidepaneler",
+          "heading": "Mer enn å lese siden",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "For mange verktøy",
+          "heading": "Antall verktøy",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalogen nedenfor er mengden utvidelser Lumo kan navngi og sondere. Den er en bekvemmelighet, ikke en portvakt: enhver utvidelse som implementerer protokollen, kan legges til med ID."
+              "text": "Enhver utvidelse som implementerer protokollen, kan legges til med ID; katalogen viser bare de kjente kildene."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "En tilbyder som er slått av, svarer fortsatt på sonderingen. Det er med vilje: å godkjenne Lumo er ofte samme handling som slår på endepunktet, så en utvidelse som er slått av, er en normal førstegangstilstand og ikke en feil."
+              "text": "En tilbyder som er slått av, svarer fortsatt på sonderingen. Å godkjenne Lumo er ofte samme handling som slår på endepunktet, så en tilbyder som er slått av, er en normal førstegangstilstand."
             }
           ]
         },

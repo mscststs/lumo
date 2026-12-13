@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Điều khiển trình duyệt",
-      "summary": "Đọc trang, bấm, điền biểu mẫu, xem yêu cầu mạng, chạy script. Khi đóng bảng bên, tác vụ vẫn tiếp tục chạy.",
+      "summary": "Đọc trang, xử lý biểu mẫu, kiểm tra yêu cầu và chạy script. Tác vụ vẫn tiếp tục khi đóng bảng bên.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Hướng dẫn Lumo",
               "title": "Điều khiển trình duyệt",
-              "subtitle": "Đọc trang, bấm, điền biểu mẫu, xem yêu cầu mạng, chạy script. Khi đóng bảng bên, tác vụ vẫn tiếp tục chạy.",
+              "subtitle": "Đọc trang, xử lý biểu mẫu, kiểm tra yêu cầu và chạy script. Tác vụ vẫn tiếp tục khi đóng bảng bên.",
               "actions": [
                 {
                   "label": "Thêm mô hình",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Khác biệt so với các thanh bên AI khác",
+          "heading": "Ngoài việc đọc trang",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Quá nhiều công cụ",
+          "heading": "Số lượng công cụ",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Danh mục dưới đây là tập hợp các tiện ích mà Lumo có thể nhận diện và dò tìm. Đây chỉ là tiện lợi, không phải rào chắn: bất kỳ tiện ích nào triển khai giao thức đều có thể được thêm bằng ID."
+              "text": "Bất kỳ tiện ích nào triển khai giao thức đều có thể được thêm bằng ID; danh mục chỉ liệt kê các nguồn đã biết."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Nhà cung cấp đang tắt vẫn trả lời bước dò tìm. Đây là chủ đích: phê duyệt Lumo thường cũng chính là hành động bật điểm cuối, nên một tiện ích đang tắt là trạng thái bình thường ở lần chạy đầu, không phải lỗi."
+              "text": "Nhà cung cấp đang tắt vẫn trả lời bước dò tìm. Phê duyệt Lumo thường cũng chính là hành động bật điểm cuối, nên nhà cung cấp đang tắt là trạng thái bình thường ở lần chạy đầu."
             }
           ]
         },

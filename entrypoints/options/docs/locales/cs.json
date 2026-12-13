@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Ovládání prohlížeče",
-      "summary": "Čte stránky, kliká, vyplňuje formuláře, zkoumá požadavky a spouští skripty. Po zavření panelu úloha pokračuje.",
+      "summary": "Čte stránky, pracuje s formuláři, zkoumá požadavky a spouští skripty. Po zavření panelu úloha pokračuje.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manuál Lumo",
               "title": "Ovládání prohlížeče",
-              "subtitle": "Čte stránky, kliká, vyplňuje formuláře, zkoumá požadavky a spouští skripty. Po zavření panelu úloha pokračuje.",
+              "subtitle": "Čte stránky, pracuje s formuláři, zkoumá požadavky a spouští skripty. Po zavření panelu úloha pokračuje.",
               "actions": [
                 {
                   "label": "Přidat model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Čím se liší od jiných postranních panelů s AI",
+          "heading": "Víc než čtení stránky",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Příliš mnoho nástrojů",
+          "heading": "Počet nástrojů",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalog níže je množina rozšíření, která Lumo umí pojmenovat a osondovat. Je to jen usnadnění, ne podmínka: podle ID lze přidat jakékoli rozšíření, které protokol implementuje."
+              "text": "Podle ID lze přidat jakékoli rozšíření, které protokol implementuje; katalog uvádí jen známé zdroje."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Vypnutý poskytovatel na sondu přesto odpovídá. Je to záměr: schválení Luma je často právě tím úkonem, který koncový bod zapne, takže vypnuté rozšíření je běžný stav při prvním spuštění, nikoli chyba."
+              "text": "Vypnutý poskytovatel na sondu přesto odpovídá. Schválení Luma je často právě tím úkonem, který koncový bod zapne, takže vypnutý poskytovatel je běžný stav při prvním spuštění."
             }
           ]
         },

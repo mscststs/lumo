@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Operează browserul",
-      "summary": "Citește pagini, face clic, completează formulare, inspectează cereri, rulează scripturi. Când panoul se închide, sarcina continuă să ruleze.",
+      "summary": "Citește pagini, lucrează cu formulare, inspectează cereri și rulează scripturi. Sarcina continuă când panoul se închide.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manualul Lumo",
               "title": "Operează browserul",
-              "subtitle": "Citește pagini, face clic, completează formulare, inspectează cereri, rulează scripturi. Când panoul se închide, sarcina continuă să ruleze.",
+              "subtitle": "Citește pagini, lucrează cu formulare, inspectează cereri și rulează scripturi. Sarcina continuă când panoul se închide.",
               "actions": [
                 {
                   "label": "Adaugă un model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Prin ce se deosebește de alte bare laterale AI",
+          "heading": "Mai mult decât citirea paginii",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Prea multe instrumente",
+          "heading": "Numărul de instrumente",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Catalogul de mai jos este setul de extensii pe care Lumo le poate numi și proba. Este o facilitate, nu o barieră: orice extensie care implementează protocolul poate fi adăugată prin ID."
+              "text": "Orice extensie care implementează protocolul poate fi adăugată prin ID; catalogul afișează doar sursele cunoscute."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un furnizor oprit răspunde totuși la probă. Acest lucru este intenționat: aprobarea Lumo este adesea chiar acțiunea care pornește endpointul, așa că o extensie oprită este o stare normală la prima rulare, nu o eroare."
+              "text": "Un furnizor oprit răspunde totuși la probă. Aprobarea Lumo este adesea chiar acțiunea care pornește endpointul, așa că un furnizor oprit este o stare normală la prima rulare."
             }
           ]
         },

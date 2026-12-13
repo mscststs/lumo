@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Styr webbläsaren",
-      "summary": "Läs sidor, klicka, fyll i formulär, granska begäranden och kör skript. När panelen stängs fortsätter uppgiften att köras.",
+      "summary": "Läser sidor, arbetar med formulär, granskar begäranden och kör skript. Uppgiften fortsätter att köras när panelen stängs.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo-handboken",
               "title": "Styr webbläsaren",
-              "subtitle": "Läs sidor, klicka, fyll i formulär, granska begäranden och kör skript. När panelen stängs fortsätter uppgiften att köras.",
+              "subtitle": "Läser sidor, arbetar med formulär, granskar begäranden och kör skript. Uppgiften fortsätter att köras när panelen stängs.",
               "actions": [
                 {
                   "label": "Lägg till en modell",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Hur den skiljer sig från andra AI-sidopaneler",
+          "heading": "Mer än att läsa sidan",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "För många verktyg",
+          "heading": "Antal verktyg",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Katalogen nedan är de tillägg som Lumo kan namnge och sondera. Den är en bekvämlighet, inte en grind: alla tillägg som implementerar protokollet kan läggas till med sitt ID."
+              "text": "Alla tillägg som implementerar protokollet kan läggas till med sitt ID; katalogen visar bara de kända källorna."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "En leverantör som är avstängd svarar ändå på sonderingen. Det är avsiktligt: att godkänna Lumo är ofta samma åtgärd som slår på slutpunkten, så ett avstängt tillägg är ett normalt förstagångsläge snarare än ett fel."
+              "text": "En leverantör som är avstängd svarar ändå på sonderingen. Att godkänna Lumo är ofta samma åtgärd som slår på slutpunkten, så en avstängd leverantör är ett normalt förstagångsläge."
             }
           ]
         },

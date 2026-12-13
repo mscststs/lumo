@@ -56,9 +56,9 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   sends the user to whoever holds it; only a race reaches the takeover, which moves
   the slot and tells the loser (`conversation-taken`).
 - A parked slot is reported to every panel with `parked: true`. That flag is what
-  keeps "go to the owning tab" honest: the tab is still open, but its panel is
-  showing the conversation the user moved to, so the reply has to be adopted
-  instead of travelled to (`owningTabToFocus`).
+  makes the owning-tab affordance accurate: the tab is still open, but its panel
+  shows the conversation the user moved to, so the reply has to be adopted instead
+  of travelled to (`owningTabToFocus`).
 - Every snapshot carries `instanceId` beside `seq`, and a client compares `seq` only
   within one instance. A panel's view can be re-keyed onto another `TurnSlot` (a
   parked conversation adopted back, a retired slot replaced), and each instance
@@ -68,9 +68,9 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   (`lib/turn-host/snapshot-scope.ts`) — a switch is a storage write plus a Port
   round trip, and `appended` rows are appended, not matched by id.
 - The conversation pointer has **one writer**: the panel. The host may only clear it
-  (when a conversation moves scope, or is deleted). Two writers was a real bug — a
-  parked slot's background compaction put its conversation back into the panel's key
-  and dragged the view away from the chat the user had opened.
+  (when a conversation moves scope, or is deleted). A second writer would put a
+  parked slot's background compaction back into the panel's key and pull the view
+  away from the open chat.
 - The running list carries one visibility fact (`visible` = panel attached *and* on
   screen), because the badge and the completion notification used to ask two
   different questions and disagreed for a panel in a background window.
@@ -84,9 +84,9 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
   next unrelated change.
 - `detachAndClose` (and `park`) post the command and disconnect once the host has
   answered, with a bounded fallback timer for a host that died mid-flight. The
-  reply *is* the ordering guarantee, and it is load-bearing in both directions:
-  Chrome delivers port messages asynchronously, so a disconnect the host sees
-  first is indistinguishable from a closed panel — which under
+  host's reply is the ordering point in both directions: Chrome delivers port
+  messages asynchronously, so a disconnect the host sees first is indistinguishable
+  from a closed panel — which under
   `closePanelBehavior: 'stop'` would abort the very turn these commands exist to
   keep running.
 - `closePanelBehavior: 'stop'` restores the old behaviour: detach aborts the

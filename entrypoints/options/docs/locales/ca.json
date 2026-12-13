@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Opera el navegador",
-      "summary": "Llegeix pàgines, fes clic, omple formularis, inspecciona sol·licituds i executa scripts. Quan el plafó es tanca, la tasca continua.",
+      "summary": "Llegeix pàgines, treballa amb formularis, inspecciona sol·licituds i executa scripts. La tasca continua quan es tanca el plafó.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manual de Lumo",
               "title": "Opera el navegador",
-              "subtitle": "Llegeix pàgines, fes clic, omple formularis, inspecciona sol·licituds i executa scripts. Quan el plafó es tanca, la tasca continua.",
+              "subtitle": "Llegeix pàgines, treballa amb formularis, inspecciona sol·licituds i executa scripts. La tasca continua quan es tanca el plafó.",
               "actions": [
                 {
                   "label": "Afegeix un model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "En què es diferencia d'altres barres laterals d'IA",
+          "heading": "Més enllà de llegir la pàgina",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Massa eines",
+          "heading": "Nombre d'eines",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "El catàleg següent és el conjunt d'extensions que Lumo pot anomenar i sondar. És una comoditat, no una barrera: qualsevol extensió que implementi el protocol es pot afegir per ID."
+              "text": "Qualsevol extensió que implementi el protocol es pot afegir pel seu ID; el catàleg només llista les fonts conegudes."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un proveïdor desactivat encara respon a la sonda. És deliberat: aprovar Lumo sol ser la mateixa acció que activa el punt final, així que una extensió desactivada és un estat normal de primera execució i no un error."
+              "text": "Un proveïdor desactivat encara respon a la sonda. Aprovar Lumo sol ser la mateixa acció que activa el punt final, així que un proveïdor desactivat és un estat normal de primera execució."
             }
           ]
         },

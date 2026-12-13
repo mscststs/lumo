@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Ohjaa selainta",
-      "summary": "Lue sivuja, napsauta, täytä lomakkeita, tutki pyyntöjä, aja skriptejä. Kun paneeli suljetaan, tehtävä jatkuu.",
+      "summary": "Lukee sivuja, käsittelee lomakkeita, tutkii pyyntöjä ja ajaa skriptejä. Tehtävä jatkuu, kun paneeli suljetaan.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo-käsikirja",
               "title": "Ohjaa selainta",
-              "subtitle": "Lue sivuja, napsauta, täytä lomakkeita, tutki pyyntöjä, aja skriptejä. Kun paneeli suljetaan, tehtävä jatkuu.",
+              "subtitle": "Lukee sivuja, käsittelee lomakkeita, tutkii pyyntöjä ja ajaa skriptejä. Tehtävä jatkuu, kun paneeli suljetaan.",
               "actions": [
                 {
                   "label": "Lisää malli",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Miten se eroaa muista AI-sivupaneeleista",
+          "heading": "Muutakin kuin sivun lukemista",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Liikaa työkaluja",
+          "heading": "Työkalujen määrä",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Alla oleva luettelo on joukko laajennuksia, jotka Lumo osaa nimetä ja koettaa. Se on apuväline, ei portti: mikä tahansa protokollan toteuttava laajennus voidaan lisätä tunnuksella."
+              "text": "Mikä tahansa protokollan toteuttava laajennus voidaan lisätä tunnuksella; luettelo näyttää vain tunnetut lähteet."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Pois kytketty tarjoaja vastaa silti koettimeen. Se on tarkoituksellista: Lumon hyväksyminen on usein sama toimenpide, joka kytkee päätepisteen päälle, joten pois kytketty laajennus on normaali ensikäynnin tila eikä virhe."
+              "text": "Pois kytketty tarjoaja vastaa silti koettimeen. Lumon hyväksyminen on usein sama toimenpide, joka kytkee päätepisteen päälle, joten pois kytketty tarjoaja on normaali ensikäynnin tila."
             }
           ]
         },

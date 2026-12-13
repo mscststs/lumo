@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Piloter le navigateur",
-      "summary": "Lire des pages, cliquer, remplir des formulaires, inspecter des requêtes, exécuter des scripts. Quand le panneau se ferme, la tâche continue.",
+      "summary": "Lit les pages, travaille avec les formulaires, inspecte les requêtes et exécute des scripts. La tâche continue quand le panneau se ferme.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manuel de Lumo",
               "title": "Piloter le navigateur",
-              "subtitle": "Lire des pages, cliquer, remplir des formulaires, inspecter des requêtes, exécuter des scripts. Quand le panneau se ferme, la tâche continue.",
+              "subtitle": "Lit les pages, travaille avec les formulaires, inspecte les requêtes et exécute des scripts. La tâche continue quand le panneau se ferme.",
               "actions": [
                 {
                   "label": "Ajouter un modèle",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Ce qui le distingue des autres barres latérales d’IA",
+          "heading": "Au-delà de la lecture",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Trop d’outils",
+          "heading": "Nombre d'outils",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Le catalogue ci-dessous est l’ensemble des extensions que Lumo sait nommer et sonder. C’est une commodité, pas un verrou : toute extension qui implémente le protocole peut être ajoutée par son ID."
+              "text": "Toute extension qui implémente le protocole peut être ajoutée par son ID ; le catalogue ne liste que les sources connues."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Un fournisseur désactivé répond tout de même à la sonde. C’est délibéré : approuver Lumo est souvent l’action qui active aussi le point de terminaison, si bien qu’une extension désactivée est un état de premier lancement normal et non une erreur."
+              "text": "Un fournisseur désactivé répond tout de même à la sonde. Approuver Lumo est souvent l’action qui active aussi le point de terminaison, si bien qu’un fournisseur désactivé est un état de premier lancement normal."
             }
           ]
         },

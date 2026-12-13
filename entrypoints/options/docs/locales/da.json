@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Styr browseren",
-      "summary": "Læs sider, klik, udfyld formularer, undersøg forespørgsler, kør scripts. Når panelet lukkes, kører opgaven videre.",
+      "summary": "Læser sider, arbejder med formularer, undersøger forespørgsler og kører scripts. Opgaven kører videre, når panelet lukkes.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo-håndbog",
               "title": "Styr browseren",
-              "subtitle": "Læs sider, klik, udfyld formularer, undersøg forespørgsler, kør scripts. Når panelet lukkes, kører opgaven videre.",
+              "subtitle": "Læser sider, arbejder med formularer, undersøger forespørgsler og kører scripts. Opgaven kører videre, når panelet lukkes.",
               "actions": [
                 {
                   "label": "Tilføj en model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Hvordan den adskiller sig fra andre AI-sidepaneler",
+          "heading": "Mere end at læse siden",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "For mange værktøjer",
+          "heading": "Antal værktøjer",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Kataloget nedenfor er de udvidelser, som Lumo kan navngive og afprøve. Det er en hjælp, ikke en spærring: enhver udvidelse, der implementerer protokollen, kan tilføjes med sit id."
+              "text": "Enhver udvidelse, der implementerer protokollen, kan tilføjes med sit id; kataloget viser kun de kendte kilder."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "En udbyder, der er slået fra, svarer stadig på afprøvningen. Det er med vilje: at godkende Lumo er ofte den samme handling, der slår endepunktet til, så en udvidelse, der er slået fra, er en normal førstegangstilstand og ikke en fejl."
+              "text": "En udbyder, der er slået fra, svarer stadig på afprøvningen. At godkende Lumo er ofte den samme handling, der slår endepunktet til, så en udbyder, der er slået fra, er en normal førstegangstilstand."
             }
           ]
         },

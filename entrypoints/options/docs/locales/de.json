@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Den Browser bedienen",
-      "summary": "Seiten lesen, klicken, Formulare ausfüllen, Anfragen prüfen, Skripte ausführen. Wenn das Panel geschlossen wird, läuft die Aufgabe weiter.",
+      "summary": "Liest Seiten, arbeitet mit Formularen, prüft Anfragen und führt Skripte aus. Die Aufgabe läuft weiter, wenn das Panel geschlossen wird.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo-Handbuch",
               "title": "Den Browser bedienen",
-              "subtitle": "Seiten lesen, klicken, Formulare ausfüllen, Anfragen prüfen, Skripte ausführen. Wenn das Panel geschlossen wird, läuft die Aufgabe weiter.",
+              "subtitle": "Liest Seiten, arbeitet mit Formularen, prüft Anfragen und führt Skripte aus. Die Aufgabe läuft weiter, wenn das Panel geschlossen wird.",
               "actions": [
                 {
                   "label": "Ein Modell hinzufügen",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Was es von anderen KI-Seitenleisten unterscheidet",
+          "heading": "Mehr als Seiten lesen",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Zu viele Werkzeuge",
+          "heading": "Anzahl der Tools",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Der folgende Katalog ist die Menge der Erweiterungen, die Lumo benennen und abfragen kann. Er ist eine Erleichterung, keine Hürde: Jede Erweiterung, die das Protokoll implementiert, lässt sich per ID hinzufügen."
+              "text": "Jede Erweiterung, die das Protokoll implementiert, lässt sich per ID hinzufügen; der Katalog listet nur die bekannten Quellen."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Ein ausgeschalteter Anbieter beantwortet die Statusabfrage trotzdem. Das ist Absicht: Lumo freizugeben ist oft dieselbe Aktion, die den Endpunkt einschaltet, daher ist eine ausgeschaltete Erweiterung ein normaler Zustand beim ersten Start und kein Fehler."
+              "text": "Ein ausgeschalteter Anbieter beantwortet die Statusabfrage trotzdem. Lumo freizugeben ist oft dieselbe Aktion, die den Endpunkt einschaltet, daher ist ein ausgeschalteter Anbieter ein normaler Zustand beim ersten Start."
             }
           ]
         },

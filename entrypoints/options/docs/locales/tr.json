@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Tarayıcıyı yönetmek",
-      "summary": "Sayfaları okur, tıklar, formları doldurur, istekleri inceler, betik çalıştırır. Panel kapatıldığında görev çalışmaya devam eder.",
+      "summary": "Sayfaları okur, formlarla çalışır, istekleri inceler ve betik çalıştırır. Panel kapatıldığında görev çalışmaya devam eder.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo kılavuzu",
               "title": "Tarayıcıyı yönetmek",
-              "subtitle": "Sayfaları okur, tıklar, formları doldurur, istekleri inceler, betik çalıştırır. Panel kapatıldığında görev çalışmaya devam eder.",
+              "subtitle": "Sayfaları okur, formlarla çalışır, istekleri inceler ve betik çalıştırır. Panel kapatıldığında görev çalışmaya devam eder.",
               "actions": [
                 {
                   "label": "Model ekle",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Diğer yapay zekâ kenar panellerinden farkı",
+          "heading": "Sayfayı okumanın ötesinde",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Çok fazla araç",
+          "heading": "Araç sayısı",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Aşağıdaki katalog, Lumo'nun adlandırabildiği ve yoklayabildiği uzantılar kümesidir. Bu bir kolaylıktır, bir kapı bekçisi değildir: protokolü uygulayan her uzantı kimliğiyle eklenebilir."
+              "text": "Protokolü uygulayan her uzantı kimliğiyle eklenebilir; katalog yalnızca bilinen kaynakları listeler."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Kapalı olan sağlayıcı yoklamayı yine de yanıtlar. Bu bilinçli bir tercihtir: Lumo'yu onaylamak çoğu zaman uç noktayı açan eylemle aynıdır, bu yüzden kapalı bir uzantı hata değil, olağan bir ilk çalıştırma durumudur."
+              "text": "Kapalı olan sağlayıcı yoklamayı yine de yanıtlar. Lumo’yu onaylamak çoğu zaman uç noktayı açan eylemle aynıdır, bu yüzden kapalı bir sağlayıcı olağan bir ilk çalıştırma durumudur."
             }
           ]
         },

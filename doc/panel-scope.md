@@ -1,7 +1,7 @@
 # Panel scope
 
-What one side panel document is *about*, and what changes when it is about a tab
-instead of a window.
+What a side panel document shows, and what changes when it shows a tab instead
+of a window.
 
 ## The constraint
 
@@ -21,7 +21,7 @@ another scope costs nothing and depends on nothing undocumented.
 
 ## Who owns the surface
 
-`uiSettings.panelScope` decides what the panel is *about*; `uiSettings.panelNewTab`
+`uiSettings.panelScope` decides what the panel shows; `uiSettings.panelNewTab`
 decides what opening a tab does to it (`'sync'` or `'isolated'`). Only the pair
 `tab` + `isolated` changes the surface itself, and
 `lib/platform/panel-ownership.ts` is the one place that tells Chrome about it:
@@ -43,7 +43,7 @@ screen, since otherwise there is nothing to see happen
 
 A tab is registered when it is created, when it is activated, and when it is
 replaced (`chrome.tabs.onReplaced`): a prerendered or BFCache-restored tab arrives
-under a new id, and Chrome hands the old entry to nobody.
+under a new id, and the old entry is dropped.
 
 Tab-owned mode uses Chrome's own per-tab panel state instead of any call of ours
 (`lib/platform/panel-ownership.ts` is the only writer):

@@ -4,11 +4,11 @@
 
 ## Overview
 
-Lumo is an open-source browser extension that provides an AI-powered sidebar assistant within your browser. This privacy policy describes how Lumo handles (or does not handle) user data.
+Lumo is an open-source browser extension that adds an AI assistant to a browser side panel. This policy describes what Lumo stores and what it sends.
 
 ## Data Collection
 
-**Lumo does not collect, store, transmit, or share any personal data or user information.**
+**Lumo does not collect or transmit personal data.**
 
 Specifically, Lumo does NOT:
 
@@ -21,7 +21,7 @@ Specifically, Lumo does NOT:
 
 ## Third-Party API Services
 
-Lumo connects to third-party Large Language Model (LLM) API services (such as OpenAI, Anthropic, Google, or other providers) **solely based on user-provided API keys and configuration**. The user is fully responsible for:
+Lumo connects to third-party Large Language Model (LLM) API services (such as OpenAI, Anthropic, Google, or other providers) **using the API key and configuration you provide**. You choose the provider and remain responsible for:
 
 - Choosing which third-party API provider to connect to
 - Providing their own API credentials
@@ -39,16 +39,11 @@ Lumo may store the following data **locally on the user's device** using the bro
 
 This data is stored entirely on the user's local device, is never transmitted to any server operated by the Lumo developers, and can be deleted at any time by the user through the extension's settings or by uninstalling the extension.
 
-The experimental Linux shell runs a Debian VM locally, inside the extension. Its
-kernel, distribution image and static tools ship with the extension and are
-unpacked into the browser's own storage; the VM has no network of its own. Shell
-`curl`/`wget` and JavaScript `fetch` go through the extension's existing host
-fetch, exactly like the rest of Lumo's tools, so the same provider and site
-access rules apply.
+The experimental Linux shell runs an Alpine VM locally, inside the extension. Its kernel, distribution image and static tools ship with the extension and are unpacked into the browser's own storage; the VM has no network of its own. Shell `curl`/`wget` and JavaScript `fetch` go through the extension's existing host fetch, exactly like the rest of Lumo's tools, so the same provider and site access rules apply.
 
 ## Permissions
 
-Lumo requests certain browser permissions (such as access to active tabs or side panel) solely to provide its core functionality — enabling the AI assistant to interact with and assist the user within their browser. These permissions are never used to collect or transmit user data.
+Lumo requests the browser permissions each feature needs: tabs and windows, the side panel, network requests, downloads, cookies. Each one is used for the action you ask for, and none is used to collect or send data on its own.
 
 ## Children's Privacy
 
@@ -56,11 +51,11 @@ Lumo does not knowingly collect any information from children under 13 years of 
 
 ## Changes to This Policy
 
-If this privacy policy is updated, the changes will be reflected in this document with an updated revision date. As an open-source project, all changes are publicly visible in the project's Git history.
+If this privacy policy is updated, the change is visible in the project's Git history.
 
 ## Open Source Transparency
 
-Lumo is fully open source. The complete source code is available at [https://github.com/mscststs/lumo](https://github.com/mscststs/lumo). Users are encouraged to review the codebase to verify the privacy practices described in this policy.
+The source code is at [https://github.com/mscststs/lumo](https://github.com/mscststs/lumo).
 
 ## Contact
 

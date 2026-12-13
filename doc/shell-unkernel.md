@@ -16,19 +16,15 @@
 | 并发 | 全局串行 exec：归属、缓存与会话标签因此确定；一个窗口的长脚本会让其它窗口排队 |
 | 回退 | 未选择 `unkernel`、或平台缺少 offscreen / JSPI 时，完全走 just-bash |
 
-## 2. 为什么是 Alpine + GNU 叠加
+## 2. Alpine + GNU 叠加
 
-第一版走的是相反的路：下载 unkernel 的 Debian 13 镜像（74 MiB），再删掉 63 MiB
-（apt 缓存、编辑器、字体、文档、TLS/网络库），得到 41 MiB。但 unkernel 的**默认**
-发行版是 Alpine，其官方镜像只有 3.9 MB，而且已经带好了启动所需的
-`kw-init`、`user` 账号（免密 `doas`/`sudo`）与 `kwroot` 布局。
-
-于是把顺序倒过来：**以 Alpine 为基础，安装脚本真正需要的几个包**。实测（同一台机器、
-真实内核启动、同一套 47 条差分语料）：
+镜像的基础是 unkernel 默认的 Alpine（官方镜像 3.9 MB，已带启动所需的 `kw-init`、
+`user` 账号（免密 `doas`/`sudo`）与 `kwroot` 布局），再叠加脚本需要的 GNU 包。
+体积与差分（同一台机器、真实内核启动、同一套 47 条差分语料）：
 
 | 变体 | 内容 | 镜像 | 解出 | 差分 |
 | --- | --- | ---: | ---: | ---: |
-| 旧：Debian + 裁剪 | GNU 全家桶 | 42.97 MB | 119 MB | 0 |
+| 参考：Debian + 裁剪 | GNU 全家桶 | 42.97 MB | 119 MB | 0 |
 | Alpine-A | + bash/coreutils/grep/sed/find/diff/gawk/jq/rg | 9.80 MB | 23 MB | 0 |
 | **Alpine-C（当前）** | 再去掉 bash 的 loadable builtins 与文档 | **9.53 MB** | 20 MB | **0** |
 | Alpine-E | 只加 bash/jq/rg/diffutils，其余 busybox | 4.89 MB | 9.7 MB | 0 |
@@ -48,9 +44,8 @@ E 的体积更小，但 47 条语料覆盖不到 busybox 的边界：29 条 GNU 
 | `split --numeric-suffixes=1` | 静默无输出 | ok |
 | `timeout 1 sleep 5` | exit 143 | exit 124 |
 
-“静默”是决定性的一条：模型写的脚本里 `grep --include`、`find -printf`、`ls
---time-style` 都不罕见，失败要么变成空结果、要么变成一段难以归因的 stderr。多花
-4.4 MB 换 GNU 语义，比省下来更值。
+静默失败影响最大：`grep --include`、`find -printf`、`ls --time-style` 在脚本里很常见，
+失败要么变成空结果，要么变成一段难以归因的 stderr。
 
 `timeout` 的差别单独说：脚本整体的执行期限由**宿主**的计时器实现（`runner.ts`，
 超时返回 124 并写入 `bash: script exceeded its execution deadline`），不依赖 guest 的

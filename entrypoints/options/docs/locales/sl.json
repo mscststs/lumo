@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Upravljanje brskalnika",
-      "summary": "Bere strani, klika, izpolnjuje obrazce, pregleduje zahteve, izvaja skripte. Ko se plošča zapre, se naloga izvaja naprej.",
+      "summary": "Bere strani, dela z obrazci, pregleduje zahteve in izvaja skripte. Naloga se izvaja naprej, ko se plošča zapre.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Priročnik Lumo",
               "title": "Upravljanje brskalnika",
-              "subtitle": "Bere strani, klika, izpolnjuje obrazce, pregleduje zahteve, izvaja skripte. Ko se plošča zapre, se naloga izvaja naprej.",
+              "subtitle": "Bere strani, dela z obrazci, pregleduje zahteve in izvaja skripte. Naloga se izvaja naprej, ko se plošča zapre.",
               "actions": [
                 {
                   "label": "Dodaj model",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Kako se razlikuje od drugih stranskih plošč AI",
+          "heading": "Več kot branje strani",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Preveč orodij",
+          "heading": "Število orodij",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Spodnji katalog je nabor razširitev, ki jih Lumo zna poimenovati in preveriti. Je pripomoček, ne omejitev: vsako razširitev, ki izvaja protokol, je mogoče dodati po ID-ju."
+              "text": "Vsako razširitev, ki izvaja protokol, je mogoče dodati po ID-ju; katalog prikazuje le znane vire."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Izklopljen ponudnik se na preverjanje vseeno odzove. To je namerno: odobritev Luma je pogosto isto dejanje, ki vklopi končno točko, zato je izklopljena razširitev običajno stanje ob prvem zagonu in ne napaka."
+              "text": "Izklopljen ponudnik se na preverjanje vseeno odzove. Odobritev Luma je pogosto isto dejanje, ki vklopi končno točko, zato je izklopljen ponudnik običajno stanje ob prvem zagonu."
             }
           ]
         },

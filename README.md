@@ -1,10 +1,10 @@
 # Lumo
 
-A browser sidebar with an AI agent. It talks to third-party LLM APIs and drives the browser
-over MCP: reading pages, switching tabs, watching network traffic, running DevTools
-commands, managing files, executing scripts.
+A browser sidebar with an AI agent. It connects to third-party LLM APIs and drives the
+browser over MCP: reading pages, switching tabs, watching network traffic, running
+DevTools commands, managing files, executing scripts.
 
-Things people ask it to do:
+Example requests:
 
 - “Summarize this page and list the links I need.”
 - “Fill in this form across three tabs, then check the confirmation.”
@@ -49,8 +49,8 @@ You can also [build from source](#getting-started).
 - Conversation history with search
 - Streaming Markdown with code highlighting and math
 - Stop, retry, regenerate, or queue a message while a reply is streaming
-- Replies keep running when the panel closes: come back and the answer is there, and a
-  notification says when it finished. Close behaviour and the running badge live in
+- Replies keep running after the panel closes; reopening it shows the answer, and a
+  notification is sent on completion. Close behaviour and the running badge live in
   `Settings → Execution`
 
 ### Built-in MCP servers
@@ -68,7 +68,7 @@ You can also [build from source](#getting-started).
 A skill is a folder with a `SKILL.md` (YAML frontmatter), following the
 [Agent Skills specification](https://agentskills.io/specification). Only the index goes
 into the system prompt: name, description, path. The instructions are read on demand with
-`file_read`, so an installed skill costs a handful of tokens until it is used.
+`file_read`, so an installed skill costs a few tokens until it is used.
 
 - `/skill:<name>` loads one explicitly, for when the model would not pick it on its own
 - Import from a `.zip`, a folder, a drop, or a GitHub repository URL
@@ -95,9 +95,9 @@ Four tools instead of one declaration per capability:
 | `file_edit` | Patch a file in place |
 | `sh` | Run a bash-like script |
 
-`sh` covers everything the other servers expose: pipes, redirection, variables, functions,
-loops, globs, plus `grep`, `sed`, `awk`, `jq`, `find`, `xargs`, `curl`, `node`, `tar` and
-`zip`. Every MCP tool is a command, and the shell shares one filesystem with the file tools:
+`sh` reaches the same MCP surface as the other servers: pipes, redirection, variables,
+functions, loops, globs, plus `grep`, `sed`, `awk`, `jq`, `find`, `xargs`, `curl`, `node`,
+`tar` and `zip`. Every MCP tool is a command, and the shell shares one filesystem with the file tools:
 
 ```bash
 mcp list
@@ -106,7 +106,7 @@ mcp call page_screenshot '{"scope":"viewport"}' --output tmp/shot.png
 ```
 
 `node -e` runs in QuickJS/WASM with `fetch`, `fs` and the same `tools.*`. Long output is
-capped and spilled to `tmp/`. There is no second tool mode to switch to.
+capped and spilled to `tmp/`.
 
 ### Linux shell (experimental)
 

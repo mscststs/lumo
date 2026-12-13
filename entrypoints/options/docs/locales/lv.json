@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Pārvaldīt pārlūku",
-      "summary": "Lasiet lapas, klikšķiniet, aizpildiet veidlapas, pārbaudiet pieprasījumus, izpildiet skriptus. Kad panelis aizveras, uzdevums turpina darboties.",
+      "summary": "Lasa lapas, strādā ar veidlapām, pārbauda pieprasījumus un izpilda skriptus. Uzdevums turpina darboties, kad panelis aizveras.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Lumo rokasgrāmata",
               "title": "Pārvaldīt pārlūku",
-              "subtitle": "Lasiet lapas, klikšķiniet, aizpildiet veidlapas, pārbaudiet pieprasījumus, izpildiet skriptus. Kad panelis aizveras, uzdevums turpina darboties.",
+              "subtitle": "Lasa lapas, strādā ar veidlapām, pārbauda pieprasījumus un izpilda skriptus. Uzdevums turpina darboties, kad panelis aizveras.",
               "actions": [
                 {
                   "label": "Pievienot modeli",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Kā tas atšķiras no citiem AI sānu paneļiem",
+          "heading": "Vairāk nekā lapas lasīšana",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Pārāk daudz rīku",
+          "heading": "Rīku skaits",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "Zemāk esošais katalogs ir to paplašinājumu kopa, kurus Lumo prot nosaukt un zondēt. Tā ir ērtība, nevis barjera: jebkuru paplašinājumu, kas ievieš protokolu, var pievienot pēc ID."
+              "text": "Jebkuru paplašinājumu, kas ievieš protokolu, var pievienot pēc ID; katalogs uzrāda tikai zināmos avotus."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Izslēgts nodrošinātājs joprojām atbild uz zondējumu. Tas ir apzināti: Lumo apstiprināšana bieži ir tā pati darbība, kas ieslēdz galapunktu, tāpēc izslēgts paplašinājums ir ierasts pirmās palaišanas stāvoklis, nevis kļūda."
+              "text": "Izslēgts nodrošinātājs joprojām atbild uz zondējumu. Lumo apstiprināšana bieži ir tā pati darbība, kas ieslēdz galapunktu, tāpēc izslēgts nodrošinātājs ir ierasts pirmās palaišanas stāvoklis."
             }
           ]
         },

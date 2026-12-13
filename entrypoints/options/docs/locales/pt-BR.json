@@ -53,7 +53,7 @@
     {
       "id": "overview",
       "title": "Operar o navegador",
-      "summary": "Leia páginas, clique, preencha formulários, inspecione solicitações e execute scripts. Quando o painel fecha, a tarefa continua.",
+      "summary": "Lê páginas, trabalha com formulários, inspeciona solicitações e executa scripts. A tarefa continua quando o painel fecha.",
       "landing": true,
       "sections": [
         {
@@ -62,7 +62,7 @@
               "kind": "hero",
               "eyebrow": "Manual do Lumo",
               "title": "Operar o navegador",
-              "subtitle": "Leia páginas, clique, preencha formulários, inspecione solicitações e execute scripts. Quando o painel fecha, a tarefa continua.",
+              "subtitle": "Lê páginas, trabalha com formulários, inspeciona solicitações e executa scripts. A tarefa continua quando o painel fecha.",
               "actions": [
                 {
                   "label": "Adicionar um modelo",
@@ -118,7 +118,7 @@
           ]
         },
         {
-          "heading": "Como difere de outras barras laterais de IA",
+          "heading": "Além de ler a página",
           "blocks": [
             {
               "kind": "list",
@@ -630,7 +630,7 @@
           ]
         },
         {
-          "heading": "Ferramentas demais",
+          "heading": "Quantidade de ferramentas",
           "blocks": [
             {
               "kind": "list",
@@ -870,7 +870,7 @@
           "blocks": [
             {
               "kind": "paragraph",
-              "text": "O catálogo abaixo é o conjunto de extensões que o Lumo consegue nomear e sondar. É uma conveniência, não um portão: qualquer extensão que implemente o protocolo pode ser adicionada pelo ID."
+              "text": "Qualquer extensão que implemente o protocolo pode ser adicionada pelo ID; o catálogo lista apenas as origens conhecidas."
             },
             {
               "kind": "provider",
@@ -918,7 +918,7 @@
             },
             {
               "kind": "paragraph",
-              "text": "Um provedor desativado ainda responde à sondagem. Isso é intencional: aprovar o Lumo costuma ser a mesma ação que ativa o endpoint, então uma extensão desativada é um estado normal de primeira execução, e não um erro."
+              "text": "Um provedor desativado ainda responde à sondagem. Aprovar o Lumo costuma ser a mesma ação que ativa o endpoint, então um provedor desativado é um estado normal de primeira execução."
             }
           ]
         },
