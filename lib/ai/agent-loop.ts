@@ -82,6 +82,11 @@ export interface RunAgentLoopOptions {
   /** Cap on iterations. `0` (the default) means no cap. See `lib/max-steps.ts`. */
   maxSteps?: number;
   /**
+   * Per-response output budget, sent as `max_output_tokens`. Absent leaves the
+   * field off the request so the provider's default applies.
+   */
+  maxOutputTokens?: number;
+  /**
    * Tool declarations used only to convert stored history (never advertised to
    * the model). Defaults to the full descriptor catalogue: the shell advertises
    * four tools but still needs every declaration to replay old results during
@@ -180,6 +185,7 @@ export async function runAgentLoop({
   imageContext,
   initialParts,
   maxSteps = DEFAULT_MAX_STEPS,
+  maxOutputTokens,
   conversionTools = buildConversionToolSet(),
   onUpdate,
   onError,
@@ -265,6 +271,9 @@ export async function runAgentLoop({
       // entirely. The SDK ignores an explicit `undefined` too, but keeping it
       // absent is what makes "provider default" verifiable from the request.
       ...(reasoning ? { reasoning } : {}),
+      // Spread, so an unset model keeps `max_output_tokens` out of the body and
+      // the provider's default applies (see `ModelConfig.maxOutputTokens`).
+      ...(maxOutputTokens !== undefined ? { maxOutputTokens } : {}),
       // A single step per iteration — this loop drives continuation so it can
       // strip/inject images between steps.
       //
@@ -470,6 +479,7 @@ export async function runAgentLoop({
           model,
           providerOptions,
           reasoning,
+          maxOutputTokens,
           signal,
           config: { ...compaction, priorSummary, summaryMessageCount },
           anchorTokens: stepInputTokens + stepOutputTokens,

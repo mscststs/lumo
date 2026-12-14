@@ -147,6 +147,30 @@ describe('parseModelList', () => {
     ).toEqual([{ id: 'a', contextWindow: 128_000 }, { id: 'b' }]);
   });
 
+  it('reads a declared max output and drops an unusable one', () => {
+    expect(
+      parseModelList({
+        data: [
+          { id: 'a', max_output_tokens: 384_000 },
+          { id: 'b', max_completion_tokens: 64_000 },
+          { id: 'c', max_output_tokens: 12 },
+        ],
+      }),
+    ).toEqual([
+      { id: 'a', maxOutputTokens: 384_000 },
+      { id: 'b', maxOutputTokens: 64_000 },
+      { id: 'c' },
+    ]);
+  });
+
+  it('reads OpenRouter\'s nested max completion tokens', () => {
+    expect(
+      parseModelList({
+        data: [{ id: 'openrouter/model', top_provider: { max_completion_tokens: 32_000 } }],
+      }),
+    ).toEqual([{ id: 'openrouter/model', maxOutputTokens: 32_000 }]);
+  });
+
   it('omits a display name that only repeats the id', () => {
     expect(parseModelList({ data: [{ id: 'gpt-4o', display_name: 'gpt-4o' }] })).toEqual([
       { id: 'gpt-4o' },

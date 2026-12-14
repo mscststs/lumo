@@ -109,6 +109,11 @@ export async function generateCompactionSummary({
     abortSignal: signal,
     ...(providerOptions ? { providerOptions } : {}),
     ...(reasoning ? { reasoning } : {}),
+    // The summarizer runs on the conversation's own model, so it honours the
+    // same declared output budget as the turn it is compacting.
+    ...(model.maxOutputTokens !== undefined
+      ? { maxOutputTokens: model.maxOutputTokens }
+      : {}),
   });
   const text = result.text.trim();
   if (result.finishReason === 'length') {

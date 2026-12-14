@@ -398,7 +398,9 @@ rule('motion: honours the OS reduce-motion setting', () => {
 
 rule('ime: every numeric field routes Enter through commitOnEnter', () => {
   for (const file of [
-    'entrypoints/options/components/ContextWindowField.tsx',
+    // The shared numeric box behind the context-window and max-output fields;
+    // the two field components only supply their presets and copy.
+    'entrypoints/options/components/PresetTokenField.tsx',
     'entrypoints/options/components/MaxStepsField.tsx',
     'entrypoints/options/components/PasteThresholdField.tsx',
     'entrypoints/options/components/TokenBudgetField.tsx',

@@ -1,5 +1,6 @@
 import type { ModelConfig, ProviderConfig, ProviderType } from '@/types';
 import { normalizeContextWindow } from '@/lib/ai/context-window';
+import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
 import {
   providerBrandById,
   providerBrandDefaultEndpoint,
@@ -114,6 +115,9 @@ export function normalizeModelDraft(draft: ModelConfig): ModelConfig {
     // single representation and the ring's hide-rule cannot be bypassed by an
     // empty string.
     contextWindow: normalizeContextWindow(draft.contextWindow),
+    // Same single representation for "no declared limit": undefined omits
+    // `max_output_tokens`, which is what an empty form field has to mean.
+    maxOutputTokens: normalizeMaxOutputTokens(draft.maxOutputTokens),
   };
 }
 

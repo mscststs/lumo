@@ -24,6 +24,7 @@ import { canFetchModels, resolveModelListRequest } from '@/lib/ai/provider-type'
 import { parseModelList, type FetchedModel } from '@/lib/ai/provider-models';
 import type { ModelConfig, ProviderType, ProviderVendor } from '@/types';
 import { ContextWindowField } from '@/entrypoints/options/components/ContextWindowField';
+import { MaxOutputTokensField } from '@/entrypoints/options/components/MaxOutputTokensField';
 import {
   isWireEffort,
   normalizeReasoningEffort,
@@ -149,10 +150,13 @@ export function ModelDialog({
       || value.displayName === previous?.displayName;
     const windowIsAuto = value.contextWindow === undefined
       || value.contextWindow === previous?.contextWindow;
+    const outputIsAuto = value.maxOutputTokens === undefined
+      || value.maxOutputTokens === previous?.maxOutputTokens;
     patch({
       modelId,
       ...(nameIsAuto ? { displayName: next?.displayName ?? modelId } : {}),
       ...(windowIsAuto ? { contextWindow: next?.contextWindow } : {}),
+      ...(outputIsAuto ? { maxOutputTokens: next?.maxOutputTokens } : {}),
     }, 'modelId');
     if (nameIsAuto && errors.displayName) setErrors((prev) => ({ ...prev, displayName: undefined }));
   };
@@ -321,6 +325,16 @@ export function ModelDialog({
               <ContextWindowField
                 value={value.contextWindow}
                 onChange={(contextWindow) => patch({ contextWindow })}
+                controlProps={props}
+              />
+            )}
+          </Field>
+
+          <Field label={t('options.models.maxOutputTokens')}>
+            {(props) => (
+              <MaxOutputTokensField
+                value={value.maxOutputTokens}
+                onChange={(maxOutputTokens) => patch({ maxOutputTokens })}
                 controlProps={props}
               />
             )}

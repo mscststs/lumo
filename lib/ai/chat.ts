@@ -406,6 +406,7 @@ export async function chatStream({
       messages: modelMessages,
       initialParts: resume?.parts,
       maxSteps,
+      maxOutputTokens: model.maxOutputTokens,
       conversionTools,
       imageContext,
       signal,

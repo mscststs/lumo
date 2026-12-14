@@ -52,6 +52,8 @@ interface WireCompactionInput {
   model: LanguageModel;
   providerOptions?: ProviderMetadata;
   reasoning?: UnifiedReasoningEffort;
+  /** The turn's declared output budget, applied to the summary request too. */
+  maxOutputTokens?: number;
   signal?: AbortSignal;
   config: WireCompactionConfig;
   /** Committed context tokens from the last completed step (includes schemas). */
@@ -267,6 +269,9 @@ async function generateWireSummary(
       abortSignal: input.signal,
       ...(input.providerOptions ? { providerOptions: input.providerOptions } : {}),
       ...(input.reasoning ? { reasoning: input.reasoning } : {}),
+      ...(input.maxOutputTokens !== undefined
+        ? { maxOutputTokens: input.maxOutputTokens }
+        : {}),
     });
     const summary = result.text.trim();
     if (result.finishReason !== 'length' && summary) return summary;

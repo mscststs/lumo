@@ -120,6 +120,16 @@ describe('normalizeProvider', () => {
     expect(normalizeProvider(valid).models[0]!.contextWindow).toBe(128_000);
   });
 
+  it('drops an unusable max output budget and keeps a valid one', () => {
+    // A stored value reaches `max_output_tokens` on every request, so an
+    // imported zero or typo must not survive normalization.
+    const invalid = provider({ models: [model({ maxOutputTokens: 12 })] });
+    expect(normalizeProvider(invalid).models[0]!.maxOutputTokens).toBeUndefined();
+
+    const valid = provider({ models: [model({ maxOutputTokens: 64_000 })] });
+    expect(normalizeProvider(valid).models[0]!.maxOutputTokens).toBe(64_000);
+  });
+
   it('tolerates a config with no models array', () => {
     // Imported files are not guaranteed to be well-formed, and throwing here
     // would take down the whole import rather than one provider.

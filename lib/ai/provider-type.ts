@@ -20,6 +20,7 @@ import {
 } from '@/lib/ai/provider-endpoints';
 import { magpieBaseUrl } from '@/lib/ai/magpie';
 import { normalizeContextWindow } from '@/lib/ai/context-window';
+import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
 
 export { PROVIDER_TYPES };
 
@@ -100,6 +101,12 @@ function normalizeModel(model: ModelConfig): ModelConfig {
   if (next.contextWindow !== undefined) {
     const contextWindow = normalizeContextWindow(next.contextWindow);
     if (contextWindow !== next.contextWindow) next = { ...next, contextWindow };
+  }
+  // Same rule for the output budget: a hand-edited export must not send a
+  // value the provider would reject, or one so small every reply is cut short.
+  if (next.maxOutputTokens !== undefined) {
+    const maxOutputTokens = normalizeMaxOutputTokens(next.maxOutputTokens);
+    if (maxOutputTokens !== next.maxOutputTokens) next = { ...next, maxOutputTokens };
   }
   return next;
 }

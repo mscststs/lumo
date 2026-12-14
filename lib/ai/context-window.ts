@@ -57,17 +57,8 @@ export function normalizeContextWindow(raw: unknown): number | undefined {
  * Compact token count for labels and tooltips, matching the convention model
  * cards use: `32K`, `128K`, `1M`.
  *
- * Kept local rather than reused from the debug view so the two can diverge: the
- * debug view prints exact counts for auditing, whereas a ring label is a glance
- * and rounding to one decimal is all the precision that reads.
+ * Re-exported under the window's name so existing callers keep their import; the
+ * implementation is shared with the max-output field (`token-count.ts`), because
+ * both labels format the same quantity in the same units.
  */
-export function formatContextTokens(count: number): string {
-  if (!Number.isFinite(count) || count <= 0) return '0';
-  if (count < 1_000) return String(Math.round(count));
-  if (count < 1_000_000) {
-    const k = count / 1_000;
-    return `${Number.isInteger(k) ? k : k.toFixed(1)}K`;
-  }
-  const m = count / 1_000_000;
-  return `${Number.isInteger(m) ? m : m.toFixed(1)}M`;
-}
+export { formatTokenCount as formatContextTokens } from './token-count';

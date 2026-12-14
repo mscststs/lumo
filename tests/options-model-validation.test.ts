@@ -133,6 +133,12 @@ describe('draft normalization', () => {
     expect(normalizeModelDraft(model({ contextWindow: 500 })).contextWindow).toBeUndefined();
     expect(normalizeModelDraft(model({ contextWindow: 128_000 })).contextWindow).toBe(128_000);
   });
+
+  it('stores an empty or unusable max output as absent', () => {
+    expect(normalizeModelDraft(model({ maxOutputTokens: undefined })).maxOutputTokens).toBeUndefined();
+    expect(normalizeModelDraft(model({ maxOutputTokens: 500 })).maxOutputTokens).toBeUndefined();
+    expect(normalizeModelDraft(model({ maxOutputTokens: 64_000 })).maxOutputTokens).toBe(64_000);
+  });
 });
 
 describe('validation error keys resolve in every locale', () => {

@@ -55,6 +55,17 @@ export interface ModelConfig {
    */
   contextWindow?: number;
   /**
+   * Maximum tokens one response may generate, sent as `max_output_tokens`.
+   *
+   * This is a budget for the whole response, thinking included, not a context
+   * limit. Optional on purpose: an absent value omits the field so the provider
+   * default applies (65K on some models, which a long `file_write` body can
+   * exhaust after reasoning). Anthropic is the one exception — its `max_tokens`
+   * is required, so the SDK fills its own model default when this is absent.
+   * See `lib/ai/max-output-tokens.ts`.
+   */
+  maxOutputTokens?: number;
+  /**
    * How hard this model should think before answering.
    *
    * Per-model rather than per-provider because the available levels are a

@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 48744,
-    "files": 255,
-    "cases": 2563
+    "lines": 48851,
+    "files": 256,
+    "cases": 2574
   },
   "files": {
     "about-page.test.tsx": {
@@ -130,7 +130,7 @@
       "cases": 1
     },
     "compaction-loop.test.ts": {
-      "lines": 544,
+      "lines": 549,
       "cases": 10
     },
     "compaction-manual.test.tsx": {
@@ -322,8 +322,8 @@
       "cases": 12
     },
     "google-provider.test.ts": {
-      "lines": 259,
-      "cases": 18
+      "lines": 264,
+      "cases": 19
     },
     "history-select-redirect.test.tsx": {
       "lines": 198,
@@ -390,8 +390,8 @@
       "cases": 6
     },
     "magpie-provider.test.ts": {
-      "lines": 167,
-      "cases": 14
+      "lines": 191,
+      "cases": 16
     },
     "markdown-code-highlighter.test.ts": {
       "lines": 63,
@@ -400,6 +400,10 @@
     "markdown-frontmatter.test.ts": {
       "lines": 58,
       "cases": 4
+    },
+    "max-output-tokens.test.ts": {
+      "lines": 57,
+      "cases": 6
     },
     "max-steps.test.ts": {
       "lines": 94,
@@ -570,8 +574,8 @@
       "cases": 7
     },
     "options-model-validation.test.ts": {
-      "lines": 159,
-      "cases": 18
+      "lines": 165,
+      "cases": 19
     },
     "options-nav-tooltip.test.tsx": {
       "lines": 98,
@@ -750,8 +754,8 @@
       "cases": 5
     },
     "reasoning-effort.test.ts": {
-      "lines": 302,
-      "cases": 25
+      "lines": 312,
+      "cases": 26
     },
     "registry.test.ts": {
       "lines": 199,

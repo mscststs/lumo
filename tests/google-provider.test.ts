@@ -247,6 +247,11 @@ describe('the Gemini request on the wire', () => {
     expect(body.generationConfig?.thinkingConfig).toBeUndefined();
   });
 
+  it('carries the declared output budget into the summary request', async () => {
+    const { body } = await captureRequest({ maxOutputTokens: 12_345 });
+    expect(body.generationConfig.maxOutputTokens).toBe(12_345);
+  });
+
   it('merges the thought-summary switch with the budget derived from the level', async () => {
     // The risk this guards: `includeThoughts` is written into the same
     // `thinkingConfig` the SDK derives the budget into. Sent as a replacement

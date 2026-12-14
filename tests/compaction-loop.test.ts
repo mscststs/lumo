@@ -70,6 +70,7 @@ describe('runAgentLoop between-step compaction', () => {
   it('folds the leading prompt into a summary when over the window', async () => {
     const prompts: ModelMessage[][] = [];
     const generateCalls: ModelMessage[][] = [];
+    const summaryMaxOutputTokens: Array<number | undefined> = [];
     const usageCounts: number[] = [];
     const events: Array<{ phase: string; tokensBefore?: number; tokensAfter?: number }> = [];
     let streamCall = 0;
@@ -82,6 +83,7 @@ describe('runAgentLoop between-step compaction', () => {
       },
       doGenerate: async (options): Promise<LanguageModelV4GenerateResult> => {
         generateCalls.push(options.prompt as unknown as ModelMessage[]);
+        summaryMaxOutputTokens.push(options.maxOutputTokens);
         return {
           content: [{ type: 'text', text: SUMMARY }],
           finishReason: { unified: 'stop', raw: 'stop' },
@@ -103,6 +105,7 @@ describe('runAgentLoop between-step compaction', () => {
       model,
       messages: history,
       tools: { echo: echoTool },
+      maxOutputTokens: 12_345,
       // Window is small enough that the appended tool payload trips it, while
       // `keepRecentTokens` is large enough to keep the whole current step.
       compaction: {
@@ -123,8 +126,10 @@ describe('runAgentLoop between-step compaction', () => {
     expect(events.map((event) => event.phase)).toEqual(['start', 'end']);
     // Both figures describe the wire history, so they share one basis.
     expect(events[1]!.tokensAfter!).toBeLessThan(events[1]!.tokensBefore!);
-    // The summarizer ran exactly once, and it saw only the older history.
+    // The summarizer ran exactly once, saw only the older history, and carried
+    // the turn's declared output budget like every other request to this model.
     expect(generateCalls).toHaveLength(1);
+    expect(summaryMaxOutputTokens).toEqual([12_345]);
     expect(promptText(generateCalls[0]!)).toContain('u0');
     expect(promptText(generateCalls[0]!)).not.toContain('echoed');
 

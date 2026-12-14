@@ -12,6 +12,7 @@
  */
 
 import { normalizeContextWindow } from '@/lib/ai/context-window';
+import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
 
 export interface FetchedModel {
   id: string;
@@ -19,6 +20,8 @@ export interface FetchedModel {
   displayName?: string;
   /** Declared context window in tokens, already range-checked. */
   contextWindow?: number;
+  /** Declared maximum output in tokens, already range-checked. */
+  maxOutputTokens?: number;
 }
 
 function readString(value: unknown): string | undefined {
@@ -51,6 +54,27 @@ function canGenerateContent(entry: Record<string, unknown>): boolean {
   return !Array.isArray(methods) || methods.includes('generateContent');
 }
 
+/**
+ * Declared output limit in a list entry, across the names gateways use.
+ *
+ * `max_output_tokens` is the Responses/Chat spelling; `outputTokenLimit` is
+ * Gemini's; `max_completion_tokens` is what some gateways rename it to, and
+ * OpenRouter nests that one under `top_provider`.
+ */
+function readMaxOutputTokens(entry: Record<string, unknown>): number | undefined {
+  const topProvider =
+    entry.top_provider && typeof entry.top_provider === 'object'
+      ? (entry.top_provider as Record<string, unknown>)
+      : undefined;
+  return normalizeMaxOutputTokens(
+    entry.max_output_tokens ??
+      entry.maxOutputTokens ??
+      entry.outputTokenLimit ??
+      entry.max_completion_tokens ??
+      topProvider?.max_completion_tokens,
+  );
+}
+
 function readEntry(item: unknown): FetchedModel | undefined {
   if (typeof item === 'string') return item ? { id: item.replace(/^models\//, '') } : undefined;
   if (!item || typeof item !== 'object') return undefined;
@@ -64,10 +88,12 @@ function readEntry(item: unknown): FetchedModel | undefined {
   const contextWindow = normalizeContextWindow(
     entry.context_window ?? entry.context_length ?? entry.inputTokenLimit,
   );
+  const maxOutputTokens = readMaxOutputTokens(entry);
   return {
     id,
     ...(displayName && displayName !== id ? { displayName } : {}),
     ...(contextWindow !== undefined ? { contextWindow } : {}),
+    ...(maxOutputTokens !== undefined ? { maxOutputTokens } : {}),
   };
 }
 
