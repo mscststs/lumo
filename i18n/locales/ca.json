@@ -631,6 +631,8 @@
       "size": "Mida",
       "type": "Tipus",
       "createdAt": "Creat",
+      "sortAscending": "{{column}} — ascendent",
+      "sortDescending": "{{column}} — descendent",
       "source": "Origen",
       "actions": "Accions",
       "preview": "Vista prèvia",

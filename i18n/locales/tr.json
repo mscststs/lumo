@@ -629,6 +629,8 @@
       "size": "Boyut",
       "type": "Tür",
       "createdAt": "Oluşturulma",
+      "sortAscending": "{{column}} — artan",
+      "sortDescending": "{{column}} — azalan",
       "source": "Kaynak",
       "actions": "İşlemler",
       "preview": "Önizleme",

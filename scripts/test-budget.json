@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 49144,
+    "lines": 49281,
     "files": 258,
-    "cases": 2589
+    "cases": 2597
   },
   "files": {
     "about-page.test.tsx": {
@@ -282,8 +282,8 @@
       "cases": 12
     },
     "file-entries.test.ts": {
-      "lines": 178,
-      "cases": 12
+      "lines": 268,
+      "cases": 18
     },
     "file-import.test.ts": {
       "lines": 169,
@@ -310,8 +310,8 @@
       "cases": 1
     },
     "file-tree-view.test.tsx": {
-      "lines": 156,
-      "cases": 6
+      "lines": 203,
+      "cases": 8
     },
     "files-tabs.test.tsx": {
       "lines": 197,

@@ -631,6 +631,8 @@
       "size": "Tamanho",
       "type": "Tipo",
       "createdAt": "Criado",
+      "sortAscending": "{{column}} — crescente",
+      "sortDescending": "{{column}} — decrescente",
       "source": "Origem",
       "actions": "Ações",
       "preview": "Prévia",

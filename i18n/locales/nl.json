@@ -629,6 +629,8 @@
       "size": "Grootte",
       "type": "Type",
       "createdAt": "Gemaakt",
+      "sortAscending": "{{column}} — oplopend",
+      "sortDescending": "{{column}} — aflopend",
       "source": "Bron",
       "actions": "Acties",
       "preview": "Voorbeeld",

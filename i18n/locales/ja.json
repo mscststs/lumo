@@ -629,6 +629,8 @@
       "size": "サイズ",
       "type": "種類",
       "createdAt": "作成日時",
+      "sortAscending": "{{column}} — 昇順",
+      "sortDescending": "{{column}} — 降順",
       "source": "ソース",
       "actions": "操作",
       "preview": "プレビュー",

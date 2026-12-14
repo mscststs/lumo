@@ -629,6 +629,8 @@
       "size": "Koko",
       "type": "Tyyppi",
       "createdAt": "Luotu",
+      "sortAscending": "{{column}} — nouseva",
+      "sortDescending": "{{column}} — laskeva",
       "source": "Lähde",
       "actions": "Toiminnot",
       "preview": "Esikatselu",

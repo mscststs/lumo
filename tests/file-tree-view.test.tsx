@@ -33,9 +33,9 @@ const FILES: FileMetadata[] = [
   meta('docs/b.md'),
 ];
 
-function renderList(query = '') {
+function renderList(query = '', files = FILES) {
   const props = {
-    files: FILES,
+    files,
     query,
     loading: false,
     canDragToSidePanel: false,
@@ -136,6 +136,53 @@ describe('files view as a path tree', () => {
     fireEvent.pointerUp(actionsOf('ai-sdk'), { button: 0, pointerType: 'mouse' });
 
     await screen.findByText('options.files.deleteFolder');
+  });
+});
+
+describe('type column', () => {
+  it('shows each file type and sorts by it', () => {
+    renderList('', [
+      { ...meta('photo.png'), mimeType: 'image/png' },
+      { ...meta('notes.md'), mimeType: 'text/markdown' },
+      { ...meta('data.json'), mimeType: 'application/json' },
+    ]);
+
+    screen.getAllByText('PNG');
+    screen.getAllByText('MD');
+    screen.getAllByText('JSON');
+
+    fireEvent.click(screen.getByRole('button', { name: /options\.files\.type/ }));
+    const order = () =>
+      screen.getAllByText(/\.(png|md|json)$/).map((node) => node.textContent);
+    expect(order()).toEqual(['data.json', 'notes.md', 'photo.png']);
+  });
+});
+
+describe('sorting from the header', () => {
+  it('cycles a column through ascending, descending and the default order', () => {
+    renderList('', [
+      { ...meta('z.md', 10), createdAt: 1 },
+      { ...meta('a.md', 30), createdAt: 2 },
+      { ...meta('m.md', 20), createdAt: 3 },
+    ]);
+
+    const order = () =>
+      screen.getAllByText(/\.md$/).map((node) => node.textContent);
+    const header = () => screen.getByRole('button', { name: /options\.files\.(name|sortAscending|sortDescending)/ });
+
+    expect(order()).toEqual(['m.md', 'a.md', 'z.md']);
+
+    fireEvent.click(header());
+    expect(order()).toEqual(['a.md', 'm.md', 'z.md']);
+    screen.getByRole('button', { name: /options\.files\.sortAscending/ });
+
+    fireEvent.click(header());
+    expect(order()).toEqual(['z.md', 'm.md', 'a.md']);
+    screen.getByRole('button', { name: /options\.files\.sortDescending/ });
+
+    fireEvent.click(header());
+    expect(order()).toEqual(['m.md', 'a.md', 'z.md']);
+    screen.getByRole('button', { name: 'options.files.name' });
   });
 });
 

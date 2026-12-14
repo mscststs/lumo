@@ -629,6 +629,8 @@
       "size": "വലുപ്പം",
       "type": "തരം",
       "createdAt": "സൃഷ്ടിച്ചത്",
+      "sortAscending": "{{column}} — ആരോഹണ ക്രമം",
+      "sortDescending": "{{column}} — അവരോഹണ ക്രമം",
       "source": "ഉറവിടം",
       "actions": "പ്രവർത്തനങ്ങൾ",
       "preview": "പ്രിവ്യൂ",

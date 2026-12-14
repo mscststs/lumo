@@ -629,6 +629,8 @@
       "size": "መጠን",
       "type": "ዓይነት",
       "createdAt": "የተፈጠረበት",
+      "sortAscending": "{{column}} — ከትንሽ ወደ ትልቅ",
+      "sortDescending": "{{column}} — ከትልቅ ወደ ትንሽ",
       "source": "ምንጭ",
       "actions": "ተግባራት",
       "preview": "ቅድመ እይታ",

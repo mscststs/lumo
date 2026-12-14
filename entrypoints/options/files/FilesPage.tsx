@@ -473,7 +473,7 @@ export function FilesPage() {
       onDrop={handleDrop}
     >
       <div
-        className={`max-w-2xl rounded-lg ${
+        className={`max-w-3xl rounded-lg ${
           isDragOver ? 'outline-2 outline-dashed outline-offset-4 outline-chat-user/60' : ''
         }`}
       >

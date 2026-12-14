@@ -629,6 +629,8 @@
       "size": "आकार",
       "type": "प्रकार",
       "createdAt": "बनाई गई",
+      "sortAscending": "{{column}} — आरोही",
+      "sortDescending": "{{column}} — अवरोही",
       "source": "स्रोत",
       "actions": "क्रियाएँ",
       "preview": "पूर्वावलोकन",

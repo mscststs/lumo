@@ -629,6 +629,8 @@
       "size": "আকার",
       "type": "ধরন",
       "createdAt": "তৈরি",
+      "sortAscending": "{{column}} — ঊর্ধ্বক্রম",
+      "sortDescending": "{{column}} — অধঃক্রম",
       "source": "উৎস",
       "actions": "কাজ",
       "preview": "পূর্বরূপ",

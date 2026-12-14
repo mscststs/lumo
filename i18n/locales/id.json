@@ -629,6 +629,8 @@
       "size": "Ukuran",
       "type": "Jenis",
       "createdAt": "Dibuat",
+      "sortAscending": "{{column}} — menaik",
+      "sortDescending": "{{column}} — menurun",
       "source": "Sumber",
       "actions": "Tindakan",
       "preview": "Pratinjau",

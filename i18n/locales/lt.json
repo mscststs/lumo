@@ -633,6 +633,8 @@
       "size": "Dydis",
       "type": "Tipas",
       "createdAt": "Sukurta",
+      "sortAscending": "{{column}} — didėjantys",
+      "sortDescending": "{{column}} — mažėjantys",
       "source": "Šaltinis",
       "actions": "Veiksmai",
       "preview": "Peržiūra",

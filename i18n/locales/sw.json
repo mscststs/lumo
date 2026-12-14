@@ -629,6 +629,8 @@
       "size": "Ukubwa",
       "type": "Aina",
       "createdAt": "Imeundwa",
+      "sortAscending": "{{column}} — kupanda",
+      "sortDescending": "{{column}} — kushuka",
       "source": "Chanzo",
       "actions": "Vitendo",
       "preview": "Onyesho",

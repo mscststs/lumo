@@ -629,6 +629,8 @@
       "size": "Størrelse",
       "type": "Type",
       "createdAt": "Oprettet",
+      "sortAscending": "{{column}} — stigende",
+      "sortDescending": "{{column}} — faldende",
       "source": "Kilde",
       "actions": "Handlinger",
       "preview": "Forhåndsvisning",

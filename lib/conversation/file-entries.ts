@@ -151,6 +151,133 @@ export function buildFileTree(files: FileMetadata[]): FileTreeNode[] {
   ];
 }
 
+/** Columns the files view can be sorted by. Source is a label, not a value. */
+export type FileSortKey = 'name' | 'type' | 'size' | 'createdAt';
+
+type SortDirection = 'asc' | 'desc';
+
+export interface FileSort {
+  key: FileSortKey;
+  direction: SortDirection;
+}
+
+/**
+ * First click per column lands on the direction that makes the column useful:
+ * names A→Z, sizes largest-first, dates newest-first.
+ */
+const FIRST_DIRECTION: Record<FileSortKey, SortDirection> = {
+  name: 'asc',
+  type: 'asc',
+  size: 'desc',
+  createdAt: 'desc',
+};
+
+/**
+ * The three-state header cycle: first click sorts, second reverses, third
+ * returns to the list's own default order. Clicking a new column starts that
+ * column's cycle instead of carrying the old direction over.
+ */
+export function nextFileSort(current: FileSort | null, key: FileSortKey): FileSort | null {
+  const first = FIRST_DIRECTION[key];
+  if (!current || current.key !== key) return { key, direction: first };
+  if (current.direction !== first) return null;
+  return { key, direction: first === 'asc' ? 'desc' : 'asc' };
+}
+
+/**
+ * A folder has no single timestamp of its own; its newest file stands for it, so
+ * sorting by date moves a folder the way its latest content moved.
+ */
+function sortedAt(files: FileMetadata[]): number {
+  return files.reduce((latest, file) => Math.max(latest, file.createdAt), 0);
+}
+
+/**
+ * Short, language-neutral type label: the extension in upper case (`MD`, `PNG`,
+ * `PDF`), falling back to the MIME subtype for extensionless files. File
+ * extensions are universal across locales, so no per-language dictionary is
+ * needed for what is a column of tags rather than prose.
+ */
+export function fileTypeLabel(file: Pick<FileMetadata, 'name' | 'mimeType'>): string {
+  const base = baseName(file.name);
+  const dot = base.lastIndexOf('.');
+  if (dot > 0 && dot < base.length - 1) return base.slice(dot + 1).toUpperCase();
+  const subtype = file.mimeType.split('/')[1];
+  return subtype ? subtype.toUpperCase() : '—';
+}
+
+function nodeTypeLabel(node: FileTreeNode): string {
+  // Folders are all the same type; their names settle the order.
+  return node.type === 'folder' ? '' : fileTypeLabel(node.file);
+}
+
+function nodeName(node: FileTreeNode): string {
+  // A collapsed single-file directory is drawn as the file at the directory's
+  // level with its full path (`notes/report.md`), so its full path is its name.
+  return node.type === 'folder' ? node.name : node.file.name;
+}
+
+function nodeSize(node: FileTreeNode): number {
+  return node.type === 'folder' ? node.totalSize : node.file.size;
+}
+
+function nodeCreatedAt(node: FileTreeNode): number {
+  return node.type === 'folder' ? sortedAt(node.files) : node.file.createdAt;
+}
+
+/**
+ * Directories stay above files at every level — sorting reorders siblings, it
+ * does not interleave a folder with the files it contains. At the root the
+ * system directory (`skills/`) keeps its place after ordinary folders: it is a
+ * different kind of row, and sorting by name must not bury it mid-list.
+ */
+function groupRank(node: FileTreeNode, root: boolean): number {
+  if (node.type === 'file') return 2;
+  if (root && node.system) return 1;
+  return 0;
+}
+
+function compareNodes(a: FileTreeNode, b: FileTreeNode, sort: FileSort): number {
+  let primary = 0;
+  if (sort.key === 'name') primary = nodeName(a).localeCompare(nodeName(b));
+  else if (sort.key === 'type') primary = nodeTypeLabel(a).localeCompare(nodeTypeLabel(b));
+  else if (sort.key === 'size') primary = nodeSize(a) - nodeSize(b);
+  else primary = nodeCreatedAt(a) - nodeCreatedAt(b);
+
+  const directed = sort.direction === 'asc' ? primary : -primary;
+  // Ties resolve by name so equal sizes or dates never shuffle on a refresh.
+  return directed !== 0 ? directed : nodeName(a).localeCompare(nodeName(b));
+}
+
+function sortChildren(nodes: FileTreeNode[], sort: FileSort, root: boolean): FileTreeNode[] {
+  return nodes
+    .map((node) =>
+      node.type === 'folder'
+        ? { ...node, children: sortChildren(node.children, sort, false) }
+        : node,
+    )
+    .sort((a, b) => {
+      const rank = groupRank(a, root) - groupRank(b, root);
+      return rank !== 0 ? rank : compareNodes(a, b, sort);
+    });
+}
+
+/**
+ * Apply the user's column sort to an already-built tree.
+ *
+ * `null` returns the tree untouched: the default order (system folder last,
+ * loose files newest-first) is a decision of `buildFileTree`, and "no sort"
+ * must restore it rather than invent a fourth ordering.
+ */
+export function sortFileTree(
+  nodes: FileTreeNode[],
+  sort: FileSort | null,
+  root = true,
+): FileTreeNode[] {
+  if (!sort) return nodes;
+  return sortChildren(nodes, sort, root);
+}
+
 /**
  * Filter by a search query, before building the tree.
  *

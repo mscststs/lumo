@@ -629,6 +629,8 @@
       "size": "Méret",
       "type": "Típus",
       "createdAt": "Létrehozva",
+      "sortAscending": "{{column}} — növekvő",
+      "sortDescending": "{{column}} — csökkenő",
       "source": "Forrás",
       "actions": "Műveletek",
       "preview": "Előnézet",

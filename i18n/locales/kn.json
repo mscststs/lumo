@@ -629,6 +629,8 @@
       "size": "ಗಾತ್ರ",
       "type": "ಪ್ರಕಾರ",
       "createdAt": "ರಚಿಸಲಾಗಿದೆ",
+      "sortAscending": "{{column}} — ಆರೋಹಣ",
+      "sortDescending": "{{column}} — ಅವರೋಹಣ",
       "source": "ಮೂಲ",
       "actions": "ಕ್ರಿಯೆಗಳು",
       "preview": "ಮುನ್ನೋಟ",

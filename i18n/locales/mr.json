@@ -629,6 +629,8 @@
       "size": "आकार",
       "type": "प्रकार",
       "createdAt": "तयार केले",
+      "sortAscending": "{{column}} — चढत्या क्रमाने",
+      "sortDescending": "{{column}} — उतरत्या क्रमाने",
       "source": "स्रोत",
       "actions": "क्रिया",
       "preview": "पूर्वावलोकन",

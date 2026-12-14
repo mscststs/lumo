@@ -2,6 +2,9 @@ import { createContext, useContext, useMemo, useState, type CSSProperties } from
 import { useTranslation } from 'react-i18next';
 import { motion } from 'motion/react';
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   BookOpen,
   ChevronRight,
   Download,
@@ -28,8 +31,13 @@ import {
 import { setFileRefDragData } from '@/lib/conversation/file-drag';
 import {
   buildFileTree,
+  fileTypeLabel,
   filterFiles,
+  nextFileSort,
+  sortFileTree,
   type FileNode,
+  type FileSort,
+  type FileSortKey,
   type FileTreeNode,
   type FolderNode,
 } from '@/lib/conversation/file-entries';
@@ -48,7 +56,7 @@ import { EmptyLibrary } from './EmptyLibrary';
  * move under the name instead of disappearing.
  */
 const ROW_GRID =
-  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[minmax(0,1fr)_56px_112px_88px_auto]';
+  'grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 sm:grid-cols-[minmax(0,1fr)_48px_56px_112px_88px_auto]';
 
 /** Action cluster: quiet until the row is hovered or focused, always visible
  *  where hovering is not a thing (touch). `reveal-on-hover` carries the coarse
@@ -183,12 +191,16 @@ export function FileListView({
   // ignores these defaults and opens matching folders; an explicit toggle still
   // wins while the query is on screen.
   const [expansion, setExpansion] = useState<Record<string, boolean>>({});
+  // View-local, like search and expansion: a refresh or a live update must not
+  // lose the order the user chose, but leaving the page starts clean.
+  const [sort, setSort] = useState<FileSort | null>(null);
 
   const visible = useMemo(
     () => filterFiles(files, query, conversationTitle),
     [files, query, conversationTitle],
   );
   const tree = useMemo(() => buildFileTree(visible), [visible]);
+  const orderedTree = useMemo(() => sortFileTree(tree, sort), [tree, sort]);
   const searching = query.trim() !== '';
   const totalSize = visible.reduce((sum, file) => sum + file.size, 0);
 
@@ -245,7 +257,7 @@ export function FileListView({
         </span>
       </div>
 
-      {tree.length === 0 ? (
+      {orderedTree.length === 0 ? (
         <EmptyLibrary
           icon={<SearchX className="h-5 w-5" aria-hidden />}
           label={t('options.files.noResults', { query })}
@@ -258,21 +270,104 @@ export function FileListView({
               'border-b border-border bg-muted/50 p-3 text-xs font-medium text-muted-foreground',
             )}
           >
-            <span className="truncate">{t('options.files.name')}</span>
-            <span className="hidden sm:block">{t('options.files.size')}</span>
+            <SortHeader
+              label={t('options.files.name')}
+              sortKey="name"
+              sort={sort}
+              onSort={(key) => setSort((current) => nextFileSort(current, key))}
+            />
+            <SortHeader
+              label={t('options.files.type')}
+              sortKey="type"
+              sort={sort}
+              onSort={(key) => setSort((current) => nextFileSort(current, key))}
+              className="hidden sm:block"
+            />
+            <SortHeader
+              label={t('options.files.size')}
+              sortKey="size"
+              sort={sort}
+              onSort={(key) => setSort((current) => nextFileSort(current, key))}
+              className="hidden sm:block"
+            />
             <span className="hidden sm:block">{t('options.files.source')}</span>
-            <span className="hidden sm:block">{t('options.files.createdAt')}</span>
+            <SortHeader
+              label={t('options.files.createdAt')}
+              sortKey="createdAt"
+              sort={sort}
+              onSort={(key) => setSort((current) => nextFileSort(current, key))}
+              className="hidden sm:block"
+            />
             <span className="text-end">{t('options.files.actions')}</span>
           </div>
 
           <FileTreeContext.Provider value={handlers}>
             <div className="divide-y divide-border">
-              <FileTreeNodes nodes={tree} parentPrefix="" />
+              <FileTreeNodes nodes={orderedTree} parentPrefix="" />
             </div>
           </FileTreeContext.Provider>
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * A sortable column header.
+ *
+ * The icon is always visible, dimmed until the column is active — an
+ * interactive column must announce itself before the pointer arrives. Clicking
+ * cycles sort → reverse → default; the screen-reader name carries the direction
+ * because the arrow alone cannot.
+ */
+function SortHeader({
+  label,
+  sortKey,
+  sort,
+  onSort,
+  className,
+}: {
+  label: string;
+  sortKey: FileSortKey;
+  sort: FileSort | null;
+  onSort: (key: FileSortKey) => void;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  const direction = sort?.key === sortKey ? sort.direction : null;
+  const Icon = direction === 'asc' ? ArrowUp : direction === 'desc' ? ArrowDown : ArrowUpDown;
+  return (
+    <span className={cn('min-w-0', className)}>
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        aria-label={
+          direction
+            ? t(
+                direction === 'asc'
+                  ? 'options.files.sortAscending'
+                  : 'options.files.sortDescending',
+                { column: label },
+              )
+            : undefined
+        }
+        className={cn(
+          'group/sort inline-flex max-w-full items-center gap-1 rounded-sm transition-colors hover:text-foreground',
+          direction && 'text-foreground',
+        )}
+      >
+        <span className="truncate">{label}</span>
+        <Icon
+          className={cn(
+            'h-3 w-3 shrink-0 transition-opacity',
+            direction
+              ? 'opacity-100'
+              : 'opacity-50 group-hover/sort:opacity-100 group-focus-visible/sort:opacity-100',
+          )}
+          aria-hidden="true"
+        />
+      </button>
+    </span>
   );
 }
 
@@ -349,6 +444,7 @@ function FolderRow({ node }: { node: FolderNode }) {
           </span>
         </button>
 
+        <span className="hidden sm:block" />
         <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">
           {formatBytes(node.totalSize)}
         </span>
@@ -469,6 +565,8 @@ function FileRow({ node, parentPrefix }: { node: FileNode; parentPrefix: string 
           </div>
           {/* Narrow layout: the columns below collapse into this second line. */}
           <div className="flex min-w-0 items-center gap-1.5 ps-[2.875rem] text-xs text-muted-foreground sm:hidden">
+            <span className="shrink-0">{fileTypeLabel(file)}</span>
+            <span aria-hidden="true">·</span>
             <span className="shrink-0 tabular-nums">{formatBytes(file.size)}</span>
             <span aria-hidden="true">·</span>
             <span className="truncate">{conversationTitle ?? t('options.files.noConversation')}</span>
@@ -476,6 +574,10 @@ function FileRow({ node, parentPrefix }: { node: FileNode; parentPrefix: string 
             <span className="shrink-0 tabular-nums">{formatDate(file.createdAt)}</span>
           </div>
         </div>
+
+        <span className="hidden truncate text-xs text-muted-foreground sm:block">
+          {fileTypeLabel(file)}
+        </span>
 
         <span className="hidden text-xs tabular-nums text-muted-foreground sm:block">
           {formatBytes(file.size)}

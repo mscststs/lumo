@@ -629,6 +629,8 @@
       "size": "పరిమాణం",
       "type": "రకం",
       "createdAt": "సృష్టించబడింది",
+      "sortAscending": "{{column}} — ఆరోహణ",
+      "sortDescending": "{{column}} — అవరోహణ",
       "source": "మూలం",
       "actions": "చర్యలు",
       "preview": "ప్రివ్యూ",

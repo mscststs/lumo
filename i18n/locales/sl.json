@@ -633,6 +633,8 @@
       "size": "Velikost",
       "type": "Vrsta",
       "createdAt": "Ustvarjeno",
+      "sortAscending": "{{column}} — naraščajoče",
+      "sortDescending": "{{column}} — padajoče",
       "source": "Vir",
       "actions": "Dejanja",
       "preview": "Predogled",

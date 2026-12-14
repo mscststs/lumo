@@ -629,6 +629,8 @@
       "size": "大小",
       "type": "类型",
       "createdAt": "创建时间",
+      "sortAscending": "{{column}} — 升序",
+      "sortDescending": "{{column}} — 降序",
       "source": "来源",
       "actions": "操作",
       "preview": "预览",

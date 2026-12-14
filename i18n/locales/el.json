@@ -629,6 +629,8 @@
       "size": "Μέγεθος",
       "type": "Τύπος",
       "createdAt": "Δημιουργήθηκε",
+      "sortAscending": "{{column}} — αύξουσα",
+      "sortDescending": "{{column}} — φθίνουσα",
       "source": "Πηγή",
       "actions": "Ενέργειες",
       "preview": "Προεπισκόπηση",

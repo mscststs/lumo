@@ -629,6 +629,8 @@
       "size": "ขนาด",
       "type": "ประเภท",
       "createdAt": "สร้างเมื่อ",
+      "sortAscending": "{{column}} — น้อยไปมาก",
+      "sortDescending": "{{column}} — มากไปน้อย",
       "source": "แหล่งที่มา",
       "actions": "การดำเนินการ",
       "preview": "ตัวอย่าง",

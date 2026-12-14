@@ -633,6 +633,8 @@
       "size": "Veľkosť",
       "type": "Typ",
       "createdAt": "Vytvorené",
+      "sortAscending": "{{column}} — vzostupne",
+      "sortDescending": "{{column}} — zostupne",
       "source": "Zdroj",
       "actions": "Akcie",
       "preview": "Náhľad",

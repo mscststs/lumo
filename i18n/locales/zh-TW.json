@@ -629,6 +629,8 @@
       "size": "大小",
       "type": "類型",
       "createdAt": "建立時間",
+      "sortAscending": "{{column}} — 遞增",
+      "sortDescending": "{{column}} — 遞減",
       "source": "來源",
       "actions": "操作",
       "preview": "預覽",

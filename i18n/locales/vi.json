@@ -629,6 +629,8 @@
       "size": "Kích thước",
       "type": "Loại",
       "createdAt": "Đã tạo",
+      "sortAscending": "{{column}} — tăng dần",
+      "sortDescending": "{{column}} — giảm dần",
       "source": "Nguồn",
       "actions": "Thao tác",
       "preview": "Xem trước",

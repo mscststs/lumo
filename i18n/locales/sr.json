@@ -631,6 +631,8 @@
       "size": "Величина",
       "type": "Тип",
       "createdAt": "Направљено",
+      "sortAscending": "{{column}} — растуће",
+      "sortDescending": "{{column}} — опадајуће",
       "source": "Извор",
       "actions": "Радње",
       "preview": "Преглед",

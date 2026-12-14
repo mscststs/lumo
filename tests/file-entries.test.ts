@@ -10,7 +10,14 @@
  * is where capabilities are managed.
  */
 import { describe, expect, it } from 'vitest';
-import { buildFileTree, filterFiles, type FileTreeNode } from '@/lib/conversation/file-entries';
+import {
+  buildFileTree,
+  fileTypeLabel,
+  filterFiles,
+  nextFileSort,
+  sortFileTree,
+  type FileTreeNode,
+} from '@/lib/conversation/file-entries';
 import type { FileMetadata } from '@/lib/files/storage';
 
 function meta(name: string, overrides: Partial<FileMetadata> = {}): FileMetadata {
@@ -150,6 +157,89 @@ describe('buildFileTree', () => {
       'new.md',
       'old.md',
     ]);
+  });
+});
+
+describe('fileTypeLabel', () => {
+  it('reads the extension in upper case and falls back to the MIME subtype', () => {
+    expect(fileTypeLabel(meta('notes/report.md'))).toBe('MD');
+    expect(fileTypeLabel(meta('photo.jpeg'))).toBe('JPEG');
+    expect(fileTypeLabel(meta('README', { mimeType: 'text/plain' }))).toBe('PLAIN');
+  });
+});
+
+describe('sortFileTree', () => {
+  const files = [
+    meta('zeta.md', { size: 10, createdAt: 1 }),
+    meta('alpha.md', { size: 30, createdAt: 2 }),
+    meta('mid.md', { size: 20, createdAt: 3 }),
+    meta('docs/big.md', { size: 500, createdAt: 4 }),
+    meta('docs/small.md', { size: 1, createdAt: 5 }),
+    meta('skills/s1/SKILL.md', { size: 5, createdAt: 6 }),
+  ];
+
+  const names = (nodes: FileTreeNode[], parentPrefix = ''): unknown[] =>
+    nodes.map((node) =>
+      node.type === 'folder'
+        ? [node.name, names(node.children, node.prefix)]
+        : node.file.name.slice(parentPrefix.length),
+    );
+
+  it('orders files by the chosen column and direction', () => {
+    const tree = buildFileTree(files);
+
+    expect(names(sortFileTree(tree, { key: 'size', direction: 'desc' }))).toEqual([
+      ['docs', ['big.md', 'small.md']],
+      ['skills', [['s1', ['SKILL.md']]]],
+      'alpha.md',
+      'mid.md',
+      'zeta.md',
+    ]);
+
+    expect(names(sortFileTree(tree, { key: 'createdAt', direction: 'asc' }))).toEqual([
+      ['docs', ['big.md', 'small.md']],
+      ['skills', [['s1', ['SKILL.md']]]],
+      'zeta.md',
+      'alpha.md',
+      'mid.md',
+    ]);
+  });
+
+  it('keeps folders grouped above files and the system folder last at the root', () => {
+    const tree = buildFileTree(files);
+    const ordered = sortFileTree(tree, { key: 'name', direction: 'desc' });
+
+    expect(names(ordered)).toEqual([
+      ['docs', ['small.md', 'big.md']],
+      ['skills', [['s1', ['SKILL.md']]]],
+      'zeta.md',
+      'mid.md',
+      'alpha.md',
+    ]);
+  });
+
+  it('leaves the default order untouched when no sort is active', () => {
+    const tree = buildFileTree(files);
+    expect(sortFileTree(tree, null)).toBe(tree);
+  });
+});
+
+describe('nextFileSort', () => {
+  it("cycles a column through its first direction, the reverse, then the default", () => {
+    const first = nextFileSort(null, 'name');
+    expect(first).toEqual({ key: 'name', direction: 'asc' });
+
+    const reversed = nextFileSort(first, 'name');
+    expect(reversed).toEqual({ key: 'name', direction: 'desc' });
+
+    expect(nextFileSort(reversed, 'name')).toBeNull();
+  });
+
+  it('starts a new column at its own natural direction', () => {
+    // Dates and sizes are most useful largest/newest first; names A→Z.
+    const active = { key: 'name', direction: 'desc' } as const;
+    expect(nextFileSort(active, 'createdAt')).toEqual({ key: 'createdAt', direction: 'desc' });
+    expect(nextFileSort(active, 'size')).toEqual({ key: 'size', direction: 'desc' });
   });
 });
 

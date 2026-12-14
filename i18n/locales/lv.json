@@ -631,6 +631,8 @@
       "size": "Izmērs",
       "type": "Tips",
       "createdAt": "Izveidots",
+      "sortAscending": "{{column}} — augošā secībā",
+      "sortDescending": "{{column}} — dilstošā secībā",
       "source": "Avots",
       "actions": "Darbības",
       "preview": "Priekšskatījums",

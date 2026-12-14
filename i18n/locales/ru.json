@@ -633,6 +633,8 @@
       "size": "Размер",
       "type": "Тип",
       "createdAt": "Создан",
+      "sortAscending": "{{column}} — по возрастанию",
+      "sortDescending": "{{column}} — по убыванию",
       "source": "Источник",
       "actions": "Действия",
       "preview": "Просмотр",

@@ -633,6 +633,8 @@
       "size": "Velikost",
       "type": "Typ",
       "createdAt": "Vytvořeno",
+      "sortAscending": "{{column}} — vzestupně",
+      "sortDescending": "{{column}} — sestupně",
       "source": "Zdroj",
       "actions": "Akce",
       "preview": "Náhled",

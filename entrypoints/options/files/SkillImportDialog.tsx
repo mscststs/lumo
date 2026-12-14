@@ -84,9 +84,9 @@ export function SkillImportDialog({
     <Dialog open={inspection !== null} onOpenChange={(open) => !open && onCancel()}>
       {/* Wider than the default form dialog (max-w-md): these are cards, not
           fields, and each one carries a name, a trigger, a description and a
-          metadata line. `max-w-2xl` matches the width of the page behind it, so
+          metadata line. `max-w-3xl` matches the width of the page behind it, so
           the list reads at the same measure as the Skills view. */}
-      <DialogContent className="max-w-2xl" aria-describedby={undefined}>
+      <DialogContent className="max-w-3xl" aria-describedby={undefined}>
         <DialogHeader>
           <DialogTitle>{t('skills.review.title')}</DialogTitle>
           <DialogDescription>

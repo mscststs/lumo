@@ -629,6 +629,8 @@
       "size": "Size",
       "type": "Type",
       "createdAt": "Created",
+      "sortAscending": "{{column}} — ascending",
+      "sortDescending": "{{column}} — descending",
       "source": "Source",
       "actions": "Actions",
       "preview": "Preview",

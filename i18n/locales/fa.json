@@ -629,6 +629,8 @@
       "size": "اندازه",
       "type": "نوع",
       "createdAt": "ایجادشده",
+      "sortAscending": "{{column}} — صعودی",
+      "sortDescending": "{{column}} — نزولی",
       "source": "منبع",
       "actions": "اقدامات",
       "preview": "پیش‌نمایش",

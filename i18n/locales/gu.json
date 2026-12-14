@@ -629,6 +629,8 @@
       "size": "કદ",
       "type": "પ્રકાર",
       "createdAt": "બનાવેલી",
+      "sortAscending": "{{column}} — ચઢતા ક્રમમાં",
+      "sortDescending": "{{column}} — ઉતરતા ક્રમમાં",
       "source": "સ્રોત",
       "actions": "ક્રિયાઓ",
       "preview": "પૂર્વદર્શન",

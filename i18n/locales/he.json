@@ -631,6 +631,8 @@
       "size": "גודל",
       "type": "סוג",
       "createdAt": "נוצר",
+      "sortAscending": "{{column}} — עולה",
+      "sortDescending": "{{column}} — יורד",
       "source": "מקור",
       "actions": "פעולות",
       "preview": "תצוגה מקדימה",

@@ -637,6 +637,8 @@
       "size": "الحجم",
       "type": "النوع",
       "createdAt": "تاريخ الإنشاء",
+      "sortAscending": "{{column}} — تصاعدي",
+      "sortDescending": "{{column}} — تنازلي",
       "source": "المصدر",
       "actions": "الإجراءات",
       "preview": "معاينة",

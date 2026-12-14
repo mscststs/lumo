@@ -629,6 +629,8 @@
       "size": "அளவு",
       "type": "வகை",
       "createdAt": "உருவாக்கப்பட்டது",
+      "sortAscending": "{{column}} — ஏறுவரிசை",
+      "sortDescending": "{{column}} — இறங்குவரிசை",
       "source": "மூலம்",
       "actions": "செயல்கள்",
       "preview": "முன்னோட்டம்",

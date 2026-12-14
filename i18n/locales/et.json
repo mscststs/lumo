@@ -629,6 +629,8 @@
       "size": "Suurus",
       "type": "Tüüp",
       "createdAt": "Loodud",
+      "sortAscending": "{{column}} — kasvav",
+      "sortDescending": "{{column}} — kahanev",
       "source": "Allikas",
       "actions": "Toimingud",
       "preview": "Eelvaade",

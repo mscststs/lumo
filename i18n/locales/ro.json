@@ -631,6 +631,8 @@
       "size": "Dimensiune",
       "type": "Tip",
       "createdAt": "Creat",
+      "sortAscending": "{{column}} — crescător",
+      "sortDescending": "{{column}} — descrescător",
       "source": "Sursă",
       "actions": "Acțiuni",
       "preview": "Previzualizare",

@@ -629,6 +629,8 @@
       "size": "크기",
       "type": "유형",
       "createdAt": "생성일",
+      "sortAscending": "{{column}} — 오름차순",
+      "sortDescending": "{{column}} — 내림차순",
       "source": "소스",
       "actions": "작업",
       "preview": "미리보기",

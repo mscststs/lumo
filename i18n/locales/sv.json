@@ -629,6 +629,8 @@
       "size": "Storlek",
       "type": "Typ",
       "createdAt": "Skapad",
+      "sortAscending": "{{column}} — stigande",
+      "sortDescending": "{{column}} — fallande",
       "source": "Källa",
       "actions": "Åtgärder",
       "preview": "Förhandsgranska",

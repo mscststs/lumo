@@ -631,6 +631,8 @@
       "size": "Veličina",
       "type": "Vrsta",
       "createdAt": "Stvoreno",
+      "sortAscending": "{{column}} — uzlazno",
+      "sortDescending": "{{column}} — silazno",
       "source": "Izvor",
       "actions": "Radnje",
       "preview": "Pregled",
