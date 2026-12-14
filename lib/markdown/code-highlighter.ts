@@ -128,6 +128,22 @@ function themeName(input: ThemeInput, fallback: string): string {
 /** Upper bound on remembered results; see `remember`. */
 const CACHE_LIMIT = 200;
 
+/**
+ * Yield to the browser between code blocks.
+ *
+ * The first render of a long answer can contain a hundred-plus code blocks
+ * (the "generate a game" chain of thought has 179), and tokenizing all of them
+ * back to back was measured as one ~2.2 s main-thread task — enough to freeze
+ * the side panel while a *history* message is opened. Running one block per
+ * task lets input, scroll and paint in between, so highlighting arrives
+ * progressively instead of in one block of unresponsiveness.
+ */
+function yieldToMain(): Promise<void> {
+  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
+  if (scheduler?.yield) return scheduler.yield();
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
 /** Cache key mirrors streamdown's own plugin: language, themes and code shape. */
 function cacheKey(language: string, themes: [string, string], code: string): string {
   const head = code.slice(0, 100);
@@ -142,6 +158,11 @@ export function createCodeHighlighterPlugin(
   const pending = new Map<string, Set<(result: HighlightResult) => void>>();
   const loading = new Map<LanguageId, Promise<void>>();
   let highlighter: Promise<HighlighterCore> | null = null;
+  // One code block per task: a queue rather than a fan-out of promises, so a
+  // page of 179 blocks is sliced across frames instead of blocking one.
+  const jobs = new Map<string, { language: LanguageId | null; code: string; pair: [string, string] }>();
+  const queue: string[] = [];
+  let draining = false;
 
   const getHighlighter = (): Promise<HighlighterCore> => {
     highlighter ??= createHighlighterCore({
@@ -207,6 +228,37 @@ export function createCodeHighlighterPlugin(
     for (const callback of callbacks ?? []) callback(result);
   };
 
+  const drain = async (): Promise<void> => {
+    try {
+      while (queue.length > 0) {
+        const key = queue.shift();
+        if (key === undefined) break;
+        const job = jobs.get(key);
+        if (!job) continue;
+        // Keep the job registered until `deliver` has cached the result: a
+        // request for the same code arriving during the await finds either the
+        // job (joins its callback set) or the cache, never a second job.
+        try {
+          await deliver(key, job.language, job.code, job.pair);
+        } catch (error: unknown) {
+          pending.delete(key);
+          console.error('[Lumo] Code highlighting failed:', error);
+        } finally {
+          jobs.delete(key);
+        }
+        // Yield even after the last job so its state update gets a frame.
+        await yieldToMain();
+      }
+    } finally {
+      draining = false;
+      // A job enqueued while the loop was unwinding must not be stranded.
+      if (queue.length > 0) {
+        draining = true;
+        void drain();
+      }
+    }
+  };
+
   return {
     name: 'shiki',
     type: 'code-highlighter',
@@ -236,10 +288,15 @@ export function createCodeHighlighterPlugin(
 
       // Streamdown renders once synchronously and again from the callback; the
       // load itself must not be awaited here or the code block freezes the tree.
-      void deliver(key, language, options.code, pair).catch((error: unknown) => {
-        pending.delete(key);
-        console.error('[Lumo] Code highlighting failed:', error);
-      });
+      // The job is queued and drained one block per task — see `yieldToMain`.
+      if (!jobs.has(key)) {
+        jobs.set(key, { language, code: options.code, pair });
+        queue.push(key);
+      }
+      if (!draining) {
+        draining = true;
+        void drain();
+      }
       return null;
     },
   };

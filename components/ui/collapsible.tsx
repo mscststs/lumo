@@ -94,12 +94,32 @@ export function CollapsibleTrigger({
   );
 }
 
+interface CollapsibleContentProps extends React.HTMLAttributes<HTMLDivElement> {
+  /**
+   * Animate height from 0 to auto. Set to `false` for content that grows while
+   * open (a streaming reasoning block): an `auto` height transition on a box
+   * that changes every frame keeps measuring layout for no visible motion.
+   * The unmount-on-close behaviour is the same either way.
+   */
+  animated?: boolean;
+}
+
 export function CollapsibleContent({
   className,
   children,
+  animated = true,
   ...props
-}: React.HTMLAttributes<HTMLDivElement>) {
+}: CollapsibleContentProps) {
   const { open, contentId } = useCollapsible('CollapsibleContent');
+
+  if (!animated) {
+    if (!open) return null;
+    return (
+      <div id={contentId} className={cn(className)} {...props}>
+        {children}
+      </div>
+    );
+  }
 
   return (
     <AnimatePresence initial={false}>

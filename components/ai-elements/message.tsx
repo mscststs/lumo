@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Streamdown, type MathPlugin } from 'streamdown';
 import { cjk } from '@streamdown/cjk';
 import { code } from '@/lib/markdown/code-highlighter';
+import { useStreamedMarkdown } from '@/lib/hooks/use-streamed-markdown';
 import { cn } from '@/lib/shared/utils';
 import {
   Tooltip,
@@ -77,10 +78,11 @@ const STREAMDOWN_BASE_PLUGINS = { code, cjk };
  * plugin is normally ready before the model produces one, so math never flashes
  * as raw `$…$`; the 4 s timeout only matters on a panel that stays busy.
  *
- * `MessageResponse` still only *uses* it when the markdown contains a `$`, which
- * is what `remark-math` reacts to. That keeps the `plugins` identity stable for
- * ordinary messages: streamdown re-parses whenever it changes, and re-parsing
- * every message in a long conversation is the cost this avoids.
+ * `MessageResponse` still only *uses* it when the markdown contains real math
+ * delimiters, not every `$` — a template string or a shell snippet must not pull
+ * the whole message through `remark-math`. That keeps the `plugins` identity
+ * stable for ordinary messages: streamdown re-parses whenever it changes, and
+ * re-parsing every message in a long conversation is the cost this avoids.
  */
 function useLazyMathPlugin(): MathPlugin | null {
   const [math, setMath] = React.useState<MathPlugin | null>(null);
@@ -111,6 +113,41 @@ function useLazyMathPlugin(): MathPlugin | null {
 
 const STREAMDOWN_ANIMATE_OPTIONS = { animation: "fadeIn" as const, duration: 80, stagger: 20, sep: "word" as const };
 
+type StreamdownPlugins = React.ComponentProps<typeof Streamdown>['plugins'];
+
+/** Cjk alone: the tail of a long streamed text is limited to characters, not colored. */
+const STREAMDOWN_CJK_ONLY_PLUGINS: StreamdownPlugins = { cjk };
+
+/**
+ * Real formula delimiters only. `${x}` in code and a bare price in prose are
+ * both `$` to `String.includes`, but neither is math — and each false positive
+ * costs every frame a trip through `remark-math`.
+ */
+const MATH_SYNTAX = /\$\$|\$(?!\{)[^$\n]+\$/;
+
+/**
+ * One chunk of a finished Markdown prefix.
+ *
+ * Static mode skips the streaming patch (`remend`) and block splitter, and the
+ * memo means the chunk is parsed exactly once: its content never changes, so
+ * React never even calls this component again while the tail keeps streaming.
+ */
+const FrozenChunk = React.memo(function FrozenChunk({
+  content,
+  plugins,
+}: {
+  content: string;
+  plugins: StreamdownPlugins;
+}) {
+  return (
+    <div className="sd-md-chunk sd-md-frozen">
+      <Streamdown mode="static" plugins={plugins} isAnimating={false}>
+        {content}
+      </Streamdown>
+    </div>
+  );
+});
+
 interface MessageResponseProps extends React.HTMLAttributes<HTMLDivElement> {
   children: string;
   isStreaming?: boolean;
@@ -122,18 +159,48 @@ export const MessageResponse = React.memo(function MessageResponse({
   className,
   ...props
 }: MessageResponseProps) {
-  const needsMath = children.includes('$');
+  const { text, frozen, tail, longForm } = useStreamedMarkdown(children, isStreaming);
+  const needsMath = MATH_SYNTAX.test(text);
   const math = useLazyMathPlugin();
   const plugins = React.useMemo(
     () => (needsMath && math ? { ...STREAMDOWN_BASE_PLUGINS, math } : STREAMDOWN_BASE_PLUGINS),
     [needsMath, math],
   );
+  const tailPlugins = React.useMemo<StreamdownPlugins>(
+    () => (needsMath && math ? { cjk, math } : STREAMDOWN_CJK_ONLY_PLUGINS),
+    [needsMath, math],
+  );
+
+  // Past the chunk threshold the message is in its long-form path: no
+  // per-word fade spans (each word becomes its own animated <span>), and the
+  // streaming tail renders code as plain text — shiki re-highlighting the whole
+  // last code block on every frame is the single most expensive thing here.
+  const shortStream = isStreaming && !longForm;
 
   return (
     <div className={cn('sd-message-response break-words overflow-hidden', className)} {...props}>
-      <Streamdown animated={STREAMDOWN_ANIMATE_OPTIONS} plugins={plugins} isAnimating={isStreaming}>
-        {children}
-      </Streamdown>
+      {frozen.map((chunk, index) => (
+        // The index suffix keeps two identical chunks (same content hash) from
+        // colliding on the React key; chunks only ever append, so the index of
+        // a frozen chunk never changes while the message streams.
+        <FrozenChunk key={`${chunk.key}:${index}`} content={chunk.content} plugins={plugins} />
+      ))}
+      {tail.length > 0 && (
+        <div key="tail" className="sd-md-chunk">
+          {/* The tail keeps streaming mode even once settled: `remend` repairs
+              a message that was interrupted mid-construct (`**bold`, an open
+              link) exactly as before, and it only ever sees the bounded tail.
+              Frozen chunks are complete blocks and use static mode above. */}
+          <Streamdown
+            mode="streaming"
+            animated={shortStream ? STREAMDOWN_ANIMATE_OPTIONS : undefined}
+            plugins={longForm && isStreaming ? tailPlugins : plugins}
+            isAnimating={shortStream}
+          >
+            {tail}
+          </Streamdown>
+        </div>
+      )}
     </div>
   );
 });

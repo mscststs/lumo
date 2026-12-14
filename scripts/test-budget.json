@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 48851,
-    "files": 256,
-    "cases": 2574
+    "lines": 49144,
+    "files": 258,
+    "cases": 2589
   },
   "files": {
     "about-page.test.tsx": {
@@ -400,6 +400,10 @@
     "markdown-frontmatter.test.ts": {
       "lines": 58,
       "cases": 4
+    },
+    "markdown-incremental-chunks.test.ts": {
+      "lines": 173,
+      "cases": 10
     },
     "max-output-tokens.test.ts": {
       "lines": 57,
@@ -876,6 +880,10 @@
     "storage-usage.test.ts": {
       "lines": 150,
       "cases": 7
+    },
+    "stream-coalescing.test.tsx": {
+      "lines": 120,
+      "cases": 5
     },
     "stream-error-surfacing.test.ts": {
       "lines": 106,

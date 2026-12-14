@@ -449,22 +449,46 @@
 /* ─── Streamdown sidebar-optimized overrides ─────────────────────────────── */
 
 @layer components {
-  /* Root spacing: tighter for sidebar */
-  .sd-message-response > div {
+  /* Root spacing: tighter for sidebar. A long streamed message is split into
+     chunks (`.sd-md-chunk`) so a finished prefix never re-parses; the spacing
+     rules therefore sit one level below each chunk's own Streamdown root. The
+     direct-child form is kept for surfaces that mount Streamdown directly
+     inside `.sd-message-response` (the preview's Markdown pane). */
+  .sd-message-response > div,
+  .sd-message-response .sd-md-chunk > div {
     --tw-space-y-reverse: 0;
     gap: 0;
   }
 
-  .sd-message-response > div > * + * {
+  .sd-message-response > div > * + *,
+  .sd-message-response .sd-md-chunk > div > * + * {
     margin-top: 0.5rem;
   }
 
-  .sd-message-response > div > *:first-child {
+  .sd-message-response > div > *:first-child,
+  .sd-message-response .sd-md-chunk > div > *:first-child {
     margin-top: 0;
   }
 
-  .sd-message-response > div > *:last-child {
+  .sd-message-response > div > *:last-child,
+  .sd-message-response .sd-md-chunk > div > *:last-child {
     margin-bottom: 0;
+  }
+
+  /* The chunk seam keeps the same beat as two blocks inside one Streamdown
+     root (`space-y-4` = 1rem, the later of two collapsing margins). */
+  .sd-message-response .sd-md-chunk + .sd-md-chunk {
+    margin-top: 1rem;
+  }
+
+  /* Layout isolation only. `content-visibility: auto` was measured here and
+     rejected: a frozen chunk is 8-24 KB of heterogeneous Markdown, so its
+     placeholder height is off by tens of thousands of pixels until it is
+     scrolled into range. That breaks `scrollHeight` for the transcript's scroll
+     controllers (stick-to-bottom, anchored spacer) and makes the view jump as
+     chunks are measured on the way up. */
+  .sd-message-response .sd-md-frozen {
+    contain: layout style;
   }
 
   /* Paragraphs: compact base text */

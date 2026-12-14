@@ -104,8 +104,11 @@ export function Reasoning({
         </span>
       </CollapsibleTrigger>
 
-      <CollapsibleContent className="border-t border-border/60 px-2 py-1.5">
-        <div className="text-muted-foreground">
+      <CollapsibleContent animated={false} className="border-t border-border/60 px-2 py-1.5">
+        {/* `contain` keeps a chain of thought that grows every frame from
+            invalidating layout outside this block, and the collapsed case
+            already unmounts the content above. */}
+        <div className="text-muted-foreground [contain:layout_style]">
           <MessageResponse isStreaming={isStreaming}>{text}</MessageResponse>
         </div>
       </CollapsibleContent>
