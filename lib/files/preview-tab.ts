@@ -6,6 +6,8 @@
  * page previews behave identically.
  */
 
+import { fileStorage } from '@/lib/files/storage';
+
 interface FilePreviewTabResult {
   url: string;
   tab: chrome.tabs.Tab;
@@ -58,6 +60,33 @@ async function openPreviewTab(url: string): Promise<FilePreviewTabResult> {
 
   const created = await chrome.tabs.create({ url, active: true });
   return { url, tab: created, reused: false };
+}
+
+/**
+ * Scratch path an HTML message attachment is previewed from.
+ *
+ * Attachments are message content, not library documents, and the preview page
+ * reads a path. The path is derived from the attachment id so repeated preview
+ * clicks reuse one tab (the tab URL is the path) instead of piling up copies,
+ * and it lives under `tmp/`, which is hidden from the library, mentions and
+ * backups and is pruned by the scratch retention pass.
+ */
+export function attachmentPreviewPath(id: string): string {
+  const safe = id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'attachment';
+  return `tmp/attachment-preview-${safe}.html`;
+}
+
+/**
+ * Render an HTML attachment from a transcript in the preview tab.
+ *
+ * The transcript itself only ever shows the source: HTML rendered inline in a
+ * privileged extension document is untrusted DOM with access to the panel's
+ * layout. The preview tab renders it inside the manifest sandbox page instead.
+ */
+export async function openHtmlAttachmentPreview(id: string, content: string): Promise<FilePreviewTabResult> {
+  const name = attachmentPreviewPath(id);
+  await fileStorage.writeFile(name, content, { mimeType: 'text/html' });
+  return openFilePreview(name);
 }
 
 export async function openFilePreview(name: string): Promise<FilePreviewTabResult> {

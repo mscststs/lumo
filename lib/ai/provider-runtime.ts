@@ -21,6 +21,7 @@ import {
   resolveReasoningEffort,
   type UnifiedReasoningEffort,
 } from '@/lib/ai/reasoning-effort';
+import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
 
 /**
  * A model plus the provider-specific request options it needs.
@@ -52,6 +53,14 @@ interface ResolvedModel {
    */
   reasoning?: UnifiedReasoningEffort;
   /**
+   * The model's declared output budget, already normalized.
+   *
+   * Carried here so every request to a model — the turn, a compaction summary,
+   * OCR — reads it from one place instead of each call site remembering to copy
+   * it off `ModelConfig`.
+   */
+  maxOutputTokens?: number;
+  /**
    * Whether thinking has to be recovered from raw provider chunks.
    *
    * True for the Chat-Completions shape: `@ai-sdk/openai`'s parser drops
@@ -61,6 +70,44 @@ interface ResolvedModel {
    * Google, the Responses API).
    */
   rawReasoning?: boolean;
+}
+
+/**
+ * The SDK-facing request options for a resolved model.
+ *
+ * Every request to a model starts with these keys and nothing else: provider
+ * options (Responses `store: false`, Gemini thought summaries), the unified
+ * reasoning level and the declared output budget. Spread it —
+ * `generateText({ ...modelRequest(resolved), system, prompt })` — so a call
+ * site cannot forget one field; OCR used to read only `model` and silently
+ * dropped `store: false`, which made the provider keep the user's image.
+ *
+ * `rawReasoning` is ours, not the SDK's, so it stays on the resolved model.
+ */
+export interface ModelRequest {
+  model: LanguageModel;
+  providerOptions?: ProviderMetadata;
+  /**
+   * Unified reasoning level for the request. Omitted when absent, which is what
+   * a model left on the provider default resolves to — and also what a level
+   * only some providers can spell resolves to; that one travels in
+   * `providerOptions` instead.
+   */
+  reasoning?: UnifiedReasoningEffort;
+  /**
+   * Per-response output budget, sent as `max_output_tokens`. Absent leaves the
+   * field off the request so the provider's default applies.
+   */
+  maxOutputTokens?: number;
+}
+
+export function modelRequest({ model, providerOptions, reasoning, maxOutputTokens }: ResolvedModel): ModelRequest {
+  return {
+    model,
+    ...(providerOptions ? { providerOptions } : {}),
+    ...(reasoning ? { reasoning } : {}),
+    ...(maxOutputTokens !== undefined ? { maxOutputTokens } : {}),
+  };
 }
 
 /**
@@ -90,6 +137,8 @@ export async function createProvider(
   const type = normalizeProviderType(provider.type);
   const effort = resolveReasoningEffort(model.reasoningEffort);
   const reasoning = effort ? { reasoning: effort } : {};
+  const maxOutputTokens = normalizeMaxOutputTokens(model.maxOutputTokens);
+  const budget = maxOutputTokens !== undefined ? { maxOutputTokens } : {};
   const baseUrl = resolveBaseUrl(provider);
   // Vendor extras are attached here rather than at each call site: every wire
   // protocol OpenCode serves needs the same two headers, and forgetting one on
@@ -106,6 +155,7 @@ export async function createProvider(
     return {
       model: anthropic(model.modelId),
       ...reasoning,
+      ...budget,
     };
   }
 
@@ -131,6 +181,7 @@ export async function createProvider(
         ? { providerOptions: { google: { thinkingConfig: { includeThoughts: true } } } }
         : {}),
       ...reasoning,
+      ...budget,
     };
   }
 
@@ -148,6 +199,7 @@ export async function createProvider(
       providerOptions: {
         openai: { store: false },
       },
+      ...budget,
     };
   }
 
@@ -163,5 +215,6 @@ export async function createProvider(
     model: openai.chat(model.modelId),
     rawReasoning: true,
     ...reasoning,
+    ...budget,
   };
 }

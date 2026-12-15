@@ -6,14 +6,14 @@
  * types are not entangled with the caller's compaction policy.
  */
 
-import { streamText, readUIMessageStream, isStepCount, convertToModelMessages, type LanguageModel, type ModelMessage, type ProviderMetadata, type ToolSet, type UIMessage } from 'ai';
+import { streamText, readUIMessageStream, isStepCount, convertToModelMessages, type ModelMessage, type ToolSet, type UIMessage } from 'ai';
 import type { ChatMessagePart, QueuedUserInput, TokenUsageStats, TokenUsageStep } from '@/types';
 import type { StepCompactionRequest, StepCompactionResult } from './compaction-summary';
 import { exceedsBudget } from '@/lib/ai/compaction';
 import type { CompactionEvent } from '@/lib/ai/compaction';
 import { estimateCharsToTokens, measureModelMessagesChars } from '@/lib/prompt/size';
 import { compactWireMessages, type WireCompactionConfig } from '@/lib/ai/wire-compaction';
-import { type UnifiedReasoningEffort } from '@/lib/ai/reasoning-effort';
+import { modelRequest, type ModelRequest } from '@/lib/ai/provider-runtime';
 import { toError } from '@/lib/ai/provider-error';
 import { repairToolCall } from '@/lib/ai/tool-call-repair';
 import { buildUserParts } from '@/lib/conversation/user-message';
@@ -46,16 +46,7 @@ export type StopReason =
   /** The user hit stop, or the panel was torn down mid-stream. */
   | 'aborted';
 
-export interface RunAgentLoopOptions {
-  model: LanguageModel;
-  providerOptions?: ProviderMetadata;
-  /**
-   * Unified reasoning level for every step of this run. Omitted from the request
-   * when absent, which is what a model left on the provider default resolves to,
-   * and also what a level only its own provider can spell resolves to — that one
-   * travels in `providerOptions` instead.
-   */
-  reasoning?: UnifiedReasoningEffort;
+export interface RunAgentLoopOptions extends ModelRequest {
   /**
    * Recover thinking from raw provider chunks (see `lib/gateway-reasoning.ts`).
    *
@@ -81,11 +72,6 @@ export interface RunAgentLoopOptions {
   initialParts?: ChatMessagePart[];
   /** Cap on iterations. `0` (the default) means no cap. See `lib/max-steps.ts`. */
   maxSteps?: number;
-  /**
-   * Per-response output budget, sent as `max_output_tokens`. Absent leaves the
-   * field off the request so the provider's default applies.
-   */
-  maxOutputTokens?: number;
   /**
    * Tool declarations used only to convert stored history (never advertised to
    * the model). Defaults to the full descriptor catalogue: the shell advertises
@@ -198,6 +184,9 @@ export async function runAgentLoop({
   pullQueuedInput,
   onInputInjected,
 }: RunAgentLoopOptions): Promise<AgentLoopResult> {
+  // One request shape for every model call of this run — the stream below and
+  // each in-memory fold — assembled by the same helper the other call sites use.
+  const request: ModelRequest = modelRequest({ model, providerOptions, reasoning, maxOutputTokens });
   const hasTools = Object.keys(tools).length > 0;
   const trimmedSystem = system?.trim();
   let modelMessages = messages;
@@ -262,18 +251,10 @@ export async function runAgentLoop({
     // denominator of the step's speed, not beside it.
     const timing = new StepTimingRecorder(step, onMetrics);
     const result = streamText({
-      model,
+      ...request,
       messages: modelMessages,
       abortSignal: signal,
       ...(trimmedSystem ? { system: trimmedSystem } : {}),
-      ...(providerOptions ? { providerOptions } : {}),
-      // Spread, so a default-configured model leaves the key off the call object
-      // entirely. The SDK ignores an explicit `undefined` too, but keeping it
-      // absent is what makes "provider default" verifiable from the request.
-      ...(reasoning ? { reasoning } : {}),
-      // Spread, so an unset model keeps `max_output_tokens` out of the body and
-      // the provider's default applies (see `ModelConfig.maxOutputTokens`).
-      ...(maxOutputTokens !== undefined ? { maxOutputTokens } : {}),
       // A single step per iteration — this loop drives continuation so it can
       // strip/inject images between steps.
       //
@@ -476,10 +457,7 @@ export async function runAgentLoop({
       if (!foldedDurably) {
         const compacted = await compactWireMessages({
           messages: modelMessages,
-          model,
-          providerOptions,
-          reasoning,
-          maxOutputTokens,
+          request,
           signal,
           config: { ...compaction, priorSummary, summaryMessageCount },
           anchorTokens: stepInputTokens + stepOutputTokens,

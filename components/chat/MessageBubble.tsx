@@ -1,10 +1,11 @@
 import { memo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'motion/react';
-import { Copy, FileText, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, Globe, CircleSlash, Trash2, RefreshCw, Sparkles } from 'lucide-react';
+import { Copy, FileText, ChevronDown, ChevronUp, ChevronLeft, ChevronRight, Image as ImageIcon, Globe, CircleSlash, Trash2, RefreshCw, Sparkles, ExternalLink } from 'lucide-react';
 import { attachmentLabel } from '@/lib/conversation/attachment-display';
 import { useImageRefUrl } from '@/lib/hooks/use-image-ref-url';
 import { parseFileRef } from '@/lib/platform/file-ref';
+import { openHtmlAttachmentPreview } from '@/lib/files/preview-tab';
 import { LUMO_ATTACHMENT_MIME, LUMO_IMAGE_DRAG_MIME } from '@/lib/shared/constants';
 import { parseFileRefContent, setFileRefDragData, skillRefContent } from '@/lib/conversation/file-drag';
 import {
@@ -540,16 +541,28 @@ function TextAttachmentCard({ attachment }: { attachment: TextAttachment }) {
             className="overflow-hidden"
           >
             <div className="px-2.5 py-2 border-t border-border max-h-[200px] overflow-y-auto scrollbar-lumo">
-              {isHtml ? (
-                <div
-                  className="text-xs prose prose-sm dark:prose-invert max-w-none break-words"
-                  dangerouslySetInnerHTML={{ __html: attachment.content }}
-                />
-              ) : (
-                <pre className="text-xs whitespace-pre-wrap break-words text-foreground/80">
-                  {attachment.content}
-                </pre>
+              {isHtml && (
+                <button
+                  type="button"
+                  className="mb-1.5 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={() => {
+                    void openHtmlAttachmentPreview(attachment.id, attachment.content).catch(() => undefined);
+                  }}
+                >
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                  {t('sidebar.files.preview')}
+                </button>
               )}
+              {/*
+                The transcript shows the source, never the rendered markup.
+                An HTML attachment carries a fragment dragged out of an arbitrary
+                page, and this document is the privileged side panel: injecting
+                it would let a dropped fragment restyle or frame the panel.
+                Previewing is the preview tab's job, behind the sandbox page.
+              */}
+              <pre className="text-xs whitespace-pre-wrap break-words text-foreground/80">
+                {attachment.content}
+              </pre>
             </div>
           </motion.div>
         )}

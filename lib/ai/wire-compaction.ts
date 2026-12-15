@@ -14,12 +14,7 @@
  * composer ring uses.
  */
 
-import {
-  generateText,
-  type LanguageModel,
-  type ModelMessage,
-  type ProviderMetadata,
-} from 'ai';
+import { generateText, type ModelMessage } from 'ai';
 import {
   COMPACTION_SUMMARY_PREFIX,
   COMPACTION_SUMMARY_SUFFIX,
@@ -36,7 +31,7 @@ import {
   measureModelMessagesChars,
 } from '@/lib/prompt/size';
 import { parseFileRef } from '@/lib/platform/file-ref';
-import type { UnifiedReasoningEffort } from '@/lib/ai/reasoning-effort';
+import type { ModelRequest } from '@/lib/ai/provider-runtime';
 
 /** Thresholds and continuity state for one in-memory fold. */
 export interface WireCompactionConfig {
@@ -49,11 +44,8 @@ export interface WireCompactionConfig {
 
 interface WireCompactionInput {
   messages: ModelMessage[];
-  model: LanguageModel;
-  providerOptions?: ProviderMetadata;
-  reasoning?: UnifiedReasoningEffort;
-  /** The turn's declared output budget, applied to the summary request too. */
-  maxOutputTokens?: number;
+  /** The same request shape the turn runs with, applied to the summary call. */
+  request: ModelRequest;
   signal?: AbortSignal;
   config: WireCompactionConfig;
   /** Committed context tokens from the last completed step (includes schemas). */
@@ -263,15 +255,10 @@ async function generateWireSummary(
 
   try {
     const result = await generateText({
-      model: input.model,
+      ...input.request,
       system,
       prompt,
       abortSignal: input.signal,
-      ...(input.providerOptions ? { providerOptions: input.providerOptions } : {}),
-      ...(input.reasoning ? { reasoning: input.reasoning } : {}),
-      ...(input.maxOutputTokens !== undefined
-        ? { maxOutputTokens: input.maxOutputTokens }
-        : {}),
     });
     const summary = result.text.trim();
     if (result.finishReason !== 'length' && summary) return summary;

@@ -13,7 +13,7 @@ import type {
   QueuedUserInput,
   TokenUsageStats,
 } from '@/types';
-import { createProvider } from '@/lib/ai/provider-runtime';
+import { createProvider, modelRequest } from '@/lib/ai/provider-runtime';
 import { resolveReasoningEffort } from '@/lib/ai/reasoning-effort';
 import { toError } from '@/lib/ai/provider-error';
 import type { CompactionEvent } from '@/lib/ai/compaction';
@@ -309,14 +309,7 @@ export async function chatStream({
     // A session id the vendor can route on must be derived before the model is
     // built, because it rides the transport headers rather than the body.
     const sessionId = await resolveProviderSessionId(provider, conversationId);
-    const {
-      model: aiModel,
-      providerOptions,
-      reasoning,
-      rawReasoning,
-    } = await createProvider(provider, model, {
-      sessionId,
-    });
+    const resolved = await createProvider(provider, model, { sessionId });
 
     // One resolution of "what can this model do with an image", shared by the
     // tool surface and every projection of this turn. The placement is the
@@ -397,16 +390,13 @@ export async function chatStream({
     onRequest?.({ system: trimmedSystem, tools: Object.keys(tools) });
 
     const { parts, stoppedReason, usage } = await runAgentLoop({
-      model: aiModel,
-      providerOptions,
-      reasoning,
-      gatewayReasoning: rawReasoning,
+      ...modelRequest(resolved),
+      gatewayReasoning: resolved.rawReasoning,
       tools,
       system: trimmedSystem,
       messages: modelMessages,
       initialParts: resume?.parts,
       maxSteps,
-      maxOutputTokens: model.maxOutputTokens,
       conversionTools,
       imageContext,
       signal,

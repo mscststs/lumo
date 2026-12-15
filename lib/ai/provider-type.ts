@@ -87,7 +87,7 @@ function normalizeProviderBrand(brand: string | undefined): string | undefined {
  * Returns the same object when nothing changed, so an ordinary read does not
  * hand React a fresh identity for every row.
  */
-function normalizeModel(model: ModelConfig): ModelConfig {
+export function normalizeModel(model: ModelConfig): ModelConfig {
   let next = model;
   if (next.reasoningEffort !== undefined) {
     const reasoningEffort = normalizeReasoningEffort(next.reasoningEffort);

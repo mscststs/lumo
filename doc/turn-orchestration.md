@@ -126,9 +126,9 @@ panel (view) ── Port `lumo:turn` ──► offscreen host ── sendMessage
 | `lib/turn-host/ensure.ts` | Creates (and reuses) the single offscreen document | chrome.offscreen |
 | `lib/mcp/brokered-server.ts` | The host's stand-in for a worker-executed tool server (catalog + `getTool` by CLI name) | bridge, protocol |
 | `lib/turn-host/badge.ts` | Toolbar badge from the slots that are running and not visible | running-badge |
-| `lib/runtime-storage.ts` / `runtime-identity.ts` | Host-side stand-ins for `chrome.storage` / `chrome.identity` | bridge |
-| `lib/message-merge.ts` | The transcript the reader sees: stored rows + live reply + appended rows, pure | message types |
-| `lib/close-panel.ts`, `lib/running-badge.ts` | Persisted policy/value objects for their settings | storage schema |
+| `lib/platform/runtime-storage.ts` / `runtime-identity.ts` | Host-side stand-ins for `chrome.storage` / `chrome.identity` | bridge |
+| `lib/conversation/message-merge.ts` | The transcript the reader sees: stored rows + live reply + appended rows, pure | message types |
+| `lib/settings/close-panel.ts`, `lib/settings/running-badge.ts` | Persisted policy/value objects for their settings | storage schema |
 
 ## Data flow
 
@@ -275,7 +275,7 @@ user(1) → assistant(segment 1: complete, closed at the boundary)
 
 - **New turn lifecycle step**: add a method to `TurnRunner` and a `StreamAction`
   if it needs UI state; do not add setters to the hook.
-- **New failure policy**: extend `lib/stream-failure.ts`; the runner only
+- **New failure policy**: extend `lib/ai/stream-failure.ts`; the runner only
   dispatches the returned action.
 - **New compaction trigger**: call `compactTurn` (or the runner's compactor)
   rather than duplicating plan/summarize/apply.

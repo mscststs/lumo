@@ -557,6 +557,26 @@ rule('drag: the lift is a class toggled by drag state, not whileDrag', () => {
   assert.ok(!source.includes('zIndex'), 'Reorder.Item already drives zIndex');
 });
 
+// ---------------------------------------------------------------------------
+// Documents name paths of the current tree
+//
+// `doc/` is the status quo, and its tables name modules by path. Moves during
+// refactors left five dead paths behind: the document still read as fact.
+// ---------------------------------------------------------------------------
+
+rule('docs: every source path named in doc/ exists', () => {
+  const missing = [];
+  const files = readdirSync(join(ROOT, 'doc')).filter((name) => name.endsWith('.md'));
+  for (const name of files) {
+    const text = read(`doc/${name}`);
+    for (const match of text.matchAll(/`((?:lib|store|components|entrypoints|types)\/[A-Za-z0-9_./-]+\.(?:ts|tsx))`/g)) {
+      const rel = match[1];
+      if (!statSync(join(ROOT, rel), { throwIfNoEntry: false })) missing.push(`doc/${name}: ${rel}`);
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
 if (failures.length > 0) {
   console.error(`design contract: ${failures.length} rule(s) failed\n`);
   for (const failure of failures) console.error(`✗ ${failure.name}\n  ${failure.message}\n`);

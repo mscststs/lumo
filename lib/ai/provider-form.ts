@@ -1,13 +1,11 @@
 import type { ModelConfig, ProviderConfig, ProviderType } from '@/types';
-import { normalizeContextWindow } from '@/lib/ai/context-window';
-import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
 import {
   providerBrandById,
   providerBrandDefaultEndpoint,
   providerBrandEndpoints,
   providerEndpointOf,
 } from '@/lib/ai/provider-endpoints';
-import { providerBrandIdOf } from '@/lib/ai/provider-type';
+import { normalizeModel, providerBrandIdOf } from '@/lib/ai/provider-type';
 
 /**
  * Field-level validation for the provider and model forms.
@@ -106,19 +104,20 @@ export function normalizeProviderDraft(draft: ProviderConfig): ProviderConfig {
   };
 }
 
+/**
+ * The saved form of a model draft.
+ *
+ * Trims the free-text fields and then hands the result to the same normalizer
+ * the storage and import paths use, so a value the form writes and a value a
+ * hand-edited export carries obey one set of rules (an unusable window or
+ * output budget becomes "not declared" instead of reaching a request).
+ */
 export function normalizeModelDraft(draft: ModelConfig): ModelConfig {
-  return {
+  return normalizeModel({
     ...draft,
     modelId: draft.modelId.trim(),
     displayName: draft.displayName.trim(),
-    // An empty or unusable window is stored as absent, so "not declared" has a
-    // single representation and the ring's hide-rule cannot be bypassed by an
-    // empty string.
-    contextWindow: normalizeContextWindow(draft.contextWindow),
-    // Same single representation for "no declared limit": undefined omits
-    // `max_output_tokens`, which is what an empty form field has to mean.
-    maxOutputTokens: normalizeMaxOutputTokens(draft.maxOutputTokens),
-  };
+  });
 }
 
 export function hasErrors(errors: Record<string, string | undefined>): boolean {

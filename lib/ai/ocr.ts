@@ -10,7 +10,7 @@
  */
 
 import { generateText } from 'ai';
-import { createProvider } from '@/lib/ai/provider-runtime';
+import { createProvider, modelRequest } from '@/lib/ai/provider-runtime';
 import { resolveProviderSessionId } from '@/lib/ai/provider-type';
 import { imageHash, ocrConfigHash, getOcrCache, setOcrCache } from '@/lib/ai/ocr-cache';
 import type { OcrSettings, ProviderConfig, ModelConfig } from '@/types';
@@ -56,9 +56,9 @@ async function ocrImage(
     // OCR runs outside any conversation, so the provider session falls back to
     // one derived from the provider itself (see `resolveProviderSessionId`).
     const sessionId = await resolveProviderSessionId(provider);
-    const { model: aiModel } = await createProvider(provider, model, { sessionId });
+    const resolved = await createProvider(provider, model, { sessionId });
     const { text } = await generateText({
-      model: aiModel,
+      ...modelRequest(resolved),
       messages: [
         {
           role: 'user',
@@ -74,11 +74,6 @@ async function ocrImage(
       ],
       maxRetries: 1,
       abortSignal: signal,
-      // OCR uses the model the user configured, so it carries the same declared
-      // output budget as every other request to that model.
-      ...(model.maxOutputTokens !== undefined
-        ? { maxOutputTokens: model.maxOutputTokens }
-        : {}),
     });
 
     const result = text.trim() || '[OCR returned empty result]';

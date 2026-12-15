@@ -13,6 +13,7 @@ import { MAX_SLOT_ID, defaultOrder, type PanelLayout } from '@/lib/platform/pane
 import {
   STORAGE_FIELDS,
   EXPORTABLE_KEYS,
+  type StorageFieldDef,
   type StorageSchema,
   type StorageKey,
 } from '@/lib/platform/storage-schema';
@@ -22,22 +23,34 @@ import { storageGet, storageRemove, storageSet } from '@/lib/platform/runtime-st
 // Generic helpers driven by the schema registry
 // ---------------------------------------------------------------------------
 
-/** Read a single key from local storage, applying defaults + normalize */
-async function getField<K extends StorageKey>(key: K): Promise<StorageSchema[K]> {
-  const field = STORAGE_FIELDS[key];
-  const result = await storageGet('local', key);
-  const raw = result[key] as StorageSchema[K] | undefined;
+/**
+ * Apply a key's registered normalizer, or its default when nothing is stored.
+ *
+ * One function for every read and write path: the registry entry is the only
+ * place a key's shape and default are declared, so `get`, `set`, export and
+ * import cannot disagree about what a valid value is. Its parameter is typed by
+ * the key rather than the union of every schema value, which is what removes
+ * the four `any` casts this used to need.
+ */
+function normalizeField<K extends StorageKey>(key: K, raw: unknown): StorageSchema[K] {
+  const field = STORAGE_FIELDS[key] as StorageFieldDef<K>;
   if (raw === undefined) return field.defaultValue;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return field.normalize ? (field.normalize as any)(raw) : raw;
+  const value = raw as StorageSchema[K];
+  return field.normalize ? field.normalize(value) : value;
 }
 
-/** Write a single key to local storage */
+/** Read a single key from local storage, applying defaults + normalize */
+async function getField<K extends StorageKey>(key: K): Promise<StorageSchema[K]> {
+  const result = await storageGet('local', key);
+  return normalizeField(key, result[key]);
+}
+
+/** Write a single key to local storage, normalized like an imported value */
 async function setField<K extends StorageKey>(
   key: K,
   value: StorageSchema[K],
 ): Promise<void> {
-  await storageSet('local', { [key]: value });
+  await storageSet('local', { [key]: normalizeField(key, value) });
 }
 
 // ---------------------------------------------------------------------------
@@ -207,8 +220,7 @@ export const storage = {
     return getField('mcpSettings');
   },
   async setMcpSettings(settings: McpSettings): Promise<void> {
-    const field = STORAGE_FIELDS.mcpSettings;
-    await setField('mcpSettings', field.normalize ? field.normalize(settings) : settings);
+    await setField('mcpSettings', settings);
   },
 
   /** Learned MCP protocol era per origin. Runtime state, not exported config. */
@@ -270,13 +282,9 @@ export const storage = {
     const result = await storageGet('local', keys);
     const config: AppConfig = {};
 
+    const exportable = config as Record<string, unknown>;
     for (const key of keys) {
-      const field = STORAGE_FIELDS[key];
-      const raw = result[key];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const value = raw === undefined ? field.defaultValue : (field.normalize ? (field.normalize as any)(raw) : raw);
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (config as any)[key] = value;
+      exportable[key] = normalizeField(key, result[key]);
     }
 
     return config;
@@ -294,9 +302,7 @@ export const storage = {
       const value = (config as Record<string, unknown>)[key];
       if (value === undefined) continue;
 
-      const field = STORAGE_FIELDS[key];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      writes[key] = field.normalize ? (field.normalize as any)(value) : value;
+      writes[key] = normalizeField(key, value);
     }
 
     // Batch write for atomicity

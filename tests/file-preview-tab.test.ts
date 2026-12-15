@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { filePreviewUrl, openFilePreview } from '@/lib/files/preview-tab';
+import 'fake-indexeddb/auto';
+import { attachmentPreviewPath, filePreviewUrl, openFilePreview, openHtmlAttachmentPreview } from '@/lib/files/preview-tab';
+import { fileStorage } from '@/lib/files/storage';
+import { installChrome } from './helpers/mocks';
 
 describe('file preview tabs', () => {
   const tabsQuery = vi.fn();
@@ -93,5 +96,39 @@ describe('file preview tabs', () => {
 
     expect(results[0]).toEqual(results[1]);
     expect(tabsCreate).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HTML attachment preview', () => {
+  afterEach(async () => {
+    await fileStorage.clearFiles();
+    vi.unstubAllGlobals();
+  });
+
+  it('writes the attachment under one scratch path and opens it as html', async () => {
+    const tabsCreate = vi.fn().mockResolvedValue({ id: 1, windowId: 1 });
+    installChrome({
+      extra: {
+        tabs: {
+          query: vi.fn().mockResolvedValue([]),
+          update: vi.fn(),
+          create: tabsCreate,
+        },
+        windows: { update: vi.fn().mockResolvedValue({}) },
+      },
+    });
+    await fileStorage.clearFiles();
+
+    const html = '<b>hi</b><script>alert(1)</script>';
+    await openHtmlAttachmentPreview('att/../weird id', html);
+    await openHtmlAttachmentPreview('att/../weird id', html);
+
+    const path = attachmentPreviewPath('att/../weird id');
+    expect(path).toBe('tmp/attachment-preview-attweirdid.html');
+    expect(tabsCreate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ url: filePreviewUrl(path) }),
+    );
+    expect((await fileStorage.getMetadata(path))?.mimeType).toBe('text/html');
+    expect(await fileStorage.readFileAsText(path)).toBe(html);
   });
 });

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { Suspense, lazy, useState, useEffect, useCallback } from 'react';
 import { ThemeInit } from '@/lib/platform/theme';
 import { AppDirection } from '@/components/direction-provider';
 import { FontSizeInit } from '@/lib/platform/font-size';
@@ -11,10 +11,18 @@ import { OcrSettingsPage } from './OcrSettings';
 import { SystemPromptSettingsPage } from './SystemPromptSettings';
 import { CommandSettingsPage } from './CommandSettings';
 import { MentionSettingsPage } from './MentionSettings';
-import { ChatDebugPage } from './ChatDebug';
 import { FilesPage } from './files/FilesPage';
 import { AboutPage } from './About';
 import { DocsPage } from './docs/DocsPage';
+
+/**
+ * The debug view is a diagnostic tool, not part of the settings flow: it is the
+ * one page big enough to matter and the one nobody opens by default, so it is
+ * fetched only when selected instead of parsing with every settings visit.
+ */
+const ChatDebugPage = lazy(() =>
+  import('./ChatDebug').then((module) => ({ default: module.ChatDebugPage })),
+);
 
 /**
  * The hash may carry a sub-view: `#files/skills`.
@@ -83,7 +91,11 @@ export default function App() {
         {activeNav === 'files' && <FilesPage />}
         {activeNav === 'ui' && <UISettingsPage />}
         {activeNav === 'execution' && <ExecutionSettingsPage />}
-        {activeNav === 'chatDebug' && <ChatDebugPage />}
+        {activeNav === 'chatDebug' && (
+          <Suspense fallback={null}>
+            <ChatDebugPage />
+          </Suspense>
+        )}
         {activeNav === 'about' && <AboutPage />}
         {activeNav === 'docs' && <DocsPage />}
       </main>

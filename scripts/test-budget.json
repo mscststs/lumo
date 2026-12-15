@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 49538,
-    "files": 259,
-    "cases": 2607
+    "lines": 49768,
+    "files": 262,
+    "cases": 2613
   },
   "files": {
     "about-page.test.tsx": {
@@ -110,7 +110,7 @@
       "cases": 8
     },
     "chat-stream-images.test.ts": {
-      "lines": 335,
+      "lines": 336,
       "cases": 9
     },
     "checkpoint-storage.test.ts": {
@@ -298,8 +298,8 @@
       "cases": 7
     },
     "file-preview-tab.test.ts": {
-      "lines": 97,
-      "cases": 4
+      "lines": 134,
+      "cases": 5
     },
     "file-read-image.test.ts": {
       "lines": 168,
@@ -505,6 +505,10 @@
       "lines": 141,
       "cases": 2
     },
+    "message-attachment-source.test.tsx": {
+      "lines": 94,
+      "cases": 2
+    },
     "message-display-settings.test.ts": {
       "lines": 72,
       "cases": 3
@@ -548,6 +552,10 @@
     "node-shell.test.ts": {
       "lines": 369,
       "cases": 19
+    },
+    "ocr-request-options.test.ts": {
+      "lines": 53,
+      "cases": 1
     },
     "opencode-provider.test.ts": {
       "lines": 428,
@@ -876,6 +884,10 @@
     "step-metrics.test.ts": {
       "lines": 338,
       "cases": 25
+    },
+    "storage-areas.test.ts": {
+      "lines": 45,
+      "cases": 2
     },
     "storage-migrations.test.ts": {
       "lines": 89,

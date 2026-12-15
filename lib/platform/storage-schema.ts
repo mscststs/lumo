@@ -22,7 +22,7 @@
  * Data that grows with use must not live here. Chat history used to, under a
  * single `conversations` key, which exhausted the quota and made every
  * subsequent write throw `Resource::kQuotaBytes quota exceeded`. It now lives in
- * IndexedDB (`lib/conversation-store.ts`); `conversationsRevision` below is the
+ * IndexedDB (`lib/conversation/chat-db.ts`); `conversationsRevision` below is the
  * bounded counter that replaces it as the change-broadcast channel.
  */
 
@@ -185,7 +185,7 @@ export type StorageKey = keyof StorageSchema;
 // 3. Field definition & registry
 // ---------------------------------------------------------------------------
 
-interface StorageFieldDef<K extends StorageKey> {
+export interface StorageFieldDef<K extends StorageKey> {
   /** The chrome.storage.local key name */
   key: K;
   /** Default value when nothing is stored */

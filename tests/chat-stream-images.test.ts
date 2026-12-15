@@ -27,7 +27,8 @@ const holder = vi.hoisted(() => ({
   prompts: [] as unknown[],
 }));
 
-vi.mock('@/lib/ai/provider-runtime', () => ({
+vi.mock('@/lib/ai/provider-runtime', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/ai/provider-runtime')>()),
   createProvider: () => ({ model: holder.model }),
 }));
 

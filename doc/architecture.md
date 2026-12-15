@@ -238,6 +238,26 @@ lives in Chrome and a unit test can only mock it.
 refuses text, and the text it refused is written to `<path>.txt` instead of
 being discarded, so the caller still gets the reason its call produced text.
 
+### Model requests
+
+Every request to a model — the turn stream, the durable summarizer, the
+between-step fold and OCR — starts from the same resolved shape.
+`createProvider` turns a stored provider/model pair into a `ResolvedModel`
+(provider options such as Responses' `store: false`, the unified reasoning
+level, the normalized output budget, and the Chat-Completions raw-reasoning
+flag), and `modelRequest(resolved)` yields the SDK-facing options. Call sites
+spread it instead of picking fields: OCR once read only `model`, which silently
+dropped `providerOptions` and made the Responses provider keep the user's image.
+`lib/ai/wire-compaction.ts` takes the same `ModelRequest` object, and
+`RunAgentLoopOptions` extends it, so a new request option is added once.
+
+### Storage normalization
+
+`lib/platform/storage-schema.ts` is the one registry of a stored key's type,
+default and normalizer. `lib/platform/storage.ts` applies that normalizer to
+every path — single reads, writes, export and import — so a value the forms
+write and a hand-edited bundle carry the same repaired shape.
+
 ### One-time data migrations
 
 Repairs of this install's stored state live in `lib/platform/migrations.ts` and

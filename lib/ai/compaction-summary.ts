@@ -8,7 +8,7 @@
 
 import { generateText, type LanguageModelUsage, type UIMessage } from 'ai';
 import type { ProviderConfig, ModelConfig, ChatMessage, TokenUsageStats } from '@/types';
-import { createProvider } from '@/lib/ai/provider-runtime';
+import { createProvider, modelRequest } from '@/lib/ai/provider-runtime';
 import { buildSummaryPrompt, serializeConversationForSummary } from '@/lib/ai/compaction';
 import { resolveProviderSessionId } from '@/lib/ai/provider-type';
 
@@ -94,26 +94,17 @@ export async function generateCompactionSummary({
     provider,
     conversationId ? `${conversationId}:compaction` : undefined,
   );
-  const { model: aiModel, providerOptions, reasoning } = await createProvider(provider, model, {
-    sessionId,
-  });
+  const resolved = await createProvider(provider, model, { sessionId });
   const { system, prompt } = buildSummaryPrompt(
     serializeConversationForSummary(messages),
     previousSummary,
     customInstructions,
   );
   const result = await generateText({
-    model: aiModel,
+    ...modelRequest(resolved),
     system,
     prompt,
     abortSignal: signal,
-    ...(providerOptions ? { providerOptions } : {}),
-    ...(reasoning ? { reasoning } : {}),
-    // The summarizer runs on the conversation's own model, so it honours the
-    // same declared output budget as the turn it is compacting.
-    ...(model.maxOutputTokens !== undefined
-      ? { maxOutputTokens: model.maxOutputTokens }
-      : {}),
   });
   const text = result.text.trim();
   if (result.finishReason === 'length') {

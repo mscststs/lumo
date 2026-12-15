@@ -92,9 +92,12 @@ export interface ChromeStorageFake {
   emit: (changes: Record<string, unknown>) => void;
 }
 
-export function fakeChromeStorage(initial: Record<string, unknown> = {}): ChromeStorageFake {
+export function fakeChromeStorage(
+  initial: Record<string, unknown> = {},
+  areaName: 'local' | 'session' | 'sync' = 'local',
+  listeners: ChromeStorageFake['listeners'] = [],
+): ChromeStorageFake {
   const data = new Map<string, unknown>(Object.entries(initial));
-  const listeners: ChromeStorageFake['listeners'] = [];
 
   const select = (keys: unknown): string[] => {
     if (keys == null) return [...data.keys()];
@@ -137,7 +140,7 @@ export function fakeChromeStorage(initial: Record<string, unknown> = {}): Chrome
       storage.emit(changes);
     },
     emit: (changes: Record<string, unknown>) => {
-      for (const listener of [...listeners]) listener(changes, 'local');
+      for (const listener of [...listeners]) listener(changes, areaName);
     },
   };
   return storage;
@@ -146,21 +149,34 @@ export function fakeChromeStorage(initial: Record<string, unknown> = {}): Chrome
 export interface ChromeFakeOptions {
   /** Initial `chrome.storage.local` contents. */
   stored?: Record<string, unknown>;
+  /** Initial `chrome.storage.session` contents (cleared by a simulated restart). */
+  sessionStored?: Record<string, unknown>;
   /** Extra members merged onto the stub, e.g. `{ tabs: { query } }`. */
   extra?: Record<string, unknown>;
   /** Replace the storage area outright (a test driving its own event stream). */
   storage?: ChromeStorageFake;
 }
 
+export interface ChromeFake extends ChromeStorageFake {
+  /** Backing store of `chrome.storage.session`, separate from `local`. */
+  session: ChromeStorageFake;
+}
+
 /**
  * Install a `chrome` global shaped like the parts this codebase reads.
  *
  * Replaces the hand-written stubs (57 files) that each re-derived
- * `storage.local.get/set` and an `onChanged` listener list. Returns the storage
- * fake so a test can seed and assert; `vi.unstubAllGlobals()` undoes it.
+ * `chrome.storage.local.get/set` and an `onChanged` listener list. Returns the
+ * local storage fake, with the session area beside it, so a test can seed and
+ * assert; `vi.unstubAllGlobals()` undoes it.
  */
-export function installChrome(options: ChromeFakeOptions = {}): ChromeStorageFake {
+
+export function installChrome(options: ChromeFakeOptions = {}): ChromeFake {
   const local = options.storage ?? fakeChromeStorage(options.stored);
+  // `session` is a different area, not an alias: the panel-scope pointers are
+  // required to die with the browser session, and a shared Map hid a write
+  // going to the wrong area.
+  const session = fakeChromeStorage(options.sessionStored, 'session', local.listeners);
   const storageArea = {
     get: local.get,
     set: local.set,
@@ -176,7 +192,17 @@ export function installChrome(options: ChromeFakeOptions = {}): ChromeStorageFak
   vi.stubGlobal('chrome', {
     storage: {
       local: storageArea,
-      session: storageArea,
+      session: {
+        get: session.get,
+        set: session.set,
+        remove: session.remove,
+        clear: async () => {
+          const changes: Record<string, unknown> = {};
+          for (const key of [...session.data.keys()]) changes[key] = { oldValue: session.data.get(key) };
+          session.data.clear();
+          session.emit(changes);
+        },
+      },
       sync: storageArea,
       onChanged: {
         addListener: (listener: (changes: Record<string, unknown>, area: string) => void) => {
@@ -208,5 +234,5 @@ export function installChrome(options: ChromeFakeOptions = {}): ChromeStorageFak
     ...options.extra,
   });
 
-  return local;
+  return Object.assign(local, { session });
 }
