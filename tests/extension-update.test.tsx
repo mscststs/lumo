@@ -46,10 +46,16 @@ function setChromeId(id: string) {
 function fakeUpdateRuntime() {
   const requestUpdateCheck = vi.fn<() => Promise<CheckResult>>(async () => ({ status: 'no_update' }));
   const reload = vi.fn();
-  installChrome();
+  const chromeFake = installChrome();
   chrome.runtime.requestUpdateCheck = requestUpdateCheck as unknown as typeof chrome.runtime.requestUpdateCheck;
   chrome.runtime.reload = reload;
-  return { requestUpdateCheck, reload };
+  return { chromeFake, requestUpdateCheck, reload };
+}
+
+/** Emit a session-area change; the shared test double announces local changes only. */
+function emitSessionChange(chromeFake: ReturnType<typeof installChrome>, value: unknown) {
+  const changes = { [UPDATE_AVAILABLE_KEY]: { newValue: value } };
+  for (const listener of chromeFake.listeners) listener(changes, 'session');
 }
 
 beforeEach(() => {
@@ -81,26 +87,22 @@ describe('update channel support', () => {
     screen.getByRole('button', { name: 'options.about.update.check' });
   });
 });
-
 describe('available update record', () => {
   it('keeps a newer version and clears one the running build already has', async () => {
-    const chromeFake = installChrome({
-      sessionStored: { [UPDATE_AVAILABLE_KEY]: { version: '2.0.0', detectedAt: 5 } },
-    });
+    installChrome();
     setManifestVersion('1.0.0');
-
+    await chrome.storage.session.set({
+      [UPDATE_AVAILABLE_KEY]: { version: '2.0.0', detectedAt: 5 },
+    });
     expect(await readAvailableUpdate()).toEqual({ version: '2.0.0', detectedAt: 5 });
 
-    chromeFake.session.seed({
-      [UPDATE_AVAILABLE_KEY]: { version: '1.0.0', detectedAt: 5 },
-    });
-    setManifestVersion('1.0.0');
+    await chrome.storage.session.set({ [UPDATE_AVAILABLE_KEY]: { version: '1.0.0', detectedAt: 5 } });
     expect(await readAvailableUpdate()).toBeNull();
-    expect(chromeFake.session.data.has(UPDATE_AVAILABLE_KEY)).toBe(false);
+    expect((await chrome.storage.session.get(UPDATE_AVAILABLE_KEY))[UPDATE_AVAILABLE_KEY]).toBeUndefined();
   });
 
   it('records the version the background listener hears and ignores stale ones', async () => {
-    const chromeFake = installChrome();
+    installChrome();
     let listener: ((details: { version: string }) => void) | undefined;
     (chrome.runtime as unknown as { onUpdateAvailable: unknown }).onUpdateAvailable = {
       addListener: (fn: (details: { version: string }) => void) => { listener = fn; },
@@ -111,17 +113,15 @@ describe('available update record', () => {
     expect(listener).toBeTypeOf('function');
 
     listener!({ version: '2.0.0' });
-    await waitFor(() =>
-      expect(chromeFake.session.data.get(UPDATE_AVAILABLE_KEY)).toMatchObject({ version: '2.0.0' }),
+    await waitFor(async () =>
+      expect((await chrome.storage.session.get(UPDATE_AVAILABLE_KEY))[UPDATE_AVAILABLE_KEY]).toMatchObject({ version: '2.0.0' }),
     );
-
     setManifestVersion('3.0.0');
     listener!({ version: '2.5.0' });
     await Promise.resolve();
-    expect(chromeFake.session.data.get(UPDATE_AVAILABLE_KEY)).toMatchObject({ version: '2.0.0' });
+    expect((await chrome.storage.session.get(UPDATE_AVAILABLE_KEY))[UPDATE_AVAILABLE_KEY]).toMatchObject({ version: '2.0.0' });
   });
 });
-
 describe('checkForUpdate', () => {
   it('maps every browser answer and turns a reject or missing version into error', async () => {
     const { requestUpdateCheck } = fakeUpdateRuntime();
@@ -145,21 +145,20 @@ describe('checkForUpdate', () => {
     expect(await checkForUpdate()).toEqual({ status: 'error' });
   });
 });
-
 describe('useExtensionUpdate', () => {
   it('restores a ready update recorded before the page opened', async () => {
-    installChrome({
-      sessionStored: { [UPDATE_AVAILABLE_KEY]: { version: '2.0.0', detectedAt: 5 } },
-    });
+    installChrome();
     setManifestVersion('1.0.0');
-
+    await chrome.storage.session.set({
+      [UPDATE_AVAILABLE_KEY]: { version: '2.0.0', detectedAt: 5 },
+    });
     const { result } = renderHook(() => useExtensionUpdate());
     await waitFor(() => expect(result.current.status).toBe('ready'));
     expect(result.current.version).toBe('2.0.0');
   });
 
   it('goes checking → preparing → ready through the session record, then reloads', async () => {
-    const { requestUpdateCheck, reload } = fakeUpdateRuntime();
+    const { chromeFake, requestUpdateCheck, reload } = fakeUpdateRuntime();
     setManifestVersion('1.0.0');
     requestUpdateCheck.mockResolvedValueOnce({ status: 'update_available', version: '2.0.0' });
 
@@ -174,6 +173,7 @@ describe('useExtensionUpdate', () => {
       await chrome.storage.session.set({
         [UPDATE_AVAILABLE_KEY]: { version: '2.0.0', detectedAt: 6 },
       });
+      emitSessionChange(chromeFake, { version: '2.0.0', detectedAt: 6 });
     });
     await waitFor(() => expect(result.current.status).toBe('ready'));
 
