@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Tentang",
-      "refresh": "Hitung ulang",
       "extensionId": "ID ekstensi",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Impor konfigurasi",
         "importSuccess": "Konfigurasi diimpor",
         "importError": "Gagal mengimpor konfigurasi"
+      },
+      "update": {
+        "check": "Periksa pembaruan",
+        "checking": "Memeriksa…",
+        "preparing": "Menyiapkan pembaruan…",
+        "restart": "Mulai ulang untuk memperbarui",
+        "upToDate": "Versi terbaru",
+        "upToDateAt": "Versi terbaru · diperiksa {{time}}",
+        "downloading": "Mengambil versi v{{version}}…",
+        "ready": "Versi v{{version}} siap",
+        "throttled": "Pemeriksaan pembaruan terlalu sering. Coba lagi nanti.",
+        "failed": "Gagal memeriksa pembaruan. Coba lagi nanti.",
+        "restartDescription": "Memulai ulang menutup semua halaman ekstensi dan menghentikan percakapan serta tugas yang sedang berjalan."
       }
     },
     "ocr": {

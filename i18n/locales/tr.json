@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Hakkında",
-      "refresh": "Yeniden hesapla",
       "extensionId": "Uzantı kimliği",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Yapılandırmayı içe aktar",
         "importSuccess": "Yapılandırma içe aktarıldı",
         "importError": "Yapılandırma içe aktarılamadı"
+      },
+      "update": {
+        "check": "Güncellemeleri denetle",
+        "checking": "Denetleniyor…",
+        "preparing": "Güncelleme hazırlanıyor…",
+        "restart": "Güncellemek için yeniden başlat",
+        "upToDate": "Güncel",
+        "upToDateAt": "Güncel · {{time}} itibarıyla denetlendi",
+        "downloading": "v{{version}} sürümü alınıyor…",
+        "ready": "v{{version}} sürümü hazır",
+        "throttled": "Güncelleme denetimleri çok sık yapılıyor. Daha sonra tekrar deneyin.",
+        "failed": "Güncellemeler denetlenemedi. Daha sonra tekrar deneyin.",
+        "restartDescription": "Yeniden başlatma tüm uzantı sayfalarını kapatır ve süren konuşmaları ve görevleri keser."
       }
     },
     "ocr": {

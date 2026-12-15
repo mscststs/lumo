@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "Par",
-      "refresh": "Pārrēķināt",
       "extensionId": "Paplašinājuma ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "Importēt konfigurāciju",
         "importSuccess": "Konfigurācija importēta",
         "importError": "Konfigurāciju neizdevās importēt"
+      },
+      "update": {
+        "check": "Pārbaudīt atjauninājumus",
+        "checking": "Pārbauda…",
+        "preparing": "Sagatavo atjauninājumu…",
+        "restart": "Restartēt, lai atjauninātu",
+        "upToDate": "Ir jaunākā versija",
+        "upToDateAt": "Ir jaunākā versija · pārbaudīts {{time}}",
+        "downloading": "Ielādē versiju v{{version}}…",
+        "ready": "Versija v{{version}} ir gatava",
+        "throttled": "Atjauninājumu pārbaudes ir pārāk biežas. Mēģiniet vēlāk.",
+        "failed": "Neizdevās pārbaudīt atjauninājumus. Mēģiniet vēlāk.",
+        "restartDescription": "Restartēšana aizvērs visas paplašinājuma lapas un pārtrauks notiekošās sarunas un uzdevumus."
       }
     },
     "ocr": {

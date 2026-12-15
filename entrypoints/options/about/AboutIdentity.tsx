@@ -5,6 +5,7 @@ import {
   getExtensionVersion,
   getReleaseChannel,
 } from '@/lib/platform/extension-info';
+import type { ExtensionUpdateState } from './useExtensionUpdate';
 
 /**
  * Which build is running: logo, version, and where it came from.
@@ -16,8 +17,8 @@ import {
  * one am I looking at" from guesswork into a glance, and the extension id
  * underneath is what makes a bug report unambiguous.
  */
-export function AboutIdentity() {
-  const { t } = useTranslation();
+export function AboutIdentity({ update }: { update?: ExtensionUpdateState }) {
+  const { t, i18n } = useTranslation();
   const channel = getReleaseChannel();
   const version = getExtensionVersion();
   const extensionId = getExtensionId();
@@ -59,6 +60,16 @@ export function AboutIdentity() {
           {t(`options.about.channelDesc.${store ? 'store' : 'github'}`)}
         </p>
 
+        {update && (
+          <p
+            role="status"
+            aria-live="polite"
+            className="min-h-4 text-xs leading-relaxed text-muted-foreground"
+          >
+            {updateMessage(update, t, i18n.language)}
+          </p>
+        )}
+
         {extensionId && (
           <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <span>{t('options.about.extensionId')}</span>
@@ -71,4 +82,37 @@ export function AboutIdentity() {
       </div>
     </section>
   );
+}
+
+function updateMessage(
+  update: ExtensionUpdateState,
+  t: (key: string, options?: Record<string, unknown>) => string,
+  language: string,
+): string {
+  switch (update.status) {
+    case 'up_to_date':
+      return update.checkedAt
+        ? t('options.about.update.upToDateAt', { time: formatCheckTime(update.checkedAt, language) })
+        : t('options.about.update.upToDate');
+    case 'preparing':
+      return t('options.about.update.downloading', { version: update.version ?? '' });
+    case 'ready':
+      return t('options.about.update.ready', { version: update.version ?? '' });
+    case 'throttled':
+      return t('options.about.update.throttled');
+    case 'error':
+      return t('options.about.update.failed');
+    default:
+      return '';
+  }
+}
+
+function formatCheckTime(timestamp: number, language: string): string {
+  try {
+    return new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit' }).format(
+      timestamp,
+    );
+  } catch {
+    return new Date(timestamp).toLocaleTimeString();
+  }
 }

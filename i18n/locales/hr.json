@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "O aplikaciji",
-      "refresh": "Ponovno izračunaj",
       "extensionId": "ID proširenja",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "Uvezi konfiguraciju",
         "importSuccess": "Konfiguracija uvezena",
         "importError": "Uvoz konfiguracije nije uspio"
+      },
+      "update": {
+        "check": "Provjeri ažuriranja",
+        "checking": "Provjera…",
+        "preparing": "Priprema ažuriranja…",
+        "restart": "Ponovno pokreni za ažuriranje",
+        "upToDate": "Najnovija verzija",
+        "upToDateAt": "Najnovija verzija · provjereno u {{time}}",
+        "downloading": "Dohvaćanje verzije v{{version}}…",
+        "ready": "Verzija v{{version}} je spremna",
+        "throttled": "Provjere ažuriranja su prečeste. Pokušajte kasnije.",
+        "failed": "Nije moguće provjeriti ažuriranja. Pokušajte kasnije.",
+        "restartDescription": "Ponovno pokretanje zatvara sve stranice proširenja i prekida razgovore i zadatke koji su u tijeku."
       }
     },
     "ocr": {

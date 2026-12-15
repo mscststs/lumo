@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Om",
-      "refresh": "Beregn på nytt",
       "extensionId": "Utvidelses-ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Importer konfigurasjon",
         "importSuccess": "Konfigurasjonen er importert",
         "importError": "Kunne ikke importere konfigurasjonen"
+      },
+      "update": {
+        "check": "Se etter oppdateringer",
+        "checking": "Sjekker…",
+        "preparing": "Forbereder oppdatering…",
+        "restart": "Start på nytt for å oppdatere",
+        "upToDate": "Oppdatert",
+        "upToDateAt": "Oppdatert · sjekket kl. {{time}}",
+        "downloading": "Henter versjon v{{version}}…",
+        "ready": "Versjon v{{version}} er klar",
+        "throttled": "Oppdateringssjekker er for hyppige. Prøv igjen senere.",
+        "failed": "Kunne ikke sjekke etter oppdateringer. Prøv igjen senere.",
+        "restartDescription": "En omstart lukker alle utvidelsessider og avbryter pågående samtaler og oppgaver."
       }
     },
     "ocr": {

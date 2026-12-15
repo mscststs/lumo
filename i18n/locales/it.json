@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "Informazioni",
-      "refresh": "Ricalcola",
       "extensionId": "ID estensione",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "Importa configurazione",
         "importSuccess": "Configurazione importata",
         "importError": "Importazione della configurazione non riuscita"
+      },
+      "update": {
+        "check": "Controlla aggiornamenti",
+        "checking": "Verifica in corso…",
+        "preparing": "Preparazione aggiornamento…",
+        "restart": "Riavvia per aggiornare",
+        "upToDate": "Aggiornato",
+        "upToDateAt": "Aggiornato · verificato alle {{time}}",
+        "downloading": "Download della versione v{{version}}…",
+        "ready": "La versione v{{version}} è pronta",
+        "throttled": "I controlli degli aggiornamenti sono troppo frequenti. Riprova più tardi.",
+        "failed": "Impossibile controllare gli aggiornamenti. Riprova più tardi.",
+        "restartDescription": "Il riavvio chiude tutte le pagine dell'estensione e interrompe conversazioni e attività in corso."
       }
     },
     "ocr": {

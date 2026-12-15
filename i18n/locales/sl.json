@@ -671,7 +671,6 @@
     },
     "about": {
       "title": "O aplikaciji",
-      "refresh": "Preračunaj",
       "extensionId": "ID razširitve",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -727,6 +726,19 @@
         "importConfig": "Uvozi konfiguracijo",
         "importSuccess": "Konfiguracija uvožena",
         "importError": "Uvoz konfiguracije ni uspel"
+      },
+      "update": {
+        "check": "Preveri posodobitve",
+        "checking": "Preverjanje…",
+        "preparing": "Pripravljanje posodobitve…",
+        "restart": "Znova zaženi za posodobitev",
+        "upToDate": "Najnovejša različica",
+        "upToDateAt": "Najnovejša različica · preverjeno ob {{time}}",
+        "downloading": "Pridobivanje različice v{{version}}…",
+        "ready": "Različica v{{version}} je pripravljena",
+        "throttled": "Preverjanja posodobitev so prepogosta. Poskusite pozneje.",
+        "failed": "Preverjanje posodobitev ni uspelo. Poskusite pozneje.",
+        "restartDescription": "Ponovni zagon zapre vse strani razširitve in prekine pogovore ter opravila v teku."
       }
     },
     "ocr": {

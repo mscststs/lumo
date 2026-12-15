@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Over",
-      "refresh": "Herberekenen",
       "extensionId": "Extensie-ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Configuratie importeren",
         "importSuccess": "Configuratie geïmporteerd",
         "importError": "Configuratie importeren mislukt"
+      },
+      "update": {
+        "check": "Controleren op updates",
+        "checking": "Bezig met controleren…",
+        "preparing": "Update voorbereiden…",
+        "restart": "Opnieuw starten om bij te werken",
+        "upToDate": "Up-to-date",
+        "upToDateAt": "Up-to-date · gecontroleerd om {{time}}",
+        "downloading": "Versie v{{version}} wordt opgehaald…",
+        "ready": "Versie v{{version}} is klaar",
+        "throttled": "Updatecontroles zijn te frequent. Probeer het later opnieuw.",
+        "failed": "Kan niet controleren op updates. Probeer het later opnieuw.",
+        "restartDescription": "Bij opnieuw starten worden alle extensiepagina's gesloten en lopende gesprekken en taken onderbroken."
       }
     },
     "ocr": {

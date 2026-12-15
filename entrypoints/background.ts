@@ -5,6 +5,7 @@ import { installPanelOwnership } from '@/lib/platform/panel-ownership';
 import { registerTurnHostService } from '@/lib/turn-host/service';
 import { parseTurnNotificationId } from '@/lib/shared/turn-notification-id';
 import { runMigrations } from '@/lib/platform/migrations';
+import { listenForAvailableUpdates } from '@/lib/platform/extension-update';
 
 /**
  * Bring the panel back before activating its tab, when the click is the only
@@ -102,6 +103,11 @@ export default defineBackground({
     runMigrations().catch((error: Error) =>
       console.error('[Lumo] Failed to run the storage migrations:', error),
     );
+
+    // Update-ready notice must be captured by the worker, not by a page that may
+    // not be open: Chrome wakes the worker for this event and the pending version
+    // is kept in session storage for the About page to read later.
+    listenForAvailableUpdates();
 
     // Session storage defaults to TRUSTED_CONTEXTS only, which already covers the
     // side panel and options page, but be explicit: the MCP session store is read

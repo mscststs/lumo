@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "About",
-      "refresh": "Recalculate",
       "extensionId": "Extension ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Import Configuration",
         "importSuccess": "Configuration imported successfully",
         "importError": "Failed to import configuration"
+      },
+      "update": {
+        "check": "Check for updates",
+        "checking": "Checking…",
+        "preparing": "Preparing update…",
+        "restart": "Restart to update",
+        "upToDate": "Up to date",
+        "upToDateAt": "Up to date · checked at {{time}}",
+        "downloading": "Getting version v{{version}}…",
+        "ready": "Version v{{version}} is ready",
+        "throttled": "Update checks are too frequent. Try again later.",
+        "failed": "Couldn't check for updates. Try again later.",
+        "restartDescription": "Restarting closes all extension pages and interrupts running conversations and tasks."
       }
     },
     "ocr": {

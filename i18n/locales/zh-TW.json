@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "關於",
-      "refresh": "重新統計",
       "extensionId": "擴充功能 ID",
       "channels": {
         "chrome": "Chrome 線上應用程式商店",
@@ -723,6 +722,19 @@
         "importConfig": "匯入設定",
         "importSuccess": "設定匯入成功",
         "importError": "設定匯入失敗"
+      },
+      "update": {
+        "check": "檢查更新",
+        "checking": "正在檢查…",
+        "preparing": "正在準備更新…",
+        "restart": "重新啟動以更新",
+        "upToDate": "已是最新版本",
+        "upToDateAt": "已是最新版本 · {{time}} 檢查",
+        "downloading": "正在取得新版本 v{{version}}…",
+        "ready": "新版本 v{{version}} 已就緒",
+        "throttled": "更新檢查過於頻繁，請稍後再試",
+        "failed": "檢查更新失敗，請稍後再試",
+        "restartDescription": "重新啟動會關閉所有擴充功能頁面，並中斷進行中的對話與工作。"
       }
     },
     "ocr": {

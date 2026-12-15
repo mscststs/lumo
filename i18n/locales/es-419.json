@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "Acerca de",
-      "refresh": "Recalcular",
       "extensionId": "ID de la extensión",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "Importar configuración",
         "importSuccess": "Configuración importada",
         "importError": "No se pudo importar la configuración"
+      },
+      "update": {
+        "check": "Buscar actualizaciones",
+        "checking": "Comprobando…",
+        "preparing": "Preparando actualización…",
+        "restart": "Reiniciar para actualizar",
+        "upToDate": "Al día",
+        "upToDateAt": "Al día · comprobado a las {{time}}",
+        "downloading": "Obteniendo la versión v{{version}}…",
+        "ready": "La versión v{{version}} está lista",
+        "throttled": "Las comprobaciones de actualización son demasiado frecuentes. Inténtalo más tarde.",
+        "failed": "No se pudieron buscar actualizaciones. Inténtalo más tarde.",
+        "restartDescription": "Reiniciar cierra todas las páginas de la extensión e interrumpe las conversaciones y tareas en curso."
       }
     },
     "ocr": {

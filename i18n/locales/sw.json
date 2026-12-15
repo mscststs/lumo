@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Kuhusu",
-      "refresh": "Hesabu upya",
       "extensionId": "Kitambulisho cha kiendelezi",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Ingiza usanidi",
         "importSuccess": "Usanidi umeingizwa",
         "importError": "Kuingiza usanidi kumeshindikana"
+      },
+      "update": {
+        "check": "Angalia masasisho",
+        "checking": "Inaangalia…",
+        "preparing": "Inatayarisha sasisho…",
+        "restart": "Anzisha upya ili kusasisha",
+        "upToDate": "Ni ya hivi punde",
+        "upToDateAt": "Ni ya hivi punde · imeangaliwa {{time}}",
+        "downloading": "Inapakua toleo v{{version}}…",
+        "ready": "Toleo v{{version}} tayari",
+        "throttled": "Ukaguzi wa masasisho ni wa mara kwa mara sana. Jaribu tena baadaye.",
+        "failed": "Imeshindwa kuangalia masasisho. Jaribu tena baadaye.",
+        "restartDescription": "Kuanzisha upya kunafunga kurasa zote za kiendelezi na kukatisha mazungumzo na kazi zinazoendelea."
       }
     },
     "ocr": {

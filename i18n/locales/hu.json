@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Névjegy",
-      "refresh": "Újraszámítás",
       "extensionId": "Bővítmény ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Konfiguráció importálása",
         "importSuccess": "Konfiguráció importálva",
         "importError": "A konfiguráció importálása sikertelen"
+      },
+      "update": {
+        "check": "Frissítések keresése",
+        "checking": "Keresés…",
+        "preparing": "Frissítés előkészítése…",
+        "restart": "Újraindítás a frissítéshez",
+        "upToDate": "Naprakész",
+        "upToDateAt": "Naprakész · ellenőrizve: {{time}}",
+        "downloading": "v{{version}} verzió letöltése…",
+        "ready": "A v{{version}} verzió készen áll",
+        "throttled": "A frissítésellenőrzések túl gyakoriak. Próbáld újra később.",
+        "failed": "Nem sikerült ellenőrizni a frissítéseket. Próbáld újra később.",
+        "restartDescription": "Az újraindítás bezárja az összes bővítményoldalt, és megszakítja a folyamatban lévő beszélgetéseket és feladatokat."
       }
     },
     "ocr": {

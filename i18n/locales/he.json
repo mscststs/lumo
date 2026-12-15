@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "אודות",
-      "refresh": "חישוב מחדש",
       "extensionId": "מזהה הרחבה",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "ייבוא תצורה",
         "importSuccess": "התצורה יובאה",
         "importError": "ייבוא התצורה נכשל"
+      },
+      "update": {
+        "check": "בדוק עדכונים",
+        "checking": "בודק…",
+        "preparing": "מכין עדכון…",
+        "restart": "הפעל מחדש לעדכון",
+        "upToDate": "מעודכן",
+        "upToDateAt": "מעודכן · נבדק ב-{{time}}",
+        "downloading": "מוריד את הגרסה v{{version}}…",
+        "ready": "הגרסה v{{version}} מוכנה",
+        "throttled": "בדיקות העדכונים תכופות מדי. נסה שוב מאוחר יותר.",
+        "failed": "לא ניתן לבדוק עדכונים. נסה שוב מאוחר יותר.",
+        "restartDescription": "הפעלה מחדש סוגרת את כל דפי התוסף ומפסיקה שיחות ומשימות פעילות."
       }
     },
     "ocr": {

@@ -671,7 +671,6 @@
     },
     "about": {
       "title": "O programie",
-      "refresh": "Przelicz ponownie",
       "extensionId": "ID rozszerzenia",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -727,6 +726,19 @@
         "importConfig": "Importuj konfigurację",
         "importSuccess": "Zaimportowano konfigurację",
         "importError": "Nie udało się zaimportować konfiguracji"
+      },
+      "update": {
+        "check": "Sprawdź aktualizacje",
+        "checking": "Sprawdzanie…",
+        "preparing": "Przygotowywanie aktualizacji…",
+        "restart": "Uruchom ponownie, aby zaktualizować",
+        "upToDate": "Aktualna wersja",
+        "upToDateAt": "Aktualna wersja · sprawdzono o {{time}}",
+        "downloading": "Pobieranie wersji v{{version}}…",
+        "ready": "Wersja v{{version}} jest gotowa",
+        "throttled": "Sprawdzanie aktualizacji jest zbyt częste. Spróbuj ponownie później.",
+        "failed": "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie później.",
+        "restartDescription": "Ponowne uruchomienie zamknie wszystkie strony rozszerzenia i przerwie trwające rozmowy i zadania."
       }
     },
     "ocr": {

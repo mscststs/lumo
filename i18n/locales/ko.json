@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "정보",
-      "refresh": "다시 계산",
       "extensionId": "확장 프로그램 ID",
       "channels": {
         "chrome": "Chrome 웹 스토어",
@@ -723,6 +722,19 @@
         "importConfig": "구성 가져오기",
         "importSuccess": "구성을 가져왔습니다",
         "importError": "구성을 가져오지 못했습니다"
+      },
+      "update": {
+        "check": "업데이트 확인",
+        "checking": "확인 중…",
+        "preparing": "업데이트 준비 중…",
+        "restart": "다시 시작하여 업데이트",
+        "upToDate": "최신 버전입니다",
+        "upToDateAt": "최신 버전입니다 · {{time}} 확인",
+        "downloading": "새 버전 v{{version}} 가져오는 중…",
+        "ready": "새 버전 v{{version}} 준비 완료",
+        "throttled": "업데이트 확인이 너무 자주 요청되었습니다. 나중에 다시 시도하세요",
+        "failed": "업데이트 확인에 실패했습니다. 나중에 다시 시도하세요",
+        "restartDescription": "다시 시작하면 모든 확장 프로그램 페이지가 닫히고 진행 중인 대화와 작업이 중단됩니다."
       }
     },
     "ocr": {

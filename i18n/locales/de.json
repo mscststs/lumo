@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Info",
-      "refresh": "Neu berechnen",
       "extensionId": "Erweiterungs-ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Konfiguration importieren",
         "importSuccess": "Konfiguration importiert",
         "importError": "Konfiguration konnte nicht importiert werden"
+      },
+      "update": {
+        "check": "Nach Updates suchen",
+        "checking": "Wird gesucht…",
+        "preparing": "Update wird vorbereitet…",
+        "restart": "Neu starten und aktualisieren",
+        "upToDate": "Auf dem neuesten Stand",
+        "upToDateAt": "Auf dem neuesten Stand · geprüft um {{time}}",
+        "downloading": "Version v{{version}} wird geladen…",
+        "ready": "Version v{{version}} ist bereit",
+        "throttled": "Update-Prüfungen erfolgen zu häufig. Versuche es später erneut.",
+        "failed": "Update-Prüfung fehlgeschlagen. Versuche es später erneut.",
+        "restartDescription": "Beim Neustart werden alle Erweiterungsseiten geschlossen und laufende Unterhaltungen sowie Aufgaben unterbrochen."
       }
     },
     "ocr": {

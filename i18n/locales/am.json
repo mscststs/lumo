@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "ስለ",
-      "refresh": "እንደገና አስላ",
       "extensionId": "የኤክስቴንሽን ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "ውቅርን አስገባ",
         "importSuccess": "ውቅር ተገብቷል",
         "importError": "ውቅር ማስገባት አልተሳካም"
+      },
+      "update": {
+        "check": "ዝማኔዎችን ያረጋግጡ",
+        "checking": "በማረጋገጥ ላይ…",
+        "preparing": "ዝማኔን በማዘጋጀት ላይ…",
+        "restart": "ለማዘመን እንደገና ያስጀምሩ",
+        "upToDate": "ወቅታዊ ነው",
+        "upToDateAt": "ወቅታዊ ነው · በ{{time}} ተረጋግጧል",
+        "downloading": "ስሪት v{{version}} በማውረድ ላይ…",
+        "ready": "ስሪት v{{version}} ዝግጁ ነው",
+        "throttled": "የዝማኔ ፍተሻዎች በጣም ተደጋጋሚ ናቸው። በኋላ እንደገና ይሞክሩ።",
+        "failed": "ዝማኔዎችን ማረጋገጥ አልተሳካም። በኋላ እንደገና ይሞክሩ።",
+        "restartDescription": "እንደገና ማስጀመር ሁሉንም የቅጥያ ገጾች ይዘጋል እንዲሁም በመካሄድ ላይ ያሉ ውይይቶችንና ተግባሮችን ያቋርጣል።"
       }
     },
     "ocr": {

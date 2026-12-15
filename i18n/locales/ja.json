@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "このアプリについて",
-      "refresh": "再計算",
       "extensionId": "拡張機能 ID",
       "channels": {
         "chrome": "Chrome ウェブストア",
@@ -723,6 +722,19 @@
         "importConfig": "設定をインポート",
         "importSuccess": "設定をインポートしました",
         "importError": "設定のインポートに失敗しました"
+      },
+      "update": {
+        "check": "更新を確認",
+        "checking": "確認中…",
+        "preparing": "更新を準備中…",
+        "restart": "再起動して更新",
+        "upToDate": "最新です",
+        "upToDateAt": "最新です · {{time}} に確認",
+        "downloading": "新しいバージョン v{{version}} を取得中…",
+        "ready": "新しいバージョン v{{version}} の準備ができました",
+        "throttled": "更新確認の回数が多すぎます。後でもう一度お試しください",
+        "failed": "更新の確認に失敗しました。後でもう一度お試しください",
+        "restartDescription": "再起動するとすべての拡張機能ページが閉じ、進行中の会話やタスクが中断されます。"
       }
     },
     "ocr": {

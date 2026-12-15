@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Teave",
-      "refresh": "Arvuta uuesti",
       "extensionId": "Laajendi ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Impordi konfiguratsioon",
         "importSuccess": "Konfiguratsioon imporditud",
         "importError": "Konfiguratsiooni import ebaõnnestus"
+      },
+      "update": {
+        "check": "Kontrolli uuendusi",
+        "checking": "Kontrollimine…",
+        "preparing": "Uuenduse ettevalmistamine…",
+        "restart": "Taaskäivita uuendamiseks",
+        "upToDate": "Ajakohane",
+        "upToDateAt": "Ajakohane · kontrollitud kell {{time}}",
+        "downloading": "Versiooni v{{version}} hankimine…",
+        "ready": "Versioon v{{version}} on valmis",
+        "throttled": "Uuenduste kontrollimine on liiga sage. Proovi hiljem uuesti.",
+        "failed": "Uuenduste kontrollimine ebaõnnestus. Proovi hiljem uuesti.",
+        "restartDescription": "Taaskäivitamine sulgeb kõik laienduse lehed ning katkestab käsilolevad vestlused ja ülesanded."
       }
     },
     "ocr": {

@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Tietoja",
-      "refresh": "Laske uudelleen",
       "extensionId": "Laajennuksen tunnus",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Tuo kokoonpano",
         "importSuccess": "Kokoonpano tuotu",
         "importError": "Kokoonpanon tuonti epäonnistui"
+      },
+      "update": {
+        "check": "Tarkista päivitykset",
+        "checking": "Tarkistetaan…",
+        "preparing": "Valmistellaan päivitystä…",
+        "restart": "Käynnistä uudelleen päivittääksesi",
+        "upToDate": "Ajan tasalla",
+        "upToDateAt": "Ajan tasalla · tarkistettu klo {{time}}",
+        "downloading": "Haetaan versiota v{{version}}…",
+        "ready": "Versio v{{version}} on valmis",
+        "throttled": "Päivitystarkistuksia tehdään liian usein. Yritä myöhemmin uudelleen.",
+        "failed": "Päivitysten tarkistus epäonnistui. Yritä myöhemmin uudelleen.",
+        "restartDescription": "Uudelleenkäynnistys sulkee kaikki laajennussivut ja keskeyttää käynnissä olevat keskustelut ja tehtävät."
       }
     },
     "ocr": {

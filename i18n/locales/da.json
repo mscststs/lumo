@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Om",
-      "refresh": "Genberegn",
       "extensionId": "Udvidelses-ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Importér konfiguration",
         "importSuccess": "Konfiguration importeret",
         "importError": "Konfigurationen kunne ikke importeres"
+      },
+      "update": {
+        "check": "Søg efter opdateringer",
+        "checking": "Kontrollerer…",
+        "preparing": "Forbereder opdatering…",
+        "restart": "Genstart for at opdatere",
+        "upToDate": "Opdateret",
+        "upToDateAt": "Opdateret · kontrolleret kl. {{time}}",
+        "downloading": "Henter version v{{version}}…",
+        "ready": "Version v{{version}} er klar",
+        "throttled": "Opdateringstjek er for hyppige. Prøv igen senere.",
+        "failed": "Kunne ikke kontrollere for opdateringer. Prøv igen senere.",
+        "restartDescription": "Genstart lukker alle udvidelsessider og afbryder igangværende samtaler og opgaver."
       }
     },
     "ocr": {

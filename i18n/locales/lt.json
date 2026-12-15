@@ -671,7 +671,6 @@
     },
     "about": {
       "title": "Apie",
-      "refresh": "Perskaičiuoti",
       "extensionId": "Plėtinio ID",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -727,6 +726,19 @@
         "importConfig": "Importuoti konfigūraciją",
         "importSuccess": "Konfigūracija importuota",
         "importError": "Nepavyko importuoti konfigūracijos"
+      },
+      "update": {
+        "check": "Tikrinti atnaujinimus",
+        "checking": "Tikrinama…",
+        "preparing": "Rengiamas atnaujinimas…",
+        "restart": "Paleisti iš naujo ir atnaujinti",
+        "upToDate": "Naujausia versija",
+        "upToDateAt": "Naujausia versija · patikrinta {{time}}",
+        "downloading": "Gaunama versija v{{version}}…",
+        "ready": "Versija v{{version}} paruošta",
+        "throttled": "Atnaujinimai tikrinami per dažnai. Bandykite vėliau.",
+        "failed": "Nepavyko patikrinti atnaujinimų. Bandykite vėliau.",
+        "restartDescription": "Paleidus iš naujo, uždaromi visi plėtinio puslapiai ir nutraukiami vykstantys pokalbiai bei užduotys."
       }
     },
     "ocr": {

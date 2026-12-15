@@ -671,7 +671,6 @@
     },
     "about": {
       "title": "O aplikaci",
-      "refresh": "Přepočítat",
       "extensionId": "ID rozšíření",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -727,6 +726,19 @@
         "importConfig": "Importovat konfiguraci",
         "importSuccess": "Konfigurace importována",
         "importError": "Konfiguraci se nepodařilo importovat"
+      },
+      "update": {
+        "check": "Zkontrolovat aktualizace",
+        "checking": "Kontrola…",
+        "preparing": "Příprava aktualizace…",
+        "restart": "Restartovat a aktualizovat",
+        "upToDate": "Aktuální verze",
+        "upToDateAt": "Aktuální verze · zkontrolováno v {{time}}",
+        "downloading": "Stahování verze v{{version}}…",
+        "ready": "Verze v{{version}} je připravena",
+        "throttled": "Kontroly aktualizací jsou příliš časté. Zkuste to později.",
+        "failed": "Nepodařilo se zkontrolovat aktualizace. Zkuste to později.",
+        "restartDescription": "Restart zavře všechny stránky rozšíření a přeruší probíhající konverzace a úlohy."
       }
     },
     "ocr": {

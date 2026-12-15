@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "Despre",
-      "refresh": "Recalculează",
       "extensionId": "ID-ul extensiei",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "Importă configurația",
         "importSuccess": "Configurație importată",
         "importError": "Importul configurației a eșuat"
+      },
+      "update": {
+        "check": "Verifică actualizările",
+        "checking": "Se verifică…",
+        "preparing": "Se pregătește actualizarea…",
+        "restart": "Repornește pentru a actualiza",
+        "upToDate": "La zi",
+        "upToDateAt": "La zi · verificat la {{time}}",
+        "downloading": "Se descarcă versiunea v{{version}}…",
+        "ready": "Versiunea v{{version}} este gata",
+        "throttled": "Verificările de actualizare sunt prea frecvente. Încearcă din nou mai târziu.",
+        "failed": "Nu s-au putut verifica actualizările. Încearcă din nou mai târziu.",
+        "restartDescription": "Repornirea închide toate paginile extensiei și întrerupe conversațiile și sarcinile în curs."
       }
     },
     "ocr": {

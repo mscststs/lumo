@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { applyLanguage } from '@/i18n';
-import { Download, RefreshCw, Upload } from 'lucide-react';
+import { Download, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/lib/platform/theme';
 import { storage } from '@/lib/platform/storage';
@@ -11,6 +11,9 @@ import { AboutLinks } from './about/AboutLinks';
 import { DataTransfer } from './about/DataTransfer';
 import { StorageUsageCard } from './about/StorageUsageCard';
 import { useStorageUsage } from './about/useStorageUsage';
+import { useExtensionUpdate } from './about/useExtensionUpdate';
+import { UpdateAction } from './about/UpdateAction';
+import { supportsUpdateCheck } from '@/lib/platform/extension-update';
 
 /**
  * Version, install channel, links, and what Lumo's data costs.
@@ -23,6 +26,8 @@ export function AboutPage() {
   const { t } = useTranslation();
   const { setTheme } = useTheme();
   const usage = useStorageUsage();
+  const update = useExtensionUpdate();
+  const updateChannel = supportsUpdateCheck();
 
   const handleExport = async () => {
     try {
@@ -67,21 +72,11 @@ export function AboutPage() {
     <div className="max-w-2xl">
       <SettingsHeader
         title={t('options.about.title')}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => void usage.refresh()}
-            disabled={usage.loading}
-          >
-            <RefreshCw className={`me-2 h-4 w-4 ${usage.loading ? 'animate-spin' : ''}`} />
-            {t('options.about.refresh')}
-          </Button>
-        }
+        actions={updateChannel ? <UpdateAction update={update} /> : undefined}
       />
 
       <div className="space-y-8">
-        <AboutIdentity />
+        <AboutIdentity update={updateChannel ? update : undefined} />
 
         <SettingsGroup title={t('options.about.groupLinks')}>
           <AboutLinks />

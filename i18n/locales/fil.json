@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Tungkol",
-      "refresh": "Muling kalkulahin",
       "extensionId": "ID ng extension",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "I-import ang configuration",
         "importSuccess": "Na-import ang configuration",
         "importError": "Nabigo ang pag-import ng configuration"
+      },
+      "update": {
+        "check": "Maghanap ng mga update",
+        "checking": "Sinusuri…",
+        "preparing": "Inihahanda ang update…",
+        "restart": "I-restart para i-update",
+        "upToDate": "Naka-update na",
+        "upToDateAt": "Naka-update na · sinuri noong {{time}}",
+        "downloading": "Kinukuha ang bersyon v{{version}}…",
+        "ready": "Handa na ang bersyon v{{version}}",
+        "throttled": "Masyadong madalas ang pagtingin sa mga update. Subukang muli mamaya.",
+        "failed": "Hindi matingnan ang mga update. Subukang muli mamaya.",
+        "restartDescription": "Isasara ng restart ang lahat ng pahina ng extension at ihihinto ang mga kasalukuyang usapan at gawain."
       }
     },
     "ocr": {

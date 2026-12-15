@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Giới thiệu",
-      "refresh": "Tính lại",
       "extensionId": "ID tiện ích",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Nhập cấu hình",
         "importSuccess": "Đã nhập cấu hình",
         "importError": "Nhập cấu hình thất bại"
+      },
+      "update": {
+        "check": "Kiểm tra bản cập nhật",
+        "checking": "Đang kiểm tra…",
+        "preparing": "Đang chuẩn bị bản cập nhật…",
+        "restart": "Khởi động lại để cập nhật",
+        "upToDate": "Đã cập nhật",
+        "upToDateAt": "Đã cập nhật · kiểm tra lúc {{time}}",
+        "downloading": "Đang tải phiên bản v{{version}}…",
+        "ready": "Phiên bản v{{version}} đã sẵn sàng",
+        "throttled": "Kiểm tra cập nhật quá thường xuyên. Hãy thử lại sau.",
+        "failed": "Không thể kiểm tra bản cập nhật. Hãy thử lại sau.",
+        "restartDescription": "Khởi động lại sẽ đóng tất cả các trang tiện ích và ngắt cuộc hội thoại cũng như tác vụ đang chạy."
       }
     },
     "ocr": {

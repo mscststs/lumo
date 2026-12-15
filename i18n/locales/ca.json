@@ -669,7 +669,6 @@
     },
     "about": {
       "title": "Quant a",
-      "refresh": "Recalcula",
       "extensionId": "ID de l'extensió",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -725,6 +724,19 @@
         "importConfig": "Importa la configuració",
         "importSuccess": "Configuració importada",
         "importError": "La importació de la configuració ha fallat"
+      },
+      "update": {
+        "check": "Cerca actualitzacions",
+        "checking": "Comprovant…",
+        "preparing": "Preparant l'actualització…",
+        "restart": "Reinicia per actualitzar",
+        "upToDate": "Al dia",
+        "upToDateAt": "Al dia · comprovat a les {{time}}",
+        "downloading": "S'està obtenint la versió v{{version}}…",
+        "ready": "La versió v{{version}} està a punt",
+        "throttled": "Els controls d'actualització són massa freqüents. Torna-ho a provar més tard.",
+        "failed": "No s'han pogut cercar actualitzacions. Torna-ho a provar més tard.",
+        "restartDescription": "En reiniciar es tanquen totes les pàgines de l'extensió i s'interrompen les converses i tasques en curs."
       }
     },
     "ocr": {

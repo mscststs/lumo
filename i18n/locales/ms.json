@@ -667,7 +667,6 @@
     },
     "about": {
       "title": "Perihal",
-      "refresh": "Kira semula",
       "extensionId": "ID sambungan",
       "channels": {
         "chrome": "Chrome Web Store",
@@ -723,6 +722,19 @@
         "importConfig": "Import konfigurasi",
         "importSuccess": "Konfigurasi diimport",
         "importError": "Gagal mengimport konfigurasi"
+      },
+      "update": {
+        "check": "Semak kemas kini",
+        "checking": "Menyemak…",
+        "preparing": "Menyediakan kemas kini…",
+        "restart": "Mulakan semula untuk mengemas kini",
+        "upToDate": "Terkini",
+        "upToDateAt": "Terkini · disemak pada {{time}}",
+        "downloading": "Mendapatkan versi v{{version}}…",
+        "ready": "Versi v{{version}} sedia",
+        "throttled": "Semakan kemas kini terlalu kerap. Cuba lagi kemudian.",
+        "failed": "Gagal menyemak kemas kini. Cuba lagi kemudian.",
+        "restartDescription": "Mula semula akan menutup semua halaman sambungan dan menghentikan perbualan serta tugasan yang sedang berjalan."
       }
     },
     "ocr": {
