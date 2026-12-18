@@ -215,6 +215,9 @@
         },
         "magpie": {
           "label": "Magpie"
+        },
+        "commandcode": {
+          "label": "CommandCode"
         }
       },
       "providerTypes": {

@@ -84,14 +84,15 @@ export interface ModelConfig {
  * Orthogonal to {@link ProviderType}: OpenCode serves the same three protocols
  * from protocol-specific paths, but additionally requires its own request
  * headers (client identity + session) and exposes its model list at a path that
- * is *not* a sibling of the protocol URL. Modelling that as a vendor keeps the
- * protocol abstraction intact instead of adding a fourth pseudo-protocol that
- * would have to lie about which endpoint it calls.
+ * is *not* a sibling of the protocol URL. CommandCode serves three protocols
+ * from one base and requires its own per-conversation session header. Modelling
+ * that as a vendor keeps the protocol abstraction intact instead of adding a
+ * fourth pseudo-protocol that would have to lie about which endpoint it calls.
  *
  * Magpie (a self-hosted gateway) is the simple case: every protocol and the
  * model list share one base, so the vendor only supplies a default endpoint.
  */
-export type ProviderVendor = 'custom' | 'opencode' | 'magpie';
+export type ProviderVendor = 'custom' | 'opencode' | 'commandcode' | 'magpie';
 
 export interface ProviderConfig {
   id: string;

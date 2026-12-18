@@ -12,11 +12,13 @@
 import type { LanguageModel, ProviderMetadata } from 'ai';
 import type { ModelConfig, ProviderConfig } from '@/types';
 import {
+  isCommandCodeVendor,
   isOpenCodeVendor,
   normalizeProviderType,
   resolveBaseUrl,
 } from '@/lib/ai/provider-type';
 import { openCodeHeaders } from '@/lib/ai/opencode';
+import { commandCodeHeaders } from '@/lib/ai/commandcode';
 import {
   resolveReasoningEffort,
   type UnifiedReasoningEffort,
@@ -128,9 +130,9 @@ export async function createProvider(
   /**
    * Session identifier for vendors that route per conversation.
    *
-   * Only OpenCode consumes it today, as the `x-opencode-session` header. Callers
-   * that are not tied to a conversation (OCR) may omit it, which leaves the
-   * header off rather than fabricating one.
+   * OpenCode consumes it as `x-opencode-session`; CommandCode consumes it as
+   * `CommandCode-Session-Id`. Callers that are not tied to a conversation (OCR)
+   * may omit it, which leaves the header off rather than fabricating one.
    */
   options?: { sessionId?: string },
 ): Promise<ResolvedModel> {
@@ -141,9 +143,13 @@ export async function createProvider(
   const budget = maxOutputTokens !== undefined ? { maxOutputTokens } : {};
   const baseUrl = resolveBaseUrl(provider);
   // Vendor extras are attached here rather than at each call site: every wire
-  // protocol OpenCode serves needs the same two headers, and forgetting one on
-  // a branch is exactly how the session header went missing before.
-  const headers = isOpenCodeVendor(provider) ? openCodeHeaders(options?.sessionId) : undefined;
+  // protocol a vendor serves needs the same headers, and forgetting one on a
+  // branch is exactly how a session header goes missing.
+  const headers = isOpenCodeVendor(provider)
+    ? openCodeHeaders(options?.sessionId)
+    : isCommandCodeVendor(provider)
+      ? commandCodeHeaders(options?.sessionId)
+      : undefined;
 
   if (type === 'anthropic') {
     const { createAnthropic } = await import('@ai-sdk/anthropic');

@@ -32,6 +32,7 @@
 import type { ProviderType, ProviderVendor } from '@/types';
 import { openCodeBaseUrl, type OpenCodeCatalog } from '@/lib/ai/opencode';
 import { magpieBaseUrl } from '@/lib/ai/magpie';
+import { commandCodeBaseUrl } from '@/lib/ai/commandcode';
 
 /** Order shown in the protocol picker, most portable option first. */
 export const PROVIDER_TYPES: ProviderType[] = [
@@ -105,7 +106,7 @@ function magpieEndpoints(): ProviderEndpoint[] {
 }
 
 /**
- * Declared order is picker order: the escape hatch and the two vendors this
+ * Declared order is picker order: the escape hatch and the three vendors this
  * project implements itself open the list, then the official APIs, then the
  * gateways. Keep each brand's protocols in the order it is most often reached
  * for — the first one is the protocol a new provider starts on.
@@ -125,6 +126,18 @@ export const PROVIDER_BRANDS: readonly ProviderBrand[] = [
     labelKey: 'options.models.vendors.opencode.label',
     vendor: 'opencode',
     endpoints: openCodeEndpoints(),
+  },
+  {
+    id: 'commandcode',
+    name: 'CommandCode',
+    labelKey: 'options.models.vendors.commandcode.label',
+    vendor: 'commandcode',
+    // All three protocols share one base; Google is not served.
+    endpoints: [
+      { type: 'openai-chat', baseUrl: commandCodeBaseUrl() },
+      { type: 'openai-responses', baseUrl: commandCodeBaseUrl() },
+      { type: 'anthropic', baseUrl: commandCodeBaseUrl() },
+    ],
   },
   {
     id: 'magpie',
@@ -268,9 +281,9 @@ export function providerEndpointListsModels(
 /**
  * The upstream default address for a protocol, used as a field placeholder.
  *
- * Skips the two vendors this project implements itself: OpenCode and Magpie
- * derive their own paths, so their rows are not an upstream default a Custom
- * provider should be hinted towards.
+ * Skips the vendors this project implements itself: OpenCode, CommandCode and
+ * Magpie derive their own paths, so their rows are not an upstream default a
+ * Custom provider should be hinted towards.
  */
 export function providerDefaultBaseUrl(type: ProviderType): string {
   const row = PROVIDER_ENDPOINTS.find(

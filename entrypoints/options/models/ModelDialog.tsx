@@ -21,7 +21,11 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { canFetchModels, resolveModelListRequest } from '@/lib/ai/provider-type';
-import { parseModelList, type FetchedModel } from '@/lib/ai/provider-models';
+import {
+  modelSupportsProviderProtocol,
+  parseModelList,
+  type FetchedModel,
+} from '@/lib/ai/provider-models';
 import type { ModelConfig, ProviderType, ProviderVendor } from '@/types';
 import { ContextWindowField } from '@/entrypoints/options/components/ContextWindowField';
 import { MaxOutputTokensField } from '@/entrypoints/options/components/MaxOutputTokensField';
@@ -117,7 +121,9 @@ export function ModelDialog({
     try {
       const response = await fetch(request.url, { headers: request.headers });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const models = parseModelList(await response.json());
+      const models = parseModelList(await response.json()).filter((model) =>
+        modelSupportsProviderProtocol(model, providerType),
+      );
       if (!models.length) throw new Error('empty model list');
       setModelOptions(new Map(models.map((model) => [model.id, model])));
     } catch {

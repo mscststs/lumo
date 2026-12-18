@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 49768,
-    "files": 262,
-    "cases": 2613
+    "lines": 50017,
+    "files": 263,
+    "cases": 2624
   },
   "files": {
     "about-page.test.tsx": {
@@ -128,6 +128,10 @@
     "command-settings-skill-switch.test.tsx": {
       "lines": 42,
       "cases": 1
+    },
+    "commandcode-provider.test.ts": {
+      "lines": 214,
+      "cases": 10
     },
     "compaction-loop.test.ts": {
       "lines": 549,
@@ -538,8 +542,8 @@
       "cases": 4
     },
     "model-dialog-combobox.test.tsx": {
-      "lines": 150,
-      "cases": 5
+      "lines": 184,
+      "cases": 6
     },
     "model-id-combobox.test.tsx": {
       "lines": 215,
@@ -742,7 +746,7 @@
       "cases": 6
     },
     "provider-endpoints.test.ts": {
-      "lines": 270,
+      "lines": 271,
       "cases": 22
     },
     "provider-error.test.ts": {

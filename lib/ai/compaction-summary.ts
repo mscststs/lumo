@@ -90,10 +90,7 @@ export async function generateCompactionSummary({
   conversationId,
   signal,
 }: GenerateCompactionSummaryOptions): Promise<{ text: string; usage?: TokenUsageStats }> {
-  const sessionId = await resolveProviderSessionId(
-    provider,
-    conversationId ? `${conversationId}:compaction` : undefined,
-  );
+  const sessionId = await resolveProviderSessionId(provider, conversationId, 'compaction');
   const resolved = await createProvider(provider, model, { sessionId });
   const { system, prompt } = buildSummaryPrompt(
     serializeConversationForSummary(messages),

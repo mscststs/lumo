@@ -35,6 +35,7 @@ describe('the catalogue', () => {
     expect(providerBrands().map((brand) => brand.id)).toEqual([
       'custom',
       'opencode',
+      'commandcode',
       'magpie',
       'deepseek',
     ]);

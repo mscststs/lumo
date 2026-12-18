@@ -36,7 +36,7 @@ const MODELS = {
   ],
 };
 
-function renderDialog() {
+function renderDialog(overrides: { providerType?: 'openai-chat' | 'openai-responses' | 'anthropic' | 'google'; providerVendor?: 'custom' | 'opencode' | 'commandcode' | 'magpie'; providerBaseUrl?: string } = {}) {
   const onSave = vi.fn(async () => {});
   const onClose = vi.fn();
   render(
@@ -44,10 +44,10 @@ function renderDialog() {
       draft={DRAFT}
       isExisting={false}
       providerName="Acme"
-      providerBaseUrl="https://api.example.com/v1"
+      providerBaseUrl={overrides.providerBaseUrl ?? 'https://api.example.com/v1'}
       providerApiKey="sk-test"
-      providerType="openai-chat"
-      providerVendor="custom"
+      providerType={overrides.providerType ?? 'openai-chat'}
+      providerVendor={overrides.providerVendor ?? 'custom'}
       siblings={[]}
       onSave={onSave}
       onClose={onClose}
@@ -133,6 +133,40 @@ describe('model dialog id field', () => {
     Object.defineProperty(list, 'scrollHeight', { value: 1000, configurable: true });
 
     expect(fireEvent.wheel(list, { deltaY: 120, cancelable: true })).toBe(true);
+  });
+
+  it('filters fetched models to those supporting the chosen protocol', async () => {
+    renderDialog({
+      providerType: 'anthropic',
+      providerVendor: 'commandcode',
+      providerBaseUrl: 'https://api.commandcode.ai/provider/v1',
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          data: [
+            { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', supported_endpoints: ['/messages'] },
+            {
+              id: 'gpt-6-sol',
+              name: 'GPT-6 Sol',
+              supported_endpoints: ['/chat/completions', '/responses'],
+            },
+          ],
+        }),
+      })),
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Fetch models' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText(/model id/i).getAttribute('role')).toBe('combobox'),
+    );
+    const field = screen.getByLabelText(/model id/i) as HTMLInputElement;
+
+    fireEvent.click(field);
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'claude-sonnet-4-6Claude Sonnet 4.6',
+    ]);
   });
 
   it('keeps a hand-typed id that the fetched list does not contain', async () => {

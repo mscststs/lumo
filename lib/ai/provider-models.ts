@@ -13,6 +13,7 @@
 
 import { normalizeContextWindow } from '@/lib/ai/context-window';
 import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
+import type { ProviderType } from '@/types';
 
 export interface FetchedModel {
   id: string;
@@ -22,6 +23,12 @@ export interface FetchedModel {
   contextWindow?: number;
   /** Declared maximum output in tokens, already range-checked. */
   maxOutputTokens?: number;
+  /**
+   * Routes that serve this model, when the gateway declares them (CommandCode
+   * publishes `/chat/completions`, `/responses`, `/messages`). Absent means the
+   * gateway makes no claim and the model is offered for every protocol.
+   */
+  supportedEndpoints?: string[];
 }
 
 function readString(value: unknown): string | undefined {
@@ -81,20 +88,59 @@ function readEntry(item: unknown): FetchedModel | undefined {
   const entry = item as Record<string, unknown>;
   const id = readId(entry);
   if (!id || !canGenerateContent(entry)) return undefined;
-  // `display_name` is Magpie's and LiteLLM's name; `displayName` is Gemini's.
-  const displayName = readString(entry.display_name) ?? readString(entry.displayName);
+  // `display_name` is Magpie's and LiteLLM's name; `displayName` is Gemini's;
+  // CommandCode publishes it as `name` beside the id.
+  const displayName =
+    readString(entry.display_name) ??
+    readString(entry.displayName) ??
+    readString(entry.name);
   // `context_window` is Magpie's name; `context_length` is OpenRouter's and is
   // also published by Magpie with the same value; `inputTokenLimit` is Gemini's.
   const contextWindow = normalizeContextWindow(
     entry.context_window ?? entry.context_length ?? entry.inputTokenLimit,
   );
   const maxOutputTokens = readMaxOutputTokens(entry);
+  const supportedEndpoints = readSupportedEndpoints(entry);
   return {
     id,
     ...(displayName && displayName !== id ? { displayName } : {}),
     ...(contextWindow !== undefined ? { contextWindow } : {}),
     ...(maxOutputTokens !== undefined ? { maxOutputTokens } : {}),
+    ...(supportedEndpoints !== undefined ? { supportedEndpoints } : {}),
   };
+}
+
+/** Routes a listed model declares it serves, when the gateway publishes them. */
+function readSupportedEndpoints(entry: Record<string, unknown>): string[] | undefined {
+  const value = entry.supported_endpoints;
+  if (!Array.isArray(value)) return undefined;
+  const endpoints = value
+    .filter((item): item is string => typeof item === 'string' && item.trim().length > 0)
+    .map((item) => item.trim());
+  return endpoints.length > 0 ? endpoints : undefined;
+}
+
+/** Wire path each provider protocol requests, for filtering declared routes. */
+const PROTOCOL_ENDPOINT: Partial<Record<ProviderType, string>> = {
+  'openai-chat': '/chat/completions',
+  'openai-responses': '/responses',
+  anthropic: '/messages',
+};
+
+/**
+ * Whether a listed model can serve the provider's chosen protocol.
+ *
+ * A gateway that declares its routes gets the incompatible entries filtered
+ * out of the picker, so a Claude model is not offered under Chat Completions
+ * only to be refused with a 400. A list without the field is left alone.
+ */
+export function modelSupportsProviderProtocol(
+  model: FetchedModel,
+  type: ProviderType,
+): boolean {
+  if (!model.supportedEndpoints) return true;
+  const endpoint = PROTOCOL_ENDPOINT[type];
+  return endpoint === undefined || model.supportedEndpoints.includes(endpoint);
 }
 
 /**

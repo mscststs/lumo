@@ -19,6 +19,7 @@ import {
   providerEndpointListsModels,
 } from '@/lib/ai/provider-endpoints';
 import { magpieBaseUrl } from '@/lib/ai/magpie';
+import { commandCodeBaseUrl, deriveCommandCodeSession } from '@/lib/ai/commandcode';
 import { normalizeContextWindow } from '@/lib/ai/context-window';
 import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
 
@@ -46,7 +47,9 @@ export function normalizeProviderVendor(
   vendor: string | undefined,
 ): ProviderVendor | undefined {
   if (vendor === undefined) return undefined;
-  return vendor === 'opencode' || vendor === 'magpie' ? vendor : 'custom';
+  return vendor === 'opencode' || vendor === 'commandcode' || vendor === 'magpie'
+    ? vendor
+    : 'custom';
 }
 
 /**
@@ -150,6 +153,11 @@ export function isOpenCodeVendor(provider: ProviderConfig): boolean {
   return provider.vendor === 'opencode';
 }
 
+/** Whether the provider is a CommandCode endpoint that needs its vendor extras. */
+export function isCommandCodeVendor(provider: ProviderConfig): boolean {
+  return provider.vendor === 'commandcode';
+}
+
 /**
  * The minimum a provider must expose for its endpoint to be resolved.
  *
@@ -184,6 +192,9 @@ function vendorBaseUrl(vendor: ProviderVendor | undefined, type: ProviderType): 
   switch (normalizeProviderVendor(vendor)) {
     case 'opencode':
       return openCodeBaseUrl(normalizeProviderType(type), 'zen');
+    case 'commandcode':
+      // CommandCode serves three protocols from one base, but not Google's.
+      return type === 'google' ? undefined : commandCodeBaseUrl();
     case 'magpie':
       return magpieBaseUrl();
     default:
@@ -246,9 +257,10 @@ export function providerBrandIdOf(input: {
   baseUrl?: string;
 }): string {
   const vendor = normalizeProviderVendor(input.vendor);
-  // The two vendors this project implements itself are behaviours, not brands
-  // the URL can name, so they win over everything else.
+  // The vendors this project implements itself are behaviours, not brands the
+  // URL can name, so they win over everything else.
   if (vendor === 'opencode') return 'opencode';
+  if (vendor === 'commandcode') return 'commandcode';
   if (vendor === 'magpie') return 'magpie';
 
   const stored = providerBrandById(normalizeProviderBrand(input.brand));
@@ -278,8 +290,9 @@ export function providerBaseUrlCatalog(
  * apply its own default.
  *
  * Derived rather than required for a known vendor: OpenCode's path differs per
- * protocol, and asking the user to type it is how the wrong one gets saved.
- * A URL the user did type always wins.
+ * protocol, CommandCode's does not but still has a fixed official base, and
+ * asking the user to type either is how the wrong one gets saved. A URL the
+ * user did type always wins.
  */
 export function resolveBaseUrl(input: ProviderEndpointInput): string | undefined {
   if (input.baseUrl?.trim()) return input.baseUrl.trim();
@@ -332,6 +345,11 @@ export function resolveModelListRequest(
   if (!url) return undefined;
   const apiKey = input.apiKey.trim();
   const type = normalizeProviderType(input.type);
+  if (normalizeProviderVendor(input.vendor) === 'commandcode') {
+    // CommandCode authenticates every route with a Bearer token, including the
+    // model list on its Anthropic-compatible base.
+    return { url, headers: { Authorization: `Bearer ${apiKey}` } };
+  }
   if (type === 'google') {
     // Gemini pages its catalogue at 50 models unless told otherwise, so the
     // default request would succeed while hiding most of it. One page of 1000 is
@@ -362,7 +380,7 @@ export function resolveModelListRequest(
  * Whether the model dialog offers to fetch the provider's model list.
  *
  * The fetch authenticates the way the protocol itself does, and every case here
- * has a header the endpoint accepts: OpenAI-protocol endpoints and both known
+ * has a header the endpoint accepts: OpenAI-protocol endpoints and the known
  * vendors take a Bearer token, and Gemini's list is read with the same
  * `x-goog-api-key` its API uses. The exceptions are stated in the endpoint
  * table rather than guessed from the protocol — the official Anthropic API and
@@ -408,9 +426,24 @@ export function providerBaseUrlPlaceholder(brandId: string, type: ProviderType):
 export async function resolveProviderSessionId(
   provider: ProviderConfig,
   conversationId?: string,
+  purpose?: 'compaction',
 ): Promise<string | undefined> {
-  if (!isOpenCodeVendor(provider)) return undefined;
-  return deriveOpenCodeSession(conversationId ?? `provider:${provider.id}`);
+  if (isOpenCodeVendor(provider)) {
+    // OpenCode's one-off summary gets its own salted session so it never shares
+    // routing or cache affinity with the live chat it describes.
+    const seed = conversationId
+      ? purpose
+        ? `${conversationId}:${purpose}`
+        : conversationId
+      : `provider:${provider.id}`;
+    return deriveOpenCodeSession(seed);
+  }
+  if (isCommandCodeVendor(provider)) {
+    // CommandCode requires the same id on every request of one conversation,
+    // including compaction summaries.
+    return deriveCommandCodeSession(conversationId ?? `provider:${provider.id}`);
+  }
+  return undefined;
 }
 
 /** Whether the provider speaks one of the OpenAI wire protocols. */
