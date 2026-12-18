@@ -98,7 +98,7 @@ export function ChatHeader({
           <SelectTrigger className="h-8 text-xs font-medium w-auto min-w-0 me-2 border-0 bg-transparent px-1.5 py-1 shadow-none hover:bg-muted/60 rounded-md transition-colors gap-1">
             <SelectValue placeholder={t('sidebar.selectModel')} />
           </SelectTrigger>
-          <SelectContent className="min-w-[13rem] font-mono">
+          <SelectContent className="w-max min-w-[var(--radix-select-trigger-width)] max-w-[calc(100vw-1rem)] font-mono">
             {providers.map((p) => {
               const models = allModels.filter((m) => m.value.startsWith(`${p.id}::`));
               if (models.length === 0) return null;
@@ -106,7 +106,7 @@ export function ChatHeader({
                 <SelectGroup key={p.id}>
                   <SelectLabel>{p.name}</SelectLabel>
                   {models.map((m) => (
-                    <SelectItem key={m.value} value={m.value} className="text-xs">
+                    <SelectItem key={m.value} value={m.value} className="text-xs" wrap>
                       {m.label}
                     </SelectItem>
                   ))}

@@ -47,7 +47,5 @@ export async function deriveCommandCodeSession(seed: string): Promise<string> {
   return `cc_${await sha256Hex(`${seed}\u0000${COMMANDCODE_SESSION_SALT}`)}`;
 }
 
-/** Request headers CommandCode requires for a given session, if one is known. */
-export function commandCodeHeaders(sessionId?: string): Record<string, string> | undefined {
-  return sessionId ? { 'CommandCode-Session-Id': sessionId } : undefined;
-}
+/** Header CommandCode expects the conversation session id in. */
+export const COMMANDCODE_SESSION_HEADER = 'CommandCode-Session-Id';

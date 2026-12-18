@@ -84,6 +84,35 @@ describe('ProviderDialog brand cascade', () => {
     ).toBeTruthy();
   });
 
+  it('shows the automatic session header for vendors that define one', () => {
+    for (const [brand, vendor, baseUrl, expected] of [
+      ['opencode', 'opencode', 'https://opencode.ai/inference/go/openai/v1', 'x-opencode-session'],
+      [
+        'commandcode',
+        'commandcode',
+        'https://api.commandcode.ai/provider/v1',
+        'CommandCode-Session-Id',
+      ],
+    ] as const) {
+      renderDialog(provider({ brand, vendor, baseUrl }));
+      fireEvent.click(screen.getByRole('button', { name: 'options.models.advanced' }));
+      const input = screen.getByLabelText('options.models.sessionHeader') as HTMLInputElement;
+      expect(input.value).toBe(expected);
+      expect(input.disabled).toBe(true);
+      cleanup();
+    }
+  });
+
+  it('lets a custom provider configure its own session header', () => {
+    renderDialog(provider({ brand: 'custom', vendor: 'custom', sessionHeader: 'x-gateway-session' }));
+    fireEvent.click(screen.getByRole('button', { name: 'options.models.advanced' }));
+    const input = screen.getByLabelText('options.models.sessionHeader') as HTMLInputElement;
+    expect(input.disabled).toBe(false);
+    expect(input.value).toBe('x-gateway-session');
+    fireEvent.change(input, { target: { value: 'x-next-session' } });
+    expect(input.value).toBe('x-next-session');
+  });
+
   it('scopes the address list to the brand of the selected provider', () => {
     const go = 'https://opencode.ai/inference/go/openai/v1';
     const { brand } = renderDialog(

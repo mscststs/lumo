@@ -139,13 +139,8 @@ export async function deriveOpenCodeSession(seed: string): Promise<string> {
   return `ses_${await sha256Hex(`${seed}\u0000${OPENCODE_SESSION_SALT}`)}`;
 }
 
-/** Request headers OpenCode requires for a given session, if one is known. */
-export function openCodeHeaders(sessionId?: string): Record<string, string> {
-  return {
-    'x-opencode-client': OPENCODE_CLIENT,
-    ...(sessionId ? { 'x-opencode-session': sessionId } : {}),
-  };
-}
+/** Header OpenCode expects the conversation session id in. */
+export const OPENCODE_SESSION_HEADER = 'x-opencode-session';
 
 function trimOrigin(origin: string): string {
   return origin.replace(/\/+$/, '');

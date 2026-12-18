@@ -3,6 +3,12 @@ import { Check, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { cn } from '@/lib/shared/utils';
 
 /**
@@ -64,6 +70,15 @@ interface ComboboxProps {
    * on click or while typing.
    */
   showChevron?: boolean;
+  /**
+   * How a row lays out its primary label and secondary description.
+   *
+   * `inline` keeps the compact side-by-side layout used by address pickers.
+   * `stacked` gives each value its own full-width line, so long model ids and
+   * display names cannot truncate each other into indistinguishable stubs; it
+   * also adds a full-content tooltip on hover.
+   */
+  layout?: 'inline' | 'stacked';
 }
 
 /**
@@ -75,6 +90,132 @@ interface ComboboxProps {
 function fold(value: string): string {
   return value.toLowerCase().replace(/[-_.\s]+/g, '');
 }
+
+interface ComboboxOptionRowProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  option: ComboboxOption;
+  index: number;
+  listId: string;
+  selected: boolean;
+  active: boolean;
+  mono?: boolean;
+  stacked: boolean;
+  onChoose: (option: ComboboxOption) => void;
+  onHover: (index: number) => void;
+}
+
+/**
+ * One option row, also usable as a Radix trigger child (hence `forwardRef` and
+ * the forwarded button props): the stacked layout wraps every row in a tooltip
+ * without duplicating its content or dropping the pointer handlers Radix adds.
+ */
+const ComboboxOptionRow = React.forwardRef<HTMLButtonElement, ComboboxOptionRowProps>(
+  function ComboboxOptionRow(
+    {
+      option,
+      index,
+      listId,
+      selected,
+      active,
+      mono,
+      stacked,
+      onChoose,
+      onHover,
+      onMouseEnter,
+      onMouseDown,
+      ...rest
+    },
+    ref,
+  ) {
+    const primary = option.label ?? option.value;
+    const hasDistinctLabel = option.label !== undefined && option.label !== option.value;
+    const secondary = option.description;
+    return (
+      <button
+        ref={ref}
+        {...rest}
+        id={`${listId}-${index}`}
+        type="button"
+        role="option"
+        aria-selected={selected}
+        // Options are reached through the input's
+        // `aria-activedescendant`, never through the Tab order.
+        tabIndex={-1}
+        data-index={index}
+        data-active={active || undefined}
+        // `onMouseDown` rather than `onClick`: a click would blur the input
+        // first, and the resulting focus change closes the popover before the
+        // selection lands.
+        onMouseDown={(event) => {
+          onMouseDown?.(event);
+          if (event.defaultPrevented) return;
+          event.preventDefault();
+          onChoose(option);
+        }}
+        onMouseEnter={(event) => {
+          onMouseEnter?.(event);
+          onHover(index);
+        }}
+        className={cn(
+          // Same geometry as `SelectItem`: the check occupies the leading
+          // gutter of every row, so picking an address and picking a protocol
+          // read as the same list under the same control.
+          'relative flex w-full gap-2 rounded-sm py-1.5 ps-8 pe-2 text-start text-sm transition-colors',
+          stacked ? 'items-start' : 'items-center',
+          'data-[active]:bg-accent data-[active]:text-accent-foreground',
+        )}
+      >
+        <span
+          className={cn(
+            'absolute start-2 flex h-3.5 w-3.5 items-center justify-center',
+            stacked && 'top-2',
+          )}
+        >
+          {selected && <Check className="h-4 w-4" />}
+        </span>
+        {stacked ? (
+          <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5" dir="ltr">
+            <span
+              className={cn(
+                'w-full break-words leading-snug',
+                hasDistinctLabel ? 'text-sm' : cn('text-xs', mono && 'font-mono'),
+              )}
+            >
+              {primary}
+            </span>
+            {secondary && (
+              <span
+                className={cn(
+                  'w-full break-all text-xs leading-snug',
+                  mono && 'font-mono',
+                  active ? 'text-accent-foreground/70' : 'text-muted-foreground',
+                )}
+              >
+                {secondary}
+              </span>
+            )}
+          </span>
+        ) : (
+          <>
+            <span className={cn('min-w-0 truncate', mono && 'font-mono')} dir="ltr">
+              {primary}
+            </span>
+            {secondary && (
+              <span
+                className={cn(
+                  'min-w-0 truncate text-xs',
+                  mono && 'font-mono',
+                  active ? 'text-accent-foreground/70' : 'text-muted-foreground',
+                )}
+              >
+                {secondary}
+              </span>
+            )}
+          </>
+        )}
+      </button>
+    );
+  },
+);
 
 export function Combobox({
   value,
@@ -90,6 +231,7 @@ export function Combobox({
   className,
   mono,
   showChevron = true,
+  layout = 'inline',
 }: ComboboxProps) {
   const reactId = React.useId();
   const listId = `${reactId}-listbox`;
@@ -285,78 +427,64 @@ export function Combobox({
         // an extra landmark here would only add noise to the accessibility tree.
         role="presentation"
       >
-        <div
-          ref={listRef}
-          id={listId}
-          role="listbox"
-          aria-label={listLabel}
-          className="max-h-[min(16rem,40vh)] overflow-y-auto scrollbar-lumo"
-        >
-          {filtered.length === 0 ? (
-            <p className="px-2 py-4 text-center text-xs text-muted-foreground">{emptyLabel}</p>
-          ) : (
-            filtered.map((option, index) => {
-              const selected = option.value === value;
-              const active = index === activeIndex;
-              return (
-                <button
-                  key={option.value}
-                  id={`${listId}-${index}`}
-                  type="button"
-                  role="option"
-                  aria-selected={selected}
-                  // Options are reached through the input's
-                  // `aria-activedescendant`, never through the Tab order.
-                  tabIndex={-1}
-                  data-index={index}
-                  data-active={active || undefined}
-                  // `onMouseDown` rather than `onClick`: a click would blur the
-                  // input first, and the resulting focus change closes the
-                  // popover before the selection lands.
-                  onMouseDown={(event) => {
-                    event.preventDefault();
-                    choose(option);
-                  }}
-                  onMouseEnter={() => setActiveIndex(index)}
-                  className={cn(
-                    // Same geometry as `SelectItem`: the check occupies the
-                    // leading gutter of every row, so picking an address and
-                    // picking a protocol read as the same list under the same
-                    // control, not two menus that happen to be adjacent.
-                    'relative flex w-full items-center gap-2 rounded-sm py-1.5 ps-8 pe-2 text-sm transition-colors',
-                    'data-[active]:bg-accent data-[active]:text-accent-foreground',
-                  )}
-                >
-                  <span className="absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
-                    {selected && <Check className="h-4 w-4" />}
-                  </span>
-                  <span
-                    // Two labels, one column of text: the secondary value sits
-                    // immediately after the primary one instead of being pinned
-                    // to the far edge, where it read as a separate right-hand
-                    // column and spread every row apart. Both shrink, so a long
-                    // value truncates rather than pushing its neighbour out.
-                    className={cn('min-w-0 truncate', mono && 'font-mono')}
-                    dir="ltr"
-                  >
-                    {option.label ?? option.value}
-                  </span>
-                  {option.description && (
-                    <span
-                      className={cn(
-                        'min-w-0 truncate text-xs',
-                        mono && 'font-mono',
-                        active ? 'text-accent-foreground/70' : 'text-muted-foreground',
-                      )}
+        <TooltipProvider disableHoverableContent>
+          <div
+            ref={listRef}
+            id={listId}
+            role="listbox"
+            aria-label={listLabel}
+            className="max-h-[min(16rem,40vh)] overflow-y-auto scrollbar-lumo"
+          >
+            {filtered.length === 0 ? (
+              <p className="px-2 py-4 text-center text-xs text-muted-foreground">{emptyLabel}</p>
+            ) : (
+              filtered.map((option, index) => {
+                const selected = option.value === value;
+                const active = index === activeIndex;
+                const row = (
+                  <ComboboxOptionRow
+                    option={option}
+                    index={index}
+                    listId={listId}
+                    selected={selected}
+                    active={active}
+                    mono={mono}
+                    stacked={layout === 'stacked'}
+                    onChoose={choose}
+                    onHover={setActiveIndex}
+                  />
+                );
+                if (layout !== 'stacked') return React.cloneElement(row, { key: option.value });
+                return (
+                  <Tooltip key={option.value}>
+                    <TooltipTrigger asChild>{row}</TooltipTrigger>
+                    <TooltipContent
+                      side="right"
+                      align="start"
+                      sideOffset={8}
+                      collisionPadding={12}
+                      className="max-w-[min(30rem,calc(100vw-2rem))]"
                     >
-                      {option.description}
-                    </span>
-                  )}
-                </button>
-              );
-            })
-          )}
-        </div>
+                      <span className="block break-words font-medium">
+                        {option.label ?? option.value}
+                      </span>
+                      {option.description && (
+                        <span
+                          className={cn(
+                            'mt-0.5 block break-all text-xs text-muted-foreground',
+                            mono && 'font-mono',
+                          )}
+                        >
+                          {option.description}
+                        </span>
+                      )}
+                    </TooltipContent>
+                  </Tooltip>
+                );
+              })
+            )}
+          </div>
+        </TooltipProvider>
       </PopoverContent>
     </Popover>
   );

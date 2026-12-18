@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Eye, EyeOff } from 'lucide-react';
+import { ChevronDown, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Combobox, type ComboboxOption } from '@/components/ui/combobox';
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from '@/components/ui/collapsible';
 import {
   Dialog,
   DialogContent,
@@ -22,9 +27,11 @@ import {
 } from '@/components/ui/select';
 import {
   PROVIDER_TYPE_I18N_KEY,
+  hasBuiltInSessionHeader,
   providerBaseUrlOptions,
   providerBaseUrlPlaceholder,
   providerBrandIdOf,
+  resolveProviderSessionHeader,
 } from '@/lib/ai/provider-type';
 import {
   providerBrandById,
@@ -86,6 +93,7 @@ export function ProviderDialog({
   const [value, setValue] = useState<ProviderConfig | null>(seed(draft));
   const [errors, setErrors] = useState<ValidationErrors<ProviderField>>({});
   const [revealKey, setRevealKey] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
   // Re-seed the local draft whenever a different provider is opened, and reset
@@ -95,6 +103,7 @@ export function ProviderDialog({
     setValue(seed(draft));
     setErrors({});
     setRevealKey(false);
+    setAdvancedOpen(false);
   }, [draft]);
 
   if (!value) return null;
@@ -146,10 +155,16 @@ export function ProviderDialog({
     description: urlLabel(choice.url),
   }));
   const pickAddress = !brand?.freeform && baseUrlOptions.length > 0;
+  const autoSessionHeader = hasBuiltInSessionHeader(brand?.vendor);
+  const sessionHeaderValue = resolveProviderSessionHeader({
+    vendor: brand?.vendor,
+    sessionHeader: value.sessionHeader,
+  });
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        className="max-w-lg"
         // Radix autofocuses the first focusable node, which would be the close
         // button; aim at the name field instead so typing starts immediately.
         onOpenAutoFocus={(event) => {
@@ -189,6 +204,9 @@ export function ProviderDialog({
                 value={brandId}
                 onValueChange={(next) => {
                   const changes = switchProviderBrand(value, next);
+                  if (errors.sessionHeader) {
+                    setErrors((prev) => ({ ...prev, sessionHeader: undefined }));
+                  }
                   // A brand names the provider it belongs to, so an empty name
                   // field fills itself; a name the user wrote is never replaced.
                   // `Custom` is a word rather than a brand, so it adds nothing.
@@ -313,6 +331,62 @@ export function ProviderDialog({
               </div>
             )}
           </Field>
+
+          <Collapsible
+            open={advancedOpen}
+            onOpenChange={setAdvancedOpen}
+            className="border-t border-border pt-3"
+          >
+            <CollapsibleTrigger className="group flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                  advancedOpen ? 'rotate-180' : ''
+                }`}
+                aria-hidden
+              />
+              {t('options.models.advanced')}
+            </CollapsibleTrigger>
+            <CollapsibleContent>
+              <div className="flex flex-col gap-4 pt-3">
+                <Field
+                  label={t('options.models.sessionHeader')}
+                  hint={
+                    autoSessionHeader
+                      ? t('options.models.sessionHeaderAutoHint')
+                      : t('options.models.sessionHeaderHint')
+                  }
+                  error={
+                    !autoSessionHeader && errors.sessionHeader
+                      ? t(errors.sessionHeader)
+                      : undefined
+                  }
+                >
+                  {(props) =>
+                    autoSessionHeader ? (
+                      <Input
+                        {...props}
+                        value={sessionHeaderValue ?? ''}
+                        disabled
+                        dir="ltr"
+                        spellCheck={false}
+                        className="font-mono text-xs"
+                      />
+                    ) : (
+                      <Input
+                        {...props}
+                        value={value.sessionHeader ?? ''}
+                        onChange={(e) => patch({ sessionHeader: e.target.value }, 'sessionHeader')}
+                        placeholder={t('options.models.sessionHeaderPlaceholder')}
+                        dir="ltr"
+                        spellCheck={false}
+                        className="font-mono text-xs"
+                      />
+                    )
+                  }
+                </Field>
+              </div>
+            </CollapsibleContent>
+          </Collapsible>
         </div>
 
         <DialogFooter>

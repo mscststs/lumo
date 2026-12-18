@@ -57,9 +57,12 @@ function renderDialog(overrides: { providerType?: 'openai-chat' | 'openai-respon
 }
 
 /** Renders the dialog, then loads the provider's model list through the button. */
-async function fetchModels() {
-  const { onSave, onClose } = renderDialog();
-  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => MODELS }));
+async function fetchModels(
+  payload: unknown = MODELS,
+  overrides: Parameters<typeof renderDialog>[0] = {},
+) {
+  const { onSave, onClose } = renderDialog(overrides);
+  const fetchMock = vi.fn(async () => ({ ok: true, json: async () => payload }));
   vi.stubGlobal('fetch', fetchMock);
   fireEvent.click(screen.getByRole('button', { name: 'Fetch models' }));
   // The reasoning-effort control is a Radix Select, which also exposes
@@ -94,7 +97,7 @@ describe('model dialog id field', () => {
 
     fireEvent.click(field);
     // `parseModelList` sorts by id, so `gpt-4o` is the second row here.
-    const row = screen.getAllByRole('option').find((option) => option.textContent === 'gpt-4oGPT-4o');
+    const row = screen.getAllByRole('option').find((option) => option.textContent === 'GPT-4ogpt-4o');
     fireEvent.mouseDown(row!);
 
     expect(field.value).toBe('gpt-4o');
@@ -165,8 +168,27 @@ describe('model dialog id field', () => {
 
     fireEvent.click(field);
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'claude-sonnet-4-6Claude Sonnet 4.6',
+      'Claude Sonnet 4.6claude-sonnet-4-6',
     ]);
+  });
+
+  it('shows a long model id and name in full, with the full content in a hover tooltip', async () => {
+    const id = 'moonshotai/Kimi-K2.7-Code-Highspeed-Long-Context-Preview';
+    const name = 'Kimi K2.7 Code HighSpeed Long Context Preview';
+    const { field } = await fetchModels(
+      { data: [{ id, name, supported_endpoints: ['/chat/completions'] }] },
+      {
+        providerVendor: 'commandcode',
+        providerBaseUrl: 'https://api.commandcode.ai/provider/v1',
+      },
+    );
+    fireEvent.click(field);
+    const row = screen.getByRole('option');
+    expect(row.textContent).toBe(`${name}${id}`);
+
+    fireEvent.pointerMove(row);
+    const tooltip = await screen.findByRole('tooltip');
+    expect(tooltip.textContent).toBe(`${name}${id}`);
   });
 
   it('keeps a hand-typed id that the fetched list does not contain', async () => {

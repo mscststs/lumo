@@ -4,19 +4,18 @@ import {
   canFetchModels,
   isCommandCodeVendor,
   normalizeProviderVendor,
+  normalizeProvider,
+  normalizeSessionHeader,
   providerBaseUrlPlaceholder,
   providerBrandIdOf,
   resolveBaseUrl,
   resolveModelListRequest,
   resolveModelsUrl,
+  resolveProviderSessionHeader,
   resolveProviderSessionId,
 } from '@/lib/ai/provider-type';
 import { providerBrandProtocols } from '@/lib/ai/provider-endpoints';
-import {
-  commandCodeBaseUrl,
-  commandCodeHeaders,
-  deriveCommandCodeSession,
-} from '@/lib/ai/commandcode';
+import { commandCodeBaseUrl, deriveCommandCodeSession } from '@/lib/ai/commandcode';
 import {
   modelSupportsProviderProtocol,
   parseModelList,
@@ -128,7 +127,15 @@ describe('CommandCode session identity', () => {
 
   it('omits the session header when no session is known', async () => {
     expect(await sessionHeader(await createProvider(provider(), model()))).toBeNull();
-    expect(commandCodeHeaders()).toBeUndefined();
+    expect(resolveProviderSessionHeader({ vendor: 'commandcode' })).toBe(
+      'CommandCode-Session-Id',
+    );
+    // A stale editable header is ignored and normalised away for the built-in vendor.
+    expect(resolveProviderSessionHeader({ vendor: 'commandcode', sessionHeader: 'x-custom' })).toBe(
+      'CommandCode-Session-Id',
+    );
+    expect(normalizeProvider(provider({ sessionHeader: 'x-custom' })).sessionHeader).toBeUndefined();
+    expect(normalizeSessionHeader(' x-session-id ')).toBe('x-session-id');
   });
 
   it('sends the same session on a compaction summary as the conversation', async () => {

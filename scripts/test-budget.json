@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 50017,
-    "files": 263,
-    "cases": 2624
+    "lines": 50267,
+    "files": 264,
+    "cases": 2638
   },
   "files": {
     "about-page.test.tsx": {
@@ -130,7 +130,7 @@
       "cases": 1
     },
     "commandcode-provider.test.ts": {
-      "lines": 214,
+      "lines": 221,
       "cases": 10
     },
     "compaction-loop.test.ts": {
@@ -542,8 +542,8 @@
       "cases": 4
     },
     "model-dialog-combobox.test.tsx": {
-      "lines": 184,
-      "cases": 6
+      "lines": 206,
+      "cases": 7
     },
     "model-id-combobox.test.tsx": {
       "lines": 215,
@@ -594,8 +594,8 @@
       "cases": 7
     },
     "options-model-validation.test.ts": {
-      "lines": 165,
-      "cases": 19
+      "lines": 200,
+      "cases": 22
     },
     "options-nav-tooltip.test.tsx": {
       "lines": 98,
@@ -742,8 +742,8 @@
       "cases": 10
     },
     "provider-dialog-brand.test.tsx": {
-      "lines": 103,
-      "cases": 6
+      "lines": 132,
+      "cases": 8
     },
     "provider-endpoints.test.ts": {
       "lines": 271,
@@ -752,6 +752,10 @@
     "provider-error.test.ts": {
       "lines": 315,
       "cases": 37
+    },
+    "provider-session-header.test.ts": {
+      "lines": 157,
+      "cases": 8
     },
     "quick-action-cold-open.test.tsx": {
       "lines": 215,

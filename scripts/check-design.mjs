@@ -437,14 +437,17 @@ rule('images: transcript images declare decoding', () => {
 // past every neighbour.
 // ---------------------------------------------------------------------------
 
-rule('select: panel pinned to the trigger width, items ellipsized', () => {
+rule('select: panel pinned to the trigger width, items ellipsized by default', () => {
   const select = code('components/ui/select.tsx');
   assert.ok(select.includes('w-[var(--radix-select-trigger-width)]'));
-  assert.match(select, /SelectPrimitive\.ItemText className="truncate"/);
+  assert.match(select, /SelectItemProps[\s\S]*?wrap\?: boolean/);
+  assert.match(select, /SelectPrimitive\.ItemText[\s\S]*?: 'truncate'/);
 });
 
-rule('select: per-caller escape hatch preserved', () => {
-  assert.ok(code('components/chat/ChatHeader.tsx').includes('min-w-[13rem]'));
+rule('select: content-width model menu stays capped to the page', () => {
+  const header = code('components/chat/ChatHeader.tsx');
+  assert.ok(header.includes('max-w-[calc(100vw-1rem)]'));
+  assert.ok(header.includes('w-max'));
 });
 
 rule('select: one width for every control in the column', () => {

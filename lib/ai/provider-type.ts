@@ -8,7 +8,14 @@ import type {
 import {
   normalizeReasoningEffort,
 } from '@/lib/ai/reasoning-effort';
-import { deriveOpenCodeSession, openCodeBaseUrl, openCodeCatalogOf, openCodeModelsUrl, type OpenCodeCatalog } from '@/lib/ai/opencode';
+import {
+  OPENCODE_SESSION_HEADER,
+  deriveOpenCodeSession,
+  openCodeBaseUrl,
+  openCodeCatalogOf,
+  openCodeModelsUrl,
+  type OpenCodeCatalog,
+} from '@/lib/ai/opencode';
 import {
   PROVIDER_TYPES,
   providerBrandById,
@@ -19,11 +26,46 @@ import {
   providerEndpointListsModels,
 } from '@/lib/ai/provider-endpoints';
 import { magpieBaseUrl } from '@/lib/ai/magpie';
-import { commandCodeBaseUrl, deriveCommandCodeSession } from '@/lib/ai/commandcode';
+import {
+  COMMANDCODE_SESSION_HEADER,
+  commandCodeBaseUrl,
+  deriveCommandCodeSession,
+} from '@/lib/ai/commandcode';
 import { normalizeContextWindow } from '@/lib/ai/context-window';
 import { normalizeMaxOutputTokens } from '@/lib/ai/max-output-tokens';
+import { sha256Hex } from '@/lib/shared/hash';
 
 export { PROVIDER_TYPES };
+
+/** Printable HTTP header name, no whitespace or separators. */
+const SESSION_HEADER_PATTERN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+
+/** Bounded so a pasted value cannot turn every request header into noise. */
+const MAX_SESSION_HEADER_LENGTH = 256;
+
+/** Salt mixed into the generic session hash; de-identification, not secrecy. */
+const GENERIC_SESSION_SALT = 'lumo.session.v1';
+
+/**
+ * Normalise a user-supplied session header name.
+ *
+ * Returns `undefined` for absent, blank, over-long or syntactically invalid
+ * values so hand-edited imports cannot inject whitespace or header separators
+ * into a request. Callers that validate a form field distinguish "blank" from
+ * "invalid" before calling this.
+ */
+export function normalizeSessionHeader(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const header = value.trim();
+  if (!header || header.length > MAX_SESSION_HEADER_LENGTH) return undefined;
+  return SESSION_HEADER_PATTERN.test(header) ? header : undefined;
+}
+
+/** Whether a vendor supplies its own fixed session header. */
+export function hasBuiltInSessionHeader(vendor: ProviderVendor | undefined): boolean {
+  const normalized = normalizeProviderVendor(vendor);
+  return normalized === 'opencode' || normalized === 'commandcode';
+}
 
 /** i18n key suffix under `options.models.providerTypes` for each type. */
 export const PROVIDER_TYPE_I18N_KEY: Record<ProviderType, string> = {
@@ -127,6 +169,12 @@ export function normalizeProvider(provider: ProviderConfig): ProviderConfig {
   const type = normalizeProviderType(provider.type as StoredProviderType);
   const vendor = normalizeProviderVendor(provider.vendor);
   const brand = normalizeProviderBrand(provider.brand);
+  // A built-in vendor's fixed header always wins, so a stale custom value is
+  // dropped rather than left in storage to resurface if the brand is edited.
+  const sessionHeader = hasBuiltInSessionHeader(vendor)
+    ? undefined
+    : normalizeSessionHeader(provider.sessionHeader);
+  const sessionHeaderChanged = sessionHeader !== provider.sessionHeader;
   // Tolerate a `models`-less object rather than throwing: this also runs on
   // imported config files, which are not guaranteed to be well-formed.
   const models = Array.isArray(provider.models) ? provider.models.map(normalizeModel) : undefined;
@@ -135,6 +183,7 @@ export function normalizeProvider(provider: ProviderConfig): ProviderConfig {
     type === provider.type &&
     vendor === provider.vendor &&
     brand === provider.brand &&
+    !sessionHeaderChanged &&
     !modelsChanged
   ) {
     return provider;
@@ -144,6 +193,7 @@ export function normalizeProvider(provider: ProviderConfig): ProviderConfig {
     type,
     ...(vendor !== provider.vendor ? { vendor } : {}),
     ...(brand !== provider.brand ? { brand } : {}),
+    ...(sessionHeaderChanged ? { sessionHeader } : {}),
     ...(modelsChanged ? { models: models! } : {}),
   };
 }
@@ -156,6 +206,24 @@ export function isOpenCodeVendor(provider: ProviderConfig): boolean {
 /** Whether the provider is a CommandCode endpoint that needs its vendor extras. */
 export function isCommandCodeVendor(provider: ProviderConfig): boolean {
   return provider.vendor === 'commandcode';
+}
+
+/**
+ * The session header a provider should carry, if any.
+ *
+ * OpenCode and CommandCode have fixed vendor headers; every other endpoint uses
+ * the user's configured name (normalised, so a bad import is ignored) and sends
+ * nothing when it is absent. The form reads this same answer to show an
+ * automatic or editable value.
+ */
+export function resolveProviderSessionHeader(input: {
+  vendor?: ProviderVendor;
+  sessionHeader?: string;
+}): string | undefined {
+  const vendor = normalizeProviderVendor(input.vendor);
+  if (vendor === 'opencode') return OPENCODE_SESSION_HEADER;
+  if (vendor === 'commandcode') return COMMANDCODE_SESSION_HEADER;
+  return normalizeSessionHeader(input.sessionHeader);
 }
 
 /**
@@ -443,7 +511,12 @@ export async function resolveProviderSessionId(
     // including compaction summaries.
     return deriveCommandCodeSession(conversationId ?? `provider:${provider.id}`);
   }
-  return undefined;
+  if (!resolveProviderSessionHeader(provider)) return undefined;
+  // A user-configured gateway header gets the same conversation-stable id on
+  // every request, including summaries, because its protocol is not known to
+  // want a separate summary session.
+  const seed = conversationId ?? `provider:${provider.id}`;
+  return `ses_${await sha256Hex(`${seed}\u0000${GENERIC_SESSION_SALT}`)}`;
 }
 
 /** Whether the provider speaks one of the OpenAI wire protocols. */

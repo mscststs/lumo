@@ -77,6 +77,25 @@ describe('validateProvider', () => {
   it('treats a blank base URL as omitted rather than invalid', () => {
     expect(validateProvider(provider({ baseUrl: '  ' }), []).baseUrl).toBeUndefined();
   });
+
+  it('rejects an invalid custom session header but accepts blank and a valid token', () => {
+    for (const sessionHeader of ['bad header', 'x:y', 'x\nsession']) {
+      expect(validateProvider(provider({ sessionHeader }), []).sessionHeader).toBe(
+        'options.models.errors.sessionHeaderInvalid',
+      );
+    }
+    expect(validateProvider(provider({ sessionHeader: '   ' }), []).sessionHeader).toBeUndefined();
+    expect(
+      validateProvider(provider({ sessionHeader: ' x-session-id ' }), []).sessionHeader,
+    ).toBeUndefined();
+  });
+
+  it('ignores a session header on a vendor whose header is fixed', () => {
+    expect(
+      validateProvider(provider({ vendor: 'commandcode', sessionHeader: 'bad header' }), [])
+        .sessionHeader,
+    ).toBeUndefined();
+  });
 });
 
 describe('validateModel', () => {
@@ -121,6 +140,20 @@ describe('draft normalization', () => {
     );
   });
 
+  it('trims a configured session header and clears it for built-in vendors', () => {
+    expect(
+      normalizeProviderDraft(provider({ sessionHeader: ' x-session-id ' })).sessionHeader,
+    ).toBe('x-session-id');
+    expect(
+      normalizeProviderDraft(provider({ sessionHeader: 'bad header' })).sessionHeader,
+    ).toBeUndefined();
+    expect(
+      normalizeProviderDraft(
+        provider({ vendor: 'opencode', sessionHeader: 'x-custom' }),
+      ).sessionHeader,
+    ).toBeUndefined();
+  });
+
   it('trims model fields', () => {
     const result = normalizeModelDraft(model({ modelId: ' gpt-4o ', displayName: ' GPT ' }));
     expect(result).toMatchObject({ modelId: 'gpt-4o', displayName: 'GPT' });
@@ -145,15 +178,17 @@ describe('validation error keys resolve in every locale', () => {
   // The validators return i18n keys, so a typo would surface to the user as the
   // raw key rather than a message. Assert every key exists in both bundles.
   const keys = [
-    ...Object.values(validateProvider(provider({ name: '', apiKey: '', baseUrl: 'x' }), [])),
+    ...Object.values(
+      validateProvider(provider({ name: '', apiKey: '', baseUrl: 'x', sessionHeader: 'x:y' }), []),
+    ),
     ...Object.values(validateProvider(provider(), [provider({ id: 'o' })])),
     ...Object.values(validateModel(model({ modelId: '', displayName: '' }), [])),
     ...Object.values(validateModel(model(), [model({ id: 'o' })])),
   ].filter((key): key is string => typeof key === 'string');
 
   it('produces keys for every failure mode', () => {
-    // 3 provider fields + duplicate name, 2 model fields + duplicate model id.
-    expect(new Set(keys).size).toBe(7);
+    // 4 provider fields + duplicate name, 2 model fields + duplicate model id.
+    expect(new Set(keys).size).toBe(8);
   });
 
   it.each(['en', 'zh'] as const)('resolves all keys in %s', (locale) => {

@@ -96,9 +96,9 @@ export function ModelDialog({
     if (!modelOptions) return [];
     return [...modelOptions.values()].map((model) => ({
       value: model.id,
-      // The list is scanned while typing, so the row stays a single line: the id
-      // on the left, the gateway's own name on the right when it has one.
-      description: model.displayName,
+      // Stacked rows show the human-readable name above the exact id. Without a
+      // published name the id is the only label and stays on the first line.
+      ...(model.displayName ? { label: model.displayName, description: model.id } : {}),
     }));
   }, [modelOptions]);
 
@@ -198,6 +198,7 @@ export function ModelDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
+        className="max-w-lg"
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           const dialog = event.currentTarget as HTMLElement;
@@ -227,6 +228,7 @@ export function ModelDialog({
                     {...props}
                     className="min-w-0 flex-1"
                     mono
+                    layout="stacked"
                     value={value.modelId}
                     options={comboboxOptions}
                     onChange={handleModelIdInput}

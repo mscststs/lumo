@@ -47,3 +47,19 @@ being rewritten.
   via `supported_endpoints`, which the model dialog uses to filter the picker.
 - `PROVIDER_ENDPOINTS` is a flat derivation of the brand table for URL lookups;
   do not maintain a second URL list beside it.
+
+## Session headers
+
+The add/edit provider dialog has a collapsed Advanced section for the header
+that carries the per-conversation session id:
+
+- `opencode` and `commandcode` have fixed headers (`x-opencode-session` and
+  `CommandCode-Session-Id`); the field is read-only and the vendor constants in
+  `lib/ai/opencode.ts` and `lib/ai/commandcode.ts` are authoritative.
+- Every other endpoint (`custom`, `magpie`, `deepseek`, …) can configure
+  `ProviderConfig.sessionHeader`; blank means no session header is sent.
+- The header value is always derived per conversation, never typed by the user.
+  OpenCode salts compaction summaries into a separate session, while
+  CommandCode and configured custom headers keep the conversation id stable
+  across compaction. Invalid header names are dropped by `normalizeProvider`
+  and rejected by the form.

@@ -5,7 +5,12 @@ import {
   providerBrandEndpoints,
   providerEndpointOf,
 } from '@/lib/ai/provider-endpoints';
-import { normalizeModel, providerBrandIdOf } from '@/lib/ai/provider-type';
+import {
+  hasBuiltInSessionHeader,
+  normalizeModel,
+  normalizeSessionHeader,
+  providerBrandIdOf,
+} from '@/lib/ai/provider-type';
 
 /**
  * Field-level validation for the provider and model forms.
@@ -20,7 +25,7 @@ import { normalizeModel, providerBrandIdOf } from '@/lib/ai/provider-type';
 /** Map of field name → i18n key describing the problem. Empty means valid. */
 export type ValidationErrors<T extends string> = Partial<Record<T, string>>;
 
-export type ProviderField = 'name' | 'baseUrl' | 'apiKey';
+export type ProviderField = 'name' | 'baseUrl' | 'sessionHeader' | 'apiKey';
 export type ModelField = 'modelId' | 'displayName';
 
 const ERROR_KEY = 'options.models.errors';
@@ -64,6 +69,18 @@ export function validateProvider(
     errors.baseUrl = `${ERROR_KEY}.baseUrlInvalid`;
   }
 
+  // Session headers are only editable when the vendor has no fixed one; a
+  // built-in vendor ignores whatever a draft may still carry.
+  const sessionHeader = draft.sessionHeader?.trim();
+  const vendor = draft.vendor ?? providerBrandById(draft.brand)?.vendor;
+  if (
+    sessionHeader &&
+    !hasBuiltInSessionHeader(vendor) &&
+    !normalizeSessionHeader(sessionHeader)
+  ) {
+    errors.sessionHeader = `${ERROR_KEY}.sessionHeaderInvalid`;
+  }
+
   if (!draft.apiKey.trim()) {
     errors.apiKey = `${ERROR_KEY}.apiKeyRequired`;
   }
@@ -95,11 +112,15 @@ export function validateModel(
 /** Trims the free-text fields so stored values never carry stray whitespace. */
 export function normalizeProviderDraft(draft: ProviderConfig): ProviderConfig {
   const baseUrl = draft.baseUrl?.trim();
+  const vendor = draft.vendor ?? providerBrandById(draft.brand)?.vendor;
   return {
     ...draft,
     name: draft.name.trim(),
     // Normalise "" to undefined so `lib/ai/chat.ts` takes its default-URL branch.
     baseUrl: baseUrl || undefined,
+    sessionHeader: hasBuiltInSessionHeader(vendor)
+      ? undefined
+      : normalizeSessionHeader(draft.sessionHeader),
     apiKey: draft.apiKey.trim(),
   };
 }
@@ -155,6 +176,7 @@ export function switchProviderBrand(
       vendor: brand.vendor,
       type: start.type,
       baseUrl: start.endpoint.baseUrl,
+      sessionHeader: undefined,
     };
   }
   return {
@@ -162,6 +184,7 @@ export function switchProviderBrand(
     vendor: brand.vendor,
     type: 'openai-chat',
     baseUrl: knownUrl ? undefined : typed || undefined,
+    sessionHeader: undefined,
   };
 }
 

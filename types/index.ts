@@ -118,6 +118,15 @@ export interface ProviderConfig {
    */
   vendor?: ProviderVendor;
   baseUrl?: string;
+  /**
+   * Request header name used to carry the per-conversation session id, when
+   * the endpoint needs one beyond the built-in vendor defaults.
+   *
+   * OpenCode and CommandCode have fixed headers derived from the vendor, so
+   * this field is only consulted for other endpoints. Absent/empty means no
+   * session header is sent.
+   */
+  sessionHeader?: string;
   apiKey: string;
   models: ModelConfig[];
 }
