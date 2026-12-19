@@ -950,6 +950,9 @@ export class TurnHost {
           model: command.model,
         });
         return null;
+      case 'deleteMessage':
+        slot.deleteMessage(command.messageId);
+        return null;
       case 'forget':
         // Every slot, not just the caller's: another panel may still be running a
         // turn for the conversation that was just deleted.
@@ -1011,6 +1014,15 @@ export class TurnHost {
         this.post(binding.port, { type: 'conversation', conversationId });
       },
       save: (conversation, options) => this.save(binding, conversation, options),
+      remove: async (conversationId) => {
+        await this.store.remove(conversationId);
+        // A conversation another slot still holds is gone too, exactly as the
+        // `forget` command handles a history-row deletion.
+        for (const other of this.bindings.values()) {
+          if (other !== binding) other.turnSlot.forget(conversationId);
+        }
+        this.syncBadge();
+      },
       saveDraft: (conversation) => this.store.saveDraft(conversation),
       open: (conversation) => this.open(binding, conversation),
       load: (conversationId) => this.store.load(conversationId),

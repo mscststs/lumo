@@ -55,6 +55,8 @@ export interface SlotPorts {
   /** The slot adopted another conversation; the view should follow it. */
   conversation(conversationId: string | null): void;
   save(conversation: Conversation, options?: { create?: boolean }): Promise<void>;
+  /** Delete a conversation record; used when its last message is removed. */
+  remove(conversationId: string): Promise<void>;
   saveDraft(conversation: Conversation): Promise<void>;
   open(conversation: Conversation): Promise<void>;
   load(conversationId: string): Promise<Conversation | null>;
@@ -545,6 +547,51 @@ export class TurnSlot {
           clearParts: true,
         });
       });
+  }
+
+  /**
+   * Delete a message and everything after it.
+   *
+   * Re-reads the record first: the panel may have edited it (a variant swap)
+   * since this slot last looked. The matching `appended` rows are dropped before
+   * the snapshot is published — they are merged into the transcript by id-miss,
+   * so a deleted row left in `appended` would be re-appended by the view and the
+   * delete would look like a no-op for whoever sent it.
+   */
+  deleteMessage(messageId: string): void {
+    if (this.stream.isStreaming || this.stream.isCompacting) return;
+    void this.deleteMessageFrom(messageId);
+  }
+
+  private async deleteMessageFrom(messageId: string): Promise<void> {
+    if (this.stream.isStreaming || this.stream.isCompacting) return;
+    const conversation = (await this.currentConversation()) ?? this.conversation;
+    if (!conversation || conversation.id !== this.conversationId) return;
+    const idx = conversation.messages.findIndex((message) => message.id === messageId);
+    if (idx < 0) return;
+
+    const updatedMessages = conversation.messages.slice(0, idx);
+    if (updatedMessages.length === 0) {
+      await this.ports.remove(conversation.id);
+      this.forget(conversation.id);
+      return;
+    }
+
+    const kept = new Set(updatedMessages.map((message) => message.id));
+    this.appended = this.appended.filter((message) => kept.has(message.id));
+    const updated: Conversation = {
+      ...conversation,
+      messages: updatedMessages,
+      updatedAt: Date.now(),
+    };
+    this.conversation = updated;
+    this.publish();
+    try {
+      await this.ports.open(updated);
+      await this.ports.save(updated);
+    } catch (error) {
+      console.error('[Lumo] Failed to delete the message:', error);
+    }
   }
 
   enqueue(content: QueuedUserInput): void {

@@ -4,10 +4,15 @@
  * The user's prompt is *stable*: it is written once, snapshotted into the
  * conversation, and replayed for the rest of that conversation. Everything else
  * is derived fresh for every request by the section registry in
- * `lib/prompt-sections.ts` — the rules, the capability map (servers connect and
- * disconnect), the shell strategy (its backend is a setting), the skills index
- * (a skill can be installed in another tab), and the runtime context (the clock
- * and the active tab).
+ * `lib/prompt/sections.ts` — the rules, the capability map (servers connect and
+ * disconnect), the shell strategy (its backend is a setting), and the skills
+ * index (a skill can be installed in another tab).
+ *
+ * The volatile facts (the clock and the active tab) are deliberately *not* here:
+ * they ride the tail of the newest user message instead
+ * (`buildTurnRuntimeContext` + `runAgentLoop`), so the system prompt stays
+ * byte-identical between turns and a follow-up can hit the provider's prefix
+ * cache for the whole stored history.
  *
  * Keeping that split in one function is what lets the runner stay an orchestrator
  * instead of a string builder, and it gives the tests a single seam: mocking
@@ -15,15 +20,11 @@
  * having to fake storage, the registry and `chrome.tabs`.
  *
  * Section order is the reading order — who you are → the rules → what the browser
- * can do → how to drive it → which skills exist → what changed since the last
- * request. The runtime section is last because it is the only one that differs
- * between two otherwise identical requests, which leaves the widest stable
- * prefix for a provider's prefix cache.
+ * can do → how to drive it → which skills exist.
  */
 
 import { composeSystemPrompt } from '@/lib/prompt/system-prompt';
 import { PROMPT_SECTIONS, type PromptContext } from '@/lib/prompt/sections';
-import { readActiveTab, type ActiveTabInfo } from '@/lib/prompt/runtime-context';
 import type { ShellEngine } from '@/lib/shell/engine';
 
 interface TurnPromptInput {
@@ -31,12 +32,6 @@ interface TurnPromptInput {
   base?: string;
   /** Which shell backend executes `sh`, as the prompt describes it. */
   shellEngine?: ShellEngine;
-  /** Whether to report the clock in the runtime section. */
-  injectCurrentTime: boolean;
-  /** Clock override, for tests and for callers that already read the time. */
-  now?: Date;
-  /** Tab reader override. Defaults to the active tab of the focused window. */
-  readTab?: () => Promise<ActiveTabInfo | undefined>;
 }
 
 export async function buildTurnSystemPrompt(
@@ -44,9 +39,6 @@ export async function buildTurnSystemPrompt(
 ): Promise<string | undefined> {
   const context: PromptContext = {
     ...(input.shellEngine ? { shellEngine: input.shellEngine } : {}),
-    injectCurrentTime: input.injectCurrentTime,
-    ...(input.now ? { now: input.now } : {}),
-    readTab: input.readTab ?? readActiveTab,
   };
 
   const sections = await Promise.all(

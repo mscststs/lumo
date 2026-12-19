@@ -104,6 +104,7 @@ export class TurnHostClient implements TurnEngine {
     'retry',
     'compact',
     'regenerate',
+    'deleteMessage',
   ]);
 
   /** How many held actions to keep while the host is unreachable. */
@@ -284,6 +285,10 @@ export class TurnHostClient implements TurnEngine {
       provider: payload.provider,
       model: payload.model,
     });
+  }
+
+  deleteMessage(messageId: string): void {
+    this.postCommand({ type: 'deleteMessage', messageId });
   }
 
   forget(conversationId: string): void {

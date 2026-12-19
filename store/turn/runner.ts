@@ -40,7 +40,7 @@ import { MAX_RETRIES, retryDelay } from '@/lib/ai/retry-policy';
 import { decideStreamFailure } from '@/lib/ai/stream-failure';
 import { resolveSystemPrompt, stripLegacyTimestamp } from '@/lib/prompt/system-prompt';
 import { buildTurnSystemPrompt } from '@/lib/prompt/turn-prompt';
-import { readTab } from '@/lib/prompt/runtime-context';
+import { buildTurnRuntimeContext, readTab } from '@/lib/prompt/runtime-context';
 import { recordTurnRequest } from '@/lib/prompt/last-request';
 import type { TurnNotificationTarget } from '@/lib/shared/turn-notification-id';
 import { resolveShellEngine, type ShellEngine } from '@/lib/shell/engine';
@@ -139,6 +139,8 @@ export class TurnRunner {
   private readonly summarize: SummarizeMessages;
 
   private system: string | undefined;
+  /** Volatile tail for this turn's requests (clock, active tab). */
+  private runtimeContext: string | undefined;
   private maxSteps = 0;
   private compactionSettings!: CompactionSettings;
   private shellEngine: ShellEngine = 'just-bash';
@@ -306,12 +308,17 @@ export class TurnRunner {
     // servers are skipped.
     startMcpRuntime();
 
-    // Everything derived — capabilities, shell rules, skills, runtime context —
-    // is rebuilt here every turn; only `base` is snapshotted into the
-    // conversation. See `lib/turn-prompt.ts` for the order and the reasons.
+    // Everything derived — capabilities, shell rules, skills — is rebuilt here
+    // every turn; only `base` is snapshotted into the conversation. See
+    // `lib/prompt/turn-prompt.ts` for the order and the reasons.
     this.system = await buildTurnSystemPrompt({
       ...(base ? { base } : {}),
       shellEngine: this.shellEngine,
+    });
+    // The volatile facts go on the request tail, not into the system prompt:
+    // that keeps the system prompt and the stored history byte-identical between
+    // turns, so a follow-up question can hit the provider's prefix cache.
+    this.runtimeContext = await buildTurnRuntimeContext({
       injectCurrentTime: promptSettings.injectCurrentTime !== false,
       // A tab-scoped conversation reports *its* tab as the current page, not
       // whatever the focused window happens to show: the tools it may call act on
@@ -346,6 +353,7 @@ export class TurnRunner {
         model: this.input.model,
         messages: uiMessages,
         system: this.system,
+        ...(this.runtimeContext ? { runtimeContext: this.runtimeContext } : {}),
         signal: this.session.signal,
         conversationId: conversation.id,
         ...(this.input.tabId !== undefined ? { tabId: this.input.tabId } : {}),

@@ -14,12 +14,16 @@
  *    that time had stopped. It is now derived per request, and the prompt
  *    snapshot stays byte-identical across turns.
  *
- * This section goes last: it is the only part of the system prompt that changes
- * between turns, so keeping it at the end leaves the widest possible stable
- * prefix for a provider's prefix cache.
+ * It does **not** live in the system prompt: the clock and the active tab change
+ * every turn, and a system prompt leads the request — a differing byte there
+ * breaks the provider prefix cache for the entire conversation that follows it.
+ * It rides on the tail of the newest user message instead (see
+ * `runAgentLoop`), leaving the system prompt and all stored history
+ * byte-identical between turns. That is what lets a follow-up question reuse the
+ * cached prefix of every earlier turn.
  */
 
-export interface ActiveTabInfo {
+interface ActiveTabInfo {
   id: number;
   title?: string;
   url?: string;
@@ -51,7 +55,7 @@ export function formatTimestamp(now: Date): string {
  * node test environment all just mean "no tab to report", which must never fail
  * a turn.
  */
-export async function readActiveTab(): Promise<ActiveTabInfo | undefined> {
+async function readActiveTab(): Promise<ActiveTabInfo | undefined> {
   try {
     if (typeof chrome === 'undefined' || !chrome.tabs?.query) return undefined;
     const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
@@ -105,4 +109,29 @@ export function formatRuntimeContext(context: RuntimeContext): string | undefine
   }
   if (lines.length === 0) return undefined;
   return `## Runtime context\n${lines.join('\n')}`;
+}
+
+interface TurnRuntimeInput {
+  /** Whether to report the clock. */
+  injectCurrentTime: boolean;
+  /** Clock override, for tests and callers that already read the time. */
+  now?: Date;
+  /** Tab reader override. Defaults to the active tab of the focused window. */
+  readTab?: () => Promise<ActiveTabInfo | undefined>;
+}
+
+/**
+ * The volatile facts for one turn, rendered for the request tail.
+ *
+ * Returns `undefined` when there is nothing to say, so the caller appends
+ * nothing rather than an empty heading.
+ */
+export async function buildTurnRuntimeContext(
+  input: TurnRuntimeInput,
+): Promise<string | undefined> {
+  const tab = await (input.readTab ?? readActiveTab)();
+  return formatRuntimeContext({
+    ...(input.injectCurrentTime ? { now: input.now ?? new Date() } : {}),
+    ...(tab ? { tab } : {}),
+  });
 }

@@ -11,7 +11,7 @@
  * without a Port, a slot or a window.
  */
 
-import { getConversation, saveConversation } from '@/lib/conversation/store';
+import { deleteConversation, getConversation, saveConversation } from '@/lib/conversation/store';
 import {
   clearConversationPointers,
   scopeConversationKey,
@@ -53,6 +53,19 @@ export class TurnHostStorage {
    */
   async saveDraft(conversation: Conversation): Promise<void> {
     await saveConversation(conversation, { insertIfMissing: false, project: false });
+  }
+
+  /**
+   * Delete a conversation record, its summaries and its blobs.
+   *
+   * Same obligations as a save: the revision counter makes every context drop
+   * the row, and the pointers naming it are cleared so no panel restores a
+   * conversation that no longer exists.
+   */
+  async remove(conversationId: string): Promise<void> {
+    await deleteConversation(conversationId);
+    await storage.bumpConversationsRevision();
+    await this.forgetPointersFor(conversationId);
   }
 
   load(conversationId: string): Promise<Conversation | null> {

@@ -122,6 +122,46 @@ export interface RunAgentLoopOptions extends ModelRequest {
    * falls back to the in-memory fold.
    */
   onCompactBeforeStep?: (request: StepCompactionRequest) => Promise<StepCompactionResult | null>;
+  /**
+   * Volatile per-turn facts (clock, active tab), appended to the newest user
+   * message at the tail of every model call.
+   *
+   * Kept out of the system prompt on purpose: a change at the head of the
+   * prompt diverges every token after it, so the whole stored conversation
+   * would miss the provider's prefix cache on the next turn. On the tail, the
+   * system prompt and all earlier turns stay byte-identical and cacheable.
+   */
+  runtimeContext?: string;
+}
+
+/**
+ * Append the volatile context to the newest user message.
+ *
+ * It is a pure copy: `messages` stays the stored transcript (checkpoints,
+ * durable compaction and resume all keep working on the unadorned prompt), and
+ * only the request handed to the model carries the extra tail. The context is
+ * re-appended on every step, so a rebuilt prefix during a long turn cannot drop
+ * it either.
+ */
+function withRuntimeContext(
+  messages: ModelMessage[],
+  runtimeContext: string | undefined,
+): ModelMessage[] {
+  const text = runtimeContext?.trim();
+  if (!text) return messages;
+  let index = messages.length - 1;
+  while (index >= 0 && messages[index]!.role !== 'user') index -= 1;
+  const target = messages[index];
+  if (!target || target.role !== 'user') return messages;
+  const content =
+    typeof target.content === 'string'
+      ? `${target.content}\n\n${text}`
+      : [...target.content, { type: 'text' as const, text }];
+  return [
+    ...messages.slice(0, index),
+    { ...target, content },
+    ...messages.slice(index + 1),
+  ];
 }
 
 /** Outcome of a `runAgentLoop` run: what it produced, and why it stopped. */
@@ -183,6 +223,7 @@ export async function runAgentLoop({
   onCompactBeforeStep,
   pullQueuedInput,
   onInputInjected,
+  runtimeContext,
 }: RunAgentLoopOptions): Promise<AgentLoopResult> {
   // One request shape for every model call of this run — the stream below and
   // each in-memory fold — assembled by the same helper the other call sites use.
@@ -252,7 +293,7 @@ export async function runAgentLoop({
     const timing = new StepTimingRecorder(step, onMetrics);
     const result = streamText({
       ...request,
-      messages: modelMessages,
+      messages: withRuntimeContext(modelMessages, runtimeContext),
       abortSignal: signal,
       ...(trimmedSystem ? { system: trimmedSystem } : {}),
       // A single step per iteration — this loop drives continuation so it can

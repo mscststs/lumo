@@ -138,7 +138,7 @@ handleSend
        └─ TurnSlot: append user message, persist it,
                     apply turn/start { appended: [message], delivered: queuedId }
        └─ new TurnRunner(input, ports)
-            ├─ prepare: system prompt, settings, OCR availability
+            ├─ prepare: system prompt, runtime context (request tail), settings, OCR
             ├─ execute: pre-send compaction (once), projection, fingerprint
             └─ chatStream
                  ├─ onUpdate        → persistence.setParts + dispatch parts + throttled checkpoint
@@ -167,7 +167,7 @@ are asynchronous: the offscreen document is created on demand, and the first
 `snapshot` is what proves the host processed this view's `attach`. A command sent
 before either is rejected by the host (`Cannot run "send" before attach`), so
 `TurnHostClient` **holds user actions** — `send`, `enqueue`, `retry`, `compact`,
-`regenerate` — and replays them in order on the first snapshot. View state
+`regenerate`, `deleteMessage` — and replays them in order on the first snapshot. View state
 (`attach`, `detach`, `visibility`, `select`, `park`) is convergent and keeps being
 re-sent rather than held.
 
@@ -224,6 +224,11 @@ user(1) → assistant(segment 1: complete, closed at the boundary)
   message with the turn start (`snapshot.appended`), so the row does not wait for
   the record to be read back; the stored copy replaces it by id. This is also
   what makes the drain path (a queued message that becomes its own turn) gapless.
+- **A transcript edit goes through the slot.** Deleting a message is a slot
+  command (`deleteMessage`), not a panel write: the slot re-reads the record,
+  trims from the message onward, shrinks `appended` to the surviving prefix (an
+  id-miss row left there would be appended back by `mergeTranscript`), and
+  persists the result — or removes the conversation when the prefix is empty.
 - **A finished reply survives the hand-off to storage.** `turn/settled` clears
   the live parts synchronously while the stored copy arrives after an
   asynchronous re-read; `holdUnpersistedReply` keeps rendering the last live

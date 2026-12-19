@@ -111,6 +111,8 @@ export interface TurnEngine {
   enqueue(content: QueuedUserInput): void;
   dequeue(id: string): Promise<QueuedUserInput | null>;
   regenerate(messageId: string, payload: { provider: ProviderConfig; model: ModelConfig }): void;
+  /** Remove one message and everything after it; the slot owns the transcript edit. */
+  deleteMessage(messageId: string): void;
   forgetAll(): void;
   forget(conversationId: string): void;
   dispose(): void;
@@ -119,6 +121,7 @@ export interface TurnEngine {
 /** Conversation persistence the inline engine writes through. */
 interface InlineEnginePorts {
   save(conversation: Conversation, options?: { create?: boolean }): Promise<Conversation | null>;
+  remove(conversationId: string): Promise<void>;
   saveDraft(conversation: Conversation): Promise<void>;
   open(conversation: Conversation | null): Promise<void>;
   load(conversationId: string): Promise<Conversation | null>;
@@ -162,6 +165,7 @@ export class InlineTurnEngine implements TurnEngine {
         const stored = await this.ports.save(conversation, options);
         if (stored) this.slot.noteSaved(stored);
       },
+      remove: (conversationId) => this.ports.remove(conversationId),
       saveDraft: (conversation) => this.ports.saveDraft(conversation),
       open: async (conversation) => {
         this.slot.adoptConversation(conversation);
@@ -298,6 +302,10 @@ export class InlineTurnEngine implements TurnEngine {
     payload: { provider: ProviderConfig; model: ModelConfig },
   ): void {
     this.slot.regenerate(messageId, payload);
+  }
+
+  deleteMessage(messageId: string): void {
+    this.slot.deleteMessage(messageId);
   }
 
   forget(conversationId: string): void {

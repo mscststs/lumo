@@ -122,6 +122,40 @@ describe('runAgentLoop metrics', () => {
     expect(last.tps).toBe(derived);
   });
 
+  it('puts the runtime context on the newest user message instead of the system prompt', async () => {
+    const prompts: unknown[] = [];
+    const model = new MockLanguageModelV4({
+      doStream: async (options) => {
+        prompts.push(options.prompt);
+        return stream(textStep('ok'));
+      },
+    });
+    const messages: ModelMessage[] = [
+      { role: 'user', content: 'first question' },
+      { role: 'assistant', content: 'first answer' },
+      { role: 'user', content: 'second question' },
+    ];
+    const runtimeContext = '## Runtime context\n- CurrentTime: 2026-01-02 03:04:05';
+
+    await runAgentLoop({
+      imageContext: visionChatImages,
+      model,
+      messages,
+      system: 'STABLE SYSTEM',
+      runtimeContext,
+    });
+
+    const prompt = prompts[0] as Array<{ role: string; content: unknown }>;
+    const system = prompt.find((message) => message.role === 'system');
+    expect(JSON.stringify(system)).toContain('STABLE SYSTEM');
+    expect(JSON.stringify(system)).not.toContain('CurrentTime');
+    const newestUser = prompt.at(-1);
+    expect(JSON.stringify(newestUser)).toContain('second question');
+    expect(JSON.stringify(newestUser)).toContain('CurrentTime: 2026-01-02 03:04:05');
+    // The stored transcript is not rewritten: only the request carries the tail.
+    expect(messages.at(-1)).toEqual({ role: 'user', content: 'second question' });
+  });
+
   it('records the generation window for a whole-call tool step too', async () => {
     let call = 0;
     const model = new MockLanguageModelV4({

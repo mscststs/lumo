@@ -86,7 +86,8 @@ export interface SlotSnapshot {
    * but reading it back is asynchronous, so the view applies these rows directly
    * instead of waiting for (and briefly showing) the stale checkpoint it still
    * holds. Keyed by message id, so applying them twice changes nothing. Cleared
-   * when the slot starts leaving the conversation.
+   * when the slot starts leaving the conversation, and shrunk to the surviving
+   * prefix when the user deletes a message.
    */
   appended: ChatMessage[];
 }
@@ -148,6 +149,14 @@ export type HostCommand =
   | { type: 'enqueue'; content: QueuedUserInput }
   | { type: 'dequeue'; id: string }
   | ({ type: 'regenerate'; messageId: string } & Pick<TurnModelSelection, 'provider' | 'model'>)
+  /**
+   * Remove one message and everything after it.
+   *
+   * A transcript edit belongs to the slot, not the panel: the slot is the single
+   * writer for a held conversation, and only it can drop the `appended` rows that
+   * would otherwise resurrect a deleted message when the view merges the record.
+   */
+  | { type: 'deleteMessage'; messageId: string }
   | { type: 'forget'; conversationId: string }
   /** Every conversation is gone (clear all): blank every slot. */
   | { type: 'forgetAll' };

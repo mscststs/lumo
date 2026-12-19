@@ -218,6 +218,9 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
       ? new TurnHostClient()
       : new InlineTurnEngine({
           save: saveConversation,
+          remove: async (conversationId) => {
+            await removeConversation(conversationId);
+          },
           saveDraft: saveConversationDraft,
           open: openConversation,
           load: (conversationId) => getConversation(conversationId),
@@ -595,25 +598,11 @@ export function useChatStream(options?: UseChatStreamOptions): UseChatStreamRetu
   const handleDeleteMessage = useCallback(
     async (messageId: string) => {
       if (!currentConversation || isStreaming) return;
-      const idx = currentConversation.messages.findIndex((m) => m.id === messageId);
-      if (idx < 0) return;
-      // Remove this message and everything after it.
-      const updatedMessages = currentConversation.messages.slice(0, idx);
-      // If all messages are deleted, remove the conversation entirely.
-      if (updatedMessages.length === 0) {
-        await removeConversation(currentConversation.id);
-        engine.forget(currentConversation.id);
-        return;
-      }
-      const updated: Conversation = {
-        ...currentConversation,
-        messages: updatedMessages,
-        updatedAt: Date.now(),
-      };
-      await openConversation(updated);
-      await saveConversation(updated);
+      // The slot owns the edit: it re-reads the record, drops the `appended` rows
+      // that would otherwise re-add a deleted user message, and persists the trim.
+      engine.deleteMessage(messageId);
     },
-    [currentConversation, isStreaming, saveConversation, openConversation, removeConversation, engine],
+    [currentConversation, isStreaming, engine],
   );
 
   const handleRegenerateMessage = useCallback(

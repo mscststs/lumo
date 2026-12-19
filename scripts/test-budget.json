@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 50267,
+    "lines": 50377,
     "files": 264,
-    "cases": 2638
+    "cases": 2643
   },
   "files": {
     "about-page.test.tsx": {
@@ -10,8 +10,8 @@
       "cases": 11
     },
     "agent-loop-metrics.test.ts": {
-      "lines": 303,
-      "cases": 5
+      "lines": 337,
+      "cases": 6
     },
     "agent-loop-resume.test.ts": {
       "lines": 547,
@@ -734,8 +734,8 @@
       "cases": 31
     },
     "prompt-injection.test.ts": {
-      "lines": 368,
-      "cases": 23
+      "lines": 376,
+      "cases": 24
     },
     "prompt-size.test.ts": {
       "lines": 144,
@@ -978,8 +978,8 @@
       "cases": 6
     },
     "turn-host.test.ts": {
-      "lines": 1011,
-      "cases": 26
+      "lines": 1032,
+      "cases": 27
     },
     "turn-notification.test.ts": {
       "lines": 194,
@@ -994,8 +994,8 @@
       "cases": 5
     },
     "turn-slot.test.ts": {
-      "lines": 364,
-      "cases": 8
+      "lines": 411,
+      "cases": 10
     },
     "turn-teardown.test.tsx": {
       "lines": 160,

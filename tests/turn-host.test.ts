@@ -190,6 +190,27 @@ describe('turn host over the port protocol', () => {
     client.dispose();
   });
 
+  it('deletes a message through the slot and removes the emptied conversation', async () => {
+    createHost();
+    const client = new TurnHostClient();
+    await attach(client);
+    await send(client, 'hello');
+    streams[0]!.finish('answer');
+    await flush(80);
+
+    const conversationId = client.snapshot()!.conversationId!;
+    const stored = await getConversation(conversationId);
+    const userId = stored!.messages.find((message) => message.role === 'user')!.id;
+
+    client.deleteMessage(userId);
+    await flush(80);
+
+    expect(client.snapshot()?.conversationId).toBeNull();
+    expect(client.snapshot()?.appended).toHaveLength(0);
+    expect(await getConversation(conversationId)).toBeNull();
+    client.dispose();
+  });
+
   it('runs a send that arrives before the slot is attached', async () => {
     // The cold-open race a right-click action hits: the panel document mounts and
     // the action is delivered before the handshake (`ensureOffscreenDocument` +

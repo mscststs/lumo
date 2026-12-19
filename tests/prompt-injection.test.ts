@@ -30,7 +30,11 @@ import {
 } from '@/lib/prompt/system-prompt';
 import { PROMPT_SECTIONS } from '@/lib/prompt/sections';
 import { CORE_RULES_PROMPT } from '@/lib/prompt/rules';
-import { formatRuntimeContext, formatTimestamp } from '@/lib/prompt/runtime-context';
+import {
+  buildTurnRuntimeContext,
+  formatRuntimeContext,
+  formatTimestamp,
+} from '@/lib/prompt/runtime-context';
 import { findToolAcrossServers } from '@/lib/tools/resolve';
 
 /**
@@ -238,27 +242,32 @@ describe('capability index', () => {
 });
 
 describe('system prompt assembly', () => {
-  it('orders the derived sections and keeps the volatile part last', async () => {
-    const text = await buildTurnSystemPrompt({
-      base: 'BASE',
+  it('orders the derived sections and leaves the volatile facts out', async () => {
+    const text = await buildTurnSystemPrompt({ base: 'BASE' });
+
+    expect(text).toBeDefined();
+    expect(text!.startsWith('BASE')).toBe(true);
+    expect(text).toMatch(/## Rules[\s\S]*## Capabilities[\s\S]*## Shell/);
+    // The clock and active tab must not lead the request: a byte change there
+    // would diverge the prefix cache for the entire conversation behind it.
+    expect(text).not.toContain('## Runtime context');
+  });
+
+  it('renders the volatile facts for the request tail instead', async () => {
+    const context = await buildTurnRuntimeContext({
       injectCurrentTime: true,
       now: new Date(2026, 0, 2, 3, 4, 5),
       readTab: async () => ({ id: 7, title: 'Docs', url: 'https://example.com' }),
     });
-
-    expect(text).toBeDefined();
-    expect(text!.startsWith('BASE')).toBe(true);
-    expect(text).toMatch(
-      /## Rules[\s\S]*## Capabilities[\s\S]*## Shell[\s\S]*## Runtime context\n- CurrentTime: 2026-01-02 03:04:05/,
-    );
-    expect(text!.indexOf('## Runtime context')).toBeGreaterThan(text!.indexOf('## Shell'));
+    expect(context).toContain('CurrentTime: 2026-01-02 03:04:05');
+    expect(context).toContain('Active tab: 7 — Docs — https://example.com');
+    expect(
+      await buildTurnRuntimeContext({ injectCurrentTime: false, readTab: async () => undefined }),
+    ).toBeUndefined();
   });
 
   it('keeps the rules and the tool surface when the user clears their prompt', async () => {
-    const text = await buildTurnSystemPrompt({
-      injectCurrentTime: false,
-      readTab: async () => undefined,
-    });
+    const text = await buildTurnSystemPrompt({});
 
     // Nothing about the prompt is a mode: with no user prompt there is still a
     // shell to drive, so the derived sections are what the rules arrive with.
@@ -273,7 +282,6 @@ describe('system prompt assembly', () => {
       'capabilities',
       'shell',
       'skills',
-      'runtime',
     ]);
     const orders = PROMPT_SECTIONS.map((section) => section.order);
     expect(orders).toEqual([...orders].sort((a, b) => a - b));

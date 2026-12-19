@@ -365,8 +365,8 @@ string log in an offscreen document nobody opens devtools on.
   tab as `ToolInvokeContext.tabId` / `McpToolExecutionContext.tabId`
   (`lib/ai/chat.ts` → `lib/mcp/brokered-server.ts` → the built-in page servers), so
   `page_*` acts on the conversation's tab even if the user switched away. The same
-  id overrides the system prompt's runtime-context reader
-  (`store/turn/runner.ts` → `readTab`), so the "current page" section and the tools
+  id overrides the runtime-context tab reader
+  (`store/turn/runner.ts` → `readTab`), so the trailing context and the tools
   always describe the same tab. Window scope leaves the field unset and keeps the
   active-tab behaviour. The tool descriptions and the capability index say so
   (`lib/mcp/descriptions.ts`: "this conversation's tab, or the active tab").

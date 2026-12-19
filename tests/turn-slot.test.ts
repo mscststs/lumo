@@ -130,6 +130,9 @@ function createHarness(): Harness {
       slot.noteSaved(conversation);
       settled.push(conversation.id);
     },
+    remove: async (conversationId) => {
+      conversations.delete(conversationId);
+    },
     saveDraft: async (conversation) => {
       conversations.set(conversation.id, conversation);
     },
@@ -336,6 +339,50 @@ describe('TurnSlot', () => {
     h.slot.select(conversationId);
     expect(h.slot.snapshot.isStreaming).toBe(true);
     expect(h.slot.snapshot.parts).toHaveLength(1);
+  });
+
+  it('deletes a message and stops advertising the removed row', async () => {
+    const h = createHarness();
+    await h.slot.send(sendInput('first'));
+    h.finishTurn('first answer');
+    await h.wait(50);
+    await h.slot.send(sendInput('second'));
+    h.finishTurn('second answer');
+    await h.wait(50);
+
+    const conversationId = h.slot.currentConversationId!;
+    const before = h.conversations.get(conversationId)!;
+    // The last user row is the one the slot advertises through `appended`: the
+    // view appends an id-miss row, so leaving it in would resurrect the deletion.
+    expect(h.slot.snapshot.appended.map((message) => message.id)).toEqual(['u-second']);
+    expect(before.messages.map((message) => message.id)).toContain('u-second');
+
+    h.slot.deleteMessage('u-second');
+    await h.wait(50);
+
+    const after = h.conversations.get(conversationId)!;
+    expect(after.messages.map((message) => message.role)).toEqual(['user', 'assistant']);
+    expect(after.messages.map((message) => message.id)).not.toContain('u-second');
+    expect(h.slot.snapshot.appended).toHaveLength(0);
+    expect(h.current()?.messages.map((message) => message.id)).toEqual(
+      after.messages.map((message) => message.id),
+    );
+  });
+
+  it('removes the conversation when its first message is deleted', async () => {
+    const h = createHarness();
+    await h.slot.send(sendInput('only'));
+    h.finishTurn('answer');
+    await h.wait(50);
+    const conversationId = h.slot.currentConversationId!;
+
+    h.slot.deleteMessage('u-only');
+    await h.wait(50);
+
+    expect(h.conversations.has(conversationId)).toBe(false);
+    expect(h.slot.currentConversationId).toBeNull();
+    expect(h.slot.snapshot.appended).toHaveLength(0);
+    expect(h.adopted.at(-1)).toBeNull();
   });
 
   it('regenerates the last reply, archiving the previous one as a variant', async () => {

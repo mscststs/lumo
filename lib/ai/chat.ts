@@ -161,6 +161,11 @@ export interface ChatStreamOptions {
   /** Optional system instructions prepended to the prompt. */
   system?: string;
   /**
+   * Volatile per-turn facts (clock, active tab), appended to the newest user
+   * message instead of the system prompt so the cached prefix stays intact.
+   */
+  runtimeContext?: string;
+  /**
    * Called on every stream update with the full, ordered part list of the
    * assistant message. Text and tool parts arrive interleaved in the order the
    * model produced them.
@@ -259,11 +264,28 @@ export interface ChatStreamOptions {
   onRequest?: (request: { system?: string; tools: string[] }) => void;
 }
 
+/**
+ * The whole instruction payload for the debug view.
+ *
+ * The runtime context rides the newest user message on the wire, but the debug
+ * page shows the system prompt as one entry; keeping them together there is what
+ * lets a prompt regression stay visible to a human.
+ */
+function diagnosticSystem(
+  system: string | undefined,
+  runtimeContext: string | undefined,
+): string | undefined {
+  const text = runtimeContext?.trim();
+  if (!system) return text;
+  return text ? `${system}\n\n${text}` : system;
+}
+
 export async function chatStream({
   provider,
   model,
   messages,
   system,
+  runtimeContext,
   onUpdate,
   onFinish,
   onError,
@@ -387,7 +409,10 @@ export async function chatStream({
 
     // The one point where the assembled prompt and the declared tool names are
     // both final. Diagnostics only: nothing downstream reads this back.
-    onRequest?.({ system: trimmedSystem, tools: Object.keys(tools) });
+    onRequest?.({
+      system: diagnosticSystem(trimmedSystem, runtimeContext),
+      tools: Object.keys(tools),
+    });
 
     const { parts, stoppedReason, usage } = await runAgentLoop({
       ...modelRequest(resolved),
@@ -395,6 +420,7 @@ export async function chatStream({
       tools,
       system: trimmedSystem,
       messages: modelMessages,
+      ...(runtimeContext ? { runtimeContext } : {}),
       initialParts: resume?.parts,
       maxSteps,
       conversionTools,
