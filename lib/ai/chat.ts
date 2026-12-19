@@ -417,6 +417,7 @@ export async function chatStream({
     const { parts, stoppedReason, usage } = await runAgentLoop({
       ...modelRequest(resolved),
       gatewayReasoning: resolved.rawReasoning,
+      rawToolInput: resolved.rawToolInput,
       tools,
       system: trimmedSystem,
       messages: modelMessages,

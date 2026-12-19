@@ -1,8 +1,8 @@
 {
   "totals": {
-    "lines": 50377,
-    "files": 264,
-    "cases": 2643
+    "lines": 50775,
+    "files": 266,
+    "cases": 2653
   },
   "files": {
     "about-page.test.tsx": {
@@ -784,6 +784,14 @@
     "registry.test.ts": {
       "lines": 199,
       "cases": 15
+    },
+    "responses-tool-input-loop.test.ts": {
+      "lines": 148,
+      "cases": 2
+    },
+    "responses-tool-input.test.ts": {
+      "lines": 250,
+      "cases": 8
     },
     "retry-error-card.test.tsx": {
       "lines": 174,

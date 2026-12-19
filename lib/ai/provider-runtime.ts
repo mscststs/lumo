@@ -71,6 +71,17 @@ interface ResolvedModel {
    * Google, the Responses API).
    */
   rawReasoning?: boolean;
+  /**
+   * Whether streamed tool arguments have to be recovered from raw chunks.
+   *
+   * True for the Responses shape: `@ai-sdk/open-responses` accumulates
+   * `function_call_arguments.delta` internally but emits no `tool-input-start`
+   * or `tool-input-delta` parts, so a long call (notably `file_write`) has no
+   * card until completion. `lib/ai/responses-tool-input.ts` reconstructs those
+   * parts from the raw Responses events. Absent for protocols whose adapters
+   * already forward tool-input deltas.
+   */
+  rawToolInput?: boolean;
 }
 
 /**
@@ -83,7 +94,8 @@ interface ResolvedModel {
  * site cannot forget one field; OCR used to read only `model` and silently
  * dropped `store: false`, which made the provider keep the user's image.
  *
- * `rawReasoning` is ours, not the SDK's, so it stays on the resolved model.
+ * `rawReasoning` and `rawToolInput` are ours, not the SDK's, so they stay on
+ * the resolved model and are passed to `runAgentLoop` explicitly.
  */
 export interface ModelRequest {
   model: LanguageModel;
@@ -202,6 +214,7 @@ export async function createProvider(
     });
     return {
       model: openResponses(model.modelId),
+      rawToolInput: true,
       ...reasoning,
       providerOptions: {
         openai: { store: false },

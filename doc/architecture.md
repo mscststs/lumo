@@ -244,8 +244,9 @@ Every request to a model — the turn stream, the durable summarizer, the
 between-step fold and OCR — starts from the same resolved shape.
 `createProvider` turns a stored provider/model pair into a `ResolvedModel`
 (provider options such as Responses' `store: false`, the unified reasoning
-level, the normalized output budget, and the Chat-Completions raw-reasoning
-flag), and `modelRequest(resolved)` yields the SDK-facing options. Call sites
+level, the normalized output budget, the Chat-Completions raw-reasoning flag,
+and the Responses raw-tool-input flag), and `modelRequest(resolved)` yields the
+SDK-facing options. Call sites
 spread it instead of picking fields: OCR once read only `model`, which silently
 dropped `providerOptions` and made the Responses provider keep the user's image.
 `lib/ai/wire-compaction.ts` takes the same `ModelRequest` object, and

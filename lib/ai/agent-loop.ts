@@ -21,6 +21,7 @@ import { buildConversionToolSet } from '@/lib/tools/catalog';
 import { DEFAULT_MAX_STEPS, stepAllowed } from '@/lib/settings/max-steps';
 import { StepTimingRecorder, type StepMetrics } from '@/lib/ai/step-metrics';
 import { gatewayReasoningTransform } from '@/lib/ai/gateway-reasoning';
+import { responsesToolInputTransform } from '@/lib/ai/responses-tool-input';
 import {
   projectPromptImages,
   type ImageProjectionContext,
@@ -54,6 +55,14 @@ export interface RunAgentLoopOptions extends ModelRequest {
    * `reasoning_content` / `reasoning` deltas that compatible gateways stream.
    */
   gatewayReasoning?: boolean;
+  /**
+   * Recover streamed tool arguments from raw provider chunks.
+   *
+   * Set for the Responses shape, where `@ai-sdk/open-responses` drops the
+   * `response.function_call_arguments.delta` events and emits only the final
+   * `tool-call`. See `lib/ai/responses-tool-input.ts`.
+   */
+  rawToolInput?: boolean;
   tools?: ToolSet;
   system?: string;
   messages: ModelMessage[];
@@ -204,6 +213,7 @@ export async function runAgentLoop({
   providerOptions,
   reasoning,
   gatewayReasoning = false,
+  rawToolInput = false,
   tools = {},
   system,
   messages,
@@ -228,6 +238,10 @@ export async function runAgentLoop({
   // One request shape for every model call of this run — the stream below and
   // each in-memory fold — assembled by the same helper the other call sites use.
   const request: ModelRequest = modelRequest({ model, providerOptions, reasoning, maxOutputTokens });
+  const rawChunkTransforms = [
+    ...(gatewayReasoning ? [gatewayReasoningTransform()] : []),
+    ...(rawToolInput ? [responsesToolInputTransform()] : []),
+  ];
   const hasTools = Object.keys(tools).length > 0;
   const trimmedSystem = system?.trim();
   let modelMessages = messages;
@@ -304,16 +318,16 @@ export async function runAgentLoop({
       // `tool-error`, which spends one of this loop's steps on a call the model
       // meant correctly.
       ...(hasTools ? { tools, stopWhen: isStepCount(1), repairToolCall } : {}),
-      // Thinking that compatible gateways stream outside the fields the SDK's
-      // chat parser reads. `rawChunks` re-exposes the parsed SSE events and the
-      // transform rewrites their reasoning deltas into `reasoning` parts, so
-      // the thinking is visible AND the live speed counts the same output the
-      // settled usage bills (otherwise a ¾-invisible step reads ~100 T/s while
-      // streaming and jumps to ~400 T/s when it settles).
-      ...(gatewayReasoning
+      // Provider events that the adapter drops but the UI must show:
+      // - Chat-Completions reasoning (`reasoning_content` / `reasoning`);
+      // - Responses tool-input deltas, which `@ai-sdk/open-responses` only
+      //   emits as a completed tool-call.
+      // `rawChunks` re-exposes the parsed SSE events and the transforms rewrite
+      // them into the stream parts the UI and live metrics already understand.
+      ...(rawChunkTransforms.length > 0
         ? {
             include: { rawChunks: true },
-            experimental_transform: gatewayReasoningTransform(),
+            experimental_transform: rawChunkTransforms,
           }
         : {}),
       // The model call's own end, fired after the response is parsed and before
