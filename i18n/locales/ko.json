@@ -391,7 +391,7 @@
       "busySend_steer": "끼어들기",
       "busySend_interrupt": "즉시 전송",
       "chatScrollMode": "스크롤 방식",
-      "chatScrollModeDesc": "출력 따라가기는 응답이 출력되는 동안 계속 스크롤합니다. 상단 고정은 내 메시지를 화면 맨 위에 두고 응답은 그 아래에 표시합니다.",
+      "chatScrollModeDesc": "출력 따라가기는 새 메시지를 최신 내용으로 스크롤합니다. 상단 고정은 메시지를 화면 맨 위에 두고 이후 응답 출력을 계속 따라갑니다.",
       "chatScrollModeAuto": "출력 따라가기",
       "chatScrollModeAnchor": "상단 고정",
       "pasteThreshold": "첨부 파일로 붙여넣기",

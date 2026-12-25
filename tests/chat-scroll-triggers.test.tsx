@@ -5,8 +5,8 @@
  * The controller itself is faked here; what is under test is the *trigger*
  * policy the two modes share: the newest question on screen is the anchor, so
  * showing a conversation and sending a message both hand it over, while a new
- * assistant turn (regenerate / retry) is reported separately — the anchored
- * controller ignores that one, `auto` follows it.
+ * assistant turn (regenerate / retry) is reported separately — both modes
+ * follow it.
  */
 import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from 'vitest';
 import { render, cleanup } from '@testing-library/react';

@@ -391,7 +391,7 @@
       "busySend_steer": "插话发送",
       "busySend_interrupt": "立即发送",
       "chatScrollMode": "滚动方式",
-      "chatScrollModeDesc": "跟随滚动会在输出时持续滚动；顶部固定会把你的消息停在视图顶部，回复在下方渲染。",
+      "chatScrollModeDesc": "跟随滚动会在新消息发送时直接滚到最新内容；顶部固定会把新消息停在视图顶部，随后同样跟随回复输出。",
       "chatScrollModeAuto": "跟随滚动",
       "chatScrollModeAnchor": "顶部固定",
       "pasteThreshold": "粘贴转附件",

@@ -1,38 +1,38 @@
 /**
  * Transcript scrolling, in the two modes Personalization offers.
  *
- * Both implementations expose the same surface so the list body stays mode
- * agnostic: the smart parts are here, the markup is shared.
+ * Both modes follow the reply as it streams; they differ only in where a newly
+ * sent question lands. The list body stays mode agnostic: the smart parts are
+ * here, the markup is shared.
  *
  * - `useAutoChatScroll` — the historical behaviour (and the shipped default):
  *   `use-stick-to-bottom` follows every new token while the reader has not
  *   scrolled away. Nothing about it changes here; it is wrapped, not rewritten.
  *
- * - `useAnchorChatScroll` — the question is pinned to the top of the viewport
- *   the moment it is sent, and the reply is rendered below it. The pin needs
- *   room under the transcript, so the mode reserves it in a spacer
- *   (`lib/chat-scroll.ts` explains the arithmetic); that spacer shrinks as the
- *   reply grows, which is why nothing has to scroll afterwards.
+ * - `useAnchorChatScroll` — the question is placed at the top of the viewport
+ *   when sent (or when a saved conversation is shown) and the reply renders
+ *   below it. From there the view follows the reply:
  *
- *   The invariant is `scrollTop - anchorTop = constant`: the question must not
- *   move because something *below* it changed. Two mechanisms provide it, and
- *   both are needed.
+ *   The anchor needs room under the transcript before the reply has grown tall
+ *   enough to allow it, so the mode reserves it in a spacer (`lib/settings/chat-scroll.ts`
+ *   explains the arithmetic). That spacer is derived from the *current*
+ *   shortfall under the anchor, and with it the highest reachable offset is
+ *   exactly the anchor's top offset. So one scroll target serves both meanings:
+ *   while the reply fits, following the end keeps the question at the top;
+ *   once it outgrows the viewport the spacer reaches zero and the same target
+ *   follows the newest tokens.
  *
- *   1. The reserved room tracks the current shortfall under the anchor in *both*
- *      directions. Growing content drains it (so no scrolling is needed to keep
- *      up); shrinking content — a reasoning block auto-collapsing, a tool card
- *      closing, an image placeholder swapping — refills it. Without the refill
- *      the transcript would get shorter than the pinned offset, the browser
- *      would clamp `scrollTop`, and the question would slide off the top edge.
- *      The room hits zero exactly when the reply is taller than the screen, so
- *      a long reply leaves no blank tail behind.
- *   2. The offset is re-asserted by layout measurement (`ResizeObserver`,
- *      pre-paint) rather than by following the stream, which is why the freeze
- *      costs nothing and jitters at no frame.
+ *   The reserved room is maintained in *both* directions. Growing content
+ *   drains it, and shrinking content — a reasoning block auto-collapsing, a
+ *   tool card closing, an image placeholder swapping — refills it, otherwise
+ *   the browser would clamp `scrollTop` and the question would slide off the
+ *   top edge. The offset is written from layout measurement (`ResizeObserver`,
+ *   pre-paint), so a collapsing block never shows a frame out of place.
  *
- *   Ownership of the scroll is a separate question: the pin is released the
- *   moment the reader scrolls — but a clamp caused by the transcript shrinking
- *   is not a gesture, so it is compensated instead of obeyed.
+ *   Ownership of the scroll is a separate question: the reader's wheel or drag
+ *   releases the follow, and nothing moves their view again until they return
+ *   to the end or send another message. A clamp caused by the transcript
+ *   shrinking is not a gesture, so it is compensated instead of obeyed.
  */
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { animate } from 'motion/react';
@@ -59,19 +59,20 @@ export interface ChatScrollApi {
   isAtBottom: boolean;
   scrollToBottom: () => void;
   /**
-   * A user message was just added by the user (send / interjection). Also the
-   * point at which a fresh assistant turn begins.
+   * A user message was just added by the user (send / interjection) and both
+   * modes enter follow mode from it.
    */
   onUserMessageSent: (messageId: string) => void;
   /**
    * A transcript became visible — first paint, or a conversation switch — with
-   * `messageId` as its newest question (`null` when it has none). Both modes
-   * treat that as the reading anchor.
+   * `messageId` as its newest question (`null` when it has none). `isStreaming`
+   * is true when the shown transcript is still being generated, in which case
+   * the anchored mode joins the live reply instead of resting on the question.
    */
-  onTranscriptShown: (messageId: string | null) => void;
+  onTranscriptShown: (messageId: string | null, isStreaming?: boolean) => void;
   /**
    * An assistant turn began streaming off an existing question (regenerate,
-   * retry). No new question is on screen, so the anchored mode stays still.
+   * retry). Both modes follow the reply to the end.
    */
   onStreamStart: () => void;
 }
@@ -136,29 +137,36 @@ export function useAutoChatScroll(): ChatScrollApi {
 
 // ─── anchor ─────────────────────────────────────────────────────────────────
 
+/**
+ * What the view is doing with its scroll offset.
+ *
+ * - `hold`   — rest the newest question at the top of the viewport (history).
+ * - `follow` — keep the reserved room drained and follow the end of the reply.
+ * - `idle`   — the reader owns the scroll; nothing is written until they return.
+ */
+type AnchorScrollMode = 'idle' | 'hold' | 'follow';
+
 export function useAnchorChatScroll(): ChatScrollApi {
   const scrollElementRef = useRef<HTMLElement | null>(null);
   const contentElementRef = useRef<HTMLElement | null>(null);
   const spacerElementRef = useRef<HTMLElement | null>(null);
-  /** The question the view is currently held to. */
+  /** The question the view is held to. */
   const anchorIdRef = useRef<string | null>(null);
   /** The spacer height we last asked for; mirrors what the DOM holds. */
   const spacerHeightRef = useRef(0);
+  const modeRef = useRef<AnchorScrollMode>('idle');
   /**
-   * Whether the view is still ours to move. Cleared the moment the reader
-   * scrolls, and never re-armed until another question is shown.
+   * The offset this controller last asked for. A scroll event reporting
+   * anything else is either the reader or — when the wanted offset is
+   * momentarily unreachable — the browser clamping a transcript that just
+   * shrank. The two are told apart in `handleScroll`.
    */
-  const pinnedRef = useRef(false);
-  /**
-   * The offset the pin wants, i.e. the question's top at the viewport top.
-   * A scroll event reporting anything else is either the reader or — when the
-   * wanted offset is currently unreachable — the browser clamping a transcript
-   * that just shrank. The two are told apart in `handleScroll`.
-   */
-  const pinnedTargetRef = useRef<number | null>(null);
+  const targetRef = useRef<number | null>(null);
   const frameRef = useRef<number | null>(null);
   /** The in-flight pin/return animation, if any. */
   const animationRef = useRef<ReturnType<typeof animate> | null>(null);
+  /** Latest `sync`, so an animation settling can re-measure without a cycle. */
+  const syncRef = useRef<(animatePin?: boolean) => void>(noop);
   const [isAtBottom, setIsAtBottom] = useState(false);
 
   /**
@@ -204,9 +212,9 @@ export function useAnchorChatScroll(): ChatScrollApi {
   /**
    * Travels to `target` with the pin animation instead of jumping there.
    *
-   * While it runs, `sync` keeps maintaining the reserved room but leaves the
-   * offset alone — writing it would both cut the animation short and fight the
-   * reader's own scroll.
+   * While it runs, `sync` keeps maintaining the reserved room and the wanted
+   * target but leaves the offset alone — writing it would both cut the
+   * animation short and fight the reader's own scroll.
    */
   const animateScrollTop = useCallback(
     (target: number) => {
@@ -229,6 +237,8 @@ export function useAnchorChatScroll(): ChatScrollApi {
         onComplete: () => {
           if (animationRef.current !== animation) return;
           animationRef.current = null;
+          // The reply may have grown mid-flight; follow its new end from here.
+          syncRef.current(true);
         },
       });
       animationRef.current = animation;
@@ -236,29 +246,35 @@ export function useAnchorChatScroll(): ChatScrollApi {
     [cancelScrollAnimation],
   );
 
-  const sync = useCallback((animatePin = false) => {
-    const scrollEl = scrollElementRef.current;
-    if (!scrollEl) return;
+  const sync = useCallback(
+    (animatePin = false) => {
+      const scrollEl = scrollElementRef.current;
+      if (!scrollEl) return;
 
-    const contentEl = contentElementRef.current;
-    // Height the messages alone occupy: the reserved room is not content.
-    const naturalHeight = readNaturalHeight();
+      const contentEl = contentElementRef.current;
+      // Height the messages alone occupy: the reserved room is not content.
+      const naturalHeight = readNaturalHeight();
 
-    const anchorEl = contentEl ? findMessageElement(contentEl, anchorIdRef.current) : null;
-    if (contentEl && anchorEl) {
-      // The anchor's top edge in the transcript's own scroll coordinates. The
-      // viewport's top edge is the origin here (not the content's, which moves
-      // with the scroll), so content that changes *above* the anchor is picked
-      // up by the next pass instead of being counted twice.
-      const anchorTop =
-        scrollEl.scrollTop +
-        (anchorEl.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top);
-      const layout = computeAnchorLayout({
-        clientHeight: scrollEl.clientHeight,
-        naturalHeight,
-        anchorTop,
-        topPadding: readTopPadding(contentEl),
-      });
+      const anchorEl =
+        contentEl && anchorIdRef.current
+          ? findMessageElement(contentEl, anchorIdRef.current)
+          : null;
+      const layout =
+        contentEl && anchorEl
+          ? computeAnchorLayout({
+              clientHeight: scrollEl.clientHeight,
+              naturalHeight,
+              // The anchor's top edge in the transcript's own scroll
+              // coordinates. The viewport's top edge is the origin here (not the
+              // content's, which moves with the scroll), so content that changes
+              // *above* the anchor is picked up by the next pass instead of
+              // being counted twice.
+              anchorTop:
+                scrollEl.scrollTop +
+                (anchorEl.getBoundingClientRect().top - scrollEl.getBoundingClientRect().top),
+              topPadding: readTopPadding(contentEl),
+            })
+          : null;
 
       // The reserved room is a *layout* fact — the current shortfall under the
       // anchor — so it is maintained in both directions and irrespective of who
@@ -267,34 +283,47 @@ export function useAnchorChatScroll(): ChatScrollApi {
       // without the refill the browser would clamp `scrollTop` and the question
       // would slide off the top edge. Draining matters because it is what keeps
       // a long reply from leaving a blank tail behind.
-      if (Math.abs(layout.spacerHeight - spacerHeightRef.current) >= SPACER_EPSILON_PX) {
-        applySpacer(layout.spacerHeight);
+      if (layout) {
+        if (Math.abs(layout.spacerHeight - spacerHeightRef.current) >= SPACER_EPSILON_PX) {
+          applySpacer(layout.spacerHeight);
+        }
+      } else if (spacerHeightRef.current > 0) {
+        applySpacer(0);
       }
 
-      // Only the offset is ownership-dependent: once the reader has scrolled,
-      // nothing moves their view again. Clamping here (rather than letting the
-      // element clamp the write) keeps a shrunken transcript from being "chased"
-      // every frame.
+      // In follow mode the same offset serves both readings: with the spacer in
+      // place the highest reachable offset is the question at the top, and once
+      // the reply outgrows the screen it is the end of the reply.
       const maxScrollTop = Math.max(
         0,
         naturalHeight + spacerHeightRef.current - scrollEl.clientHeight,
       );
-      const target = Math.min(layout.scrollTop, maxScrollTop);
-      pinnedTargetRef.current = pinnedRef.current ? target : null;
-      if (pinnedRef.current && !animationRef.current) {
+      const target =
+        modeRef.current === 'follow'
+          ? maxScrollTop
+          : modeRef.current === 'hold'
+            ? (layout?.scrollTop ?? null)
+            : null;
+      targetRef.current = target;
+      if (target !== null && !animationRef.current) {
         if (animatePin) {
           animateScrollTop(target);
         } else if (Math.abs(scrollEl.scrollTop - target) >= SCROLL_EPSILON_PX) {
           scrollEl.scrollTop = target;
         }
       }
-    }
 
-    const atBottom =
-      naturalHeight - scrollEl.scrollTop - scrollEl.clientHeight <=
-      AT_BOTTOM_THRESHOLD_PX;
-    setIsAtBottom((previous) => (previous === atBottom ? previous : atBottom));
-  }, [animateScrollTop, applySpacer, readNaturalHeight]);
+      const atBottom =
+        naturalHeight - scrollEl.scrollTop - scrollEl.clientHeight <=
+        AT_BOTTOM_THRESHOLD_PX;
+      setIsAtBottom((previous) => (previous === atBottom ? previous : atBottom));
+    },
+    [animateScrollTop, applySpacer, readNaturalHeight],
+  );
+
+  useEffect(() => {
+    syncRef.current = sync;
+  }, [sync]);
 
   const scheduleSync = useCallback(() => {
     if (frameRef.current !== null) return;
@@ -305,48 +334,37 @@ export function useAnchorChatScroll(): ChatScrollApi {
   }, [sync]);
 
   const holdAnchor = useCallback(
-    (messageId: string | null, animatePin: boolean) => {
+    (messageId: string | null, animatePin: boolean, streaming: boolean) => {
       anchorIdRef.current = messageId;
-      pinnedRef.current = messageId !== null;
-      if (messageId === null) {
-        // Nothing to hold — release the room a previous question reserved.
-        cancelScrollAnimation();
-        pinnedTargetRef.current = null;
-        applySpacer(0);
-      }
+      modeRef.current = streaming ? 'follow' : 'hold';
       // Called from the list's layout effect, so the reserved room is in place
       // before paint. A send travels there (the reader watches their message
       // rise); showing a saved conversation lands on its question outright — a
       // slide across the whole history would just be visual noise.
+      if (streaming) cancelScrollAnimation();
       sync(animatePin);
     },
-    [applySpacer, cancelScrollAnimation, sync],
+    [cancelScrollAnimation, sync],
   );
 
   const scrollToBottom = useCallback(() => {
-    const scrollEl = scrollElementRef.current;
-    // Reading the end of the transcript is an explicit release.
-    pinnedRef.current = false;
-    pinnedTargetRef.current = null;
-    if (!scrollEl) return;
-    // The real end, not the reserved bottom: the spacer is not content. Same
-    // animation as the pin, so both jumps in this mode feel like one gesture.
-    animateScrollTop(Math.max(0, readNaturalHeight() - scrollEl.clientHeight));
-    setIsAtBottom(true);
-  }, [animateScrollTop, readNaturalHeight]);
+    // Returning to the end is an explicit re-arm: the view follows again.
+    modeRef.current = 'follow';
+    sync(true);
+  }, [sync]);
 
   const handleScroll = useCallback(() => {
     const scrollEl = scrollElementRef.current;
     if (!scrollEl) return;
 
-    const target = pinnedTargetRef.current;
+    const target = targetRef.current;
     // While the pin animates, every intermediate offset is ours.
-    if (pinnedRef.current && !animationRef.current && target !== null) {
+    if (modeRef.current !== 'idle' && !animationRef.current && target !== null) {
       const offset = scrollEl.scrollTop;
       if (Math.abs(offset - target) >= SCROLL_EPSILON_PX) {
         // A scroll event we did not ask for is usually the reader taking over.
         // One other thing can move the offset without any gesture: when the
-        // transcript gets *shorter* under the pin (a reasoning block collapsing,
+        // transcript gets *shorter* under the hold (a reasoning block collapsing,
         // a tool card closing) the browser clamps the offset, because the wanted
         // one is momentarily out of range. That clamp arrives here as a smaller
         // offset *and* an unreachable target — `sync` restores it in the same
@@ -354,8 +372,8 @@ export function useAnchorChatScroll(): ChatScrollApi {
         const unreachable = offset < target && readMaxScrollTop() < target - SCROLL_EPSILON_PX;
         if (!unreachable) {
           // The reader took over: hold nothing from here on.
-          pinnedRef.current = false;
-          pinnedTargetRef.current = null;
+          modeRef.current = 'idle';
+          targetRef.current = null;
         }
       }
     }
@@ -367,13 +385,16 @@ export function useAnchorChatScroll(): ChatScrollApi {
   const handleWheel = useCallback(
     (event: WheelEvent) => {
       const scrollEl = scrollElementRef.current;
-      if (!scrollEl || (!pinnedRef.current && !animationRef.current)) return;
-      // Upward intent cancels *before* the next frame can write over the reader's
-      // gesture; the scroll event alone can arrive a frame too late.
-      if (event.deltaY < 0 && readNaturalHeight() > scrollEl.clientHeight) {
-        cancelScrollAnimation();
-        pinnedRef.current = false;
-      }
+      if (!scrollEl || event.deltaY === 0) return;
+      // Upward intent cancels following *before* the next frame can write over
+      // the reader's gesture; a wheel in the held mode takes ownership too.
+      const releasing =
+        modeRef.current === 'hold' ||
+        (event.deltaY < 0 && readNaturalHeight() > scrollEl.clientHeight);
+      if (!releasing) return;
+      cancelScrollAnimation();
+      modeRef.current = 'idle';
+      targetRef.current = null;
     },
     [cancelScrollAnimation, readNaturalHeight],
   );
@@ -425,7 +446,7 @@ export function useAnchorChatScroll(): ChatScrollApi {
   // Every render of the transcript is a chance for its geometry to have moved;
   // this runs before paint, so a streamed batch never shows up misplaced. The
   // `isAtBottom` read keeps the "jump to latest" affordance honest even when
-  // nothing is pinned (an empty chat, a deleted message, a shorter conversation).
+  // nothing is held (an empty chat, a deleted message, a shorter conversation).
   useLayoutEffect(() => {
     sync();
   });
@@ -448,10 +469,10 @@ export function useAnchorChatScroll(): ChatScrollApi {
       disableScrollAnchoring: true,
       isAtBottom,
       scrollToBottom,
-      onUserMessageSent: (messageId: string) => holdAnchor(messageId, true),
-      onTranscriptShown: (messageId: string | null) => holdAnchor(messageId, false),
-      // Regenerate/retry: the question is already where the reader left it.
-      onStreamStart: noop,
+      onUserMessageSent: (messageId: string) => holdAnchor(messageId, true, true),
+      onTranscriptShown: (messageId: string | null, isStreaming = false) =>
+        holdAnchor(messageId, false, isStreaming),
+      onStreamStart: scrollToBottom,
     }),
     [scrollRef, contentRef, spacerRef, isAtBottom, scrollToBottom, holdAnchor],
   );

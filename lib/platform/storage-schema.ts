@@ -316,9 +316,9 @@ export const STORAGE_FIELDS: { [K in StorageKey]: StorageFieldDef<K> } = {
       // A config written before this setting existed must land on the
       // non-destructive mode, not on one that discards a half-written reply.
       busySend: normalizeBusySend(raw.busySend),
-      // A config written before this setting existed must keep following the
-      // output (the behaviour every existing install already has), never adopt
-      // the anchored transcript silently.
+      // A config written before this setting existed must keep landing on the
+      // newest content (the behaviour every existing install already has),
+      // never adopt the anchored transcript silently.
       chatScrollMode: normalizeChatScrollMode(raw.chatScrollMode),
       // A config written before this setting existed, or one carrying a value a
       // hand-edited export made non-numeric, must land on the default rather

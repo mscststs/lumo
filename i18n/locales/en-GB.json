@@ -391,7 +391,7 @@
       "busySend_steer": "Interject",
       "busySend_interrupt": "Send Immediately",
       "chatScrollMode": "Scroll behavior",
-      "chatScrollModeDesc": "Follow output keeps scrolling as the reply streams. Pin at top holds your message at the top of the view and renders the reply below it.",
+      "chatScrollModeDesc": "Follow output scrolls to the newest message as the reply streams. Pin at top places your message at the top of the view, then follows the reply as it streams.",
       "chatScrollModeAuto": "Follow output",
       "chatScrollModeAnchor": "Pin at top",
       "pasteThreshold": "Paste as Attachment",

@@ -391,7 +391,7 @@
       "busySend_steer": "割り込み送信",
       "busySend_interrupt": "すぐに送信",
       "chatScrollMode": "スクロール動作",
-      "chatScrollModeDesc": "出力に追従は応答の出力に合わせてスクロールし続けます。上部固定はメッセージを画面上部に固定し、応答をその下に表示します。",
+      "chatScrollModeDesc": "出力に追従は新しいメッセージを最新の内容までスクロールします。上部固定はメッセージを画面上部に置き、その後も応答の出力に追従します。",
       "chatScrollModeAuto": "出力に追従",
       "chatScrollModeAnchor": "上部固定",
       "pasteThreshold": "添付として貼り付け",

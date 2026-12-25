@@ -1,14 +1,18 @@
 /**
- * How the transcript scrolls while a reply streams.
+ * How the transcript scrolls.
  *
- * Two honest answers, and the difference is not cosmetic:
+ * Both modes follow the output as it streams; they differ only in where a new
+ * question lands when it is sent:
  *
  * - `'auto'` (default) — the historical behaviour: the list sticks to the
- *   bottom, so every new token is followed. Implemented by
- *   `use-stick-to-bottom`; see `components/chat/useChatScroll.ts`.
- * - `'anchor'` — the user's own message is pinned to the top of the viewport and
- *   the reply is rendered *below* it. Once the reply is taller than the screen,
- *   the view stays where it is: the overflow is only seen by scrolling.
+ *   bottom, so the newest message is always in view.
+ *   Implemented by `use-stick-to-bottom`; see `components/chat/useChatScroll.ts`.
+ * - `'anchor'` — the question is placed at the top of the viewport, its reply
+ *   is rendered below, and the view keeps following the reply from there. While
+ *   the reply fits on screen the question stays at the top; once it outgrows the
+ *   viewport the transcript follows the newest tokens like `'auto'`, and a
+ *   manual upward scroll releases the follow until the reader returns to the end
+ *   or sends again.
  *
  * Free of i18next and browser APIs on purpose — `store/storage-schema.ts`
  * imports it, and that module is on the background worker's startup path.
@@ -52,7 +56,10 @@ interface AnchorLayoutMetrics {
 }
 
 interface AnchorLayout {
-  /** Room to reserve below the transcript so the anchor can reach the top. */
+  /**
+   * Room to reserve below the transcript so the anchor can reach the top with
+   * the list's padding intact. Shrinks to zero as the reply fills the view.
+   */
   spacerHeight: number;
   /** Offset that puts the anchor's top edge at the viewport top. */
   scrollTop: number;
@@ -64,15 +71,15 @@ interface AnchorLayout {
  * A question cannot be scrolled to the top while there is nothing beneath it —
  * the browser clamps to `scrollHeight - clientHeight`, which is precisely why a
  * freshly sent message would otherwise stay glued to the bottom. So the mode
- * reserves exactly the missing room below the transcript (`spacerHeight`): once
- * it is applied, "the question's top at the viewport top" is reachable and the
- * message lands there immediately, before a single token has arrived.
+ * reserves exactly the missing room below the transcript (`spacerHeight`),
+ * including the top padding the anchor should keep. Once it is applied, the
+ * highest reachable offset *is* `scrollTop` — pinning the question at the top
+ * and following the end of the reply are the same offset while the reply fits.
  *
- * The spacer is deliberately derived from the *current* height, not fixed at
- * send time: as the reply grows, the reserved room shrinks by the same amount,
- * so the scroll offset never has to move. That is the freeze — no per-token
- * scrolling, no jitter, and no leftover blank space once the reply is taller
- * than the screen.
+ * The spacer is deliberately derived from the *current* height: as the reply
+ * grows it drains by the same amount, so the view follows without jitter, and
+ * it refills when the transcript shortens, so the browser never clamps the
+ * question off the top edge.
  */
 export function computeAnchorLayout({
   clientHeight,
@@ -82,7 +89,7 @@ export function computeAnchorLayout({
 }: AnchorLayoutMetrics): AnchorLayout {
   const spaceBelowAnchor = Math.max(0, naturalHeight - anchorTop);
   return {
-    spacerHeight: Math.max(0, clientHeight - spaceBelowAnchor),
+    spacerHeight: Math.max(0, clientHeight - topPadding - spaceBelowAnchor),
     scrollTop: Math.max(0, anchorTop - topPadding),
   };
 }

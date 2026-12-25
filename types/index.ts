@@ -306,8 +306,9 @@ export interface UISettings {
    */
   busySend: BusySendBehavior;
   /**
-   * How the transcript scrolls during a reply: stick to the bottom (`'auto'`)
-   * or hold the question at the top (`'anchor'`). See `lib/chat-scroll.ts`.
+   * Where a newly sent message lands before both modes follow the reply:
+   * stick to the bottom (`'auto'`) or hold the question at the top
+   * (`'anchor'`). See `lib/settings/chat-scroll.ts`.
    */
   chatScrollMode: ChatScrollMode;
   /**

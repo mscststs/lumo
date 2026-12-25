@@ -134,11 +134,9 @@ function ChatMessageListBody({
 
   // ─── Follow the newest content when the user sends ──────────────────────
   // When the reader is scrolled up reviewing history and then sends a message,
-  // `use-stick-to-bottom` correctly does NOT auto-follow (it respects the
-  // scroll position). But the expectation after sending is to see the new
-  // message and the incoming reply, so both modes react here:
-  //   auto   → scroll to the bottom
-  //   anchor → hold the question at the top of the viewport
+  // the expectation after sending is to see the new message and the incoming
+  // reply, so both modes react here: auto scrolls to the bottom, anchor places
+  // the question at the top and follows the reply from there.
   const prevMessageCountRef = useRef(persisted.length);
 
   useLayoutEffect(() => {
@@ -192,11 +190,11 @@ function ChatMessageListBody({
   // one is a finished reply that storage has simply not been read back into yet.
   const liveMessage = streamingMessage;
 
-  // ─── Hold the question that is on screen ────────────────────────────────
+  // ─── Position the transcript that is on screen ──────────────────────────
   // The newest question is the transcript's reading anchor. Deriving it from
   // the rendered list (rather than from "a send happened") is what makes
-  // opening a saved conversation in `anchor` mode start at that question
-  // instead of at the bottom.
+  // opening a saved conversation start at that question instead of at the
+  // bottom. A conversation that is still streaming joins the live reply.
   //
   // Only two things hand the anchor over: a new question (reported by the send
   // effect above) and a transcript being shown for the first time / after a
@@ -218,8 +216,8 @@ function ChatMessageListBody({
     shownConversationRef.current = shownConversationId;
     // `null` when the conversation has no question yet: the anchored mode uses
     // it to release the room a previous question reserved.
-    scroll.onTranscriptShown(anchorMessageId);
-  }, [shownConversationId, anchorMessageId, scroll]);
+    scroll.onTranscriptShown(anchorMessageId, isStreaming);
+  }, [shownConversationId, anchorMessageId, isStreaming, scroll]);
 
   return (
     <ConversationContainer className="flex-1">

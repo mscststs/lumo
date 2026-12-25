@@ -391,7 +391,7 @@
       "busySend_steer": "插話傳送",
       "busySend_interrupt": "立即傳送",
       "chatScrollMode": "捲動方式",
-      "chatScrollModeDesc": "跟隨捲動會在輸出時持續捲動；頂部固定會把你的訊息停在視窗頂端，回覆在下方渲染。",
+      "chatScrollModeDesc": "跟隨捲動會在傳送新訊息時直接捲到最新內容；頂部固定會把新訊息停在視窗頂端，隨後同樣跟隨回覆輸出。",
       "chatScrollModeAuto": "跟隨捲動",
       "chatScrollModeAnchor": "頂部固定",
       "pasteThreshold": "貼上轉附件",

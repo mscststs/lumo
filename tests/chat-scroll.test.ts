@@ -1,10 +1,10 @@
 /**
  * Transcript scroll mode: value normalisation and the anchored layout.
  *
- * The anchored mode's whole behaviour lives in one calculation, so it is pinned
- * here: it reserves exactly the room the question is missing, which is what lets
- * the question land at the top of the viewport the instant it is sent, and it
- * gives the same scroll offset as the reply grows — the freeze.
+ * The anchored mode's layout lives in one calculation, so it is pinned here: it
+ * reserves exactly the room the question is missing, which is what lets the
+ * question land at the top of the viewport the instant it is sent, and the room
+ * shrinks as the reply grows so the view can follow it.
  */
 import { describe, it, expect } from 'vitest';
 import {
@@ -58,13 +58,13 @@ describe('computeAnchorLayout', () => {
   it('keeps the list padding above the question', () => {
     expect(
       computeAnchorLayout({ clientHeight, naturalHeight: 800, anchorTop: 700, topPadding: 12 }),
-    ).toEqual({ spacerHeight: 400, scrollTop: 688 });
+    ).toEqual({ spacerHeight: 388, scrollTop: 688 });
   });
 
   it('never scrolls above the start for a question that opens the transcript', () => {
     expect(
       computeAnchorLayout({ clientHeight, naturalHeight: 100, anchorTop: 12, topPadding: 12 }),
-    ).toEqual({ spacerHeight: 412, scrollTop: 0 });
+    ).toEqual({ spacerHeight: 400, scrollTop: 0 });
   });
 
   it('reserves the whole viewport for an empty transcript', () => {
