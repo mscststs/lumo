@@ -1,5 +1,6 @@
 import { mcpRegistry, connectWorkerServers, registerMcpCollectors } from '@/lib/mcp';
 import { initWebMcpManager } from '@/lib/mcp/webmcp-manager';
+import { ensureOriginHeaderRule } from '@/lib/platform/origin-header-rule';
 import { registerContextMenus } from '@/lib/prompt/context-menu';
 import { installPanelOwnership } from '@/lib/platform/panel-ownership';
 import { registerTurnHostService } from '@/lib/turn-host/service';
@@ -88,6 +89,12 @@ async function openFinishedTurn(target: {
 export default defineBackground({
   type: { chrome: 'module' },
   main: () => {
+    // Remove the extension Origin from every request this extension makes; an
+    // HTTP MCP endpoint that refuses browser origins otherwise answers 403.
+    void ensureOriginHeaderRule().catch((error: Error) =>
+      console.error('[Lumo] Failed to install the Origin header rule:', error),
+    );
+
     // One-time data migrations, before any extension page can read what they
     // repair.
     //
